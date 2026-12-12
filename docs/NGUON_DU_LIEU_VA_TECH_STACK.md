@@ -12,16 +12,16 @@ Không nên thay toàn bộ stack chỉ vì có thư viện mới. Nên tách **
 
 | Lớp | Đề xuất hiện tại | Vai trò | Điều kiện / ghi chú |
 |---|---|---|---|
-| Thu thập OSM | Geofabrik Vietnam PBF cho snapshot tái lập; Overpass cho truy vấn nhỏ, có kiểm soát | Dữ liệu nguồn | Lưu ngày, URL, checksum, phạm vi và license; không dùng public Overpass như bulk-download service |
-| GIS / tiền xử lý | Python 3.12+; OSMnx 2.x; GeoPandas; Shapely; PyProj; Pyogrio | Trích xuất, kiểm tra, chuẩn hóa và phân tích mạng | OSMnx dùng cho ingestion/analysis, không mặc định là routing engine cuối cùng |
-| Lưu trữ dữ liệu | GeoPackage cho GIS artifacts; GraphML cho graph trung gian; Parquet/GeoParquet khi cần bảng lớn | Trao đổi và tái lập | Chưa cần PostGIS ở bản đầu nếu chỉ có một snapshot tĩnh và một người dùng |
-| Lõi thuật toán | Python + NetworkX làm baseline đúng; sau khi benchmark mới cân nhắc C++20 hoặc Rust cho hot path | Dijkstra, A*, ALT, CH và đo đạc | Tự cài thuật toán trọng tâm để đáp ứng mục tiêu học thuật; không thay bằng OSRM/Valhalla |
+| Thu thập OSM | Geofabrik Vietnam PBF cho snapshot; Overpass cho truy vấn nhỏ, có kiểm soát | Dữ liệu nguồn | Lưu ngày, URL, checksum, phạm vi và license; không dùng public Overpass như bulk-download service |
+| GIS / tiền xử lý | Python ≥3.12; OSMnx 2.2.0; GeoPandas; Shapely; PyProj; Pyogrio | Trích xuất PBF, kiểm tra, chuẩn hóa và phân tích mạng | OSMnx 2.2.0 có `graph_from_pbf`; benchmark Pyrosm 0.23.0 out-of-core như phương án thay thế, chưa mặc định dùng |
+| Lưu trữ dữ liệu | GeoParquet cho bảng lớn; GeoPackage cho QA/QGIS; GraphML cho trao đổi/debug; CSR/edge arrays cho runtime | Trao đổi, kiểm tra và chạy thuật toán | Không lấy GraphML làm định dạng runtime cho graph lớn; chưa cần PostGIS ở bản đầu |
+| Lõi thuật toán | Python tự cài Dijkstra/A*; NetworkX làm oracle độc lập; C++20 là hướng tăng tốc đầu tiên nếu benchmark cần | Dijkstra, A*, ALT, CH và đo đạc | Không dùng NetworkX thay implementation cần chứng minh; Rust là phương án nếu nhóm đủ năng lực |
 | API | FastAPI + Pydantic; graph nạp một lần theo lifespan | API truy vấn và metadata | Không chạy CPU-bound routing dài trong event loop; dùng worker/process hoặc native core khi cần |
 | Web | React + TypeScript + MapLibre GL JS | Bản đồ, lớp đường, route overlay, trạng thái dữ liệu | Chọn MapLibre nếu cần vector tiles/đồ thị nhiều lớp; Leaflet vẫn hợp lý nếu prototype nhỏ và đơn giản |
 | Tile/data delivery | PMTiles tự host hoặc vector tiles từ nguồn có điều khoản rõ | Hiển thị nền/lớp dữ liệu | Không phụ thuộc tile server công cộng của OSM cho production; phải cấu hình attribution |
 | Kiểm thử | pytest; kiểm thử oracle Dijkstra; property-based/randomized tests; benchmark cố định | Đúng đắn và hiệu năng | Đo riêng preprocessing, query, serialization và network latency |
 
-**Không chốt phiên bản patch hoặc benchmark target trong tài liệu kế hoạch.** Trước khi tạo repository code, lấy phiên bản stable tại thời điểm triển khai, pin bằng lockfile, ghi lại Python/compiler/OS và snapshot dữ liệu. Context7 đã được dùng để đối chiếu tài liệu hiện hành của OSMnx, FastAPI và MapLibre GL JS; xem mục 8.
+**Phiên bản đã kiểm tra tại 12/12/2026:** OSMnx 2.2.0 được phát hành 18/11/2026 và PyPI công bố yêu cầu Python ≥3.12. Đây là căn cứ để chọn Python 3.12+ cho pipeline hiện tại, nhưng vẫn phải xác nhận môi trường nhóm trước khi pin lockfile. Không chốt patch versions của toàn bộ dependency hoặc benchmark targets khi chưa thử cài đặt/tích hợp trên máy nhóm. Context7 đã đối chiếu OSMnx 2.2.0, FastAPI và MapLibre GL JS; Exa/web bổ sung release và nguồn cộng đồng/maintainer.
 
 ## 2. Phân loại nguồn dữ liệu
 
@@ -55,20 +55,21 @@ Có dấu hiệu tồn tại dữ liệu GTFS Hà Nội, nhưng **chưa đủ c�
 
 | Dataset | Quy mô / đặc điểm đã xác minh | Khuyến nghị |
 |---|---|---|
-| [DIMACS 9th - bản lưu trữ chính thức qua Internet Archive](https://web.archive.org/web/20120213151113/http://www.diag.uniroma1.it/challenge9/download.shtml) | Trang gốc của challenge 2005-2006; mô tả 12 road networks và các file riêng cho distance, travel-time, coordinates. FLA: 1,070,376 nodes, 2,712,798 arcs theo bảng challenge | Ưu tiên làm nguồn provenance và tải bộ weighted gốc nếu file snapshot còn truy xuất được. Đây là dữ liệu lịch sử; trang ghi nhận lỗi gap trên highway/bridge |
-| [KONECT - dimacs9-FLA](https://www.konect.cc/networks/dimacs9-FLA/) | Mirror có thể tải; 1,070,376 nodes, 2,687,902 edges; directed nhưng **unweighted**, không multiple edges; timestamp dữ liệu 1991 | Phương án dự phòng tốt cho topology/unweighted shortest path. **Không thay thế đầy đủ** DIMACS weighted distance/travel-time và coordinates; số cạnh cũng khác bảng gốc nên phải ghi rõ biến thể |
-| [SNAP roadNet-CA](https://snap.stanford.edu/data/roadNet-CA.html) | California road graph: 1,965,206 nodes, 2,766,607 edges, undirected | Bộ bổ sung quy mô lớn cho thử nghiệm unweighted/undirected; không phù hợp thay trực tiếp cho weighted directed road routing |
+| [DIMACS 9th - trang tải gốc](https://www.diag.uniroma1.it/~challenge9/download.shtml) | Trang tải của challenge 2005-2006; nêu 12 road networks, bản distance, travel-time và coordinates. FLA: 1,070,376 nodes, 2,712,798 arcs. Trang liệt kê ba file FLA riêng | **Benchmark weighted ưu tiên** cho thuật toán đường đi ngắn nhất. Đây là dữ liệu lịch sử, không đại diện giao thông hiện tại; trang cảnh báo có gaps trên highway/bridge |
+| [KONECT - dimacs9-FLA](https://www.konect.cc/networks/dimacs9-FLA/) | Mirror hiện hành, TSV 10,738,670 bytes; 1,070,376 nodes, 2,687,902 edges; directed nhưng **unweighted**, không multiple edges; trường timestamp của KONECT là 1991 | Dự phòng cho topology/unweighted shortest path. **Không thay thế DIMACS weighted**; không diễn giải timestamp 1991 thành ngày tải/cập nhật mirror |
+| [SNAP roadNet-CA](https://snap.stanford.edu/data/roadNet-CA.html) | California road graph: 1,965,206 nodes, 2,766,607 edges, undirected; dataset không cung cấp trọng số route trong phần mô tả | Benchmark topology/unweighted bổ sung; không thay trực tiếp cho weighted directed road routing |
+| [SNAP roadNet-PA](https://snap.stanford.edu/data/roadNet-PA.html) / [roadNet-TX](https://snap.stanford.edu/data/) | PA: 1,088,092 nodes, 1,541,898 edges; TX: 1,379,917 nodes, 1,921,660 edges; undirected | Dùng thêm cho scaling/topology tests nếu cần; không dùng thay weighted directed DIMACS |
 | OSM Hà Nội hoặc TP.HCM | Dữ liệu OSM theo snapshot, quy mô đô thị | Dùng đánh giá pipeline OSM và profile thực tế; phải lưu ngày snapshot, tag coverage và quy tắc lọc |
 
-**Kết luận lựa chọn:** dùng DIMACS gốc (qua bản lưu trữ) làm benchmark weighted chính nếu tải được đủ ba file `.gr.gz` distance, `.gr.gz` travel-time và `.co.gz` coordinates; dùng KONECT FLA làm mirror/dataset topology unweighted; SNAP roadNet-CA làm bộ đối chiếu undirected. Không gọi KONECT là bản thay thế tương đương cho weighted DIMACS.
+**Kết luận lựa chọn:** ưu tiên benchmark weighted bằng DIMACS gốc. Trang chính thức hiện truy cập được ở cả landing page [không dấu ngã](https://www.diag.uniroma1.it/challenge9/) và trang tải [có `~`](https://www.diag.uniroma1.it/~challenge9/download.shtml); URL này là trang mô tả/tải chuẩn. Trang tải liệt kê các file FLA: `USA-road-d.FLA.gr.gz` (distance), `USA-road-t.FLA.gr.gz` (travel time), `USA-road-d.FLA.co.gz` (coordinates). KONECT FLA là mirror có thể tải dạng TSV nhưng chỉ không trọng số; SNAP là bộ topology bổ sung. Không gọi KONECT/SNAP là bản thay thế tương đương cho DIMACS weighted.
 
-**Lưu ý kiểm định trước khi benchmark:** bảng DIMACS gốc ghi 2,712,798 arcs, còn KONECT ghi 2,687,902 edges. Không tự đồng nhất hai con số. Khi tải dữ liệu, kiểm tra header `p sp`, số dòng arc thực tế, node ID range, trọng số không âm, duplicate arcs và đối chiếu tọa độ. Ghi SHA-256, nguồn tải và parser version.
+**Trạng thái xác minh file:** trang HTML và tên/link ba file đã được đọc; lần tải binary trong môi trường này không thành công nên chưa xác nhận checksum hoặc giải nén được. Trước khi nghiệm thu benchmark phải tải đủ ba tệp, lưu SHA-256, kiểm tra header `p sp`, số dòng arc, node ID range, trọng số không âm, duplicate arcs và độ phủ tọa độ. Bảng DIMACS ghi 2,712,798 arcs còn KONECT ghi 2,687,902 edges; không tự đồng nhất hai con số.
 
 ## 3. Chính sách tải, giấy phép và provenance
 
 1. **OSM attribution:** ghi “© OpenStreetMap contributors” và liên kết copyright/ODbL tại nơi hiển thị bản đồ và trong tài liệu.
 2. **ODbL:** kiểm tra nghĩa vụ khi phân phối database/derived database; không mặc định mọi dữ liệu kết hợp đều có cùng cách cấp phép. Lưu license của từng nguồn riêng.
-3. **Public tile server:** dữ liệu OSM miễn phí không có nghĩa tile server công cộng miễn phí cho mọi ứng dụng. Không dùng `tile.openstreetmap.org` làm tile backend production hoặc tải trước hàng loạt; chọn nhà cung cấp có SLA/điều khoản phù hợp hoặc tự host.
+3. **Public tile server:** tile raster chuẩn `tile.openstreetmap.org` cho phép bản đồ tương tác ở mức sử dụng hợp lý nhưng là dịch vụ best-effort, **không có SLA**. Phải dùng URL HTTPS đúng, attribution hiển thị, User-Agent/Referer phù hợp và cache theo policy; tuyệt đối không bulk-prefetch/scrape hoặc tạo chức năng offline từ tile server này. Nếu cần SLA, tải trước hoặc offline, dùng provider có điều khoản cho phép hoặc tự host.
 4. **Overpass/Nominatim:** dùng đúng mục đích, giới hạn tốc độ, nhận diện ứng dụng, cache và không biến public endpoint thành dịch vụ backend tải liên tục.
 5. **Mỗi snapshot phải có manifest:** `source_id`, `source_url`, `retrieved_at_utc`, `data_timestamp`, `bbox_or_boundary_id`, `query_or_extract`, `license`, `attribution`, `sha256`, `tool_versions`, `transform_steps`, `known_gaps`.
 6. **Tách raw và derived:** raw OSM không bị ghi đè; mọi chỉnh sửa thủ công nằm ở overlay riêng, có người sửa, lý do, nguồn chứng minh và ngày xác minh.
@@ -80,23 +81,26 @@ Nguồn chính sách: [OSM Copyright](https://www.openstreetmap.org/copyright), 
 
 ### 4.1. GIS và graph ingestion
 
-**Chọn OSMnx 2.x làm công cụ phân tích/tiền xử lý**, không giao toàn bộ logic access profile cho một lệnh tải mặc định. Tài liệu stable hiện mô tả `graph_from_polygon`, `features_from_polygon`, `graph_from_xml`, `project_graph`, `save_graphml`/`load_graphml`, `save_graph_geopackage`. Cần chú ý:
+**Chọn OSMnx 2.2.0 làm lựa chọn mặc định ban đầu** cho pipeline và phân tích graph. Phiên bản này hỗ trợ đọc PBF trực tiếp bằng `graph_from_pbf`, bên cạnh `graph_from_polygon`, `features_from_polygon`, `graph_from_xml`, `project_graph`, `save_graphml`/`load_graphml` và `save_graph_geopackage`. Cần chú ý:
 
-- `graph_from_polygon` nhận polygon EPSG:4326; có network presets và custom Overpass filter.
+- `graph_from_pbf` phù hợp với snapshot PBF đã khóa; `graph_from_polygon` nhận polygon EPSG:4326 và truy vấn Overpass với network presets/custom filter. Không cần gọi public Overpass lại nếu PBF đã có.
+- Preset/network filtering không thay thế access evaluator của HolaRoute. PBF filtering có giới hạn khi diễn giải access/Overpass QL và điều kiện phức tạp; lưu raw tags rồi áp dụng chính sách `foot`/`motorcycle` riêng, fail-closed khi unknown.
 - `retain_all` cần cân nhắc: giữ các thành phần rời rạc để audit coverage, không chỉ giữ largest component quá sớm.
 - `add_edge_lengths` tính khoảng cách great-circle giữa node trên graph chưa project và chưa simplify; không chạy lại tùy tiện sau simplify rồi gọi đó là chiều dài theo geometry cong.
 - Giữ `MultiDiGraph`, edge key và hướng; không ép thành graph đơn vô hướng làm mất parallel edges/oneway.
 - Cấu hình `useful_tags_way`/node để giữ access, oneway, surface, highway, barrier và các tags cần thiết.
-- Custom filter của Overpass là bước lấy ứng viên, không phải quy tắc pháp lý hoàn chỉnh cho xe máy/đi bộ. Xây access evaluator riêng, có test theo thứ tự ưu tiên tags và trạng thái unknown.
+- Custom filter của Overpass/PBF là bước lấy ứng viên, không phải quy tắc pháp lý hoàn chỉnh cho xe máy/đi bộ. Xây access evaluator riêng, có test theo thứ tự ưu tiên tags và trạng thái unknown.
+- **Pyrosm 0.23.0** là ứng viên benchmark thay thế/đối chiếu cho PBF lớn: changelog có out-of-core reader và graph export tối ưu bộ nhớ. Tuy nhiên PyPI vẫn đánh dấu project ở mức Alpha; không thay OSMnx mặc định trước khi đo trên cùng PBF, profile và hardware.
 
-Tài liệu: [OSMnx stable user reference](https://osmnx.readthedocs.io/en/stable/user-reference.html).
+Tài liệu: [OSMnx 2.2.0 stable reference](https://osmnx.readthedocs.io/en/stable/user-reference.html), [OSMnx 2.2.0 on PyPI](https://pypi.org/project/osmnx/2.2.0/), [Pyrosm changelog](https://pyrosm.readthedocs.io/en/stable/changelog.html), [Pyrosm on PyPI](https://pypi.org/project/pyrosm/).
 
 ### 4.2. Thuật toán và runtime
 
 **Kiến trúc hai tầng được khuyến nghị:**
 
-- Tầng kiểm chứng: Python + NetworkX để hiện thực rõ Dijkstra và A*, tạo oracle và test randomized. Có thể dùng NetworkX làm baseline, nhưng không dùng nó làm kết quả benchmark hiệu năng cuối cùng nếu đề bài yêu cầu tự cài đặt.
-- Tầng hiệu năng: chỉ sau khi profile chứng minh Python là nút thắt, chuyển phần hot path sang C++20 hoặc Rust. Giữ cùng graph schema và test vectors để đối chiếu.
+- Tầng kiểm chứng: tự cài Dijkstra/A* bằng Python trên adjacency representation của dự án; dùng NetworkX như oracle độc lập để đối chiếu cost/path trên graph fixtures và query ngẫu nhiên. Không gọi hàm shortest-path của NetworkX là implementation của nhóm.
+- Tầng hiệu năng: chỉ sau khi profile chứng minh Python là nút thắt, chuyển hot path sang C++20 trước (phù hợp hướng Python/C++ của đề bài); Rust là lựa chọn thay thế khi nhóm có năng lực và có benchmark chứng minh. Giữ graph schema/test vectors dùng chung.
+- Runtime graph lớn nên cân nhắc compact adjacency/CSR hoặc edge arrays; NetworkX MultiDiGraph tiện phân tích nhưng tốn bộ nhớ đối với graph lớn.
 - ALT/landmark và CH là giai đoạn tối ưu sau khi graph/access/weights ổn định. Đo preprocessing time, memory, query latency, settled nodes, route cost và kích thước artifact riêng.
 - Dijkstra hai chiều, Yen, time-dependent routing và transit CSA/RAPTOR không nên cùng nằm trong MVP nếu chưa có rubric bắt buộc; ưu tiên hoàn thiện đúng Dijkstra/A* trên hai profile trước.
 
@@ -133,19 +137,23 @@ Tài liệu: [FastAPI](https://fastapi.tiangolo.com/).
 
 Tài liệu: [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/), [PMTiles for MapLibre](https://docs.protomaps.com/pmtiles/maplibre/), [OpenFreeMap](https://openfreemap.org/).
 
-### 4.5. Database: chưa cần PostGIS ngay
+### 4.5. Định dạng dữ liệu và database
 
-Bản đầu có thể dùng GeoPackage + GraphML/định dạng graph riêng có version. Chỉ thêm PostGIS khi xuất hiện nhu cầu thực tế: nhiều người chỉnh sửa, truy vấn không gian đồng thời, nhiều dataset/boundary, API spatial query, hoặc quản trị provenance trong DB. Nếu thêm, phải có migration, index strategy, backup và test.
+- **GeoParquet:** ưu tiên cho bảng nodes/edges/features lớn và pipeline phân tích columnar; kèm schema version, CRS metadata và manifest.
+- **GeoPackage:** dùng cho QA/trao đổi với QGIS và các lớp vector cần inspect thủ công.
+- **GraphML:** dùng làm interchange/debug artifact nhỏ hoặc trung bình; không lấy XML GraphML làm định dạng runtime cho graph cỡ triệu cạnh.
+- **CSR/compact edge arrays:** định dạng runtime ứng viên cho thuật toán hiệu năng; phải giữ ánh xạ tới OSM IDs, way IDs, edge keys và metadata để truy xuất route.
+- **PostGIS:** chưa cần cho bản đầu nếu chỉ có một snapshot tĩnh và một người dùng. Chỉ thêm khi có nhiều người chỉnh sửa, truy vấn không gian đồng thời, nhiều dataset/boundary hoặc API spatial query; khi đó cần migration, index, backup và test.
 
 ## 5. Quyết định đề xuất theo mức ưu tiên
 
 | Mã | Quyết định | Trạng thái |
 |---|---|---|
-| TS-01 | Python 3.12+ cho pipeline GIS và baseline thuật toán | Đề xuất; chốt sau khi kiểm tra môi trường nhóm |
-| TS-02 | OSMnx 2.x + GeoPandas/Shapely/PyProj/Pyogrio cho ingestion/QA | Đề xuất |
-| TS-03 | GeoPackage + GraphML cho artifacts đầu; chưa thêm PostGIS | Đề xuất |
-| TS-04 | NetworkX làm oracle/baseline; tự cài Dijkstra/A* để học thuật | Đề xuất |
-| TS-05 | C++20 hoặc Rust chỉ sau benchmark, không chọn theo cảm tính | Chưa quyết định |
+| TS-01 | Python ≥3.12; OSMnx 2.2.0 là lựa chọn đã kiểm tra tại 12/12/2026 | Đề xuất; phải xác nhận môi trường nhóm và pin lockfile |
+| TS-02 | OSMnx 2.2.0 làm pipeline mặc định; benchmark Pyrosm 0.23.0 out-of-core như phương án thay thế | Đề xuất; Pyrosm chưa là default |
+| TS-03 | GeoParquet cho bảng lớn; GeoPackage cho QA; GraphML cho interchange; CSR/edge arrays cho runtime | Đề xuất; chưa thêm PostGIS |
+| TS-04 | Tự cài Dijkstra/A*; NetworkX chỉ làm oracle/đối chiếu độc lập | Đề xuất |
+| TS-05 | C++20 là hướng native đầu tiên sau benchmark; Rust là phương án nếu nhóm đủ năng lực | Chưa triển khai |
 | TS-06 | FastAPI + Pydantic cho API | Đề xuất |
 | TS-07 | React + TypeScript + MapLibre GL JS; Leaflet là phương án prototype tối giản | Đề xuất, cần demo UI |
 | TS-08 | PMTiles/vector tiles khi GeoJSON/renderer bắt đầu quá tải | Có điều kiện |
@@ -165,8 +173,9 @@ Bản đầu có thể dùng GeoPackage + GraphML/định dạng graph riêng c�
 
 ### Phase 2 - Pipeline GIS
 
-- [ ] Pin OSMnx 2.x và bộ thư viện GIS bằng lockfile.
-- [ ] Giữ raw PBF/OSM snapshot bất biến; xử lý thành GeoPackage/GraphML.
+- [ ] Pin Python ≥3.12, OSMnx 2.2.0 và bộ thư viện GIS bằng lockfile; ghi rõ phiên bản pyproj/GDAL/GEOS nếu có.
+- [ ] Đọc PBF bằng `graph_from_pbf` hoặc benchmark Pyrosm 0.23.0 out-of-core; giữ raw PBF bất biến.
+- [ ] Xuất GeoParquet cho bảng lớn, GeoPackage cho QA; GraphML chỉ là interchange/debug, không mặc định dùng làm runtime graph.
 - [ ] Kiểm tra CRS, geometry validity, duplicate edges, disconnected components và edge direction.
 - [ ] Giữ các component để audit trước khi tạo graph phục vụ routing.
 - [ ] Có báo cáo coverage/access unknown cho từng profile.
@@ -175,8 +184,9 @@ Bản đầu có thể dùng GeoPackage + GraphML/định dạng graph riêng c�
 
 - [ ] Tách access evaluator khỏi OSMnx query filter.
 - [ ] Tạo test cases cho `access`, `foot`, `vehicle`, `motor_vehicle`, `motorcycle`, `oneway`, `oneway:motor_vehicle`, `barrier` và conditional restrictions khi có.
-- [ ] Dùng Dijkstra làm oracle cho randomized test của A*.
-- [ ] Benchmark Python baseline trước khi quyết định C++/Rust.
+- [ ] Tự cài Dijkstra/A*; dùng NetworkX làm oracle độc lập trong randomized tests.
+- [ ] Lưu runtime representation compact (CSR/edge arrays) và mapping về OSM IDs nếu benchmark/graph size yêu cầu.
+- [ ] Benchmark Python baseline trước khi quyết định C++20/Rust.
 - [ ] Chỉ thêm ALT/CH sau khi weights và graph version ổn định.
 
 ### Phase 5-6 - API và giao diện
@@ -202,9 +212,9 @@ Không dùng bài tổng hợp SEO làm căn cứ duy nhất cho version/API/ben
 ## 8. Nhật ký công cụ và giới hạn lần rà soát
 
 - **Last30Days skill:** đọc được root skill v4.10.0 và changelog ngày 10/12/2026. Chưa chạy Python engine vì phiên làm việc này không có thư mục cài đặt skill/runtime Python 3.12+ và preflight của skill. Không ghi nhận đây là một lần chạy `/last30days`.
-- **Context7:** đã tra tài liệu OSMnx stable, FastAPI và MapLibre GL JS. Kết quả xác nhận các API/tài liệu quan trọng nêu tại mục 4; không dùng Context7 để kết luận về mức độ bao phủ dữ liệu Hòa Lạc.
-- **Exa/web research:** dùng để phát hiện nguồn OSM/VNU/GTFS/DIMACS và so sánh tài liệu maintainer. Các kết quả web chưa thay thế việc tải file, chạy validator hoặc xác minh thực địa.
-- **Giới hạn:** chưa tải/kiểm định PBF, chưa xác minh boundary GIS, chưa mở/validate các file GTFS đính kèm, chưa chạy benchmark trên máy nhóm.
+- **Context7:** đã tra OSMnx 2.2.0, FastAPI và MapLibre GL JS; đồng thời rà Pyrosm docs. OSMnx 2.2.0 có PBF import; Pyrosm có out-of-core engine. Context7 dùng cho API docs, không dùng để kết luận về độ phủ dữ liệu Hòa Lạc.
+- **Exa/web research:** xác minh OSM/VNU/GTFS/DIMACS/KONECT/SNAP, release metadata và OSM tile policy. Trang DIMACS gốc đã mở được và hiển thị links FLA; binary download chưa kiểm chứng thành công trong môi trường này.
+- **Giới hạn:** chưa tải/kiểm định OSM PBF, chưa xác minh boundary GIS, chưa mở/validate file GTFS đính kèm, chưa chạy benchmark trên máy nhóm; chưa có checksum cho ba file DIMACS.
 
 ## 9. Tài liệu tham khảo kỹ thuật
 
@@ -215,7 +225,10 @@ Không dùng bài tổng hợp SEO làm căn cứ duy nhất cho version/API/ben
 - [OSMF API Usage Policy](https://operations.osmfoundation.org/policies/api/)
 - [Overpass API / QL](https://wiki.openstreetmap.org/wiki/Overpass_API)
 - [Geofabrik Vietnam](https://download.geofabrik.de/asia/vietnam.html)
-- [OSMnx stable documentation](https://osmnx.readthedocs.io/en/stable/user-reference.html)
+- [OSMnx 2.2.0 stable documentation](https://osmnx.readthedocs.io/en/stable/user-reference.html)
+- [OSMnx 2.2.0 PyPI release (18/11/2026)](https://pypi.org/project/osmnx/2.2.0/)
+- [Pyrosm stable changelog](https://pyrosm.readthedocs.io/en/stable/changelog.html)
+- [Pyrosm PyPI package](https://pypi.org/project/pyrosm/)
 - [GeoPackage standard](https://www.ogc.org/standard/geopackage/)
 - [GeoJSON RFC 7946](https://www.rfc-editor.org/rfc/rfc7946)
 
@@ -223,9 +236,13 @@ Không dùng bài tổng hợp SEO làm căn cứ duy nhất cho version/API/ben
 - [OSRM profiles](https://project-osrm.org/docs/v26.5.0/profiles)
 - [GraphHopper profiles](https://docs.graphhopper.com/guides/map-data-and-routing-profiles)
 - [Valhalla](https://github.com/valhalla/valhalla)
-- [DIMACS 9th - archived original download page](https://web.archive.org/web/20120213151113/http://www.diag.uniroma1.it/challenge9/download.shtml)
+- [DIMACS 9th - official landing page](https://www.diag.uniroma1.it/challenge9/)
+- [DIMACS 9th - official download page](https://www.diag.uniroma1.it/~challenge9/download.shtml)
+- [DIMACS 9th - archived download page](https://web.archive.org/web/20120213151113/http://www.diag.uniroma1.it/challenge9/download.shtml)
 - [KONECT dimacs9-FLA mirror](https://www.konect.cc/networks/dimacs9-FLA/)
 - [SNAP roadNet-CA](https://snap.stanford.edu/data/roadNet-CA.html)
+- [SNAP roadNet-PA](https://snap.stanford.edu/data/roadNet-PA.html)
+- [SNAP road networks index](https://snap.stanford.edu/data/)
 - [DIMACS TIGER/Line networks](https://www.diag.uniroma1.it/challenge9/data/tiger/)
 - [A* - Hart, Nilsson, Raphael (1968)](https://doi.org/10.1109/TSSC.1968.300136)
 
