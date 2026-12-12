@@ -192,14 +192,37 @@ Không được hạ các ngưỡng trên hoặc ghi “đạt” nếu số đo
 
 | ID | Câu hỏi | Tác động | Người phụ trách |
 |---|---|---|---|
-| Q1 | Chọn OSM city-wide Hà Nội hay TP.HCM làm bộ benchmark riêng cho N2? | Khóa snapshot, nguồn và query set; không đổi phạm vi sản phẩm Hòa Lạc. | Phụ trách dữ liệu |
-| Q2 | GTFS công khai nào có license/freshness/service calendar phù hợp? Ưu tiên Việt Nam; nếu không có, chọn thành phố GTFS mở khác. | Chọn dataset cho F7/N4; không mặc định feed bao phủ Hòa Lạc. | Phụ trách dữ liệu |
-| Q3 | F5 dùng peak-hour speed profiles mô hình hóa hay giảng viên yêu cầu thêm nguồn traffic realtime? | Không được đánh đồng ETA estimate với realtime. | Nhóm trưởng hỏi giảng viên |
-| Q4 | Những nguồn nào xác minh restriction/access cho ô tô, xe máy và đi bộ tại Hòa Lạc ngoài OSM/VNU? | Ảnh hưởng coverage F3 và tính hợp lệ của route. | Phụ trách dữ liệu |
-| Q5 | Nhóm dùng T2 (ứng viên M6 đề gợi ý) hay muốn xin phép giảng viên chọn định lý khác? | Chọn khác T2 phải được giảng viên đồng ý theo mục 1.4 của đề. | Nhóm trưởng + phụ trách thuật toán |
+| Q1 | Chọn Hà Nội làm OSM city-wide baseline cho N2; TP.HCM là phương án dự phòng. | Khóa snapshot, xác minh boundary hành chính Hà Nội, cắt PBF và lưu manifest/checksum trong Phase 1. | Nguyễn Quang Thịnh |
+| Q2 | Chọn World Bank Hanoi GTFS làm baseline lịch sử cho F7/N4; không coi là lịch hiện hành. | Kiểm tra license, service calendar, timezone, trips/stop_times và validator trong Phase 1; nếu không đạt thì tìm feed mở khác. | Nguyễn Quang Thịnh |
+| Q3 | F5 sẽ dùng mô hình tốc độ theo giờ khởi hành như thế nào? | Chọn peak-hour speed profiles theo từng đoạn đường và từng mode; không bắt buộc traffic realtime. Khung giờ và tốc độ cụ thể phải được nghiên cứu/ghi nguồn ở Phase 1, không coi giả định là số liệu đo. | Nhóm trưởng — đã chọn phương án; chuyển xác minh dữ liệu sang Phase 1 |
+| Q4 | Xác minh access bằng nhiều nguồn: OSM tags/IDs, quy định/biển báo, xác nhận VNU và khảo sát được phép. | Ghi kết luận riêng theo segment, direction, mode và điều kiện; thiếu/mâu thuẫn evidence thì unknown/fail-closed. | Nguyễn Quang Thịnh |
+| Q5 | Chọn định lý nào để hình thức hóa theo M6/Lean 4? | Chọn T2 — A* với heuristic khoảng cách đường tròn lớn chia vận tốc tối đa, đúng ứng viên đề gợi ý; không chọn định lý ngoài đề nên không cần xin phép riêng. Nhóm trưởng phối hợp phụ trách thuật toán chốt phát biểu và phạm vi chứng minh. | Nhóm trưởng + phụ trách thuật toán — chọn T2 |
 | Q6 | Cấu hình benchmark và khả năng dùng C++/Rust cho N2? | Ảnh hưởng runtime và khả năng đạt ngưỡng CH. | Phụ trách thuật toán |
 | Q7 | Các cổng/điểm test nào trong khu đô thị ĐHQGHN Hòa Lạc có thể xác minh thực địa? | Tạo acceptance fixtures có căn cứ cho sản phẩm. | Cả nhóm |
-| Q8 | Với F1 ghi “OSM của một quận hoặc thành phố”, dataset toàn khu đô thị ĐHQGHN tại Hòa Lạc có được chấp nhận là phạm vi F1 không; hay cần chạy pipeline F1 trên dataset city-wide riêng? | Tránh để dataset sản phẩm Hòa Lạc bị hiểu là không đạt quy mô/loại vùng F1; không làm thay đổi địa bàn sản phẩm. | Nhóm trưởng hỏi giảng viên; phụ trách dữ liệu chuẩn bị phương án city-wide |
+| Q8 | F1 ghi “OSM của một quận hoặc thành phố”: có nên chạy pipeline F1 trên OSM Hà Nội city-wide, đồng thời giữ Hòa Lạc làm dữ liệu sản phẩm? | Chọn OSM Hà Nội city-wide cho pipeline F1; đề xuất đồng bộ Q1/N2 để tái sử dụng cùng snapshot. Giữ dữ liệu, manifest và kết quả F1/N2 tách biệt; không đổi phạm vi sản phẩm Hòa Lạc. | Nhóm trưởng — chọn Hà Nội cho F1; phối hợp Thịnh đồng bộ Q1/N2 |
+
+
+
+### Ghi nhận nghiên cứu Q1, Q2, Q4 của Nguyễn Quang Thịnh
+
+**Trạng thái:** đây là nghiên cứu và baseline đề xuất để triển khai; không có nghĩa snapshot OSM/GTFS đã được tải hoặc kiểm chứng, hay quyền access tại từng tuyến đã được xác nhận. Những việc đó vẫn thuộc Phase 1.
+
+- **Q1 — OSM Hà Nội city-wide:** Geofabrik Vietnam (https://download.geofabrik.de/asia/vietnam.html) là nguồn PBF cấp quốc gia, không phải city extract. Lần rà soát ngày 12/12/2026 ghi nhận \`vietnam-261211.osm.pbf\` (extract 11/12/2026) và PBF \`latest\` cập nhật hằng ngày; trang ghi license ODbL 1.0 và lưu ý extract không chứa username/user ID/changeset ID. Chọn Hà Nội vì cùng vùng với sản phẩm Hòa Lạc và thuận lợi đối chiếu/tái lập; Phase 1 phải khóa một snapshot cụ thể rồi cắt theo boundary hành chính có nguồn/ngày và buffer giải thích được. TP.HCM là phương án dự phòng. Chưa có phép đo graph để kết luận thành phố nào lớn hơn hoặc benchmark nhanh hơn.
+
+- **Q2 — GTFS Hà Nội:** World Bank Data Catalog (https://datacatalog.worldbank.org/search/dataset/0038236/hanoi-vietnam-general-transit-feed-specification-gtfs) cung cấp ba gói AM/MD/PM; từng gói ghi Last Updated 12/06/2020, license CC BY 4.0; metadata catalog ghi cập nhật 19/01/2023. TUMI Hanoi (https://hub.tumidata.org/dataset/gtfs-hanoi) được ghi nhận cập nhật 04/06/2024 nhưng lần truy cập trực tiếp trong lượt rà soát lỗi transport và license chưa rõ. Vì vậy chọn World Bank làm baseline có license minh bạch hơn cho benchmark lịch sử, **không phải bằng chứng lịch xe hiện hành**. Phase 1 phải kiểm tra calendar/service dates, timezone, trips/stop_times và ngày phục vụ; nếu feed không phù hợp mục đích hoặc cần lịch hiện hành thì thay bằng feed mở khác có license rõ. Danh mục dữ liệu mở Sở Xây dựng Hà Nội (https://soxaydung.hanoi.gov.vn/vi-vn/tin/du-lieu-mo/681729-712696-314575) trả 404 khi rà soát; không coi danh mục này là GTFS trước khi lấy được file và xác minh.
+
+- **Q4 — access tại Hòa Lạc:** trang VNU về QG-HN02 (https://vnu.edu.vn/co-so-hoa-lac/cac-du-an-thanh-phan/2-ha-tang-ky-thuat-chung-qg-hn02) mô tả hạ tầng/dự án và trạng thái thi công lịch sử, không xác nhận quyền đi tại từng đoạn hiện nay. Tin VNU ngày 01/04/2026 (https://vnu.edu.vn/dhqghn-day-nhanh-hoan-thien-ha-tang-giao-thong-co-so-vat-chat-tai-hoa-lac-phuc-vu-gan-20000-sinh-vien-nam-hoc-2026-2027-post39628.html) ghi nhận chương trình khoảng 500 xe đạp điện và dùng thử nội khu 01–15/04/2026; điều đó không xác nhận quyền xe máy/ô tô hoặc quyền đi trên toàn bộ đường. OSM access wiki (https://wiki.openstreetmap.org/wiki/Key:access) dùng để diễn giải tags, không phải căn cứ pháp lý hay ground truth. Phase 1 cần đối chiếu quy định pháp luật hiện hành trên CSDL văn bản Chính phủ (https://vanban.chinhphu.vn/) với biển báo tại chỗ và xin xác nhận bằng văn bản từ VNU/đơn vị quản lý; quy định chung không thay thế nội quy nội khu.
+
+**Phương pháp Q4:** lập hồ sơ theo segment × direction × mode (foot, motorcycle, motorcar) × time/condition; giữ raw OSM tags/IDs và phân loại allowed/prohibited/conditional/unknown kèm nguồn, ngày và evidence được phép lưu. Ưu tiên văn bản/quy định của đơn vị quản lý và biển báo; kiểm tra cổng/barrier, thời gian mở, ngoại lệ và lối đi riêng. Quan sát thấy phương tiện đi qua không đủ chứng minh quyền lưu thông của công chúng. Thiếu hoặc mâu thuẫn bằng chứng thì giữ unknown, không tự sửa raw OSM và không đưa cạnh vào profile được phép.
+
+### Quyết định của nhóm trưởng cho Q3, Q5 và Q8
+
+- **Q3 — F5: chọn peak-hour speed profiles, không bắt buộc realtime.** Mỗi đoạn đường có hồ sơ tốc độ phụ thuộc giờ khởi hành và tách theo ô tô, xe máy, đi bộ. Khung giờ nghiên cứu ban đầu là 06:30–09:00, 09:00–15:30 và 15:30–18:30; đây là các khoảng giả thuyết để nghiên cứu, không phải số liệu lưu lượng/tốc độ đã đo. Ưu tiên tìm nguồn công khai hoặc dữ liệu lịch sử từ xa; nếu thiếu dữ liệu, mọi hệ số mô phỏng phải được ghi rõ là giả định, không tự nhận là dữ liệu thực tế. Không dùng tốc độ ô tô cho xe máy/đi bộ; không áp hệ số giảm tốc tùy tiện cho đi bộ khi chưa có bằng chứng. Kiểm tra FIFO theo yêu cầu T4.
+- **Q5 — M6/T2: chọn T2 — A*.** Hình thức hóa heuristic `h(v) = d_haversine(v, goal) / v_max` cho objective thời gian; chứng minh tính nhất quán, tính chấp nhận được và tính tối ưu của A* theo giả thiết của đề. Không mặc định dùng nguyên heuristic này cho objective ngắn nhất theo khoảng cách; objective đó cần heuristic/chi phí phù hợp riêng. Chọn T2 vì đây là ứng viên đề gợi ý, tránh phát sinh yêu cầu xin phép khi chọn định lý khác. Phát triển chứng minh và Lean 4 thuộc Phase 4.
+- **Q8 — F1: chọn OSM Hà Nội city-wide.** Giữ OSM Hòa Lạc làm dữ liệu sản phẩm/khảo sát; chạy pipeline F1 thêm trên snapshot Hà Nội city-wide. Đề xuất dùng cùng snapshot cho N2 để tránh thu thập hai bộ city-wide trùng vai trò; Thịnh xác minh và đồng bộ lựa chọn này với Q1. Manifest và bằng chứng F1/N2 vẫn tách riêng, không trộn graph Hòa Lạc với graph benchmark.
+- **Ranh giới Phase:** Phase 0 chỉ ghi quyết định và tiêu chí. Việc truy xuất/kiểm tra dữ liệu OSM, tìm dữ liệu tốc độ, xác minh license/coverage thuộc Phase 1; triển khai A* và chứng minh Lean thuộc Phase 4.
+- **Trạng thái:** Q3 đã có phương án thiết kế; Q5 đã chọn T2 và cần thống nhất chi tiết với Trí; Q8 đã chọn hướng Hà Nội và cần đồng bộ Q1 với Thịnh. Các quyết định này không có nghĩa dữ liệu đã được tải/kiểm định hoặc thuật toán đã được triển khai.
+
 
 ## 7. Cổng nghiệm thu Phase 0
 
@@ -228,5 +251,6 @@ Phase 0 chỉ hoàn thành khi:
 | Ngày | Task | Trạng thái | Evidence |
 |---|---|---|---|
 | 12/12/2026 | Đối chiếu PDF và đồng bộ baseline tài liệu | Hoàn thành | Đối chiếu mục 1.1–1.9 và Đề tài 18 tr. 40–41; PR #7 đã merge vào main. |
-| 12/12/2026 | Rà soát và sửa các mâu thuẫn còn lại sau đồng bộ | Đang thực hiện — 27/43 mục đã có evidence; 16 mục còn mở | Còn câu hỏi F1 về cấp độ dataset Hòa Lạc, lựa chọn OSM benchmark/GTFS, phân công ba thành viên, đề cương GĐ1 và Go/No-Go. Việc tải/validate dữ liệu thuộc Phase 1. |
+| 12/12/2026 | Rà soát và sửa các mâu thuẫn còn lại sau đồng bộ | Đang thực hiện — 27/43 mục đã có evidence; 16 mục còn mở | Còn lại: đề cương GĐ1; chốt Q1–Q8; phân công 3 thành viên và owner/reviewer; rà soát đồng bộ tài liệu; Go/No-Go và bàn giao Phase 1. Tải/kiểm định dữ liệu thuộc Phase 1. |
+| 12/12/2026 | Nhóm trưởng đề xuất chốt Q3/Q5/Q8 | Có quyết định thiết kế; còn bước phối hợp Q1/Q5 với Thịnh/Trí và xác minh dữ liệu ở phase tương ứng | Q3: peak-hour profiles, không bắt buộc realtime; Q5: T2/A* cho Lean 4; Q8: OSM Hà Nội city-wide cho F1, đề xuất dùng chung snapshot N2; Hòa Lạc vẫn là phạm vi sản phẩm. |
 
