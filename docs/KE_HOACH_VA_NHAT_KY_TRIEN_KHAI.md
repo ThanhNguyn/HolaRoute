@@ -28,6 +28,11 @@ Xe đạp, hub labeling và CRP là hướng mở rộng; không đẩy ô tô, 
 | D-07 | F5/F6/F7 và T1–T6 là bắt buộc; xe đạp/hub labeling/CRP mới là mở rộng. | Đã chốt theo đề |
 | D-08 | Giữ raw OSM tags và source IDs; thay đổi thủ công phải đánh dấu. | Đã chốt |
 | D-09 | T3 và các ngưỡng N2 là bắt buộc theo đề; benchmark dùng để đánh giá kết quả thực tế, chọn cấu hình/tối ưu và xác định khả năng đạt ngưỡng, không phải để quyết định bỏ thuật toán hoặc bỏ ngưỡng. | Đã chốt theo đề |
+| D-10 | Thống nhất bộ trạng thái dữ liệu `osm_only`, `vnu_current_map`, `independently_verified`, `field_verified`, `under_construction`, `planned_2019`, `unknown` trong toàn repo. | Đề xuất, chờ nhóm duyệt |
+| D-11 | Bảng phân công owner/reviewer ba thành viên theo Phase 0 Mục 4.0; PR vào main cần ít nhất một thành viên khác review. | Đề xuất, chờ nhóm xác nhận |
+| D-12 | Dùng phương án Q1–Q8 trong Phase 0 Mục 6.1 làm mặc định làm việc; câu cần giảng viên xác nhận vẫn giữ mở. | Đề xuất, chờ chốt |
+| D-13 | Chưa khóa/tuyên bố đạt N1–N4 khi chưa có benchmark thật; thay đổi ngưỡng phải có chấp thuận của giảng viên. | Đề xuất, chờ nhóm duyệt |
+| D-14 | Quyết định Phase 0: **Go có điều kiện** — bắt đầu Phase 1, chưa tuyên bố hoàn thành sản phẩm/benchmark. | Đề xuất, chờ nhóm ký duyệt |
 
 ## 3. Lộ trình và trạng thái
 
@@ -80,19 +85,19 @@ Phase 0 → 1 → 2 → 3 → 4 → 5 và 6 → 7 → 8 → 9. Phase 5 và 6 có
 
 Git/PR/CI chỉ phục vụ yêu cầu R9 và quản lý đóng góp của ba thành viên; không xây dựng quy trình contributor/open-source. Mỗi yêu cầu có owner/reviewer; main nhận thay đổi qua PR có ít nhất một thành viên khác review. Quy trình này chỉ áp dụng nội bộ ba thành viên và được mô tả tại Phase 0.
 
-## 8. Quy tắc Git và giao agent
+## 9. Quy tắc Git và giao agent
 
 Không làm trực tiếp trên main. Mỗi task agent phải nêu phase/task ID, bối cảnh, đầu vào/version, phạm vi file, output, test, giới hạn và hướng bàn giao. Không giao kiểu “làm toàn bộ HolaRoute”. Dữ liệu raw lớn để ngoài Git.
 
-## 9. Việc đang mở
+## 10. Việc đang mở
 
 ### Phase 0 — Chốt đề cương và tổ chức nhóm
 
-- [ ] Tạo đề cương GĐ1 dài 2–3 trang theo yêu cầu học phần, dựa trên ma trận và phạm vi đã chốt trong [Phase 0](ke-hoach/phase-00-khoi-tao-va-chot-yeu-cau.md).
-- [ ] Chốt tên ba thành viên, vai trò, owner/reviewer cho từng nhóm yêu cầu; không chỉ dừng ở vai trò chung.
-- [ ] Xử lý các câu hỏi Q1–Q8 trong Phase 0: chốt OSM city-wide benchmark riêng cho N2, GTFS, speed profile F5, nguồn xác minh access tại Hòa Lạc, định lý Lean 4 và benchmark runtime. Phạm vi Hòa Lạc đã chốt, không cần xin xác nhận lại.
+- [x] Tạo đề cương GĐ1 dài 2–3 trang theo yêu cầu học phần, dựa trên ma trận và phạm vi đã chốt trong [Phase 0](ke-hoach/phase-00-khoi-tao-va-chot-yeu-cau.md). Bản nháp tại [đề cương GĐ1](de-cuong-giai-doan-1.md).
+- [ ] Chốt tên ba thành viên, vai trò, owner/reviewer cho từng nhóm yêu cầu; không chỉ dừng ở vai trò chung. Đã có bảng đề xuất ở Phase 0 Mục 4.0, chờ nhóm xác nhận.
+- [ ] Xử lý các câu hỏi Q1–Q8 trong Phase 0: chốt OSM city-wide benchmark riêng cho N2, GTFS, speed profile F5, nguồn xác minh access tại Hòa Lạc, định lý Lean 4 và benchmark runtime. Đã có phương án đề xuất ở Phase 0 Mục 6.1; Q3, Q5, Q8 cần giảng viên xác nhận.
 - [ ] Review và chốt các đề xuất kỹ thuật trong [hồ sơ nguồn dữ liệu và tech stack](NGUON_DU_LIEU_VA_TECH_STACK.md).
-- [ ] Lập decision log Go/Go có điều kiện/No-Go và handoff sang Phase 1.
+- [ ] Lập decision log Go/Go có điều kiện/No-Go và handoff sang Phase 1. Đã có đề xuất Go có điều kiện ở Phase 0 Mục 8; chờ nhóm ký duyệt.
 
 ### Phase 1 — Dữ liệu và khảo sát thực tế (chưa nghiệm thu)
 
@@ -107,7 +112,7 @@ Không làm trực tiếp trên main. Mỗi task agent phải nêu phase/task ID
 
 Không tick các mục chỉ vì đã có mô tả trong plan. Chỉ tick khi có tài liệu đầu ra, quyết định hoặc dữ liệu/test evidence tương ứng.
 
-## 10. Nhật ký tổng thể
+## 11. Nhật ký tổng thể
 
 | Ngày | Phase | Thay đổi | Bằng chứng |
 |---|---|---|---|
@@ -116,8 +121,9 @@ Không tick các mục chỉ vì đã có mô tả trong plan. Chỉ tick khi c�
 | 11/12/2026 | 0–10 | Mỗi phase có một file riêng với mục tiêu, task, output và nghiệm thu. | `docs/ke-hoach/` |
 | 11/12/2026 | 0–10 | Mở rộng từng file thành hướng dẫn thực thi nhiều bước, checklist, risk và handoff agent. | Commit trên nhánh kế hoạch |
 | 12/12/2026 | Research | Thêm hồ sơ nguồn dữ liệu/tech stack; cập nhật DIMACS, OSMnx/PBF, Pyrosm, GeoParquet, runtime graph, API/map/tile policy và benchmark strategy. | `docs/NGUON_DU_LIEU_VA_TECH_STACK.md` |
+| 12/12/2026 | 0 | Thêm đề cương GĐ1, phân công đề xuất, phương án Q1–Q8, decision log Go có điều kiện; thống nhất từ vựng trạng thái dữ liệu và sửa mục trùng trong kế hoạch. | `docs/de-cuong-giai-doan-1.md`, Phase 0 Mục 4.0/6.1/8 |
 
-## 11. Cách cập nhật sau mỗi phiên
+## 12. Cách cập nhật sau mỗi phiên
 
 1. Đọc file phase hiện tại và kiểm tra đầu vào.
 2. Khi bắt đầu task, cập nhật trạng thái/người phụ trách.

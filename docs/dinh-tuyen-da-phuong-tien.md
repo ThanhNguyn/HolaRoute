@@ -78,8 +78,10 @@ Quy tắc xử lý:
 
 | Trạng thái | Ý nghĩa | Được dùng định tuyến? |
 |---|---|---|
-| `existing_verified` | Có nguồn hiện trạng độc lập xác nhận | Có, nếu quyền tiếp cận hợp lệ |
-| `shown_on_current_map` | Có trên bản đồ VNU nhưng chưa kiểm chứng đầy đủ | Chỉ sau khi kiểm tra hình học và quyền tiếp cận |
+| `osm_only` | Chỉ có trong OSM, chưa đối chiếu nguồn hiện trạng khác | Được dùng cho hình học nếu access rõ; không được tuyên bố đã xác minh hiện trạng |
+| `vnu_current_map` | Có trên bản đồ hiện trạng VNU nhưng chưa kiểm chứng đầy đủ | Chỉ sau khi kiểm tra hình học và quyền tiếp cận |
+| `independently_verified` | Có nguồn hiện trạng độc lập xác nhận | Có, nếu quyền tiếp cận hợp lệ |
+| `field_verified` | Đã kiểm tra thực địa | Có, nếu quyền tiếp cận hợp lệ |
 | `under_construction` | Đang thi công hoặc bị hạn chế | Không, trừ khi có xác nhận mở lưu thông |
 | `planned_2019` | Chỉ xuất hiện trong bản quy hoạch ghi năm 2019 | Không |
 | `unknown` | Chưa đủ bằng chứng | Không tự động đưa vào đồ thị chính thức |

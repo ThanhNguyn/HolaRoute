@@ -315,12 +315,11 @@ Cấu trúc dưới đây là định hướng ban đầu và có thể được
 HolaRoute/
 ├── README.md
 ├── docs/
-│   ├── project-scope.md
+│   ├── de-cuong-giai-doan-1.md
 │   ├── dinh-tuyen-da-phuong-tien.md
-│   ├── data-sources.md
-│   ├── graph-model.md
-│   ├── algorithm-proofs/
-│   └── benchmark-methodology.md
+│   ├── NGUON_DU_LIEU_VA_TECH_STACK.md
+│   ├── khao-sat-ban-do-hoa-lac.md
+│   └── ke-hoach/             # Phase 0–10, nguồn chuẩn yêu cầu/phạm vi
 ├── data/
 │   ├── raw/                 # dữ liệu tải về; thông thường không commit
 │   ├── processed/           # dữ liệu đồ thị đã xử lý; thông thường không commit

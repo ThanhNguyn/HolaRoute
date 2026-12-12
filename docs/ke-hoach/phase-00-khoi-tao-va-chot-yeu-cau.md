@@ -1,6 +1,6 @@
 # Phase 0 — Khởi tạo và chốt yêu cầu
 
-> **Trạng thái:** Đang thực hiện  
+> **Trạng thái:** Đang rà soát — đầu ra tài liệu đã đủ, chờ nhóm và giảng viên chốt Q1–Q8, duyệt phân công và quyết định Go có điều kiện.
 > **Căn cứ:** PDF *Bộ đề bài tập lớn học phần Toán rời rạc*, mục 1.1–1.9 và Đề tài 18 — ViRoute, trang in 40–41.  
 > **Phạm vi sản phẩm và khảo sát đã chốt:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc (VNU Hòa Lạc). Không có câu hỏi mở về việc chọn địa bàn này. OSM city-wide Hà Nội/TP.HCM và DIMACS bắt buộc cho N2; câu hỏi Q8 chỉ xác định dataset nào được dùng để chứng minh F1, không thay đổi phạm vi sản phẩm.  
 > **Mục đích tài liệu:** Nguồn chuẩn duy nhất cho yêu cầu, phạm vi, câu hỏi mở và cổng nghiệm thu Phase 0–10.
@@ -28,7 +28,7 @@ Không được coi việc viết kế hoạch là đã triển khai thuật to�
 
 - [x] Đối chiếu mục 1.1–1.9: mục tiêu, CLO, quy định nhóm, M1–M7, R1–R9, hồ sơ nộp, liêm chính học thuật và cách đọc đề.
 - [x] Đối chiếu toàn bộ F1–F7, T1–T6, N1–N4 ở Đề tài 18, trang in 40–41.
-- [ ] Gán mỗi yêu cầu một Phase sở hữu, dependency, owner và bằng chứng nghiệm thu.
+- [x] Gán mỗi yêu cầu một Phase sở hữu, dependency, owner và bằng chứng nghiệm thu. Ma trận ở Mục 4, phân công ở Mục 4.0, phụ thuộc giữa phase ở Mục 5.
 - [x] Giữ nguyên các ngưỡng, đơn vị và điều kiện của đề; mọi đề xuất của nhóm phải được đánh dấu là đề xuất, không trộn với yêu cầu gốc.
 - [x] Đưa các vấn đề chưa rõ vào mục 6 của tài liệu này, không tự điền giả định thành sự thật.
 
@@ -51,12 +51,12 @@ Không được coi việc viết kế hoạch là đã triển khai thuật to�
 **Ranh giới với Phase 1:** Phase 0 chỉ chốt dataset cần dùng, nguồn dự kiến, tiêu chí chọn và metadata bắt buộc. Việc tải snapshot, xác minh boundary, kiểm tra file, tính checksum, audit coverage/access và validate feed là công việc thực thi của Phase 1; không làm Phase 0 phụ thuộc vào việc hoàn tất khảo sát thực địa.
 
 - [x] Chốt toàn khu đô thị ĐHQGHN tại Hòa Lạc là phạm vi sản phẩm/khảo sát/trình diễn; quy định phải phân biệt bản đồ hiện trạng VNU, OSM và quy hoạch 2019. Việc xác minh boundary, snapshot và access thực tế chuyển sang Phase 1.
-- [ ] Chọn thành phố OSM city-wide (Hà Nội hoặc TP.HCM) riêng cho benchmark N2; ghi tiêu chí chọn và tách khỏi OSM Hòa Lạc dùng cho sản phẩm/F1.
-- [ ] Chốt bộ DIMACS 9th weighted road graph cần tải (ví dụ USA-road-d.FLA), nguồn tải và các file thành phần bắt buộc; việc xác minh nội dung và SHA-256 thuộc Phase 1.
-- [ ] Chọn thành phố/feed GTFS công khai cho F7/N4; ưu tiên Việt Nam nếu feed phù hợp, nếu không chọn thành phố có GTFS mở khác theo đề.
+- [ ] Chọn thành phố OSM city-wide (Hà Nội hoặc TP.HCM) riêng cho benchmark N2; ghi tiêu chí chọn và tách khỏi OSM Hòa Lạc dùng cho sản phẩm/F1. Phương án đề xuất ở Mục 6.1, chờ nhóm chốt.
+- [ ] Chốt bộ DIMACS 9th weighted road graph cần tải (ví dụ USA-road-d.FLA), nguồn tải và các file thành phần bắt buộc; việc xác minh nội dung và SHA-256 thuộc Phase 1. Phương án đề xuất ở Mục 6.1, chờ nhóm chốt.
+- [ ] Chọn thành phố/feed GTFS công khai cho F7/N4; ưu tiên Việt Nam nếu feed phù hợp, nếu không chọn thành phố có GTFS mở khác theo đề. Phương án đề xuất ở Mục 6.1, chờ kết quả validator của Phase 1.
 - [x] Chốt checklist validate GTFS: agency, routes, trips, stop_times, stops, calendar/calendar_dates, timezone, service dates, tọa độ, license và freshness.
 - [x] Chốt metadata manifest cho mọi snapshot: source URL/owner, retrieved date, data date, license, coverage, version, checksum và preprocessing record.
-- [x] Chốt nguyên tắc bảo toàn raw OSM tags/source IDs; phân biệt existing, under construction, planned và unknown. Việc audit các tags/đường thực tế thuộc Phase 1.
+- [x] Chốt nguyên tắc bảo toàn raw OSM tags/source IDs; phân biệt hiện trạng đã xác minh, đang thi công, quy hoạch và unknown theo bộ trạng thái thống nhất ở Mục 3. Việc audit các tags/đường thực tế thuộc Phase 1.
 - [x] Chốt F5 dùng departure-time/peak-hour speed profile theo mô hình có ghi rõ giả định; không gọi là traffic realtime nếu chưa có nguồn realtime được xác minh.
 
 **Đầu ra Phase 0**
@@ -68,10 +68,10 @@ Không được coi việc viết kế hoạch là đã triển khai thuật to�
 
 Đây là quy trình làm việc giữa ba thành viên để đáp ứng bài tập lớn, đặc biệt R1–R4 và R9; không phải quy trình open-source.
 
-- [ ] Chốt vai trò và bảng phân công của ba thành viên; mỗi yêu cầu có một owner chính và một người review khác.
-- [ ] Lịch sử commit phải phản ánh đóng góp thực của từng người; đây cũng là căn cứ xác định điểm cá nhân.
-- [ ] Làm việc trên branch; mọi thay đổi vào main đi qua PR có ít nhất một thành viên khác duyệt (R9).
-- [ ] CI tự động chạy test, coverage, static type và kiểm tra Lean 4 (R9).
+- [x] Chốt vai trò và bảng phân công của ba thành viên; mỗi yêu cầu có một owner chính và một người review khác. Bảng đề xuất ở Mục 4.0 và `docs/de-cuong-giai-doan-1.md`; nhóm cần xác nhận trước khi coi là phân công chính thức.
+- [ ] Lịch sử commit phải phản ánh đóng góp thực của từng người; đây cũng là căn cứ xác định điểm cá nhân. Chỉ kiểm tra được sau khi nhóm bắt đầu commit theo phân công.
+- [x] Làm việc trên branch; mọi thay đổi vào main đi qua PR có ít nhất một thành viên khác duyệt (R9). Quy trình ghi tại Mục 4.0 và kế hoạch tổng thể.
+- [ ] CI tự động chạy test, coverage, static type và kiểm tra Lean 4 (R9). Chưa có workflow CI trong repo; thực hiện ở Phase 7.
 - [x] Kế hoạch test đáp ứng R3: branch coverage lõi tối thiểu 85%, oracle/exhaustive tests, property-based tests cho bất biến toán học và mutation test ít nhất một module lõi.
 - [x] Dataset lớn không đưa tùy tiện vào Git; giữ script, manifest, license, checksum và hướng dẫn tái lập.
 - [x] Không tạo CONTRIBUTING, contributor guide, community issue templates hay quy trình nhận đóng góp bên ngoài.
@@ -81,11 +81,11 @@ Không được coi việc viết kế hoạch là đã triển khai thuật to�
 ### 0.5 — Review và nghiệm thu Phase 0
 
 - [x] Review chéo ma trận M/R/F/T/N với PDF gốc.
-- [ ] Kiểm tra README, kế hoạch tổng thể, tech stack, đặc tả định tuyến và từng file Phase không mâu thuẫn.
+- [x] Kiểm tra README, kế hoạch tổng thể, tech stack, đặc tả định tuyến và từng file Phase không mâu thuẫn. Đã sửa từ vựng trạng thái dữ liệu, đánh số mục trùng trong kế hoạch tổng thể và cây thư mục README; xem nhật ký Mục 10.
 - [x] Kiểm tra ba mode cùng bản đầu; F5/F6/F7, T3–T6 và N4 không bị đẩy sang Phase 10.
-- [ ] Chốt câu hỏi mở, owner, thời điểm cần xác nhận và phương án nếu bị chặn.
+- [x] Chốt câu hỏi mở, owner, thời điểm cần xác nhận và phương án nếu bị chặn. Danh sách và phương án đề xuất ở Mục 6 và 6.1.
 - [x] Chốt dependencies giữa Phase 1–9; Phase 10 chỉ dành cho phần thực sự tùy chọn.
-- [ ] Tạo biên bản Go / Go có điều kiện / No-Go và handoff Phase 1.
+- [x] Tạo biên bản Go / Go có điều kiện / No-Go và handoff Phase 1. Quyết định đề xuất ở Mục 8; chờ chữ ký duyệt của nhóm.
 
 **Đầu ra:** Phase 0 review/decision log ghi trong kế hoạch tổng thể và lịch sử PR; không tạo một hệ thống tài liệu trùng lặp.
 
@@ -101,8 +101,26 @@ Không được coi việc viết kế hoạch là đã triển khai thuật to�
 8. **Tự cài lõi:** thuật toán nêu trong T1–T6 do nhóm tự cài; NetworkX/OSRM hoặc implementation khác chỉ làm oracle/đối chứng theo R1.
 9. **Phase 10 không chứa yêu cầu bắt buộc:** chỉ giữ hub labeling, CRP, xe đạp và các cải tiến ngoài M/R/F/T/N.
 10. **Quy trình nhóm không phải open-source:** chỉ giữ Git/PR/CI nội bộ đúng R9.
+11. **Một bộ trạng thái dữ liệu duy nhất:** dùng `osm_only`, `vnu_current_map`, `independently_verified`, `field_verified`, `under_construction`, `planned_2019`, `unknown` trong Phase 0, Phase 1, đặc tả định tuyến, tech stack và khảo sát.
 
 ## 4. Ma trận truy vết yêu cầu đề gốc
+
+### 4.0. Phân công chủ sở hữu và review (đề xuất)
+
+Bảng này là **đề xuất của agent**, chờ ba thành viên xác nhận. Tên và vai trò lấy từ README; mỗi nhóm yêu cầu có một owner chính và một reviewer khác để đáp ứng R9.
+
+| Nhóm yêu cầu | Owner chính | Reviewer | Phase chính |
+|---|---|---|---|
+| M1–M7 (mô hình, chứng minh, độ phức tạp, Lean 4) | Bùi Minh Trí | Nguyễn Tuấn Thành | 0, 4, 7, 8 |
+| R1–R5 (lõi tự cài, kiến trúc, kiểm thử, tái lập, dữ liệu) | Nguyễn Quang Thịnh | Bùi Minh Trí | 2, 3, 4, 7 |
+| R6–R9 (UI, demo, benchmark, CI/PR) | Nguyễn Tuấn Thành | Nguyễn Quang Thịnh | 5–9 |
+| F1–F3 (OSM, tìm điểm, ba mode/access) | Nguyễn Quang Thịnh | Nguyễn Tuấn Thành | 1–3, 6 |
+| F4–F6 (search trace, time-dependent, k tuyến) | Nguyễn Tuấn Thành | Bùi Minh Trí | 4–6 |
+| F7/N4 (GTFS, walk–bus) | Nguyễn Quang Thịnh | Bùi Minh Trí | 1–4, 7 |
+| T1–T6 (thuật toán và chứng minh) | Bùi Minh Trí | Nguyễn Tuấn Thành | 4 |
+| N1–N3 (đối chứng, benchmark, OSRM) | Bùi Minh Trí | Nguyễn Quang Thịnh | 7, 8 |
+
+Quy ước review: owner mở PR, reviewer kiểm tra diff, test/evidence và ghi nhận; không tự merge thay đổi boundary/access/schema/mode khi chưa có decision record. Lịch sử commit là căn cứ đóng góp cá nhân.
 
 ### 4.1. Yêu cầu chung về toán học (M)
 
@@ -172,19 +190,19 @@ Không được hạ các ngưỡng trên hoặc ghi “đạt” nếu số đo
 
 ## 5. Phân rã và quan hệ giữa các Phase
 
-| Phase | Trách nhiệm chính | Yêu cầu gắn với phase |
-|---|---|---|
-| 0 | Đề cương, ma trận M/R/F/T/N, phạm vi, câu hỏi mở, phân công | M1, R2/R9 planning, toàn bộ traceability |
-| 1 | Boundary Hòa Lạc, access evidence ba mode, OSM city-wide, DIMACS, GTFS readiness | F1/F3/F5/F7, N2/N4 inputs, R5 |
-| 2 | GIS pipeline, normalized data, compact directed adjacency, manifests | F1, R4/R5 |
-| 3 | Node/edge model, ba road profiles, weights theo thời gian, transit model | M1, F3/F5/F7, R2 |
-| 4 | Dijkstra, A*, bidirectional, ALT, CH, time-dependent Dijkstra, Yen, CSA/RAPTOR, proofs, Lean | T1–T6, M2/M3/M6/M7, R1 |
-| 5 | Routing REST API cho road/transit, departure time, avoid-area và alternatives | F2/F3/F5/F6/F7, R2 |
-| 6 | UI bản đồ, ba mode, giờ khởi hành, k routes, transit itinerary và search visualization | F2–F7, R6 |
-| 7 | Integration/E2E, coverage, property/mutation, CI và Lean check | R3/R9, N1/N4 correctness |
-| 8 | N1–N4, OSRM, performance, profiling và báo cáo | M3–M5, R8, N1–N4 |
-| 9 | Báo cáo, source/tag, sản phẩm, video, slide, bảng phân công và khai báo AI | R4/R7, mục 1.6/1.8 |
-| 10 | Chỉ làm hướng mở rộng không bắt buộc sau khi M/R/F/T/N đã hoàn tất | Hub labeling, CRP, xe đạp và cải tiến ngoài rubric |
+| Phase | Trách nhiệm chính | Yêu cầu gắn với phase | Phụ thuộc |
+|---|---|---|---|
+| 0 | Đề cương, ma trận M/R/F/T/N, phạm vi, câu hỏi mở, phân công | M1, R2/R9 planning, toàn bộ traceability | — |
+| 1 | Boundary Hòa Lạc, access evidence ba mode, OSM city-wide, DIMACS, GTFS readiness | F1/F3/F5/F7, N2/N4 inputs, R5 | Phase 0 duyệt phạm vi và nguồn |
+| 2 | GIS pipeline, normalized data, compact directed adjacency, manifests | F1, R4/R5 | Phase 1 có snapshot và boundary đã xác minh |
+| 3 | Node/edge model, ba road profiles, weights theo thời gian, transit model | M1, F3/F5/F7, R2 | Phase 2 có dữ liệu chuẩn hóa |
+| 4 | Dijkstra, A*, bidirectional, ALT, CH, time-dependent Dijkstra, Yen, CSA/RAPTOR, proofs, Lean | T1–T6, M2/M3/M6/M7, R1 | Phase 3 có graph/profiles; dataset benchmark từ Phase 1 |
+| 5 | Routing REST API cho road/transit, departure time, avoid-area và alternatives | F2/F3/F5/F6/F7, R2 | Phase 4 có thuật toán và contract dữ liệu |
+| 6 | UI bản đồ, ba mode, giờ khởi hành, k routes, transit itinerary và search visualization | F2–F7, R6 | Phase 5 có API contract; có thể phác thảo sớm |
+| 7 | Integration/E2E, coverage, property/mutation, CI và Lean check | R3/R9, N1/N4 correctness | Phase 4–6 có module để tích hợp |
+| 8 | N1–N4, OSRM, performance, profiling và báo cáo | M3–M5, R8, N1–N4 | Phase 1 datasets và Phase 7 test harness |
+| 9 | Báo cáo, source/tag, sản phẩm, video, slide, bảng phân công và khai báo AI | R4/R7, mục 1.6/1.8 | Phase 8 có kết quả thực nghiệm |
+| 10 | Chỉ làm hướng mở rộng không bắt buộc sau khi M/R/F/T/N đã hoàn tất | Hub labeling, CRP, xe đạp và cải tiến ngoài rubric | Toàn bộ M/R/F/T/N đã nghiệm thu |
 
 ## 6. Câu hỏi còn mở cần xử lý trong Phase 0
 
@@ -201,21 +219,73 @@ Không được hạ các ngưỡng trên hoặc ghi “đạt” nếu số đo
 | Q7 | Các cổng/điểm test nào trong khu đô thị ĐHQGHN Hòa Lạc có thể xác minh thực địa? | Tạo acceptance fixtures có căn cứ cho sản phẩm. | Cả nhóm |
 | Q8 | Với F1 ghi “OSM của một quận hoặc thành phố”, dataset toàn khu đô thị ĐHQGHN tại Hòa Lạc có được chấp nhận là phạm vi F1 không; hay cần chạy pipeline F1 trên dataset city-wide riêng? | Tránh để dataset sản phẩm Hòa Lạc bị hiểu là không đạt quy mô/loại vùng F1; không làm thay đổi địa bàn sản phẩm. | Nhóm trưởng hỏi giảng viên; phụ trách dữ liệu chuẩn bị phương án city-wide |
 
+### 6.1. Phương án đề xuất (chưa chốt)
+
+> Đây là **đề xuất của agent** để nhóm có phương án hành động. Không dòng nào được coi là quyết định đã chốt cho tới khi nhóm hoặc giảng viên xác nhận.
+
+| ID | Phương án đề xuất | Owner | Thời điểm chốt | Nếu bị chặn |
+|---|---|---|---|---|
+| Q1 | Chọn OSM toàn thành phố Hà Nội cho N2: cùng vùng dữ liệu với Hòa Lạc, thuận lợi đối chiếu OSRM; TP.HCM là phương án dự phòng. | Nguyễn Quang Thịnh | Trước khi tải snapshot Phase 1 | Ghi rõ lý do nếu đổi sang TP.HCM; không đổi phạm vi sản phẩm |
+| Q2 | Ưu tiên TUMI Hanoi GTFS (cập nhật 04/06/2024) nếu license rõ và validator đạt; nếu không, dùng feed GTFS mở của thành phố khác đã kiểm định. | Nguyễn Quang Thịnh | Phase 1, sau khi chạy validator | F7/N4 là blocker phải báo giảng viên; không chuyển sang Phase 10 |
+| Q3 | Dùng peak-hour speed profile mô hình hóa, ghi rõ giả định; không gọi là traffic realtime. | Nguyễn Tuấn Thành | Trước Phase 4 | Nếu giảng viên yêu cầu realtime, ghi blocker và đề xuất nguồn dữ liệu thay thế |
+| Q4 | Kết hợp OSM tags, bản đồ hiện trạng VNU và khảo sát thực địa; mọi trường hợp thiếu bằng chứng là `unknown` và fail-closed. | Nguyễn Quang Thịnh | Phase 1 | Ghi giới hạn coverage theo mode; không tự cho phép |
+| Q5 | Dùng T2 (A* + heuristic khoảng cách lớn chia vận tốc tối đa) cho M6/Lean 4. | Bùi Minh Trí | Trước Phase 4 | Nếu đổi định lý, phải có đồng ý của giảng viên |
+| Q6 | Benchmark trên một máy cố định, ghi cấu hình; Python làm baseline, C++20 cho hot path N2 nếu cần. | Bùi Minh Trí | Trước Phase 8 | Báo số đo thật, không hạ ngưỡng N2 |
+| Q7 | Khảo sát thực địa tại Cổng 3, HT1–HT4, Nhà điều hành, Trung tâm Thông tin – Thư viện, ký túc xá và bãi đỗ xe trung tâm; lưu ảnh/ngày/người kiểm tra. | Cả nhóm | Phase 1 | Nếu không đi thực địa được, dùng nguồn tham chiếu có nhãn và giữ `unknown` |
+| Q8 | Chạy pipeline F1 trên OSM Hòa Lạc cho sản phẩm và trên OSM Hà Nội city-wide cho quy mô F1 (tái dùng dataset N2); hỏi giảng viên xác nhận cách hiểu. | Nguyễn Tuấn Thành + Nguyễn Quang Thịnh | Trước Phase 2 | Nếu giảng viên yêu cầu city-wide là bắt buộc cho F1, dùng city-wide làm bằng chứng F1; sản phẩm vẫn ở Hòa Lạc |
+
 ## 7. Cổng nghiệm thu Phase 0
 
 Phase 0 chỉ hoàn thành khi:
-- [ ] Đề cương GĐ1 2–3 trang có bài toán, mô hình toán sơ bộ, kiến trúc, dữ liệu và phân công.
+- [x] Đề cương GĐ1 2–3 trang có bài toán, mô hình toán sơ bộ, kiến trúc, dữ liệu và phân công. Xem [de-cuong-giai-doan-1.md](../de-cuong-giai-doan-1.md).
 - [x] M1–M7 và R1–R9 đã được ánh xạ vào kế hoạch.
 - [x] F1–F7, T1–T6, N1–N4 có Phase sở hữu và bằng chứng nghiệm thu.
 - [x] Ba mode ô tô/xe máy/đi bộ cùng bản đầu được ghi nhất quán trong README, routing spec và phases.
 - [x] F5/F6/F7 và T3–T6/N4 không bị xếp vào Phase 10.
 - [x] Hòa Lạc, OSM city-wide, DIMACS và GTFS được phân biệt.
-- [ ] Mọi câu hỏi mở có owner và bước xử lý.
-- [ ] Bảng phân công ba thành viên và workflow R9 nội bộ đã thống nhất.
-- [ ] README, kế hoạch tổng thể, tech stack, routing spec và từng Phase không mâu thuẫn.
-- [ ] Có quyết định Go/Go có điều kiện/No-Go và handoff Phase 1.
+- [x] Mọi câu hỏi mở có owner và bước xử lý. Xem Mục 6.1.
+- [ ] Bảng phân công ba thành viên và workflow R9 nội bộ đã thống nhất. Đã có bảng đề xuất ở Mục 4.0; chờ ba thành viên xác nhận.
+- [x] README, kế hoạch tổng thể, tech stack, routing spec và từng Phase không mâu thuẫn. Đã sửa từ vựng trạng thái, đánh số mục và cây thư mục; xem Mục 10.
+- [ ] Có quyết định Go/Go có điều kiện/No-Go và handoff Phase 1. Đã có đề xuất Go có điều kiện ở Mục 8; chờ nhóm ký duyệt.
 
-## 8. Nguyên tắc cập nhật
+## 8. Quyết định Phase 0 và Go/No-Go
+
+### 8.1. Quyết định đề xuất
+
+| Mã | Quyết định | Trạng thái | Căn cứ |
+|---|---|---|---|
+| D-10 | Dùng thống nhất bộ trạng thái dữ liệu `osm_only`, `vnu_current_map`, `independently_verified`, `field_verified`, `under_construction`, `planned_2019`, `unknown` trong toàn repo; ngừng dùng `existing_verified`/`shown_on_current_map` trong tài liệu mới. | Đề xuất, chờ nhóm duyệt | Mục 3, Phase 1 và tech stack |
+| D-11 | Gán owner/reviewer theo Mục 4.0; mọi PR vào `main` cần ít nhất một thành viên khác review. | Đề xuất, chờ ba thành viên xác nhận | R9, Phase 0 0.4 |
+| D-12 | Dùng các phương án Q1–Q8 ở Mục 6.1 làm mặc định làm việc cho tới khi có quyết định khác; các câu cần giảng viên xác nhận vẫn giữ trạng thái chờ. | Đề xuất, chờ nhóm/giảng viên chốt | Mục 6.1 |
+| D-13 | Chưa khóa ngưỡng N1–N4 hoặc tuyên bố đạt hiệu năng khi chưa có benchmark thật; mọi thay đổi ngưỡng phải có chấp thuận của giảng viên. | Đề xuất, chờ nhóm duyệt | N1–N4, R8 |
+| D-14 | Quyết định Phase 0: **Go có điều kiện** — được bắt đầu Phase 1, chưa được tuyên bố hoàn thành sản phẩm/benchmark. | Đề xuất, chờ nhóm ký duyệt | Mục 8.2 |
+
+### 8.2. Điều kiện của Go có điều kiện
+
+Được phép:
+
+- Bắt đầu Phase 1: xác minh boundary, snapshot OSM Hòa Lạc và OSM city-wide, tải DIMACS, chọn/validate GTFS, kiểm kê access ba mode.
+- Dùng đề cương, ma trận và quy trình trong PR này làm tài liệu làm việc.
+
+Chưa được phép:
+
+- Tuyên bố dữ liệu Hòa Lạc đã đủ cho cả ba mode trước kết quả Phase 1.
+- Tuyên bố đạt N1–N4, đạt 15 phút/5 ms hoặc đã đối chiếu rubric khi chưa có log/benchmark.
+- Bắt đầu Phase 2–4 hoặc viết engine khi Phase 1 chưa có Go.
+
+Điều kiện chuyển sang "Hoàn thành":
+
+1. Ba thành viên xác nhận bảng phân công và workflow R9.
+2. Giảng viên trả lời các câu cần xác nhận (ít nhất Q3, Q5, Q8); nhóm chốt Q1, Q2, Q6.
+3. Nhóm ký quyết định Go có điều kiện và handoff Phase 1.
+
+### 8.3. Handoff Phase 1
+
+- Đầu vào: [đề cương](../de-cuong-giai-doan-1.md), ma trận Mục 4, danh sách câu hỏi Mục 6.1.
+- Việc đầu tiên: xác minh boundary và access; không dùng `way/923220611` như boundary chính thức.
+- Không tuyên bố dữ liệu, coverage hoặc hiệu năng đã đạt trước khi có evidence.
+
+## 9. Nguyên tắc cập nhật
 
 1. Checklist chỉ được tick khi có output/test/evidence thật; có kế hoạch không đồng nghĩa hoàn thành.
 2. File Phase là checklist công việc chi tiết; issue #6 là bảng theo dõi tổng hợp; README và kế hoạch tổng thể chỉ tóm lược quyết định, không tạo một bản requirement khác.
@@ -223,10 +293,12 @@ Phase 0 chỉ hoàn thành khi:
 4. Không chuyển yêu cầu bắt buộc sang Phase 10.
 5. Ghi nguồn, ngày cập nhật và trạng thái xác minh; không biến assumption thành fact.
 
-## 9. Nhật ký thực thi Phase 0
+## 10. Nhật ký thực thi Phase 0
 
 | Ngày | Task | Trạng thái | Evidence |
 |---|---|---|---|
 | 12/12/2026 | Đối chiếu PDF và đồng bộ baseline tài liệu | Hoàn thành | Đối chiếu mục 1.1–1.9 và Đề tài 18 tr. 40–41; PR #7 đã merge vào main. |
-| 12/12/2026 | Rà soát và sửa các mâu thuẫn còn lại sau đồng bộ | Đang thực hiện — 27/43 mục đã có evidence; 16 mục còn mở | Còn lại: đề cương GĐ1; chốt Q1–Q8; phân công 3 thành viên và owner/reviewer; rà soát đồng bộ tài liệu; Go/No-Go và bàn giao Phase 1. Tải/kiểm định dữ liệu thuộc Phase 1. |
+| 12/12/2026 | Tạo đề cương GĐ1, bảng phân công đề xuất, phương án Q1–Q8 và decision log | Hoàn thành bản nháp, chờ nhóm duyệt | `docs/de-cuong-giai-doan-1.md`; Mục 4.0, 6.1, 8 của file này. |
+| 12/12/2026 | Rà soát và sửa mâu thuẫn tài liệu | Hoàn thành | Thống nhất từ vựng trạng thái dữ liệu trong tech stack, routing spec và khảo sát; sửa mục 8 trùng trong kế hoạch tổng thể; cập nhật cây thư mục README. |
+| 12/12/2026 | Chốt Q1–Q8, phân công chính thức và Go/No-Go | Chờ nhóm và giảng viên | Còn lại: xác nhận Q3, Q5, Q8 với giảng viên; nhóm chốt Q1, Q2, Q6; ký Go có điều kiện. Tải/kiểm định dữ liệu thuộc Phase 1. |
 
