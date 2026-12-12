@@ -97,7 +97,7 @@ Không được coi việc viết kế hoạch là đã triển khai thuật to�
 4. **F5 bắt buộc:** route phụ thuộc giờ khởi hành với speed profiles theo thời điểm, gồm giờ cao điểm; kiểm tra FIFO. Không đồng nhất mô hình giờ cao điểm với traffic realtime.
 5. **F6 bắt buộc:** Yen k đường đi ngắn nhất không lặp; lọc tuyến gần trùng theo tiêu chí được định nghĩa và kiểm thử.
 6. **F7 bắt buộc:** walk–bus trên GTFS công khai; nếu không có feed phù hợp của thành phố Việt Nam, dùng thành phố khác có GTFS mở theo đề. Không mặc định Hòa Lạc có GTFS.
-7. **Hòa Lạc và benchmark không thay thế nhau:** Hòa Lạc là vùng demo/khảo sát; N2 còn cần OSM toàn thành phố Hà Nội hoặc TP.HCM và DIMACS 9th khoảng 10^6 đỉnh.
+7. **Hòa Lạc và benchmark không thay thế nhau:** toàn khu đô thị ĐHQGHN tại Hòa Lạc là phạm vi sản phẩm/khảo sát. N2 còn bắt buộc OSM toàn thành phố Hà Nội hoặc TP.HCM và DIMACS 9th khoảng 10^6 đỉnh; các bộ benchmark này không thay đổi phạm vi sản phẩm.
 8. **Tự cài lõi:** thuật toán nêu trong T1–T6 do nhóm tự cài; NetworkX/OSRM hoặc implementation khác chỉ làm oracle/đối chứng theo R1.
 9. **Phase 10 không chứa yêu cầu bắt buộc:** chỉ giữ hub labeling, CRP, xe đạp và các cải tiến ngoài M/R/F/T/N.
 10. **Quy trình nhóm không phải open-source:** chỉ giữ Git/PR/CI nội bộ đúng R9.
@@ -113,7 +113,7 @@ Không được coi việc viết kế hoạch là đã triển khai thuật to�
 | M3 | Phân tích độ phức tạp thời gian và bộ nhớ trường hợp xấu nhất; bài toán NP-khó phải nêu độ khó và hệ quả thiết kế. | 4, 8 | Phân tích tiệm cận và đối chiếu số liệu. |
 | M4 | Với bài toán tối ưu, phân biệt nghiệm tối ưu đã chứng nhận và nghiệm khả thi tốt nhất; nếu dùng approximation/branch-and-bound/solver thì báo cáo LB, UB, gap, thời gian và điều kiện dừng. Với bài toán cực đại, đề cho gap = (UB − LB) / max(10^-9, |LB|); với bài toán cực tiểu thì đảo vai trò hai cận. | 4, 8 | Kết quả tối ưu/khả thi và điều kiện chứng nhận nếu áp dụng. |
 | M5 | Phân biệt (a) mệnh đề đã chứng minh, (b) kết quả tính toán trên dữ liệu thử, (c) nhận định cần kiểm chứng thêm; không suy rộng dữ liệu minh họa. | 8, 9 | Báo cáo và slide. |
-| M6 | Hình thức hóa ít nhất một định lý then chốt bằng Lean 4, gồm phát biểu và chứng minh, không còn sorry; kiểm tra tự động trong CI. | 4, 7 | Tệp Lean và CI log. |
+| M6 | Hình thức hóa ít nhất một định lý then chốt bằng Lean 4, gồm phát biểu và chứng minh, không còn sorry; T2 là ứng viên đề gợi ý. Chọn định lý khác cần giảng viên đồng ý; kiểm tra tự động trong CI. | 4, 7 | Tệp Lean và CI log. |
 | M7 | Nêu cận dưới/độ khó của bài toán trung tâm và chứng minh ít nhất một kết quả, hoặc giải thích vì sao thuật toán cài đặt tối ưu tiệm cận. | 4 | Lập luận có nguồn và chứng minh. |
 
 ### 4.2. Yêu cầu chung về phần mềm (R)
@@ -228,5 +228,5 @@ Phase 0 chỉ hoàn thành khi:
 | Ngày | Task | Trạng thái | Evidence |
 |---|---|---|---|
 | 12/12/2026 | Đối chiếu PDF và đồng bộ baseline tài liệu | Hoàn thành | Đối chiếu mục 1.1–1.9 và Đề tài 18 tr. 40–41; PR #7 đã merge vào main. |
-| 12/12/2026 | Cập nhật checklist sau khi tách chiến lược dữ liệu khỏi xác minh thực tế | Đang thực hiện — 29/43 mục đã có evidence tài liệu; 14 mục còn mở | Còn lựa chọn nguồn/dataset, câu hỏi cần giảng viên, phân công ba thành viên, đề cương GĐ1 và Go/No-Go. Việc tải/validate dữ liệu thuộc Phase 1. |
+| 12/12/2026 | Rà soát và sửa các mâu thuẫn còn lại sau đồng bộ | Đang thực hiện — 27/43 mục đã có evidence; 16 mục còn mở | Còn câu hỏi F1 về cấp độ dataset Hòa Lạc, lựa chọn OSM benchmark/GTFS, phân công ba thành viên, đề cương GĐ1 và Go/No-Go. Việc tải/validate dữ liệu thuộc Phase 1. |
 
