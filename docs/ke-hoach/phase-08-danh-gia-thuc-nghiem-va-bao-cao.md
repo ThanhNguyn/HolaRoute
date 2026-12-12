@@ -4,7 +4,7 @@
 > **Nhánh kế hoạch:** `plan/project-roadmap`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 11/12/2026
+> **Ngày cập nhật:** 12/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -35,7 +35,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 **Các bước thực hiện**
 1. Đối chiếu rubric với requirement traceability và xác định thí nghiệm/bằng chứng cho mỗi tiêu chí.
 2. Tách câu hỏi: correctness, query speed, preprocessing, memory, data quality và ứng dụng Hòa Lạc.
-3. Chọn Hòa Lạc làm dataset địa phương; chỉ thêm Hà Nội/TP.HCM/DIMACS nếu rubric hoặc mục tiêu nghiên cứu yêu cầu.
+3. Chọn Hòa Lạc làm dataset địa phương. Dùng DIMACS 9th FLA weighted làm benchmark chuẩn ngoài nếu kiểm định đủ distance/travel-time/coordinates; KONECT FLA và SNAP roadNet chỉ làm bộ topology/unweighted bổ sung. Chỉ thêm Hà Nội/TP.HCM nếu rubric hoặc câu hỏi nghiên cứu yêu cầu.
 4. Tạo query set có seed, chia nhóm theo khoảng cách, component, reachable/unreachable, mode/objective.
 5. Khóa CPU/RAM/OS/runtime/compiler/commit/graph snapshot và tham số.
 6. Viết protocol warm-up, repeat count, run order, outlier handling, timeout và raw output trước khi đo.
@@ -57,12 +57,14 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 **Các bước thực hiện**
 1. Tạo lệnh thống nhất cho từng algorithm và graph version.
-2. Đo riêng graph loading, preprocessing/index building và query latency.
+2. Đo riêng graph loading, preprocessing/index building và query latency; công bố rõ graph format (NetworkX/CSR), directedness, weights và cách chuyển đổi.
 3. Mỗi query lưu source/target/mode/objective/algorithm/status/cost/nodes/edges/time/memory.
 4. Đối chiếu cost với Dijkstra trước khi tính hiệu năng; kết quả sai là correctness failure.
 5. Chạy warm-up và nhiều vòng; giữ raw samples.
-6. Tính median/p90/p95/min/max và số timeout; diễn giải phân vị thận trọng khi mẫu nhỏ.
-7. Kiểm tra query missing/duplicate, dữ liệu output và manifest môi trường.
+6. Với DIMACS, kiểm tra header `p sp`, số dòng arc thực tế, node ID range, trọng số không âm, duplicate arcs, tọa độ và SHA-256 trước khi chạy.
+7. Không so sánh trực tiếp latency giữa các dataset nếu semantics (directed/undirected, weighted/unweighted), graph size hoặc query distributions khác nhau.
+8. Tính median/p90/p95/min/max và số timeout; diễn giải phân vị thận trọng khi mẫu nhỏ.
+9. Kiểm tra query missing/duplicate, dữ liệu output và manifest môi trường.
 
 **Đầu ra bắt buộc**
 - `benchmarks/run.*`
