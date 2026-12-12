@@ -34,13 +34,15 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 **Các bước thực hiện**
 1. Đối chiếu rubric với requirement traceability và xác định thí nghiệm/bằng chứng cho mỗi tiêu chí.
 2. Tách câu hỏi: correctness, query speed, preprocessing, memory, data quality và ứng dụng Hòa Lạc.
-3. Chọn Hòa Lạc làm dataset địa phương. Dùng DIMACS 9th FLA weighted làm benchmark chuẩn ngoài nếu kiểm định đủ distance/travel-time/coordinates; KONECT FLA và SNAP roadNet chỉ làm bộ topology/unweighted bổ sung. Chỉ thêm Hà Nội/TP.HCM nếu rubric hoặc câu hỏi nghiên cứu yêu cầu.
+3. Dùng OSM toàn khu đô thị ĐHQGHN tại Hòa Lạc làm dataset sản phẩm/đánh giá địa phương. Đồng thời bắt buộc chuẩn bị OSM toàn thành phố Hà Nội hoặc TP.HCM **và** DIMACS 9th cỡ khoảng 10^6 đỉnh cho N2; đây là yêu cầu ghi trực tiếp trong rubric, không phải lựa chọn bổ sung. Dùng DIMACS 9th FLA weighted với distance/travel-time/coordinates sau khi xác minh; KONECT FLA và SNAP roadNet chỉ là bộ topology/unweighted bổ sung, không thay thế dữ liệu bắt buộc.
 4. Tạo query set có seed, chia nhóm theo khoảng cách, component, reachable/unreachable, mode/objective.
 5. Khóa CPU/RAM/OS/runtime/compiler/commit/graph snapshot và tham số.
 6. Viết protocol warm-up, repeat count, run order, outlier handling, timeout và raw output trước khi đo.
 7. Định nghĩa giả thuyết kiểm tra; không viết kết luận trước.
 
 **Đầu ra bắt buộc**
+- OSM Hòa Lạc snapshot manifest cho sản phẩm/đánh giá địa phương.
+- OSM city-wide Hà Nội hoặc TP.HCM + DIMACS 9th FLA manifests bắt buộc cho N2.
 - `docs/reports/benchmark-methodology.md`
 - Dataset manifest
 - Query set cố định
