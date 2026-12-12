@@ -82,7 +82,7 @@ Ngoài phần trình diễn tại khuôn viên, yêu cầu của đề tài cầ
 - Đồ thị OpenStreetMap của toàn thành phố **Hà Nội hoặc TP. Hồ Chí Minh**.
 - Đồ thị đường bộ thuộc **DIMACS 9th Implementation Challenge**, quy mô khoảng **10^6 đỉnh**, ví dụ `USA-road-d.FLA`.
 
-Các bộ dữ liệu này phục vụ đánh giá hiệu năng và thời gian tiền xử lý. Khuôn viên VNU Hòa Lạc vẫn là khu vực trình diễn chính của sản phẩm.
+Các bộ dữ liệu city-wide và DIMACS này chỉ phục vụ đánh giá hiệu năng/tiền xử lý theo N2. Phạm vi dữ liệu và sản phẩm chính vẫn là toàn khu đô thị ĐHQGHN tại Hòa Lạc.
 
 ### 4.3. Giao thông công cộng
 
@@ -244,7 +244,7 @@ Kiến trúc theo mô-đun giúp tách phần xử lý đồ thị khỏi giao d
 
 ### Phase 1 — Khảo sát và xác minh dữ liệu
 - Xác minh boundary/snapshot Hòa Lạc; kiểm kê access riêng cho ô tô, xe máy, đi bộ.
-- Chọn OSM city-wide Hà Nội hoặc TP.HCM cho F1/N2; tải/kiểm định DIMACS 9th weighted.
+- Tải/kiểm định OSM snapshot của toàn khu đô thị ĐHQGHN tại Hòa Lạc cho sản phẩm/F1; chọn thêm OSM city-wide Hà Nội hoặc TP.HCM và DIMACS 9th weighted riêng cho benchmark N2.
 - Chọn GTFS công khai cho F7/N4; ưu tiên Việt Nam, nếu không có feed phù hợp thì chọn thành phố có GTFS mở khác.
 - **Nghiệm thu:** dữ liệu và giới hạn có provenance; cả 3 profile có access audit; trạng thái N2/N4 rõ ràng.
 
