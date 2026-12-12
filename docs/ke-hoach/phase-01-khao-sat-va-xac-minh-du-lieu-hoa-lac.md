@@ -179,10 +179,10 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 ### 1.7 — Xác minh bộ dữ liệu city-wide, DIMACS và GTFS
 
-**Mục đích:** Xác minh OSM của toàn khu đô thị ĐHQGHN tại Hòa Lạc cho sản phẩm/F1; đồng thời chuẩn bị bộ benchmark city-wide + DIMACS riêng cho N2 và feed GTFS riêng cho F7/N4. Không thay địa bàn sản phẩm bằng thành phố benchmark.
+**Mục đích:** Xác minh OSM của toàn khu đô thị ĐHQGHN tại Hòa Lạc cho sản phẩm. Chuẩn bị OSM city-wide + DIMACS bắt buộc cho N2 và feed GTFS cho F7/N4. Với F1, giữ OSM Hòa Lạc làm pipeline của sản phẩm; Q8 trong Phase 0 xác định liệu có cần chạy thêm pipeline trên OSM city-wide để khớp chặt câu chữ “một quận hoặc thành phố”. Không thay địa bàn sản phẩm bằng thành phố benchmark.
 
 **Các bước thực hiện**
-1. Giữ OSM Hòa Lạc làm dataset sản phẩm/F1 và khóa snapshot riêng. Chọn thêm OSM city-wide Hà Nội hoặc TP.HCM chỉ cho N2; ghi rõ nguồn, ngày dữ liệu, license, checksum và quy trình trích xuất.
+1. Giữ OSM Hòa Lạc làm dataset sản phẩm và khóa snapshot riêng. Chọn thêm OSM city-wide Hà Nội hoặc TP.HCM bắt buộc cho N2; tùy kết quả Q8, dùng chính pipeline city-wide này làm bằng chứng F1 bổ sung nếu cần. Ghi nguồn, ngày dữ liệu, license, checksum và quy trình trích xuất.
 2. Xác minh DIMACS 9th FLA weighted: distance, travel-time và coordinates; kiểm tra header, số node/arc, trọng số, ID range, tọa độ và SHA-256.
 3. Audit GTFS theo feed công khai: ưu tiên thành phố Việt Nam nếu feed phù hợp; nếu không có feed đủ điều kiện, chọn thành phố khác có GTFS mở đúng F7.
 4. Kiểm tra agency/routes/trips/stop_times/stops/calendar/calendar_dates, timezone, service dates, tọa độ, license và freshness; chạy Canonical GTFS Schedule Validator.
@@ -191,14 +191,16 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 7. Nếu feed/DIMACS không tải được hoặc không hợp lệ, ghi Blocked và phương án; không đổi sang dataset không tương đương nhưng vẫn tuyên bố đạt N2/N4.
 
 **Đầu ra bắt buộc**
-- OSM Hòa Lạc snapshot manifest cho sản phẩm/F1.
+- OSM Hòa Lạc snapshot manifest cho sản phẩm.
+- Nếu Q8 yêu cầu: OSM city-wide pipeline manifest/output làm bằng chứng F1.
 - OSM city-wide benchmark manifest riêng cho N2.
 - DIMACS FLA files + checksum/validation report.
 - GTFS feed manifest + validator report.
 - Báo cáo mức sẵn sàng của dữ liệu benchmark.
 
 **Tiêu chí đạt**
-- [ ] OSM Hòa Lạc được xác minh cho toàn bộ phạm vi sản phẩm/F1.
+- [ ] OSM Hòa Lạc được xác minh cho toàn bộ phạm vi sản phẩm.
+- [ ] Q8 đã được xử lý; nếu cần dùng city-wide cho F1 thì pipeline và compact adjacency tương ứng đã có evidence.
 - [ ] OSM city-wide benchmark N2 được lưu riêng, không làm thay đổi phạm vi Hòa Lạc.
 - [ ] DIMACS đúng bản weighted và có checksum.
 - [ ] GTFS có license, freshness, calendar và bảng lịch trình hợp lệ.
