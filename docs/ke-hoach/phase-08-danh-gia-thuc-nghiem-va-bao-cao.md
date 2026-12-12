@@ -1,7 +1,6 @@
 # Phase 8 — Đánh giá thực nghiệm và hoàn thiện học thuật
 
 > **Trạng thái:** Chưa bắt đầu  
-> **Nhánh kế hoạch:** `plan/project-roadmap`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
 > **Ngày cập nhật:** 12/12/2026
@@ -22,7 +21,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - Bản đồ hiện trạng VNU và bản vẽ quy hoạch 2019 có vai trò khác nhau; quy hoạch không chứng minh đường đã tồn tại.
 - Dữ liệu OSM phải giữ raw tags và source IDs.
 - Dữ liệu access mơ hồ là `unknown`, không tự biến thành cho phép.
-- Chỉ triển khai mode có dữ liệu và quyền tiếp cận đủ tin cậy.
+- Phải triển khai và kiểm thử cả ba mode ô tô, xe máy, đi bộ trong cùng bản đầu; chỉ đưa từng cạnh vào route khi access có evidence, unknown luôn bị loại khỏi routing mặc định và coverage gap phải được báo rõ.
 - Thời gian nhanh nhất là ước tính theo mô hình tốc độ, không phải giao thông thời gian thực.
 - Thay đổi ảnh hưởng phase khác phải được ghi decision record và review.
 
@@ -83,7 +82,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 **Mục đích:** Đưa ra kết luận công bằng về algorithm.
 
 **Các bước thực hiện**
-1. So sánh Dijkstra/A* và phương án tăng tốc trên cùng graph/query/mode/objective/hardware.
+1. So sánh Dijkstra, A*, bidirectional Dijkstra, ALT và CH trên cùng static graph/query/mode/objective/hardware; đánh giá time-dependent Dijkstra và Yen bằng bộ kiểm chứng phù hợp với semantics của chúng.
 2. Trình bày latency distribution, node/edge visited, preprocessing, memory và index size.
 3. Tính speedup với mẫu số rõ; nói rõ cách xử lý timeout/no-path.
 4. Phân tích theo nhóm query để tránh trung bình che các trường hợp xấu.
@@ -129,18 +128,37 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - [ ] Nhóm giải thích được đóng góp/giới hạn.
 
 
+### 8.5 — Chạy đủ bộ nghiệm thu N1–N4 và R8
+
+**Các bước**
+1. N1: tạo ít nhất 10^4 truy vấn ngẫu nhiên với seed cố định; tất cả thuật toán shortest-path phải khớp cost với Dijkstra; lưu query time và số đỉnh duyệt.
+2. N2: benchmark OSM city-wide Hà Nội hoặc TP.HCM và DIMACS 9th khoảng 10^6 đỉnh; đo CH preprocessing, median query và speedup so với Dijkstra một chiều.
+3. Giữ ngưỡng nguyên văn đề: preprocessing CH <15 phút, median query <5 ms, speedup ≥100×. Nếu không đạt, ghi số liệu thật, phân tích bottleneck và không tuyên bố đạt.
+4. N3: chạy OSRM trên cùng OSM snapshot/query set; so route length, query time, preprocessing time và giải thích profile/restrictions khác nhau.
+5. N4: chạy ít nhất 10^3 GTFS queries; CSA/RAPTOR phải khớp time-expanded Dijkstra.
+6. R8: lặp benchmark; báo median/IQR, hardware/software, profiler, và ít nhất một vòng tối ưu có số liệu trước/sau.
+7. Đính kèm raw CSV/JSON, command, commit, dataset snapshot, config và seed.
+
+**Tiêu chí đạt**
+- [ ] N1–N4 có kết quả tái lập và bằng chứng đầy đủ.
+- [ ] Không thay đổi ngưỡng hoặc bỏ dataset khi kết quả không đạt.
+- [ ] R8 có profiler và before/after optimization report.
+
 ## 5. Trình tự thực hiện
 
 1. **Ánh xạ rubric và thiết kế thí nghiệm** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 2. **Xây benchmark harness và xác minh correctness** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-3. **So sánh và phân tích thống kê** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-4. **Báo cáo và bảo vệ** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+3. **Chạy N1/N2/N3/N4 và các phép đo R8** — 10^4 routing queries, city-wide OSM + DIMACS, OSRM comparison và 10^3 GTFS queries.
+4. **So sánh và phân tích thống kê** — tổng hợp median/IQR, profiler, before/after và các giới hạn.
+5. **Báo cáo và bảo vệ** — chỉ chốt sau khi mọi số liệu đã đối chiếu với raw output.
 
 Có thể chạy song song task chỉ khi chúng không cùng sửa một schema/file/nguồn dữ liệu chưa ổn định. Không chạy song song hai việc cùng ghi vào một đầu ra chung.
 
 ## 6. Cổng nghiệm thu phase
 
-Mọi số liệu truy nguyên được tới code, dữ liệu, query và môi trường; kết luận không vượt quá bằng chứng.
+Không được đóng Phase 8 nếu N1–N4 chưa được chạy và báo cáo đúng ngưỡng đề, trừ khi có ngoại lệ được giảng viên chấp thuận và ghi rõ. Không biến kết quả không đạt thành đã đạt.
+
+Mọi số liệu truy nguyên được tới code, dữ liệu, query và môi trường; N1–N4 có báo cáo đầy đủ (hoặc ngoại lệ được giảng viên chấp thuận), R8 có median/IQR, hardware, profiler và ít nhất một vòng tối ưu trước/sau.
 
 Trước khi đóng phase:
 - [ ] Các gói việc có trạng thái rõ ràng.
@@ -188,11 +206,12 @@ Mỗi task agent phải có đủ:
 - Những giới hạn còn tồn tại và người phụ trách.
 - Những giả định được phép dùng ở phase sau; ghi riêng các giả định bị cấm.
 
+
 ## 9. Nhật ký thực thi riêng
 
 | Ngày | Task ID | Người làm | Trạng thái | Thay đổi | Bằng chứng/commit | Bước tiếp theo |
 |---|---|---|---|---|---|---|
-| 11/12/2026 | Khởi tạo | Trợ lý | Đã lập kế hoạch | Tách phase thành gói việc, checklist và cổng nghiệm thu | `plan/project-roadmap` | Bắt đầu theo trạng thái thật của phase |
+| 12/12/2026 | Đồng bộ đề tài 18 | Trợ lý | Đã cập nhật kế hoạch; phase chưa được nghiệm thu | Đồng bộ yêu cầu M/R/F/T/N và cổng nghiệm thu | PR #7 | Tiếp tục theo checklist và trạng thái dữ liệu thực tế |
 | — | — | — | — | — | — | — |
 
 **Lưu ý:** có kế hoạch không đồng nghĩa công việc đã được thực hiện hoặc nghiệm thu.

@@ -1,7 +1,6 @@
 # Phase 7 — Tích hợp và kiểm thử toàn hệ thống
 
 > **Trạng thái:** Chưa bắt đầu  
-> **Nhánh kế hoạch:** `plan/project-roadmap`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
 > **Ngày cập nhật:** 11/12/2026
@@ -22,7 +21,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - Bản đồ hiện trạng VNU và bản vẽ quy hoạch 2019 có vai trò khác nhau; quy hoạch không chứng minh đường đã tồn tại.
 - Dữ liệu OSM phải giữ raw tags và source IDs.
 - Dữ liệu access mơ hồ là `unknown`, không tự biến thành cho phép.
-- Chỉ triển khai mode có dữ liệu và quyền tiếp cận đủ tin cậy.
+- Phải triển khai và kiểm thử cả ba mode ô tô, xe máy, đi bộ trong cùng bản đầu; chỉ đưa từng cạnh vào route khi access có evidence, unknown luôn bị loại khỏi routing mặc định và coverage gap phải được báo rõ.
 - Thời gian nhanh nhất là ước tính theo mô hình tốc độ, không phải giao thông thời gian thực.
 - Thay đổi ảnh hưởng phase khác phải được ghi decision record và review.
 
@@ -35,7 +34,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 **Các bước thực hiện**
 1. Ánh xạ REQ/Use case sang test ID, priority và loại test.
 2. Khóa snapshot, graph version, mode profiles, POI IDs và query pairs.
-3. Bao phủ mode × objective cho mọi mode thực sự được bật.
+3. Bao phủ đủ ba mode bắt buộc foot/motorcycle/motorcar × shortest/fastest; mọi coverage gap phải có test/warning tương ứng.
 4. Bao phủ success, no-route, outside coverage, unsupported, unknown access, snap fail, timeout và graph unavailable.
 5. Phân biệt unit/integration/E2E/field verification.
 6. Chốt môi trường và cách lưu logs/screenshots.
@@ -123,18 +122,36 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - [ ] Không còn secret/lỗi nghiêm trọng.
 
 
+### 7.5 — Kiểm thử bao phủ yêu cầu F3/F5/F6/F7 và R3/R9
+
+**Các bước**
+1. Thiết kế matrix ba road modes × shortest/fastest × departure-time cases × avoid-area.
+2. Kiểm thử restriction/oneway/unknown cho từng mode; không route qua edge cấm hoặc unknown không được phép.
+3. Test F5 tại trước/trong/sau giờ cao điểm; kiểm tra FIFO và time-dependent oracle.
+4. Test Yen: loopless, k giới hạn, cost ordering, route duplication và overlap filter.
+5. Test GTFS transit: service date, timezone, waiting, transfer, walking legs và no-service; đối chiếu time-expanded oracle.
+6. R3: đạt branch coverage lõi tối thiểu 85%, differential/oracle tests, property-based tests và mutation test ít nhất một module lõi.
+7. R9: CI chạy tests, coverage, static type và Lean; thay đổi vào main qua PR có ít nhất một thành viên khác review.
+
+**Tiêu chí đạt**
+- [ ] Không có ca F3/F5/F6/F7 quan trọng bị thiếu test.
+- [ ] N4 được test đối chiếu tự động.
+- [ ] Coverage và mutation reports được lưu.
+- [ ] CI evidence được gắn với commit.
+
 ## 5. Trình tự thực hiện
 
 1. **Lập ma trận kiểm thử** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 2. **E2E từ UI tới engine** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 3. **Audit từng route edge** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 4. **Regression, resilience và security review** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+5. **Kiểm thử F3/F5/F6/F7 và R3/R9** — coverage ba mode, time-dependent, Yen, GTFS oracle, mutation và Lean CI.
 
 Có thể chạy song song task chỉ khi chúng không cùng sửa một schema/file/nguồn dữ liệu chưa ổn định. Không chạy song song hai việc cùng ghi vào một đầu ra chung.
 
 ## 6. Cổng nghiệm thu phase
 
-Luồng chính có test; không còn lỗi nghiêm trọng làm route qua cạnh cấm/quy hoạch; kết quả tái lập.
+E2E cover ba road modes và F3/F5/F6/F7; R3 đạt branch coverage lõi tối thiểu 85%, differential/property/mutation tests; R9 có CI test/coverage/type/Lean và PR review nội bộ.
 
 Trước khi đóng phase:
 - [ ] Các gói việc có trạng thái rõ ràng.
@@ -182,11 +199,12 @@ Mỗi task agent phải có đủ:
 - Những giới hạn còn tồn tại và người phụ trách.
 - Những giả định được phép dùng ở phase sau; ghi riêng các giả định bị cấm.
 
+
 ## 9. Nhật ký thực thi riêng
 
 | Ngày | Task ID | Người làm | Trạng thái | Thay đổi | Bằng chứng/commit | Bước tiếp theo |
 |---|---|---|---|---|---|---|
-| 11/12/2026 | Khởi tạo | Trợ lý | Đã lập kế hoạch | Tách phase thành gói việc, checklist và cổng nghiệm thu | `plan/project-roadmap` | Bắt đầu theo trạng thái thật của phase |
+| 12/12/2026 | Đồng bộ đề tài 18 | Trợ lý | Đã cập nhật kế hoạch; phase chưa được nghiệm thu | Đồng bộ yêu cầu M/R/F/T/N và cổng nghiệm thu | PR #7 | Tiếp tục theo checklist và trạng thái dữ liệu thực tế |
 | — | — | — | — | — | — | — |
 
 **Lưu ý:** có kế hoạch không đồng nghĩa công việc đã được thực hiện hoặc nghiệm thu.

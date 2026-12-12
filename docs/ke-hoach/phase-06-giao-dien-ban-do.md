@@ -1,7 +1,6 @@
 # Phase 6 — Xây dựng giao diện bản đồ
 
 > **Trạng thái:** Chưa bắt đầu  
-> **Nhánh kế hoạch:** `plan/project-roadmap`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
 > **Ngày cập nhật:** 11/12/2026
@@ -22,7 +21,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - Bản đồ hiện trạng VNU và bản vẽ quy hoạch 2019 có vai trò khác nhau; quy hoạch không chứng minh đường đã tồn tại.
 - Dữ liệu OSM phải giữ raw tags và source IDs.
 - Dữ liệu access mơ hồ là `unknown`, không tự biến thành cho phép.
-- Chỉ triển khai mode có dữ liệu và quyền tiếp cận đủ tin cậy.
+- Phải triển khai và kiểm thử cả ba mode ô tô, xe máy, đi bộ trong cùng bản đầu; chỉ đưa từng cạnh vào route khi access có evidence, unknown luôn bị loại khỏi routing mặc định và coverage gap phải được báo rõ.
 - Thời gian nhanh nhất là ước tính theo mô hình tốc độ, không phải giao thông thời gian thực.
 - Thay đổi ảnh hưởng phase khác phải được ghi decision record và review.
 
@@ -35,7 +34,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 **Các bước thực hiện**
 1. Thiết kế màn hình bản đồ chính với map viewport lớn và panel tìm đường.
 2. Luồng điểm đi/đến gồm tìm POI, chọn trên bản đồ, đổi điểm, xóa và chọn lại.
-3. Tách mode (đi bộ/xe máy) khỏi objective (ngắn nhất/nhanh nhất).
+3. Tách ba mode (đi bộ/xe máy/ô tô) khỏi objective (ngắn nhất/nhanh nhất).
 4. Định nghĩa idle, thiếu điểm, loading, success, no-route, outside, unsupported, warning và network error.
 5. Thiết kế riêng desktop panel và mobile bottom sheet/panel gọn.
 6. Đặt thứ tự thông tin: điểm đi/đến, mode/objective, nút tìm, distance/ETA, directions, warnings.
@@ -149,6 +148,23 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - [ ] Không lẫn demo và dữ liệu thật.
 
 
+### 6.6 — UI cho ba mode, giờ khởi hành, route alternatives và transit
+
+**Các bước**
+1. Hiển thị ba lựa chọn ô tô, xe máy, đi bộ trong cùng bản đầu; trạng thái coverage được hiển thị nhưng không biến mode thành roadmap mở rộng.
+2. Cho phép chọn shortest/fastest và departure time; giải thích ETA phụ thuộc speed profile (F5).
+3. Cho phép khoanh vùng tránh trực tiếp trên bản đồ và chỉnh/xóa polygon (F3).
+4. Hiển thị k tuyến thay thế, thứ hạng, khoảng cách/thời gian và thông tin near-duplicate (F6).
+5. Hiển thị walk–bus itinerary gồm chặng đi bộ, điểm dừng, tuyến/chuyến, thời gian chờ và transfers (F7).
+6. Có trạng thái loading/no-route/outside coverage/unknown access/no transit service/feed error.
+7. UI trực quan hóa expanded/settled vertices theo thuật toán cho F4.
+
+**Tiêu chí đạt**
+- [ ] Cả ba road modes có thể chọn trong bản đầu.
+- [ ] F5/F6/F7 hoạt động qua API thật, không phải dữ liệu tĩnh.
+- [ ] Người dùng hiểu rõ thời gian là estimate nếu không có realtime feed.
+- [ ] Có screenshot trạng thái thành công và lỗi.
+
 ## 5. Trình tự thực hiện
 
 1. **Thiết kế luồng và bố cục** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
@@ -156,6 +172,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 3. **Dựng bản đồ/layers** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 4. **Panel tìm đường và kết quả** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 5. **Kết nối API và hoàn thiện khả năng sử dụng** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+6. **Hoàn thiện F3/F5/F6/F7 và search visualization** — tích hợp ba mode, giờ khởi hành, tuyến thay thế, transit transfers và F4.
 
 Có thể chạy song song task chỉ khi chúng không cùng sửa một schema/file/nguồn dữ liệu chưa ổn định. Không chạy song song hai việc cùng ghi vào một đầu ra chung.
 
@@ -209,11 +226,12 @@ Mỗi task agent phải có đủ:
 - Những giới hạn còn tồn tại và người phụ trách.
 - Những giả định được phép dùng ở phase sau; ghi riêng các giả định bị cấm.
 
+
 ## 9. Nhật ký thực thi riêng
 
 | Ngày | Task ID | Người làm | Trạng thái | Thay đổi | Bằng chứng/commit | Bước tiếp theo |
 |---|---|---|---|---|---|---|
-| 11/12/2026 | Khởi tạo | Trợ lý | Đã lập kế hoạch | Tách phase thành gói việc, checklist và cổng nghiệm thu | `plan/project-roadmap` | Bắt đầu theo trạng thái thật của phase |
+| 12/12/2026 | Đồng bộ đề tài 18 | Trợ lý | Đã cập nhật kế hoạch; phase chưa được nghiệm thu | Đồng bộ yêu cầu M/R/F/T/N và cổng nghiệm thu | PR #7 | Tiếp tục theo checklist và trạng thái dữ liệu thực tế |
 | — | — | — | — | — | — | — |
 
 **Lưu ý:** có kế hoạch không đồng nghĩa công việc đã được thực hiện hoặc nghiệm thu.

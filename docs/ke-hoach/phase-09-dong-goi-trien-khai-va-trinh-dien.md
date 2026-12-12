@@ -1,7 +1,6 @@
 # Phase 9 — Đóng gói, triển khai và trình diễn
 
 > **Trạng thái:** Chưa bắt đầu  
-> **Nhánh kế hoạch:** `plan/project-roadmap`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
 > **Ngày cập nhật:** 11/12/2026
@@ -22,7 +21,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - Bản đồ hiện trạng VNU và bản vẽ quy hoạch 2019 có vai trò khác nhau; quy hoạch không chứng minh đường đã tồn tại.
 - Dữ liệu OSM phải giữ raw tags và source IDs.
 - Dữ liệu access mơ hồ là `unknown`, không tự biến thành cho phép.
-- Chỉ triển khai mode có dữ liệu và quyền tiếp cận đủ tin cậy.
+- Phải triển khai và kiểm thử cả ba mode ô tô, xe máy, đi bộ trong cùng bản đầu; chỉ đưa từng cạnh vào route khi access có evidence, unknown luôn bị loại khỏi routing mặc định và coverage gap phải được báo rõ.
 - Thời gian nhanh nhất là ước tính theo mô hình tốc độ, không phải giao thông thời gian thực.
 - Thay đổi ảnh hưởng phase khác phải được ghi decision record và review.
 
@@ -130,18 +129,37 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - [ ] Release gắn commit và snapshot.
 
 
+### 9.5 — Audit hồ sơ nộp theo yêu cầu học phần
+
+**Các bước**
+1. Rà báo cáo PDF 25–40 trang theo cấu trúc Phụ lục A; có mô hình toán, chứng minh, độ phức tạp, Lean 4, thiết kế phần mềm, kiểm thử, thực nghiệm và hạn chế.
+2. Khóa source Git, tag v1.0 và bản nén tại thời điểm nộp.
+3. Xác nhận sản phẩm có URL truy cập được hoặc chạy bằng một lệnh trên máy sạch.
+4. Chuẩn bị video demo tối đa 5 phút, thể hiện luồng chính và ít nhất một ca kiểm chứng tính đúng.
+5. Chuẩn bị slide bảo vệ và bảng phân công có xác nhận của các thành viên.
+6. Khai báo công cụ AI đã dùng, mục đích và phần nội dung chịu ảnh hưởng; nhóm chịu trách nhiệm hoàn toàn về code, proof và số liệu.
+7. Kiểm tra attribution/license OSM/GTFS/DIMACS/OSRM và nguồn dữ liệu được dùng trong báo cáo/demo.
+
+**Tiêu chí đạt**
+- [ ] Có đủ mọi deliverable theo đề.
+- [ ] Source/tag/artifact khớp với phiên bản demo.
+- [ ] Hướng dẫn tái lập đã chạy trên môi trường sạch.
+
 ## 5. Trình tự thực hiện
 
 1. **Khóa phiên bản và đóng gói** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 2. **Triển khai và phương án dự phòng** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 3. **Tài liệu sử dụng và bảo trì** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 4. **Diễn tập và phát hành** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+5. **Audit hồ sơ nộp theo yêu cầu học phần** — PDF, source/tag v1.0, sản phẩm, video ≤5 phút, slide, bảng phân công và khai báo AI.
 
 Có thể chạy song song task chỉ khi chúng không cùng sửa một schema/file/nguồn dữ liệu chưa ổn định. Không chạy song song hai việc cùng ghi vào một đầu ra chung.
 
 ## 6. Cổng nghiệm thu phase
 
-Người khác cài theo hướng dẫn; demo chạy end-to-end; có offline/local fallback và release gắn commit+graph snapshot.
+Chỉ phát hành khi hồ sơ học phần, source, demo và các bằng chứng M/R/F/T/N đã được kiểm tra. Không xem việc deploy thành công là thay thế nghiệm thu thuật toán hoặc benchmark.
+
+Người khác cài theo hướng dẫn; demo chạy end-to-end; release gắn commit+graph snapshot; đủ báo cáo 25–40 trang, source/tag v1.0, sản phẩm chạy được, video ≤5 phút, slide, bảng phân công có xác nhận và khai báo AI.
 
 Trước khi đóng phase:
 - [ ] Các gói việc có trạng thái rõ ràng.
@@ -189,11 +207,12 @@ Mỗi task agent phải có đủ:
 - Những giới hạn còn tồn tại và người phụ trách.
 - Những giả định được phép dùng ở phase sau; ghi riêng các giả định bị cấm.
 
+
 ## 9. Nhật ký thực thi riêng
 
 | Ngày | Task ID | Người làm | Trạng thái | Thay đổi | Bằng chứng/commit | Bước tiếp theo |
 |---|---|---|---|---|---|---|
-| 11/12/2026 | Khởi tạo | Trợ lý | Đã lập kế hoạch | Tách phase thành gói việc, checklist và cổng nghiệm thu | `plan/project-roadmap` | Bắt đầu theo trạng thái thật của phase |
+| 12/12/2026 | Đồng bộ đề tài 18 | Trợ lý | Đã cập nhật kế hoạch; phase chưa được nghiệm thu | Đồng bộ yêu cầu M/R/F/T/N và cổng nghiệm thu | PR #7 | Tiếp tục theo checklist và trạng thái dữ liệu thực tế |
 | — | — | — | — | — | — | — |
 
 **Lưu ý:** có kế hoạch không đồng nghĩa công việc đã được thực hiện hoặc nghiệm thu.

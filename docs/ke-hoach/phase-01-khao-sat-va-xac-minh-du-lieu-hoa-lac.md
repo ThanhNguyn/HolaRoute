@@ -1,7 +1,6 @@
 # Phase 1 — Khảo sát và xác minh dữ liệu Hòa Lạc
 
 > **Trạng thái:** Phase hoạt động; chưa có bộ dữ liệu GIS đã xác minh  
-> **Nhánh kế hoạch:** `plan/project-roadmap`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
 > **Ngày cập nhật:** 11/12/2026
@@ -22,7 +21,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - Bản đồ hiện trạng VNU và bản vẽ quy hoạch 2019 có vai trò khác nhau; quy hoạch không chứng minh đường đã tồn tại.
 - Dữ liệu OSM phải giữ raw tags và source IDs.
 - Dữ liệu access mơ hồ là `unknown`, không tự biến thành cho phép.
-- Chỉ triển khai mode có dữ liệu và quyền tiếp cận đủ tin cậy.
+- Phải khảo sát và xây hồ sơ cho đủ ba mode ô tô, xe máy, đi bộ trong cùng bản đầu. Mode/đoạn nào thiếu evidence phải được ghi là blocker hoặc giới hạn coverage có quyết định; không âm thầm loại mode khỏi phạm vi.
 - Thời gian nhanh nhất là ước tính theo mô hình tốc độ, không phải giao thông thời gian thực.
 - Thay đổi ảnh hưởng phase khác phải được ghi decision record và review.
 
@@ -81,16 +80,16 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 ### 1.3 — Kiểm kê đường và quyền tiếp cận theo mode
 
-**Mục đích:** Xác định cạnh nào có thể dùng cho đi bộ/xe máy, theo từng chiều và theo bằng chứng.
+**Mục đích:** Xác định cạnh nào có thể dùng cho đi bộ, xe máy và ô tô, theo từng chiều, mode và bằng chứng.
 
 **Các bước thực hiện**
 1. Kiểm tra highway, surface, smoothness, width, steps, incline, bridge, tunnel, layer, ford.
 2. Kiểm tra access, foot, vehicle, motor_vehicle, motorcycle, bicycle và các tag conditional.
 3. Kiểm tra oneway và ngoại lệ oneway theo phương tiện; đánh giá chiều thuận/ngược độc lập.
 4. Kiểm tra barrier, gate, entrance và cách node/way rào chắn ảnh hưởng tới đường thông.
-5. Phân loại từng mode thành allowed/prohibited/conditional/unknown, kèm reason code và tag evidence.
+5. Phân loại riêng foot, motorcycle và motorcar thành allowed/prohibited/conditional/unknown, kèm reason code và tag evidence.
 6. Không tự hiểu vehicle=yes là luôn cho xe máy khi có thẻ cụ thể hơn; không hiểu thiếu tag là được phép.
-7. Đánh dấu các đoạn ảnh hưởng lớn: cổng duy nhất, nối giữa hai cụm, lối vào POI và đoạn có restriction mâu thuẫn.
+7. Đánh dấu các đoạn ảnh hưởng lớn: cổng duy nhất, nối giữa hai cụm, lối vào POI và đoạn có restriction mâu thuẫn cho cả ba mode.
 8. Lập danh sách cần xác minh người/nguồn, không tự sửa raw OSM.
 
 **Đầu ra bắt buộc**
@@ -101,7 +100,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 **Tiêu chí đạt**
 - [ ] Mỗi record còn raw tags và source ID.
-- [ ] Foot và motorcycle được xét riêng.
+- [ ] Foot, motorcycle và motorcar được xét riêng.
 - [ ] Hai chiều được đánh giá riêng.
 - [ ] Unknown không bị đổi thành allowed.
 
@@ -137,7 +136,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 1. Dựng graph chẩn đoán từ geometry hợp lệ, chỉ để phân tích kết nối chứ chưa phải engine chính thức.
 2. Kiểm tra endpoint gần nhau nhưng không nối, giao điểm không tạo node, line giao cắt khác tầng và đoạn bị ngắt bởi barrier.
 3. Xét bridge/tunnel/layer để tránh nối cầu vượt hoặc hầm với đường mặt đất.
-4. Tính connected components riêng cho foot và motorcycle sau khi áp dụng access sơ bộ.
+4. Tính connected components riêng cho foot, motorcycle và motorcar sau khi áp dụng access sơ bộ.
 5. Chọn các cặp điểm thử từ POI/lối vào đã xác minh; không tự đặt tọa độ test.
 6. Phân loại unreachable: thiếu OSM, access cấm, entrance chưa rõ, topology lỗi, POI sai vị trí hay component rời hợp lệ.
 7. Không tự thêm đường nối để giảm component; tạo issue kèm bằng chứng và đề xuất xác minh.
@@ -161,7 +160,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 1. Rà soát boundary, snapshot, access, VNU comparison, topology và POIs cùng một phiên bản dữ liệu.
 2. Lập bảng tiêu chí Go/Go có điều kiện/No-Go; mỗi tiêu chí trỏ tới bằng chứng cụ thể.
 3. Go khi boundary/snapshot truy nguyên được, POI/lối vào cốt lõi đủ tin cậy, topology hiểu được và access không còn suy đoán ở cạnh quyết định route.
-4. Go có điều kiện khi chỉ một mode hoặc một phần vùng đủ dữ liệu; giới hạn sản phẩm theo đúng vùng/mode ấy.
+4. Go có điều kiện khi đã hoàn tất access audit và coverage assessment riêng cho cả ba mode. Nếu một mode/khu vực thiếu evidence, phải ghi blocker, nguồn cần bổ sung, owner và kế hoạch xử lý hoặc xin chấp thuận rõ của giảng viên; Phase 1 không yêu cầu viết phần mềm routing trước Phase 3–4 và không được đổi phạm vi phát hành thành chỉ có một/hai mode.
 5. No-Go khi không xác định được boundary, snapshot không tái lập hoặc không thể phân biệt đường hiện trạng với quy hoạch ở các kết nối quan trọng.
 6. Không đặt phần trăm coverage tùy ý; nếu dùng chỉ số thì phải định nghĩa mẫu số và cách xác minh.
 7. Đóng gói dữ liệu, report, câu hỏi thực địa và danh sách phần còn unknown cho Phase 2.
@@ -178,20 +177,47 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - [ ] Unknown và giới hạn được công khai.
 
 
+### 1.7 — Xác minh bộ dữ liệu city-wide, DIMACS và GTFS
+
+**Mục đích:** Chuẩn bị đủ các nguồn dữ liệu độc lập cho F1, F7, N2 và N4; không dùng riêng Hòa Lạc thay cho benchmark đề bài.
+
+**Các bước thực hiện**
+1. Chọn OSM city-wide của Hà Nội hoặc TP.HCM; khóa snapshot, ngày dữ liệu, source URL, license, checksum và quy trình lọc.
+2. Xác minh DIMACS 9th FLA weighted: distance, travel-time và coordinates; kiểm tra header, số node/arc, trọng số, ID range, tọa độ và SHA-256.
+3. Audit GTFS theo feed công khai: ưu tiên thành phố Việt Nam nếu feed phù hợp; nếu không có feed đủ điều kiện, chọn thành phố khác có GTFS mở đúng F7.
+4. Kiểm tra agency/routes/trips/stop_times/stops/calendar/calendar_dates, timezone, service dates, tọa độ, license và freshness; chạy Canonical GTFS Schedule Validator.
+5. Ghi rõ GTFS phục vụ bộ transit benchmark riêng; không giả định feed đó bao phủ xe buýt nội khu Hòa Lạc.
+6. Xác định nguồn hoặc giả định cho peak-hour speed profiles của F5; phân biệt profile mô hình với traffic realtime.
+7. Nếu feed/DIMACS không tải được hoặc không hợp lệ, ghi Blocked và phương án; không đổi sang dataset không tương đương nhưng vẫn tuyên bố đạt N2/N4.
+
+**Đầu ra bắt buộc**
+- OSM city-wide snapshot manifest.
+- DIMACS FLA files + checksum/validation report.
+- GTFS feed manifest + validator report.
+- Báo cáo mức sẵn sàng của dữ liệu benchmark.
+
+**Tiêu chí đạt**
+- [ ] OSM city-wide khác biệt rõ với dataset demo Hòa Lạc.
+- [ ] DIMACS đúng bản weighted và có checksum.
+- [ ] GTFS có license, freshness, calendar và bảng lịch trình hợp lệ.
+- [ ] Có quyết định Go/Blocked riêng cho N2 và N4.
+- [ ] Không dùng sơ đồ tuyến thay GTFS hoặc KONECT unweighted thay DIMACS weighted.
+
 ## 5. Trình tự thực hiện
 
 1. **Xác minh ranh giới nghiên cứu** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 2. **Thu thập snapshot OSM gốc** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-3. **Kiểm kê đường và quyền tiếp cận theo mode** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+3. **Kiểm kê đường và quyền tiếp cận theo ba mode** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 4. **Đối chiếu bản đồ hiện trạng VNU và quy hoạch** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 5. **Audit topology và khả năng kết nối** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-6. **Tổng hợp báo cáo và ra quyết định Go/No-Go** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+6. **Xác minh bộ dữ liệu city-wide, DIMACS và GTFS** — khóa OSM city-wide, weighted DIMACS và GTFS feed theo manifest/validator.
+7. **Tổng hợp báo cáo và ra quyết định Go/No-Go** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 
 Có thể chạy song song task chỉ khi chúng không cùng sửa một schema/file/nguồn dữ liệu chưa ổn định. Không chạy song song hai việc cùng ghi vào một đầu ra chung.
 
 ## 6. Cổng nghiệm thu phase
 
-Chỉ chuyển Phase 2 khi có Go hoặc Go có điều kiện, boundary/snapshot truy nguyên được, các unknown được giữ lại và phạm vi mode được nói rõ.
+Chỉ chuyển Phase 2 khi boundary và OSM snapshot Hòa Lạc truy nguyên được; ba road profiles đã được khảo sát và có access evidence riêng; OSM city-wide, DIMACS và GTFS có trạng thái readiness rõ (Ready/Blocked), lý do, owner và tác động. Không bỏ qua N2/N4 chỉ vì dataset local đã đạt.
 
 Trước khi đóng phase:
 - [ ] Các gói việc có trạng thái rõ ràng.
@@ -239,11 +265,12 @@ Mỗi task agent phải có đủ:
 - Những giới hạn còn tồn tại và người phụ trách.
 - Những giả định được phép dùng ở phase sau; ghi riêng các giả định bị cấm.
 
+
 ## 9. Nhật ký thực thi riêng
 
 | Ngày | Task ID | Người làm | Trạng thái | Thay đổi | Bằng chứng/commit | Bước tiếp theo |
 |---|---|---|---|---|---|---|
-| 11/12/2026 | Khởi tạo | Trợ lý | Đã lập kế hoạch | Tách phase thành gói việc, checklist và cổng nghiệm thu | `plan/project-roadmap` | Bắt đầu theo trạng thái thật của phase |
+| 12/12/2026 | Đồng bộ đề tài 18 | Trợ lý | Đã cập nhật kế hoạch; phase chưa được nghiệm thu | Đồng bộ yêu cầu M/R/F/T/N và cổng nghiệm thu | PR #7 | Tiếp tục theo checklist và trạng thái dữ liệu thực tế |
 | — | — | — | — | — | — | — |
 
 **Lưu ý:** có kế hoạch không đồng nghĩa công việc đã được thực hiện hoặc nghiệm thu.

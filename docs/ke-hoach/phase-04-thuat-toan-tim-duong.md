@@ -1,7 +1,6 @@
 # Phase 4 — Phát triển và đánh giá thuật toán tìm đường
 
 > **Trạng thái:** Chưa bắt đầu  
-> **Nhánh kế hoạch:** `plan/project-roadmap`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
 > **Ngày cập nhật:** 12/12/2026
@@ -22,7 +21,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - Bản đồ hiện trạng VNU và bản vẽ quy hoạch 2019 có vai trò khác nhau; quy hoạch không chứng minh đường đã tồn tại.
 - Dữ liệu OSM phải giữ raw tags và source IDs.
 - Dữ liệu access mơ hồ là `unknown`, không tự biến thành cho phép.
-- Chỉ triển khai mode có dữ liệu và quyền tiếp cận đủ tin cậy.
+- Mọi road algorithm phải hỗ trợ ba profile ô tô, xe máy, đi bộ; thiếu coverage phải báo rõ, không âm thầm bỏ mode.
 - Thời gian nhanh nhất là ước tính theo mô hình tốc độ, không phải giao thông thời gian thực.
 - Thay đổi ảnh hưởng phase khác phải được ghi decision record và review.
 
@@ -125,9 +124,9 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - [ ] Bug cũ có test.
 - [ ] Case biên không bị bỏ qua.
 
-### 4.5 — Benchmark và chọn tăng tốc
+### 4.5 — Cài đặt thuật toán tăng tốc bắt buộc: hai chiều, ALT và CH
 
-**Mục đích:** Chỉ thêm thuật toán phức tạp khi có số đo chứng minh nhu cầu.
+**Mục đích:** Hoàn thành T3: cài đặt và đánh giá bidirectional Dijkstra, ALT landmarks và Contraction Hierarchies; đây không phải tùy chọn.
 
 **Dataset tham chiếu:** dùng DIMACS 9th FLA weighted (distance/travel-time + coordinates) làm benchmark ngoài chính nếu tải và kiểm định đủ file. KONECT `dimacs9-FLA` và SNAP `roadNet-*` chỉ bổ sung topology/unweighted; không thay thế weighted DIMACS. Dataset Hòa Lạc là benchmark ứng dụng địa phương, không thay thế benchmark chuẩn độc lập.
 
@@ -137,9 +136,11 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 3. Phân tầng query gần/xa, reachable/unreachable, component nhỏ/lớn và topology phức tạp.
 4. Chạy warm-up và lặp nhiều lần; báo median/p95.
 5. Đo preprocessing, query latency, node/edge visited, memory và index size.
-6. Đánh giá bidirectional, ALT landmarks hoặc CH theo lợi ích và chi phí cập nhật.
-7. Giữ Dijkstra làm chuẩn; mọi thuật toán mới phải khớp cost trên cùng query set.
-8. Ra quyết định có/không triển khai kèm số đo; không thêm thuật toán chỉ để tăng số lượng.
+6. Cài bidirectional Dijkstra và kiểm tra điểm gặp/điều kiện dừng bằng Dijkstra chuẩn.
+7. Cài ALT với landmark selection, precomputed distances và lower bound theo bất đẳng thức tam giác.
+8. Cài Contraction Hierarchies: node ordering, contraction, shortcut edges, preprocessing và upward-then-downward query.
+9. Giữ Dijkstra làm chuẩn; từng thuật toán phải khớp cost trên cùng graph/query set.
+10. Đo preprocessing, query latency, memory, settled nodes và index size; kiểm tra ngưỡng N2 cho CH.
 
 **Đầu ra bắt buộc**
 - Benchmark harness và query set
@@ -151,7 +152,9 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - [ ] Cùng điều kiện so sánh.
 - [ ] Preprocessing/query tách riêng.
 - [ ] Kết quả đúng.
-- [ ] Có lý do chọn hoặc không chọn.
+- [ ] Bidirectional Dijkstra, ALT và CH đều có implementation/tests.
+- [ ] ALT lower-bound và CH shortcut/query correctness có chứng minh.
+- [ ] Có báo cáo preprocessing/query/memory; kiểm tra N2.
 
 ### 4.6 — Tách ngắn nhất và nhanh nhất
 
@@ -176,20 +179,103 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - [ ] Kết quả có cả distance và ETA.
 
 
+### 4.7 — Time-dependent Dijkstra và điều kiện FIFO (T4)
+
+**Các bước**
+1. Định nghĩa departure-time edge traversal function và arrival function cho từng speed profile.
+2. Chứng minh tính đúng của time-dependent Dijkstra dưới FIFO.
+3. Tạo fixtures FIFO đúng và phản ví dụ FIFO vi phạm; giải thích vì sao label-setting không còn bảo đảm khi vi phạm.
+4. So sánh route/arrival time với oracle trên time-expanded graph hoặc exhaustive small instances.
+5. Báo rõ dữ liệu/profile là mô hình theo giờ, không phải traffic realtime.
+
+**Tiêu chí đạt**
+- [ ] T4 proof và counterexample tồn tại.
+- [ ] FIFO được kiểm tra cho các profile dùng thực tế.
+- [ ] Departure-time queries tái lập.
+
+### 4.8 — Yen k shortest loopless paths (T5)
+
+**Các bước**
+1. Cài Yen trên directed weighted graph, dùng Dijkstra làm shortest-path subroutine.
+2. Sinh spur paths/root paths, loại lặp node/cạnh và duy trì candidate ordering ổn định.
+3. Chứng minh tính đúng và phân tích độ phức tạp theo đề.
+4. Định nghĩa tiêu chí tuyến gần trùng (edge overlap hoặc chiều dài đoạn chung) tách biệt với điều kiện loopless.
+5. Test k=1, không đủ k route, route trùng/overlap cao, graph disconnected và tie costs.
+
+**Tiêu chí đạt**
+- [ ] T5 proof/complexity có trong hồ sơ.
+- [ ] Mỗi path loopless và khác biệt theo định nghĩa.
+- [ ] F6 filtering deterministic, có giải thích ngưỡng.
+
+### 4.9 — Transit routing bằng CSA hoặc RAPTOR (T6)
+
+**Các bước**
+1. Chọn một thuật toán CSA hoặc RAPTOR cho feed GTFS đã kiểm định; ghi quyết định và lý do.
+2. Cài timetable scan/round-based query theo đúng service calendar, timezone, departure time và transfers.
+3. Chứng minh tính đúng của earliest-arrival theo giả thiết feed.
+4. Dựng time-expanded graph trên dataset nhỏ làm oracle; đối chiếu kết quả itinerary.
+5. Test walking access/egress, waiting, transfer, chuyến cuối ngày và ngày không có service.
+
+**Tiêu chí đạt**
+- [ ] Một thuật toán CSA/RAPTOR được tự cài đặt.
+- [ ] T6 proof và time-expanded oracle tests đạt.
+- [ ] Output giữ chặng đi bộ, xe buýt và transfers.
+
+### 4.10 — Hình thức hóa Lean 4 theo M6
+
+**Các bước**
+1. Chọn định lý then chốt, ưu tiên tính đúng Dijkstra hoặc tính nhất quán/admissibility của heuristic A*.
+2. Chốt phát biểu, giả thiết và mapping sang mô hình trong code.
+3. Hình thức hóa theorem và proof trong Lean 4; không để sorry/admit hoặc axiom không được giải trình.
+4. Chạy Lean check cục bộ và đưa lệnh vào CI ở Phase 7.
+5. Ghi rõ phần nào đã hình thức hóa và phần nào vẫn là proof paper/code argument.
+
+**Tiêu chí đạt**
+- [ ] Có theorem và proof Lean 4 hoàn chỉnh.
+- [ ] Không có sorry.
+- [ ] Lệnh kiểm tra chạy tái lập.
+
+### 4.11 — Cận dưới và độ khó của bài toán trung tâm (M7)
+
+**Mục đích:** Đáp ứng M7 bằng một lập luận có mô hình tính toán, giả thiết và nguồn rõ ràng; không đưa ra tuyên bố lower-bound chung chung.
+
+**Các bước**
+1. Xác định chính xác bài toán/biến thể được phân tích (single-source shortest path, point-to-point query, preprocessing hay transit query), cách biểu diễn đầu vào và mô hình tính toán.
+2. Tìm kết quả cận dưới/độ khó đã công bố phù hợp với chính biến thể và mô hình đó; ghi nguồn gốc, giả thiết và phạm vi áp dụng.
+3. Chứng minh ít nhất một kết quả phù hợp, hoặc giải thích vì sao thuật toán mà nhóm cài đặt là tối ưu tiệm cận trong mô hình đã nêu. Không suy rộng lower bound trong một mô hình sang mô hình khác.
+4. Phân biệt cận dưới lý thuyết với giới hạn thực nghiệm, và giải thích ảnh hưởng tới việc chọn Dijkstra, A*, ALT, CH, Yen hoặc CSA/RAPTOR.
+5. Nếu chưa tìm được kết quả có thể bảo vệ, đưa câu hỏi tới giảng viên và ghi rõ phần nào chưa chứng minh; không tự đặt cận dưới.
+
+**Đầu ra**
+- Mục “Cận dưới và độ khó” trong báo cáo.
+- Phát biểu định lý/kết quả, giả thiết, nguồn và chứng minh hoặc lập luận tối ưu tiệm cận.
+- Bảng nối kết luận lý thuyết với các phép đo thực nghiệm.
+
+**Tiêu chí đạt**
+- [ ] Xác định đúng bài toán và mô hình tính toán.
+- [ ] Nêu đủ giả thiết và nguồn của kết quả được dùng.
+- [ ] Có ít nhất một kết quả được chứng minh hoặc lập luận hợp lệ về tối ưu tiệm cận.
+- [ ] Không trình bày kết quả benchmark như một chứng minh lower-bound.
+
 ## 5. Trình tự thực hiện
 
 1. **Hợp đồng thuật toán và định nghĩa bài toán** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 2. **Cài Dijkstra làm chuẩn** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 3. **Cài A* và kiểm tra heuristic** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 4. **Chứng minh, property tests và regression** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-5. **Benchmark và chọn tăng tốc** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+5. **Cài đặt và kiểm chứng bidirectional Dijkstra, ALT, CH theo T3** — chỉ chuyển bước khi implementation, proof và differential tests đã được kiểm tra.
 6. **Tách ngắn nhất và nhanh nhất** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+7. **Time-dependent Dijkstra/FIFO**.
+8. **Yen k shortest loopless paths**.
+9. **CSA hoặc RAPTOR**.
+10. **Lean 4 formalization**.
+11. **Cận dưới và độ khó của bài toán trung tâm (M7)**.
 
 Có thể chạy song song task chỉ khi chúng không cùng sửa một schema/file/nguồn dữ liệu chưa ổn định. Không chạy song song hai việc cùng ghi vào một đầu ra chung.
 
 ## 6. Cổng nghiệm thu phase
 
-Dijkstra/A* trả kết quả đúng, A* khớp Dijkstra về cost, path hợp lệ và có benchmark cơ sở.
+T1–T6 đều có implementation và proof/test tương ứng; Dijkstra là oracle; mọi road algorithm khớp cost; T4 thỏa FIFO; Yen sinh loopless alternatives; CSA/RAPTOR khớp time-expanded oracle; Lean 4 có ít nhất một theorem không có sorry; M7 có kết quả cận dưới/độ khó hoặc lập luận tối ưu tiệm cận được bảo vệ với giả thiết và nguồn đầy đủ.
 
 Trước khi đóng phase:
 - [ ] Các gói việc có trạng thái rõ ràng.
@@ -237,11 +323,12 @@ Mỗi task agent phải có đủ:
 - Những giới hạn còn tồn tại và người phụ trách.
 - Những giả định được phép dùng ở phase sau; ghi riêng các giả định bị cấm.
 
+
 ## 9. Nhật ký thực thi riêng
 
 | Ngày | Task ID | Người làm | Trạng thái | Thay đổi | Bằng chứng/commit | Bước tiếp theo |
 |---|---|---|---|---|---|---|
-| 11/12/2026 | Khởi tạo | Trợ lý | Đã lập kế hoạch | Tách phase thành gói việc, checklist và cổng nghiệm thu | `plan/project-roadmap` | Bắt đầu theo trạng thái thật của phase |
+| 12/12/2026 | Đồng bộ đề tài 18 | Trợ lý | Đã cập nhật kế hoạch; phase chưa được nghiệm thu | Đồng bộ yêu cầu M/R/F/T/N và cổng nghiệm thu | PR #7 | Tiếp tục theo checklist và trạng thái dữ liệu thực tế |
 | — | — | — | — | — | — | — |
 
 **Lưu ý:** có kế hoạch không đồng nghĩa công việc đã được thực hiện hoặc nghiệm thu.
