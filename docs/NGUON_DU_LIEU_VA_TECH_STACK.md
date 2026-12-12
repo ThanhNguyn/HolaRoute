@@ -1,7 +1,7 @@
 # Nguồn dữ liệu và quyết định công nghệ HolaRoute
 
 > **Loại tài liệu:** Hồ sơ nghiên cứu và quyết định kỹ thuật (living document)  
-> **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc; dữ liệu benchmark quy mô thành phố/quốc gia  
+ > **Phạm vi sản phẩm:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc; dữ liệu benchmark quy mô thành phố/quốc gia  
 > **Ngày rà soát:** 12/12/2026  
 > **Trạng thái:** Đề xuất có căn cứ; các mục cần xác minh được giữ mở, chưa tự động trở thành dữ kiện hiện trạng.
 
