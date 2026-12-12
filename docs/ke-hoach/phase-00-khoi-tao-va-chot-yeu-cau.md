@@ -2,7 +2,7 @@
 
 > **Trạng thái:** Đang thực hiện  
 > **Căn cứ:** PDF *Bộ đề bài tập lớn học phần Toán rời rạc*, mục 1.1–1.9 và Đề tài 18 — ViRoute, trang in 40–41.  
-> **Phạm vi sản phẩm và khảo sát đã chốt:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc (VNU Hòa Lạc). Không có câu hỏi mở về việc chọn địa bàn này. OSM city-wide Hà Nội/TP.HCM và DIMACS chỉ là bộ benchmark riêng để đáp ứng N2, không thay thế hoặc mở rộng phạm vi sản phẩm.  
+> **Phạm vi sản phẩm và khảo sát đã chốt:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc (VNU Hòa Lạc). Không có câu hỏi mở về việc chọn địa bàn này. OSM city-wide Hà Nội/TP.HCM và DIMACS bắt buộc cho N2; câu hỏi Q8 chỉ xác định dataset nào được dùng để chứng minh F1, không thay đổi phạm vi sản phẩm.  
 > **Mục đích tài liệu:** Nguồn chuẩn duy nhất cho yêu cầu, phạm vi, câu hỏi mở và cổng nghiệm thu Phase 0–10.
 
 ## 1. Mục tiêu Phase 0
@@ -97,7 +97,7 @@ Không được coi việc viết kế hoạch là đã triển khai thuật to�
 4. **F5 bắt buộc:** route phụ thuộc giờ khởi hành với speed profiles theo thời điểm, gồm giờ cao điểm; kiểm tra FIFO. Không đồng nhất mô hình giờ cao điểm với traffic realtime.
 5. **F6 bắt buộc:** Yen k đường đi ngắn nhất không lặp; lọc tuyến gần trùng theo tiêu chí được định nghĩa và kiểm thử.
 6. **F7 bắt buộc:** walk–bus trên GTFS công khai; nếu không có feed phù hợp của thành phố Việt Nam, dùng thành phố khác có GTFS mở theo đề. Không mặc định Hòa Lạc có GTFS.
-7. **Hòa Lạc và benchmark không thay thế nhau:** toàn khu đô thị ĐHQGHN tại Hòa Lạc là phạm vi sản phẩm/khảo sát. N2 còn bắt buộc OSM toàn thành phố Hà Nội hoặc TP.HCM và DIMACS 9th khoảng 10^6 đỉnh; các bộ benchmark này không thay đổi phạm vi sản phẩm.
+7. **Hòa Lạc và benchmark không thay thế nhau:** toàn khu đô thị ĐHQGHN tại Hòa Lạc là phạm vi sản phẩm/khảo sát. N2 bắt buộc OSM toàn thành phố Hà Nội hoặc TP.HCM và DIMACS 9th khoảng 10^6 đỉnh. Q8 xác định liệu OSM city-wide có cần đồng thời làm dataset xử lý F1 hay Hòa Lạc đã đáp ứng cách diễn đạt “một quận hoặc thành phố”; dù phương án nào, địa bàn sản phẩm vẫn là Hòa Lạc.
 8. **Tự cài lõi:** thuật toán nêu trong T1–T6 do nhóm tự cài; NetworkX/OSRM hoặc implementation khác chỉ làm oracle/đối chứng theo R1.
 9. **Phase 10 không chứa yêu cầu bắt buộc:** chỉ giữ hub labeling, CRP, xe đạp và các cải tiến ngoài M/R/F/T/N.
 10. **Quy trình nhóm không phải open-source:** chỉ giữ Git/PR/CI nội bộ đúng R9.
@@ -146,7 +146,7 @@ R9 chỉ yêu cầu quy trình kỹ thuật nội bộ cho kho mã của nhóm. 
 
 **Quyết định F3:** ô tô, xe máy và đi bộ cùng thuộc một bản đầu; không tách phát hành theo mode. Dữ liệu access được đánh giá riêng theo từng mode. Thiếu evidence phải được ghi rõ, xử lý bằng nguồn bổ sung hoặc ghi nhận blocker/giới hạn có phê duyệt; không biến mode bắt buộc thành phần mở rộng.
 
-**Phân biệt dataset:** Hòa Lạc là phạm vi sản phẩm/khảo sát; OSM city-wide Hà Nội/TP.HCM và DIMACS là hai bộ benchmark bắt buộc cho N2; GTFS là feed transit được chọn theo F7. Không dùng dataset này để tuyên bố đã đáp ứng dataset khác.
+**Phân biệt dataset:** Hòa Lạc là phạm vi sản phẩm/khảo sát; OSM city-wide Hà Nội/TP.HCM và DIMACS là hai bộ benchmark bắt buộc cho N2; việc dùng thêm OSM city-wide để chứng minh F1 đang được xác định tại Q8; GTFS là feed transit được chọn theo F7. Không dùng dataset này để tuyên bố đã đáp ứng dataset khác.
 
 ### 4.4. Yêu cầu thuật toán và chứng minh (T)
 
