@@ -9,7 +9,7 @@
 
 ## 1. Tầm nhìn
 
-HolaRoute là ứng dụng web theo Đề tài 18. Bản đầu triển khai đồng thời ô tô, xe máy và đi bộ theo F3; F5 (time-dependent), F6 (Yen alternatives) và F7 (walk–bus GTFS) là bắt buộc. Hòa Lạc là vùng demo; OSM city-wide và DIMACS phục vụ F1/N2; GTFS công khai phục vụ F7/N4.
+HolaRoute là ứng dụng web theo Đề tài 18. Bản đầu triển khai đồng thời ô tô, xe máy và đi bộ theo F3; F5 (time-dependent), F6 (Yen alternatives) và F7 (walk–bus GTFS) là bắt buộc. Hòa Lạc là vùng demo; OSM tại Hòa Lạc phục vụ sản phẩm/F1; OSM city-wide Hà Nội/TP.HCM và DIMACS chỉ phục vụ benchmark N2; GTFS công khai phục vụ F7/N4.
 
 Xe đạp, hub labeling và CRP là hướng mở rộng; không đẩy ô tô, F5, F6 hoặc F7 sang Phase 10. Traffic realtime không được giả định nếu không có nguồn.
 
@@ -90,7 +90,7 @@ Không làm trực tiếp trên main. Mỗi task agent phải nêu phase/task ID
 
 - [ ] Tạo đề cương GĐ1 dài 2–3 trang theo yêu cầu học phần, dựa trên ma trận và phạm vi đã chốt trong [Phase 0](ke-hoach/phase-00-khoi-tao-va-chot-yeu-cau.md).
 - [ ] Chốt tên ba thành viên, vai trò, owner/reviewer cho từng nhóm yêu cầu; không chỉ dừng ở vai trò chung.
-- [ ] Xử lý các câu hỏi Q1–Q8 trong Phase 0: xác nhận với giảng viên các điểm cần duyệt; chốt OSM city-wide, GTFS, định lý Lean 4, benchmark runtime và nguồn xác minh access.
+- [ ] Xử lý các câu hỏi Q1–Q7 trong Phase 0: chốt OSM city-wide benchmark riêng cho N2, GTFS, speed profile F5, nguồn xác minh access tại Hòa Lạc, định lý Lean 4 và benchmark runtime. Phạm vi Hòa Lạc đã chốt, không cần xin xác nhận lại.
 - [ ] Review và chốt các đề xuất kỹ thuật trong [hồ sơ nguồn dữ liệu và tech stack](NGUON_DU_LIEU_VA_TECH_STACK.md).
 - [ ] Lập decision log Go/Go có điều kiện/No-Go và handoff sang Phase 1.
 
@@ -98,7 +98,7 @@ Không làm trực tiếp trên main. Mỗi task agent phải nêu phase/task ID
 
 - [ ] Xác minh geometry/boundary Hòa Lạc và tìm nguồn GIS chính thức; `way/923220611` vẫn chỉ là ứng viên, chưa được coi là boundary đã xác minh.
 - [ ] Tạo boundary GeoJSON có nguồn, CRS và checksum.
-- [ ] Chốt và tải OSM snapshot Hòa Lạc + OSM city-wide Hà Nội/TP.HCM; lưu metadata/checksum.
+- [ ] Chốt và tải OSM snapshot cho toàn khu đô thị ĐHQGHN tại Hòa Lạc; tải thêm OSM city-wide Hà Nội/TP.HCM riêng làm benchmark N2; lưu metadata/checksum từng bộ.
 - [ ] Tải/kiểm định DIMACS 9th weighted FLA files; xác minh đúng biến thể, license, ngày tải và SHA-256.
 - [ ] Chọn GTFS công khai phù hợp F7/N4; validate service calendar, timezone, stops, trips và stop_times.
 - [ ] Kiểm kê road/access/POI/barrier và restriction riêng cho ô tô, xe máy, đi bộ; giữ raw tags và unknown.
