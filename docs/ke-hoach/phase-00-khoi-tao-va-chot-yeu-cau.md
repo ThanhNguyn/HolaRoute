@@ -228,5 +228,5 @@ Phase 0 chỉ hoàn thành khi:
 | Ngày | Task | Trạng thái | Evidence |
 |---|---|---|---|
 | 12/12/2026 | Đối chiếu PDF và đồng bộ baseline tài liệu | Hoàn thành | Đối chiếu mục 1.1–1.9 và Đề tài 18 tr. 40–41; PR #7 đã merge vào main. |
-| 12/12/2026 | Rà soát và sửa các mâu thuẫn còn lại sau đồng bộ | Đang thực hiện — 27/43 mục đã có evidence; 16 mục còn mở | Còn câu hỏi F1 về cấp độ dataset Hòa Lạc, lựa chọn OSM benchmark/GTFS, phân công ba thành viên, đề cương GĐ1 và Go/No-Go. Việc tải/validate dữ liệu thuộc Phase 1. |
+| 12/12/2026 | Rà soát và sửa các mâu thuẫn còn lại sau đồng bộ | Đang thực hiện — 27/43 mục đã có evidence; 16 mục còn mở | Còn lại: đề cương GĐ1; chốt Q1–Q8; phân công 3 thành viên và owner/reviewer; rà soát đồng bộ tài liệu; Go/No-Go và bàn giao Phase 1. Tải/kiểm định dữ liệu thuộc Phase 1. |
 
