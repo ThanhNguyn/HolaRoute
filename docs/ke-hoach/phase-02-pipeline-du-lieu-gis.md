@@ -4,7 +4,7 @@
 > **Nhánh kế hoạch:** `plan/project-roadmap`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 11/12/2026
+> **Ngày cập nhật:** 12/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -56,6 +56,13 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 **Mục đích:** Tự động hóa việc đọc snapshot và giữ vùng đệm kết nối.
 
+**Stack tham chiếu:** Python ≥3.12 + OSMnx 2.2.0 (đề xuất tại 12/12/2026). OSMnx hỗ trợ `graph_from_pbf` để đọc snapshot PBF; Pyrosm 0.23.0 out-of-core chỉ là phương án benchmark, chưa mặc định thay OSMnx. Giữ raw PBF bất biến và manifest nguồn trước mọi biến đổi.
+
+**Các bước bổ sung**
+- [ ] Benchmark OSMnx `graph_from_pbf` và Pyrosm out-of-core trên cùng một PBF/boundary/hardware trước khi chọn parser.
+- [ ] Kiểm tra parser có giữ đủ metadata/tags cần thiết (OSM IDs, version, timestamp, changeset, access, oneway, barrier); không suy access từ filter tải dữ liệu.
+- [ ] Xuất GeoParquet cho bảng lớn, GeoPackage cho QA/QGIS; GraphML chỉ dùng interchange/debug, không mặc định làm runtime graph.
+
 **Các bước thực hiện**
 1. Chốt định dạng input: Overpass JSON, PBF hoặc extract đã được Phase 1 xác nhận.
 2. Thiết kế cấu hình input/boundary/buffer/output/CRS/layers và chế độ dry-run.
@@ -73,6 +80,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 **Tiêu chí đạt**
 - [ ] Pipeline chạy lại không sinh duplicate ngoài dự kiến.
+- [ ] PBF import có báo cáo tags/metadata bị mất và lý do.
 - [ ] Không mất source ID.
 - [ ] Boundary sai làm pipeline dừng sớm.
 - [ ] Có chế độ offline.
