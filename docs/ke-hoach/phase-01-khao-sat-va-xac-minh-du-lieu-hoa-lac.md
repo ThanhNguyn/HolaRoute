@@ -181,10 +181,10 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 ### 1.7 — Xác minh bộ dữ liệu city-wide, DIMACS và GTFS
 
-**Mục đích:** Xác minh OSM của toàn khu đô thị ĐHQGHN tại Hòa Lạc cho sản phẩm. Chuẩn bị OSM city-wide + DIMACS bắt buộc cho N2 và feed GTFS cho F7/N4. Với F1, giữ OSM Hòa Lạc làm pipeline của sản phẩm; Q8 trong Phase 0 xác định liệu có cần chạy thêm pipeline trên OSM city-wide để khớp chặt câu chữ “một quận hoặc thành phố”. Không thay địa bàn sản phẩm bằng thành phố benchmark.
+**Mục đích:** Xác minh OSM Hòa Lạc cho sản phẩm. Sử dụng thêm OSM Hà Nội city-wide làm dataset benchmark N2 và chạy pipeline F1 bổ sung để đáp ứng yêu cầu dữ liệu cấp thành phố. Hai dataset có manifest và kết quả riêng; không thay đổi phạm vi sản phẩm Hòa Lạc.
 
 **Các bước thực hiện**
-1. Giữ OSM Hòa Lạc làm dataset sản phẩm và khóa snapshot riêng. Đề xuất OSM city-wide Hà Nội cho N2 vì gần vùng sản phẩm; tại rà soát 12/12/2026, Geofabrik Vietnam liệt kê `vietnam-261211.osm.pbf` (extract 11/12/2026), ODbL 1.0, cùng PBF `latest` cập nhật hằng ngày. Khóa snapshot cụ thể rồi cắt bằng boundary hành chính Hà Nội có nguồn/ngày và buffer giải thích được. TP.HCM là phương án dự phòng; ghi rõ thay đổi nếu boundary hoặc khả năng dữ liệu không phù hợp. Tùy kết quả Q8, dùng chính pipeline city-wide này làm bằng chứng F1 bổ sung nếu cần. Chưa có phép đo quy mô graph; không kết luận thành phố nào lớn hơn hoặc đạt hiệu năng trước khi trích xuất/benchmark.
+1. Giữ OSM Hòa Lạc làm dataset sản phẩm và khóa snapshot riêng. Chọn OSM Hà Nội city-wide cho N2 và tái sử dụng cùng snapshot để chạy pipeline F1 bổ sung. Dùng Geofabrik Vietnam PBF, cắt theo boundary hành chính Hà Nội có nguồn và ngày xác minh. TP.HCM là phương án dự phòng nếu dữ liệu hoặc boundary Hà Nội không khả thi. Lưu manifest, checksum và kết quả riêng cho F1/N2.
 2. Xác minh DIMACS 9th FLA weighted: distance, travel-time và coordinates; kiểm tra header, số node/arc, trọng số, ID range, tọa độ và SHA-256.
 3. Audit GTFS theo feed công khai: ứng viên Hà Nội gồm World Bank Hanoi GTFS (ba gói AM/MD/PM, từng file cập nhật 12/06/2020, CC BY 4.0; dùng như snapshot lịch sử nếu phù hợp) và TUMI Hanoi (được ghi cập nhật 04/06/2024 nhưng license chưa rõ, chưa chọn cho tới khi kiểm tra được). Nếu không có feed Việt Nam đủ điều kiện, chọn feed mở thành phố khác đúng F7.
 4. Kiểm tra agency/routes/trips/stop_times/stops/calendar/calendar_dates, timezone, service dates, tọa độ, license và freshness; chạy Canonical GTFS Schedule Validator. Feed World Bank không được trình bày như lịch đang vận hành; nếu lịch/giấy phép/validator không đạt mục đích sử dụng thì tìm feed khác, không tuyên bố N4/F7 đã đạt.
@@ -194,7 +194,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 **Đầu ra bắt buộc**
 - OSM Hòa Lạc snapshot manifest cho sản phẩm.
-- Nếu Q8 yêu cầu: OSM city-wide pipeline manifest/output làm bằng chứng F1.
+- OSM Hà Nội city-wide snapshot manifest và pipeline output làm bằng chứng F1 bổ sung.
 - OSM city-wide benchmark manifest riêng cho N2.
 - DIMACS FLA files + checksum/validation report.
 - GTFS feed manifest + validator report.
@@ -202,7 +202,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 **Tiêu chí đạt**
 - [ ] OSM Hòa Lạc được xác minh cho toàn bộ phạm vi sản phẩm.
-- [ ] Q8 đã được xử lý; nếu cần dùng city-wide cho F1 thì pipeline và compact adjacency tương ứng đã có evidence.
+- [ ] OSM Hà Nội city-wide có snapshot/boundary manifest; pipeline và compact adjacency phục vụ F1 được triển khai, nghiệm thu theo Phase 2.
 - [ ] OSM city-wide benchmark N2 được lưu riêng, không làm thay đổi phạm vi Hòa Lạc.
 - [ ] DIMACS đúng bản weighted và có checksum.
 - [ ] GTFS có license, freshness, calendar và bảng lịch trình hợp lệ.
