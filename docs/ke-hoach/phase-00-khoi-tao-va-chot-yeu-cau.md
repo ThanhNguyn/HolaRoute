@@ -1,214 +1,223 @@
 # Phase 0 — Khởi tạo và chốt yêu cầu
 
-> **Trạng thái:** Đang rà soát  
-> **Nhánh kế hoạch:** `plan/project-roadmap`  
-> **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
-> **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 11/12/2026
+> **Trạng thái:** Đang thực hiện  
+> **Căn cứ:** PDF *Bộ đề bài tập lớn học phần Toán rời rạc*, mục 1.1–1.9 và Đề tài 18 — ViRoute, trang in 40–41.  
+> **Phạm vi đã chọn:** Khu đô thị ĐHQGHN tại Hòa Lạc là vùng demo/khảo sát địa phương; dataset city-wide và benchmark chuẩn được quản lý riêng.  
+> **Mục đích tài liệu:** Nguồn chuẩn duy nhất cho yêu cầu, phạm vi, câu hỏi mở và cổng nghiệm thu Phase 0–10.
 
-## 1. Mục tiêu và kết quả cần đạt
+## 1. Mục tiêu Phase 0
 
-Biến đề tài và mong muốn sản phẩm thành một bộ yêu cầu có mã, phạm vi, cách kiểm chứng và quy trình cộng tác rõ ràng. Phase này không nhằm tạo tính năng.
+Chuyển đúng đề gốc thành một đề cương và kế hoạch có thể thực hiện, phân công và nghiệm thu. Đây là bài tập lớn học phần của nhóm 3 thành viên, không phải dự án cộng đồng open-source.
 
-## 2. Điều kiện đầu vào và phụ thuộc
+Phase 0 phải hoàn thành các đầu ra:
+- Đề cương GĐ1 dài 2–3 trang: phát biểu bài toán, mô hình toán sơ bộ, kiến trúc phần mềm, kế hoạch dữ liệu và bảng phân công.
+- Ma trận truy vết tất cả yêu cầu M1–M7, R1–R9, F1–F7, T1–T6, N1–N4.
+- Phạm vi sản phẩm và các use case bắt buộc; cả ba mode ô tô, xe máy, đi bộ nằm trong cùng một bản đầu.
+- Phân biệt Hòa Lạc demo, OSM city-wide, DIMACS 9th và GTFS.
+- Phân công ba thành viên, quy trình Git/PR/CI nội bộ đáp ứng R9.
+- Danh sách câu hỏi cần giảng viên/nhóm xác nhận, owner và tác động.
+- Biên bản review Phase 0 và gói bàn giao Phase 1.
 
-Đề bài PDF, hướng dẫn giảng viên, rubric nếu có, quyết định đã thống nhất, README và các tài liệu nền.
+Không được coi việc viết kế hoạch là đã triển khai thuật toán, tải dữ liệu hoặc nghiệm thu chức năng.
 
-Không được coi kế hoạch của phase trước là đầu ra đã nghiệm thu. Nếu đầu vào thiếu, chuyển task sang **Chờ đầu vào** hoặc **Cần xác minh** và ghi rõ phần việc bị ảnh hưởng.
+## 2. Gói công việc
 
-## 3. Phạm vi và quyết định không được tự ý thay đổi
+### 0.1 — Đọc đề gốc và lập ma trận truy vết
 
-- Phạm vi địa lý vẫn là toàn khu đô thị ĐHQGHN tại Hòa Lạc.
-- Bản đồ hiện trạng VNU và bản vẽ quy hoạch 2019 có vai trò khác nhau; quy hoạch không chứng minh đường đã tồn tại.
-- Dữ liệu OSM phải giữ raw tags và source IDs.
-- Dữ liệu access mơ hồ là `unknown`, không tự biến thành cho phép.
-- Chỉ triển khai mode có dữ liệu và quyền tiếp cận đủ tin cậy.
-- Thời gian nhanh nhất là ước tính theo mô hình tốc độ, không phải giao thông thời gian thực.
-- Thay đổi ảnh hưởng phase khác phải được ghi decision record và review.
+- [ ] Đối chiếu mục 1.1–1.9: mục tiêu, CLO, quy định nhóm, M1–M7, R1–R9, hồ sơ nộp, liêm chính học thuật và cách đọc đề.
+- [ ] Đối chiếu toàn bộ F1–F7, T1–T6, N1–N4 ở Đề tài 18, trang in 40–41.
+- [ ] Gán mỗi yêu cầu một Phase sở hữu, dependency, owner và bằng chứng nghiệm thu.
+- [ ] Giữ nguyên các ngưỡng, đơn vị và điều kiện của đề; mọi đề xuất của nhóm phải được đánh dấu là đề xuất, không trộn với yêu cầu gốc.
+- [ ] Đưa các vấn đề chưa rõ vào mục 7 của tài liệu này, không tự điền giả định thành sự thật.
 
-## 4. Kế hoạch thao tác theo gói việc
+**Đầu ra:** Ma trận truy vết ở Mục 4; nội dung này là nguồn chuẩn, không tách thêm một bộ requirements khác.
 
-### 0.1 — Thu thập và đọc đề bài gốc
+### 0.2 — Chốt phạm vi sản phẩm và mô hình toán
 
-**Mục đích:** Đảm bảo kế hoạch bám đúng yêu cầu học phần thay vì dựa trên suy đoán.
+- [ ] Chốt mục tiêu sản phẩm: ứng dụng web bản đồ tìm đường trên dữ liệu OpenStreetMap, dựa trên đồ thị có hướng có trọng số.
+- [ ] Chốt cả ba mode ô tô, xe máy và đi bộ cùng thuộc một bản đầu theo F3; không chia thành các đợt phát hành theo phương tiện.
+- [ ] Mỗi mode có access/restriction, chiều lưu thông và speed/weight profile riêng; unknown không được tự động coi là allowed.
+- [ ] Chốt objective ngắn nhất và nhanh nhất độc lập với mode.
+- [ ] Đặc tả departure time/peak-hour profiles (F5), avoid-area (F3), k tuyến thay thế (F6), walk–bus GTFS (F7).
+- [ ] Mô tả trường hợp ngoài coverage, no-route, access unknown, vùng tránh không hợp lệ, GTFS không có chuyến và feed lỗi.
+- [ ] Đối chiếu mô hình đồ thị có hướng có trọng số, shortest path, A* heuristic, FIFO và earliest-arrival transit với đề.
 
-**Các bước thực hiện**
-1. Thu thập PDF đề tài, rubric, thông báo giảng viên, mẫu báo cáo, yêu cầu demo và phụ lục. Ghi tên tệp, ngày nhận, người cung cấp và phiên bản.
-2. Đọc toàn bộ đề tài được giao, không chỉ tiêu đề. Tách các yêu cầu về chức năng, dữ liệu, thuật toán, chứng minh, hiệu năng, báo cáo và thuyết trình thành từng dòng.
-3. Giữ nguyên các con số, đơn vị, điều kiện và từ ngữ bắt buộc. Không tự biến mục tiêu tham khảo thành điều kiện chấm.
-4. Phân loại mỗi yêu cầu: bắt buộc, khuyến nghị, tùy chọn hoặc chưa rõ.
-5. Gán mã ổn định như REQ-F-001, REQ-ALG-001, REQ-EVAL-001; tránh dùng số trang làm mã duy nhất.
-6. Với từng yêu cầu, ghi cách chứng minh: tài liệu, mã nguồn, test tự động, log benchmark, ảnh giao diện hoặc phần trình bày.
-7. Đưa các câu chưa rõ vào danh sách câu hỏi, ghi hai cách hiểu có thể có và ảnh hưởng nếu chọn sai.
+**Đầu ra:** Đề cương 2–3 trang GĐ1 và mô tả phạm vi trong README/đặc tả định tuyến hiện có.
 
-**Đầu ra bắt buộc**
-- `docs/requirements/assignment-traceability.md`
-- `docs/requirements/open-questions.md`
-- Bản sao hoặc mã băm đề bài/rubric
+### 0.3 — Chốt chiến lược dữ liệu và bằng chứng
 
-**Tiêu chí đạt**
-- [ ] Mọi yêu cầu bắt buộc có mã và phase chịu trách nhiệm.
-- [ ] Mọi yêu cầu định lượng giữ nguyên điều kiện và đơn vị.
-- [ ] Không tự bịa ngưỡng nghiệm thu.
-- [ ] Câu chưa rõ được đánh dấu chờ xác nhận.
+- [ ] Hòa Lạc: xác minh boundary, OSM snapshot, bản đồ hiện trạng VNU, quy hoạch 2019 và access bằng nguồn phù hợp.
+- [ ] OSM city-wide: chọn Hà Nội hoặc TP.HCM để đáp ứng F1/N2; dataset này khác với vùng demo Hòa Lạc.
+- [ ] DIMACS: xác minh DIMACS 9th weighted road graph khoảng 10^6 đỉnh (ví dụ USA-road-d.FLA); lưu đúng file, nguồn, license, ngày tải và SHA-256.
+- [ ] GTFS: F7/N4 bắt buộc phải dùng feed công khai; ưu tiên một thành phố Việt Nam nếu có feed phù hợp, nếu không dùng thành phố khác có GTFS mở theo đúng đề.
+- [ ] GTFS phải kiểm tra agency, routes, trips, stop_times, stops, calendar/calendar_dates, timezone, service dates, tọa độ, license và freshness; sơ đồ tuyến không thay GTFS.
+- [ ] Mỗi snapshot có source URL/owner, retrieved date, data date, license, coverage, version, checksum và preprocessing record.
+- [ ] Giữ raw OSM tags/source IDs; phân biệt existing, under construction, planned và unknown.
+- [ ] Ghi rõ speed profile dùng cho F5 là mô hình theo giờ hay dữ liệu thực tế; không quảng bá estimate thành traffic realtime.
 
-### 0.2 — Chốt phạm vi sản phẩm và ca sử dụng
+**Đầu ra:** Cập nhật hồ sơ nguồn dữ liệu/tech stack và các file khảo sát hiện có; không tạo bộ tài liệu nguồn song song.
 
-**Mục đích:** Định nghĩa bản đầu đủ nhỏ để hoàn thành nhưng đủ để giải quyết bài toán.
+### 0.4 — Phân công nhóm và quy trình kỹ thuật nội bộ
 
-**Các bước thực hiện**
-1. Viết mô tả sản phẩm: ai dùng, ở khu vực nào, cần giải quyết vấn đề gì, kết quả hệ thống trả về là gì.
-2. Vẽ luồng chính từ chọn điểm đi/đến tới chọn phương tiện, chọn mục tiêu, yêu cầu định tuyến và đọc kết quả.
-3. Chốt phạm vi địa lý là toàn khu đô thị ĐHQGHN Hòa Lạc; phân biệt vùng nghiên cứu, polygon GIS cuối cùng và buffer kết nối.
-4. Chốt đi bộ và xe máy là hai mode ưu tiên; việc có lựa chọn trên UI không có nghĩa dữ liệu đã đủ để bật.
-5. Tách ô tô, xe đạp, xe buýt, traffic realtime và dự báo ùn tắc thành phần mở rộng có điều kiện.
-6. Tách mode khỏi objective: người dùng chọn phương tiện và chọn ngắn nhất/nhanh nhất độc lập.
-7. Viết các tình huống ngoài phạm vi: điểm ngoài coverage, cổng không rõ, không có đường, mode chưa hỗ trợ, dữ liệu cũ và dịch vụ bản đồ lỗi.
+Đây là quy trình làm việc giữa ba thành viên để đáp ứng bài tập lớn, đặc biệt R1–R4 và R9; không phải quy trình open-source.
 
-**Đầu ra bắt buộc**
-- `docs/requirements/product-scope.md`
-- `docs/requirements/use-cases.md`
-- `docs/requirements/acceptance-matrix.md`
+- [ ] Chốt vai trò và bảng phân công của ba thành viên; mỗi yêu cầu có một owner chính và một người review khác.
+- [ ] Lịch sử commit phải phản ánh đóng góp thực của từng người; đây cũng là căn cứ xác định điểm cá nhân.
+- [ ] Làm việc trên branch; mọi thay đổi vào main đi qua PR có ít nhất một thành viên khác duyệt (R9).
+- [ ] CI tự động chạy test, coverage, static type và kiểm tra Lean 4 (R9).
+- [ ] Kế hoạch test đáp ứng R3: branch coverage lõi tối thiểu 85%, oracle/exhaustive tests, property-based tests cho bất biến toán học và mutation test ít nhất một module lõi.
+- [ ] Dataset lớn không đưa tùy tiện vào Git; giữ script, manifest, license, checksum và hướng dẫn tái lập.
+- [ ] Không tạo CONTRIBUTING, contributor guide, community issue templates hay quy trình nhận đóng góp bên ngoài.
 
-**Tiêu chí đạt**
-- [ ] Mọi use case có luồng thành công và ít nhất một nhánh lỗi phù hợp.
-- [ ] Mode và objective là hai lựa chọn độc lập.
-- [ ] Không tính tính năng mở rộng vào tiêu chí phát hành đầu.
+**Đầu ra:** Bảng phân công trong hồ sơ/README và cấu hình CI/PR nội bộ khi đến Phase 7; không cần file governance riêng.
 
-### 0.3 — Chính sách dữ liệu và bằng chứng
+### 0.5 — Review và nghiệm thu Phase 0
 
-**Mục đích:** Ngăn việc trộn dữ liệu OSM, hiện trạng VNU, quy hoạch và xác minh tại thực địa.
+- [ ] Review chéo ma trận M/R/F/T/N với PDF gốc.
+- [ ] Kiểm tra README, kế hoạch tổng thể, tech stack, đặc tả định tuyến và từng file Phase không mâu thuẫn.
+- [ ] Kiểm tra ba mode cùng bản đầu; F5/F6/F7, T3–T6 và N4 không bị đẩy sang Phase 10.
+- [ ] Chốt câu hỏi mở, owner, thời điểm cần xác nhận và phương án nếu bị chặn.
+- [ ] Chốt dependencies giữa Phase 1–9; Phase 10 chỉ dành cho phần thực sự tùy chọn.
+- [ ] Tạo biên bản Go / Go có điều kiện / No-Go và handoff Phase 1.
 
-**Các bước thực hiện**
-1. Lập danh mục nguồn: OSM cho hình học/thẻ; bản đồ đô thị VNU cho hiện trạng do VNU công bố; bản vẽ quy hoạch 2019 cho lớp quy hoạch; nguồn chính thức khác và kiểm tra thực địa.
-2. Với từng nguồn, ghi chủ thể phát hành, URL, ngày truy cập, ngày dữ liệu nếu có, phạm vi, giấy phép và cách trích xuất.
-3. Thống nhất trạng thái: osm_only, vnu_current_map, independently_verified, field_verified, planned_2019, unknown.
-4. Giữ thẻ OSM gốc bên cạnh mọi kết quả chuẩn hóa; chỉnh sửa thủ công phải có người thực hiện, ngày, lý do và bằng chứng.
-5. Thiếu thẻ không đồng nghĩa được phép đi; unknown không vào tuyến mặc định; planned_2019 không phải cạnh hiện trạng.
-6. Chốt ghi công OSM, rà soát ODbL và điều kiện dùng bản đồ/tài liệu VNU.
-7. Quy định dữ liệu lớn ở ngoài Git; repo giữ script, schema, manifest, báo cáo và fixture nhỏ.
+**Đầu ra:** Phase 0 review/decision log ghi trong kế hoạch tổng thể và lịch sử PR; không tạo một hệ thống tài liệu trùng lặp.
 
-**Đầu ra bắt buộc**
-- `docs/data-sources.md`
-- `docs/evidence/evidence-status.md`
-- `docs/policies/data-integrity.md`
+## 3. Quyết định nền phải đồng bộ ở toàn repo
 
-**Tiêu chí đạt**
-- [ ] Hiện trạng và quy hoạch tách riêng.
-- [ ] Mọi kết luận có nguồn/ngày/phương pháp.
-- [ ] Có chính sách truy nguyên và ghi công trước khi xử lý.
+1. **Cả ba mode cùng bản đầu:** ô tô, xe máy, đi bộ theo F3. Không tách lộ trình phát hành theo mode.
+2. **Access không được suy đoán:** mỗi profile có evaluator riêng; dữ liệu unknown không tự thành allowed. Nếu coverage một mode chưa đủ, đó là blocker/giới hạn phải xử lý công khai, không phải lý do âm thầm chuyển mode sang “mở rộng”.
+3. **Objective độc lập mode:** ngắn nhất tối thiểu tổng chiều dài; nhanh nhất tối thiểu thời gian ước tính theo profile tốc độ.
+4. **F5 bắt buộc:** route phụ thuộc giờ khởi hành với speed profiles theo thời điểm, gồm giờ cao điểm; kiểm tra FIFO. Không đồng nhất mô hình giờ cao điểm với traffic realtime.
+5. **F6 bắt buộc:** Yen k đường đi ngắn nhất không lặp; lọc tuyến gần trùng theo tiêu chí được định nghĩa và kiểm thử.
+6. **F7 bắt buộc:** walk–bus trên GTFS công khai; nếu không có feed phù hợp của thành phố Việt Nam, dùng thành phố khác có GTFS mở theo đề. Không mặc định Hòa Lạc có GTFS.
+7. **Hòa Lạc và benchmark không thay thế nhau:** Hòa Lạc là vùng demo/khảo sát; N2 còn cần OSM toàn thành phố Hà Nội hoặc TP.HCM và DIMACS 9th khoảng 10^6 đỉnh.
+8. **Tự cài lõi:** thuật toán nêu trong T1–T6 do nhóm tự cài; NetworkX/OSRM hoặc implementation khác chỉ làm oracle/đối chứng theo R1.
+9. **Phase 10 không chứa yêu cầu bắt buộc:** chỉ giữ hub labeling, CRP, xe đạp và các cải tiến ngoài M/R/F/T/N.
+10. **Quy trình nhóm không phải open-source:** chỉ giữ Git/PR/CI nội bộ đúng R9.
 
-### 0.4 — Chuẩn bị repo và quy trình cộng tác
+## 4. Ma trận truy vết yêu cầu đề gốc
 
-**Mục đích:** Giữ các quyết định và công việc không bị trôi giữa người, agent và phiên làm việc.
+### 4.1. Yêu cầu chung về toán học (M)
 
-**Các bước thực hiện**
-1. Rà soát README, đặc tả đa phương tiện và khảo sát sơ bộ để tìm mâu thuẫn.
-2. Chốt cấu trúc thư mục theo đầu ra thật; chỉ tạo thư mục khi phase bắt đầu, tránh nhiều file rỗng.
-3. Quy định nhánh plan/*, data/*, feat/* và fix/*; không làm trực tiếp trên main.
-4. Quy định PR phải có phase/task ID, mục đích, tệp đổi, test, snapshot/schema, ảnh demo nếu có và giới hạn còn lại.
-5. Chuẩn bị mẫu task với bối cảnh, đầu vào/phiên bản, phạm vi cho phép sửa, đầu ra và tiêu chí nghiệm thu.
-6. Quy định agent không tự đổi boundary, access policy, mode hoặc quyết định thực địa; phải cập nhật file phase và nhật ký.
-7. Thiết lập kiểm tra tự động tối thiểu như Markdown lint/link check/test phù hợp; không thêm CI nặng chỉ để có badge.
+| Mã | Yêu cầu gốc cần đáp ứng | Phase chính | Bằng chứng |
+|---|---|---|---|
+| M1 | Xác định input, output, biến quyết định, ràng buộc và hàm mục tiêu bằng ký hiệu toán học; ánh xạ mỗi đối tượng thực tiễn sang đối tượng toán học. | 0, 3 | Đề cương, mô hình hình thức, bảng ánh xạ và ví dụ. |
+| M2 | Chứng minh tính đúng thuật toán lõi bằng bất biến vòng lặp, quy nạp hoặc lập luận trao đổi; định lý trích dẫn có nguồn và đủ giả thiết. | 4 | Chứng minh T1–T6. |
+| M3 | Phân tích độ phức tạp thời gian và bộ nhớ trường hợp xấu nhất; bài toán NP-khó phải nêu độ khó và hệ quả thiết kế. | 4, 8 | Phân tích tiệm cận và đối chiếu số liệu. |
+| M4 | Với bài toán tối ưu, phân biệt nghiệm tối ưu đã chứng nhận và nghiệm khả thi tốt nhất; nếu dùng approximation/branch-and-bound/solver thì báo cáo LB, UB, gap, thời gian và điều kiện dừng. Với bài toán cực đại, đề cho gap = (UB − LB) / max(10^-9, |LB|); với bài toán cực tiểu thì đảo vai trò hai cận. | 4, 8 | Kết quả tối ưu/khả thi và điều kiện chứng nhận nếu áp dụng. |
+| M5 | Phân biệt (a) mệnh đề đã chứng minh, (b) kết quả tính toán trên dữ liệu thử, (c) nhận định cần kiểm chứng thêm; không suy rộng dữ liệu minh họa. | 8, 9 | Báo cáo và slide. |
+| M6 | Hình thức hóa ít nhất một định lý then chốt bằng Lean 4, gồm phát biểu và chứng minh, không còn sorry; kiểm tra tự động trong CI. | 4, 7 | Tệp Lean và CI log. |
+| M7 | Nêu cận dưới/độ khó của bài toán trung tâm và chứng minh ít nhất một kết quả, hoặc giải thích vì sao thuật toán cài đặt tối ưu tiệm cận. | 4 | Lập luận có nguồn và chứng minh. |
 
-**Đầu ra bắt buộc**
-- `CONTRIBUTING.md` hoặc `docs/development/workflow.md`
-- Mẫu issue/PR
-- Quy ước Git, review và data storage
+### 4.2. Yêu cầu chung về phần mềm (R)
 
-**Tiêu chí đạt**
-- [ ] Có thể tiếp quản công việc chỉ bằng repo.
-- [ ] Thay đổi quan trọng được review qua diff/PR.
-- [ ] Task giao agent đủ đầu vào và tiêu chí.
+| Mã | Yêu cầu gốc cần đáp ứng | Phase chính | Bằng chứng |
+|---|---|---|---|
+| R1 | Nhóm tự cài đặt các thuật toán trong đề; thư viện có sẵn chỉ dùng làm lời giải đối chứng hoặc thành phần ngoài lõi. | 4 | Source lõi và oracle tests. |
+| R2 | Tách thư viện lõi, REST API và giao diện người dùng. | 3, 5, 6 | Sơ đồ kiến trúc và module. |
+| R3 | Unit test lõi, branch coverage tối thiểu 85%; đối chứng với exhaustive/reference; property-based cho mọi bất biến M2; mutation test ít nhất một module lõi và báo cáo mutation score. | 7, 8 | Coverage, differential/property/mutation reports. |
+| R4 | README cài đặt, dependency có phiên bản, script chạy lại toàn bộ thực nghiệm, seed cố định; Docker được khuyến khích. | 8, 9 | Hướng dẫn và lệnh tái lập. |
+| R5 | Dữ liệu có nguồn, license và ngày truy cập; không thu thập/công bố dữ liệu cá nhân khi chưa đồng ý; dữ liệu nhạy cảm phải ẩn danh hoặc tổng hợp. | 1, 2, 8 | Dataset manifests và attribution. |
+| R6 | Có UI cho người dùng cuối; xử lý input sai mà không dừng đột ngột; hiển thị kết quả kèm giải thích/trực quan hóa. | 6, 7 | Demo UI và test lỗi. |
+| R7 | Sản phẩm truy cập được để demo hoặc chạy bằng một lệnh từ source. | 9 | URL/tệp cài đặt hoặc clean-run command. |
+| R8 | Benchmark lặp đủ số lần, báo median/IQR, cấu hình máy, dùng profiler và có ít nhất một vòng tối ưu kèm số liệu trước/sau; phải đạt ngưỡng quy mô/thời gian của đề. | 8 | Raw data, profiler và before/after report. |
+| R9 | CI tự chạy test, coverage, static type và Lean; mọi thay đổi vào main qua PR có ít nhất một thành viên khác review. | 7, 9 | Workflow, CI logs và lịch sử PR/review. |
 
-### 0.5 — Nghiệm thu Phase 0
+R9 chỉ yêu cầu quy trình kỹ thuật nội bộ cho kho mã của nhóm. Không có yêu cầu mở dự án để nhận đóng góp bên ngoài.
 
-**Mục đích:** Khóa phần chuẩn bị trước khi chuyển sang khảo sát dữ liệu thực tế.
+### 4.3. Yêu cầu chức năng Đề tài 18 (F)
 
-**Các bước thực hiện**
-1. Đối chiếu từng yêu cầu bắt buộc với phase sở hữu và bằng chứng cần nộp.
-2. Rà soát phạm vi Hòa Lạc, hai mode bản đầu, hai objective và phần mở rộng.
-3. Rà soát vai trò của bản đồ hiện trạng VNU và bản vẽ quy hoạch 2019.
-4. Chốt các câu hỏi còn mở, người chịu trách nhiệm và tác động tới kiến trúc.
-5. Đọc chéo README, đặc tả và kế hoạch phase; thống nhất thuật ngữ.
-6. Viết biên bản nghiệm thu, nêu rõ mục nào đã xong và mục nào tiếp tục chờ đầu vào.
+| Mã | Yêu cầu gốc | Phase chính | Bằng chứng |
+|---|---|---|---|
+| F1 | Tải và tiền xử lý OSM của một quận hoặc thành phố; xây danh sách kề có hướng; lưu dạng nhị phân gọn. | 1, 2, 3 | OSM snapshot, pipeline và compact directed adjacency. |
+| F2 | Chọn điểm đi/đến trên bản đồ hoặc bằng tìm địa chỉ; hiển thị đường đi, độ dài, thời gian dự kiến. | 5, 6 | API/UI E2E. |
+| F3 | Chọn ô tô, xe máy, đi bộ với quy tắc cấm và tốc độ khác nhau; tránh khu vực do người dùng khoanh vùng. | 1, 3, 5, 6, 7 | Ba profile cùng bản đầu; access/oneway/avoid-area tests. |
+| F4 | Trực quan hóa vùng đỉnh đã duyệt của từng thuật toán. | 4, 6 | Search trace và UI layer. |
+| F5 | Định tuyến theo giờ khởi hành với hồ sơ tốc độ giờ cao điểm. | 1, 3, 4, 5, 6 | Time-dependent weights, FIFO checks và departure-time queries. |
+| F6 | Đề xuất k đường thay thế không lặp; lọc đường gần trùng. | 4, 5, 6, 7 | Yen implementation, uniqueness/overlap tests và UI. |
+| F7 | Walk–bus routing trên GTFS công khai; ưu tiên thành phố Việt Nam nếu có, nếu không chọn thành phố có GTFS mở; hiển thị hành trình và các lần chuyển tuyến. | 1, 2, 3, 4, 5, 6, 7 | Feed validation, transit graph, CSA/RAPTOR và itinerary/transfer UI. |
 
-**Đầu ra bắt buộc**
-- `docs/reports/phase-00-review.md`
-- Danh sách quyết định
-- Danh sách đầu vào Phase 1
+**Quyết định F3:** ô tô, xe máy và đi bộ cùng thuộc một bản đầu; không tách phát hành theo mode. Dữ liệu access được đánh giá riêng theo từng mode. Thiếu evidence phải được ghi rõ, xử lý bằng nguồn bổ sung hoặc ghi nhận blocker/giới hạn có phê duyệt; không biến mode bắt buộc thành phần mở rộng.
 
-**Tiêu chí đạt**
-- [ ] Không còn yêu cầu bắt buộc vô chủ.
-- [ ] Điểm chờ xác minh có người phụ trách.
-- [ ] Không bắt đầu graph engine chỉ vì repo đã có kế hoạch.
+**Phân biệt dataset:** Hòa Lạc là vùng demo địa phương; OSM city-wide Hà Nội/TP.HCM và DIMACS là bộ dữ liệu đánh giá quy mô; GTFS là feed transit được chọn theo F7. Không dùng dataset này để tuyên bố đã đáp ứng dataset khác.
 
+### 4.4. Yêu cầu thuật toán và chứng minh (T)
 
-## 5. Trình tự thực hiện
+| Mã | Yêu cầu gốc | Phase chính | Bằng chứng |
+|---|---|---|---|
+| T1 | Dijkstra với priority queue; chứng minh bất biến mọi đỉnh đã cố định có nhãn bằng khoảng cách thật; phân tích O((|V|+|E|) log |V|). | 4 | Implementation, proof và tests. |
+| T2 | A* với heuristic khoảng cách đường tròn lớn chia vận tốc tối đa; chứng minh heuristic nhất quán, nhất quán kéo theo chấp nhận được và A* nhất quán trả đường ngắn nhất. | 4 | Heuristic proof và tests. |
+| T3 | Dijkstra hai chiều, ALT landmarks và Contraction Hierarchies; chứng minh ALT lower bound bằng bất đẳng thức tam giác và tính đúng CH query dạng lên rồi xuống trong graph có shortcut. | 4 | Implementation và proofs. |
+| T4 | Time-dependent Dijkstra đúng dưới FIFO; nêu phản ví dụ khi FIFO bị vi phạm. | 4 | FIFO proof, counterexample và tests. |
+| T5 | Yen k shortest loopless paths; chứng minh tính đúng và phân tích O(k|V|(|E|+|V| log |V|)). | 4 | Implementation, proof và complexity. |
+| T6 | CSA hoặc RAPTOR cho earliest-arrival query; chứng minh tính đúng; đối chiếu với Dijkstra trên time-expanded graph. | 4 | Implementation, proof và differential tests. |
 
-1. **Thu thập và đọc đề bài gốc** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-2. **Chốt phạm vi sản phẩm và ca sử dụng** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-3. **Chính sách dữ liệu và bằng chứng** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-4. **Chuẩn bị repo và quy trình cộng tác** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-5. **Nghiệm thu Phase 0** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+### 4.5. Dữ liệu và tiêu chí nghiệm thu (N)
 
-Có thể chạy song song task chỉ khi chúng không cùng sửa một schema/file/nguồn dữ liệu chưa ổn định. Không chạy song song hai việc cùng ghi vào một đầu ra chung.
+| Mã | Ngưỡng gốc | Phase chính | Bằng chứng |
+|---|---|---|---|
+| N1 | Trên 10^4 truy vấn ngẫu nhiên, mọi thuật toán cho cùng độ dài đường đi với Dijkstra; báo query time và số đỉnh duyệt. | 7, 8 | Seeded query set và differential report. |
+| N2 | OSM toàn thành phố Hà Nội hoặc TP.HCM và DIMACS 9th cỡ 10^6 đỉnh; CH preprocessing dưới 15 phút, median query dưới 5 ms, nhanh hơn Dijkstra một chiều ít nhất 100 lần. Đề lưu ý cần lõi C++ hoặc Rust. | 1, 2, 4, 8 | Dataset manifests và benchmark report. |
+| N3 | So sánh OSRM trên cùng OSM data về route length, query time và preprocessing time; giải thích khác biệt về profile/restrictions. | 8 | OSRM comparison cùng snapshot/query set. |
+| N4 | Trên 10^3 truy vấn GTFS, CSA/RAPTOR khớp Dijkstra trên time-expanded graph. | 7, 8 | GTFS query set và differential report. |
 
-## 6. Cổng nghiệm thu phase
+Không được hạ các ngưỡng trên hoặc ghi “đạt” nếu số đo không đạt. Trường hợp bị chặn phải báo số liệu thật, nguyên nhân và phương án; thay đổi đề chỉ khi giảng viên chấp thuận.
 
-Không còn yêu cầu bắt buộc vô chủ; phạm vi và quy tắc dữ liệu thống nhất; các điểm mơ hồ có người chịu trách nhiệm xác minh.
+## 5. Phân rã và quan hệ giữa các Phase
 
-Trước khi đóng phase:
-- [ ] Các gói việc có trạng thái rõ ràng.
-- [ ] Tất cả đầu ra cần thiết tồn tại và có link.
-- [ ] Test/phương pháp kiểm tra đã chạy và có kết quả lưu lại.
-- [ ] Các lỗi còn lại được phân loại theo mức độ/ảnh hưởng.
-- [ ] Không có giả định chưa xác minh bị trình bày thành sự thật.
-- [ ] File phase và kế hoạch tổng thể đã cập nhật.
-- [ ] Có quyết định Go / Go có điều kiện / No-Go.
-
-## 7. Rủi ro trọng yếu và cách phản ứng
-
-| Rủi ro | Dấu hiệu nhận biết | Cách xử lý |
+| Phase | Trách nhiệm chính | Yêu cầu gắn với phase |
 |---|---|---|
-| Thiếu đầu vào | Không có nguồn/snapshot/schema hợp lệ | Chuyển Chờ đầu vào; không tự tạo dữ liệu thay thế |
-| Bằng chứng yếu | Có kết quả nhưng không có nguồn/tái lập | Chuyển Cần xác minh; bổ sung log, nguồn và phương pháp |
-| Mâu thuẫn thiết kế | Các tài liệu hoặc module đưa ra quyết định khác nhau | Dừng task phụ thuộc; ghi decision record và cập nhật nơi liên quan |
-| Lỗi nghiệm thu | Code chạy nhưng output/test không đạt | Không đánh dấu hoàn thành; tạo issue và regression test |
-| Scope creep | Xuất hiện tính năng ngoài phạm vi phase | Đưa vào backlog/Phase 10 hoặc đề xuất điều chỉnh có review |
+| 0 | Đề cương, ma trận M/R/F/T/N, phạm vi, câu hỏi mở, phân công | M1, R2/R9 planning, toàn bộ traceability |
+| 1 | Boundary Hòa Lạc, access evidence ba mode, OSM city-wide, DIMACS, GTFS readiness | F1/F3/F5/F7, N2/N4 inputs, R5 |
+| 2 | GIS pipeline, normalized data, compact directed adjacency, manifests | F1, R4/R5 |
+| 3 | Node/edge model, ba road profiles, weights theo thời gian, transit model | M1, F3/F5/F7, R2 |
+| 4 | Dijkstra, A*, bidirectional, ALT, CH, time-dependent Dijkstra, Yen, CSA/RAPTOR, proofs, Lean | T1–T6, M2/M3/M6/M7, R1 |
+| 5 | Routing REST API cho road/transit, departure time, avoid-area và alternatives | F2/F3/F5/F6/F7, R2 |
+| 6 | UI bản đồ, ba mode, giờ khởi hành, k routes, transit itinerary và search visualization | F2–F7, R6 |
+| 7 | Integration/E2E, coverage, property/mutation, CI và Lean check | R3/R9, N1/N4 correctness |
+| 8 | N1–N4, OSRM, performance, profiling và báo cáo | M3–M5, R8, N1–N4 |
+| 9 | Báo cáo, source/tag, sản phẩm, video, slide, bảng phân công và khai báo AI | R4/R7, mục 1.6/1.8 |
+| 10 | Chỉ làm hướng mở rộng không bắt buộc sau khi M/R/F/T/N đã hoàn tất | Hub labeling, CRP, xe đạp và cải tiến ngoài rubric |
 
-## 8. Phân công và bàn giao
+## 6. Câu hỏi còn mở cần xử lý trong Phase 0
 
-| Vai trò | Trách nhiệm |
-|---|---|
-| Trợ lý nghiên cứu/điều phối | Chia task, nghiên cứu nguồn, rà soát đầu ra, đối chiếu test, cập nhật file phase và kế hoạch tổng thể |
-| Người dùng/nhóm | Cung cấp rubric, trả lời câu hỏi thực địa cần thiết, duyệt demo/thiết kế và quyết định thay đổi phạm vi |
-| Agent lập trình | Code trong phạm vi được giao, thêm test, lưu log, cập nhật tài liệu và tạo PR |
+| ID | Câu hỏi | Tác động | Người phụ trách |
+|---|---|---|---|
+| Q1 | Giảng viên có chấp thuận Hòa Lạc là vùng demo chính trong khi benchmark N2 dùng OSM city-wide Hà Nội không? | Xác nhận cách diễn giải phạm vi sản phẩm với đề. | Nhóm trưởng hỏi giảng viên |
+| Q2 | Chọn Hà Nội hay TP.HCM làm OSM city-wide dataset cho F1/N2? | Khóa snapshot, nguồn và query set. | Phụ trách dữ liệu |
+| Q3 | GTFS công khai nào có license/freshness/service calendar phù hợp? Ưu tiên Việt Nam; nếu không có, chọn thành phố GTFS mở khác. | Chặn F7/N4 nếu chưa có feed. | Phụ trách dữ liệu |
+| Q4 | F5 dùng peak-hour speed profiles mô hình hóa hay giảng viên yêu cầu thêm nguồn traffic realtime? | Không được đánh đồng ETA estimate với realtime. | Nhóm trưởng hỏi giảng viên |
+| Q5 | Những nguồn nào xác minh restriction/access cho ô tô, xe máy và đi bộ ở Hòa Lạc ngoài OSM/VNU? | Ảnh hưởng coverage F3 và tính hợp lệ của route. | Phụ trách dữ liệu |
+| Q6 | Chọn định lý nào trong T1–T6 để formalize Lean 4? | M6 bắt buộc; phải tính effort và mapping với proof. | Phụ trách thuật toán |
+| Q7 | Cấu hình benchmark và khả năng dùng C++/Rust cho N2? | Ảnh hưởng runtime và khả năng đạt ngưỡng CH. | Phụ trách thuật toán |
+| Q8 | Các cổng/điểm test nào ở Hòa Lạc có thể xác minh thực địa? | Tạo acceptance fixtures có căn cứ. | Cả nhóm |
 
-### Mẫu giao việc cho agent
+## 7. Cổng nghiệm thu Phase 0
 
-Mỗi task agent phải có đủ:
-1. **Bối cảnh:** phase, mã task và mục tiêu.
-2. **Đầu vào:** đường dẫn, commit SHA, snapshot ID, schema/API version.
-3. **Phạm vi sửa:** file/thư mục được phép thay đổi.
-4. **Đầu ra:** file/module/report phải tạo.
-5. **Kiểm thử:** command, fixture và kết quả mong đợi.
-6. **Giới hạn:** điều không được tự suy đoán hoặc thay đổi.
-7. **Bàn giao:** cập nhật file phase, nhật ký và PR; không tự merge thay đổi quan trọng.
+Phase 0 chỉ hoàn thành khi:
+- [ ] Đề cương GĐ1 2–3 trang có bài toán, mô hình toán sơ bộ, kiến trúc, dữ liệu và phân công.
+- [ ] M1–M7 và R1–R9 đã được ánh xạ vào kế hoạch.
+- [ ] F1–F7, T1–T6, N1–N4 có Phase sở hữu và bằng chứng nghiệm thu.
+- [ ] Ba mode ô tô/xe máy/đi bộ cùng bản đầu được ghi nhất quán trong README, routing spec và phases.
+- [ ] F5/F6/F7 và T3–T6/N4 không bị xếp vào Phase 10.
+- [ ] Hòa Lạc, OSM city-wide, DIMACS và GTFS được phân biệt.
+- [ ] Mọi câu hỏi mở có owner và bước xử lý.
+- [ ] Bảng phân công ba thành viên và workflow R9 nội bộ đã thống nhất.
+- [ ] README, kế hoạch tổng thể, tech stack, routing spec và từng Phase không mâu thuẫn.
+- [ ] Có quyết định Go/Go có điều kiện/No-Go và handoff Phase 1.
 
-### Gói bàn giao cho phase tiếp theo
+## 8. Nguyên tắc cập nhật
 
-- Danh sách tệp/PR/commit đã nghiệm thu.
-- Phiên bản dữ liệu/schema/API/graph liên quan.
-- Hướng dẫn tái tạo hoặc chạy test.
-- Những giới hạn còn tồn tại và người phụ trách.
-- Những giả định được phép dùng ở phase sau; ghi riêng các giả định bị cấm.
+1. Checklist chỉ được tick khi có output/test/evidence thật; có kế hoạch không đồng nghĩa hoàn thành.
+2. File Phase là checklist công việc chi tiết; issue #6 là bảng theo dõi tổng hợp; README và kế hoạch tổng thể chỉ tóm lược quyết định, không tạo một bản requirement khác.
+3. Khi đổi quyết định, cập nhật tài liệu nguồn và mọi tài liệu dẫn chiếu trong cùng PR.
+4. Không chuyển yêu cầu bắt buộc sang Phase 10.
+5. Ghi nguồn, ngày cập nhật và trạng thái xác minh; không biến assumption thành fact.
 
-## 9. Nhật ký thực thi riêng
+## 9. Nhật ký thực thi Phase 0
 
-| Ngày | Task ID | Người làm | Trạng thái | Thay đổi | Bằng chứng/commit | Bước tiếp theo |
-|---|---|---|---|---|---|---|
-| 11/12/2026 | Khởi tạo | Trợ lý | Đã lập kế hoạch | Tách phase thành gói việc, checklist và cổng nghiệm thu | `plan/project-roadmap` | Bắt đầu theo trạng thái thật của phase |
-| — | — | — | — | — | — | — |
+| Ngày | Task | Trạng thái | Evidence |
+|---|---|---|---|
+| 12/12/2026 | Đối chiếu PDF gốc và đồng bộ baseline | Đang thực hiện | PR #7 — plan/align-assignment-requirements |
+| — | — | — | — |
 
-**Lưu ý:** có kế hoạch không đồng nghĩa công việc đã được thực hiện hoặc nghiệm thu.

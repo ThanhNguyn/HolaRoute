@@ -2,7 +2,6 @@
 
 > **Nguồn trạng thái chính của dự án.** Chi tiết thao tác của từng phase được lưu trong [bộ kế hoạch chi tiết](ke-hoach/README.md). Sau mỗi phiên, phải cập nhật file phase đang hoạt động và đồng bộ trạng thái ở đây.
 >
-> **Nhánh kế hoạch:** `plan/project-roadmap`  
 > **Hồ sơ nguồn và công nghệ:** [Nguồn dữ liệu và tech stack](NGUON_DU_LIEU_VA_TECH_STACK.md). Các đề xuất stack chỉ thành quyết định sau review và thử nghiệm.  
 > **Nhánh gốc:** `main`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
@@ -10,11 +9,13 @@
 
 ## 1. Tầm nhìn
 
-HolaRoute là ứng dụng web tìm đường dùng lý thuyết đồ thị để mô hình hóa mạng giao thông tại khu đô thị ĐHQGHN Hòa Lạc. Bản đầu ưu tiên đi bộ và xe máy khi dữ liệu đủ tin cậy; người dùng chọn phương tiện và mục tiêu ngắn nhất/nhanh nhất độc lập. Hệ thống trả tuyến, khoảng cách, thời gian ước tính, hướng dẫn nếu backend hỗ trợ và cảnh báo dữ liệu.
+HolaRoute là ứng dụng web theo Đề tài 18. Bản đầu triển khai đồng thời ô tô, xe máy và đi bộ theo F3; F5 (time-dependent), F6 (Yen alternatives) và F7 (walk–bus GTFS) là bắt buộc. Hòa Lạc là vùng demo; OSM city-wide và DIMACS phục vụ F1/N2; GTFS công khai phục vụ F7/N4.
 
-Ô tô, xe đạp, xe buýt và giao thông thời gian thực là phần mở rộng có điều kiện.
+Xe đạp, hub labeling và CRP là hướng mở rộng; không đẩy ô tô, F5, F6 hoặc F7 sang Phase 10. Traffic realtime không được giả định nếu không có nguồn.
 
 ## 2. Quyết định đã chốt
+
+> Nguồn chuẩn yêu cầu/phạm vi/câu hỏi mở: [Phase 0](ke-hoach/phase-00-khoi-tao-va-chot-yeu-cau.md).
 
 | Mã | Quyết định | Trạng thái |
 |---|---|---|
@@ -22,9 +23,9 @@ HolaRoute là ứng dụng web tìm đường dùng lý thuyết đồ thị đ�
 | D-02 | Hình học boundary vẫn phải xác minh; khu tái định cư không tự động nhập mạng nội khu. | Đã chốt về phạm vi |
 | D-03 | Bản đồ hiện trạng VNU là tham chiếu hiện trạng VNU công bố. | Đã chốt |
 | D-04 | Bản vẽ quy hoạch 2019 là lớp định hướng, không chứng minh đường hiện hữu. | Đã chốt |
-| D-05 | Bản đầu ưu tiên đi bộ và xe máy theo điều kiện dữ liệu. | Đã chốt |
+| D-05 | Bản đầu gồm đồng thời ô tô, xe máy và đi bộ theo F3; access profile được kiểm định riêng. | Đã chốt theo đề |
 | D-06 | Mode và objective độc lập. | Đã chốt |
-| D-07 | Ô tô/xe đạp/xe buýt là mở rộng có điều kiện. | Đã chốt |
+| D-07 | F5/F6/F7 và T1–T6 là bắt buộc; xe đạp/hub labeling/CRP mới là mở rộng. | Đã chốt theo đề |
 | D-08 | Giữ raw OSM tags và source IDs; thay đổi thủ công phải đánh dấu. | Đã chốt |
 | D-09 | Không chọn thuật toán tăng tốc/ngưỡng hiệu năng cuối cùng trước benchmark. | Đã chốt |
 
@@ -75,6 +76,10 @@ Phase 0 → 1 → 2 → 3 → 4 → 5 và 6 → 7 → 8 → 9. Phase 5 và 6 có
 - Người dùng/nhóm: cung cấp rubric, xác minh câu hỏi thực địa, duyệt demo và quyết định phạm vi.
 - Agent lập trình: code task có đầu vào/đầu ra/test trên branch riêng, cập nhật tài liệu và tạo PR.
 
+## 8. Quy trình làm việc nội bộ
+
+Git/PR/CI chỉ phục vụ yêu cầu R9 và quản lý đóng góp của ba thành viên; không xây dựng quy trình contributor/open-source. Mỗi yêu cầu có owner/reviewer; main nhận thay đổi qua PR có ít nhất một thành viên khác review. Quy trình này chỉ áp dụng nội bộ ba thành viên và được mô tả tại Phase 0.
+
 ## 8. Quy tắc Git và giao agent
 
 Không làm trực tiếp trên main. Mỗi task agent phải nêu phase/task ID, bối cảnh, đầu vào/version, phạm vi file, output, test, giới hạn và hướng bàn giao. Không giao kiểu “làm toàn bộ HolaRoute”. Dữ liệu raw lớn để ngoài Git.
@@ -98,7 +103,7 @@ Không làm trực tiếp trên main. Mỗi task agent phải nêu phase/task ID
 | Ngày | Phase | Thay đổi | Bằng chứng |
 |---|---|---|---|
 | 11/12/2026 | 0 | Khởi tạo repo, README, spec định tuyến và khảo sát sơ bộ. | Tài liệu trong main |
-| 11/12/2026 | 0–1 | Tạo nhánh kế hoạch ban đầu và roadmap tổng thể. | `plan/project-roadmap` |
+| 12/12/2026 | Đồng bộ đề tài 18 | Rà soát và đồng bộ yêu cầu F/T/N, phạm vi ba mode và các phase theo PDF gốc. | PR #7 |
 | 11/12/2026 | 0–10 | Mỗi phase có một file riêng với mục tiêu, task, output và nghiệm thu. | `docs/ke-hoach/` |
 | 11/12/2026 | 0–10 | Mở rộng từng file thành hướng dẫn thực thi nhiều bước, checklist, risk và handoff agent. | Commit trên nhánh kế hoạch |
 | 12/12/2026 | Research | Thêm hồ sơ nguồn dữ liệu/tech stack; cập nhật DIMACS, OSMnx/PBF, Pyrosm, GeoParquet, runtime graph, API/map/tile policy và benchmark strategy. | `docs/NGUON_DU_LIEU_VA_TECH_STACK.md` |

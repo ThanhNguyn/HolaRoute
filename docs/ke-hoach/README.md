@@ -2,12 +2,14 @@
 
 > Mỗi phase có một tài liệu riêng, đủ để chuyển thành nhóm issue/task hoặc giao cho agent. Tài liệu gồm mục tiêu, phụ thuộc, quyết định, công việc tuần tự, đầu ra, tiêu chí nghiệm thu, rủi ro, phân công và nhật ký.
 >
-> **Nhánh:** `plan/project-roadmap`  
+> **Nguồn yêu cầu/phạm vi/câu hỏi mở:** [Phase 0](phase-00-khoi-tao-va-chot-yeu-cau.md).  
 > **Hồ sơ nguồn và công nghệ:** [Nguồn dữ liệu và tech stack](../NGUON_DU_LIEU_VA_TECH_STACK.md) — căn cứ đề xuất, các điểm chưa xác minh vẫn được giữ mở.  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Ngày cập nhật:** 12/12/2026
 
 ## Danh sách tài liệu
+
+> Nguồn chuẩn về yêu cầu, phạm vi và câu hỏi còn mở: [Phase 0](phase-00-khoi-tao-va-chot-yeu-cau.md). Các tài liệu Phase bên dưới phải được đồng bộ với nguồn này.
 
 | Phase | Nội dung | Trạng thái |
 |---:|---|---|
@@ -39,7 +41,7 @@ Phase 0 -> 1 -> 2 -> 3 -> 4 -> 5 ---+
                                   +--> 7 -> 8 -> 9
                               6 ---+
 
-Phase 10: mở rộng sau bản đầu, không chặn phát hành.
+Phase 10: chỉ dành cho hướng mở rộng không bắt buộc sau khi toàn bộ yêu cầu M/R/F/T/N đã hoàn thành.
 ```
 
 Phase 5 và 6 có thể song song sau khi hợp đồng API được chốt; thiết kế UI có thể phác thảo sớm nhưng tích hợp thật cần API.

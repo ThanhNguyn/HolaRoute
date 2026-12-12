@@ -1,58 +1,42 @@
-# Phase 10 — Mở rộng sau phiên bản đầu
+# Phase 10 — Hướng mở rộng sau khi hoàn thành yêu cầu bắt buộc
 
-> **Trạng thái:** Để sau — không chặn phát hành  
-> **Nhánh kế hoạch:** `plan/project-roadmap`  
-> **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
-> **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 11/12/2026
+> **Trạng thái:** Không bắt buộc; không nằm trên đường găng nghiệm thu đề tài.  
+> **Điều kiện vào:** Toàn bộ M1–M7, R1–R9, F1–F7, T1–T6 và N1–N4 đã hoàn thành hoặc có ngoại lệ được giảng viên chấp thuận.  
+> **Nguồn chuẩn:** [Phase 0 — Ma trận truy vết và phạm vi](phase-00-khoi-tao-va-chot-yeu-cau.md).
 
 ## 1. Mục tiêu và kết quả cần đạt
 
-Mở thêm phương tiện/tính năng chỉ khi có nhu cầu và dữ liệu tin cậy; không làm suy giảm độ tin cậy của đi bộ/xe máy bản đầu.
+Chỉ triển khai các hướng mở rộng ngoài yêu cầu bắt buộc của Đề tài 18. Phase này không phải nơi trì hoãn các chức năng hoặc thuật toán bắt buộc.
+
+Các hướng từ đề gốc gồm:
+- Hub labeling bằng nhãn mốc có cắt tỉa (pruned landmark labeling), nghiên cứu truy vấn cỡ microsecond và đánh đổi bộ nhớ.
+- Customizable Route Planning (CRP), nghiên cứu cập nhật trọng số theo tình trạng giao thông trong vài giây mà không tiền xử lý lại toàn bộ.
+
+Xe đạp và các cải tiến sản phẩm khác là phần bổ sung của nhóm, không phải yêu cầu F/T/N.
 
 ## 2. Điều kiện đầu vào và phụ thuộc
 
-Bản đầu đã phát hành hoặc ổn định; có đề xuất cụ thể và nguồn dữ liệu cho tính năng mới.
+- Bản đầu đã có ô tô, xe máy, đi bộ cùng một release theo F3.
+- F5 time-dependent routing, F6 Yen k alternatives và F7 GTFS walk–bus đã hoàn thành.
+- T1–T6 đã có implementation, proofs/tests; M6 Lean 4 đã được kiểm tra tự động.
+- N1–N4 và R8 có báo cáo tái lập; R3/R9 có bằng chứng.
+- Hồ sơ nộp, demo và slide theo mục 1.6 đã sẵn sàng.
 
-Không được coi kế hoạch của phase trước là đầu ra đã nghiệm thu. Nếu đầu vào thiếu, chuyển task sang **Chờ đầu vào** hoặc **Cần xác minh** và ghi rõ phần việc bị ảnh hưởng.
+Không bắt đầu Phase 10 để bù cho bất kỳ yêu cầu bắt buộc nào còn thiếu.
 
 ## 3. Phạm vi và quyết định không được tự ý thay đổi
 
-- Phạm vi địa lý vẫn là toàn khu đô thị ĐHQGHN tại Hòa Lạc.
-- Bản đồ hiện trạng VNU và bản vẽ quy hoạch 2019 có vai trò khác nhau; quy hoạch không chứng minh đường đã tồn tại.
-- Dữ liệu OSM phải giữ raw tags và source IDs.
-- Dữ liệu access mơ hồ là `unknown`, không tự biến thành cho phép.
-- Chỉ triển khai mode có dữ liệu và quyền tiếp cận đủ tin cậy.
-- Thời gian nhanh nhất là ước tính theo mô hình tốc độ, không phải giao thông thời gian thực.
-- Thay đổi ảnh hưởng phase khác phải được ghi decision record và review.
+- Không chuyển ô tô, xe máy, đi bộ, F5, F6, F7 hoặc T1–T6 sang Phase 10.
+- Không giảm ngưỡng N1–N4 để lấy thời gian làm hướng mở rộng.
+- Không coi traffic realtime là điều kiện thay thế cho F5 speed profile theo giờ.
+- Giữ dataset, query set, hardware và baseline cố định khi so sánh cải tiến.
+- Mọi cải tiến phải có decision record, số đo trước/sau và mô tả chi phí vận hành.
 
 ## 4. Kế hoạch thao tác theo gói việc
 
-### 10.1 — Mở rộng ô tô
+### 10.1 — Mở rộng xe đạp (tùy chọn của nhóm)
 
-**Mục đích:** Tạo profile car riêng theo quyền truy cập thực tế.
-
-**Các bước thực hiện**
-1. Kiểm tra motorcar, motor_vehicle, vehicle, access, oneway, conditional, barriers và gates.
-2. Xác minh cổng, đường nội bộ, điểm đón/trả và bãi đỗ từ nguồn hiện trạng.
-3. Phân biệt đoạn đi xe máy được nhưng ô tô không được do restriction/biển báo/độ rộng.
-4. Tạo car profile độc lập; không copy motorcycle profile rồi đổi tên.
-5. Chỉ mô hình hóa đường hẹp/quay đầu khi có dữ liệu và quy tắc được giải thích.
-6. Kiểm thử route qua cổng, one-way, đường cấm, bãi đỗ và ngoài vùng.
-
-**Đầu ra bắt buộc**
-- Car access audit
-- Car graph profile
-- Car route tests
-
-**Tiêu chí đạt**
-- [ ] Unknown không thành allowed.
-- [ ] Access car tách motorcycle.
-- [ ] Có tuyến thử được xác minh.
-
-### 10.2 — Mở rộng xe đạp
-
-**Mục đích:** Mô hình riêng cho đi xe, dắt xe và điều kiện bề mặt.
+**Mục đích:** Bổ sung một profile xe đạp riêng mà không làm ảnh hưởng ba profile bắt buộc.
 
 **Các bước thực hiện**
 1. Kiểm tra bicycle, oneway:bicycle, cycleway, surface, smoothness, tracktype, incline, steps và barriers.
@@ -62,131 +46,119 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 5. Xây bike graph và tests riêng; kiểm tra ngoại lệ một chiều theo xe đạp.
 6. Thử các tuyến qua shared path, cầu thang, đường đất, dốc và footway.
 
-**Đầu ra bắt buộc**
-- Bike access audit
-- Bike profile/weights
-- Bike route tests
+**Đầu ra**
+- Bike access profile và weight profile.
+- Bộ tests riêng.
+- Báo cáo coverage/unknown cho bike.
 
 **Tiêu chí đạt**
-- [ ] Không dùng profile xe máy.
-- [ ] Trạng thái dắt xe rõ.
-- [ ] Assumptions về bề mặt/dốc công khai.
+- [ ] Không dùng profile xe máy thay cho xe đạp.
+- [ ] Trạng thái dắt xe được phân biệt.
+- [ ] Giả định về bề mặt/dốc được công khai.
+- [ ] Ba profile bắt buộc không bị ảnh hưởng.
 
-### 10.3 — Audit GTFS và định tuyến xe buýt
+### 10.2 — Hub labeling
 
-**Mục đích:** Chỉ hỗ trợ khi có feed/lịch trình xác thực.
+**Mục đích:** Nghiên cứu phương pháp nhãn mốc có cắt tỉa để giảm query latency so với CH/ALT.
 
 **Các bước thực hiện**
-1. Tìm nguồn đơn vị vận hành hoặc GTFS; ghi owner, date, license và vùng phủ.
-2. Kiểm tra agency/routes/trips/stop_times/stops/calendar/calendar_dates/shapes.
-3. Kiểm tra foreign keys, timezone, service dates, qua nửa đêm, stop coordinates và trip references.
-4. Xác minh tuyến/stop còn hoạt động và phục vụ Hòa Lạc; đánh dấu feed cũ.
-5. Mô hình hóa đi bộ tới stop, chờ, lên xe, ride, transfer và đi bộ chặng cuối.
-6. Chọn CSA/RAPTOR theo dạng truy vấn; đối chiếu với Dijkstra trên time-expanded graph nếu phù hợp.
-7. Không dựng timetable từ biểu tượng bản đồ; thiếu nguồn thì giữ mode disabled.
+1. Chọn dataset và query workload đã dùng trong Phase 8; khóa graph snapshot và weight semantics.
+2. Nghiên cứu phương pháp pruned landmark labeling và cách xây nhãn cho directed weighted graph.
+3. Cài đặt prototype và kiểm tra exact distance/path answers với Dijkstra.
+4. Đo preprocessing time, label size/memory, median/IQR query latency và tốc độ truy vấn.
+5. Đối chiếu với Dijkstra, ALT và CH trên cùng hardware/query set.
+6. Phân tích rõ lợi ích truy vấn và chi phí lưu trữ/cập nhật.
 
-**Đầu ra bắt buộc**
-- `docs/reports/gtfs-audit.md`
-- GTFS manifest/validation
-- Transit graph + tests nếu đủ điều kiện
-- Go/No-Go
+**Đầu ra**
+- Prototype hub labeling.
+- Correctness tests.
+- Benchmark và memory trade-off report.
 
 **Tiêu chí đạt**
-- [ ] Feed có hiệu lực và license.
-- [ ] Stop/trip/time references hợp lệ.
-- [ ] Kết quả khớp oracle.
-- [ ] Không tự tạo lịch trình.
+- [ ] Kết quả đúng so với Dijkstra.
+- [ ] Có số liệu query latency và memory.
+- [ ] Không dùng kết quả microsecond nếu phép đo không đủ độ phân giải/tái lập.
 
-### 10.4 — Giao thông động và tính năng nâng cao
+### 10.3 — Customizable Route Planning (CRP)
 
-**Mục đích:** Đánh giá lợi ích trước khi tăng độ phức tạp/phụ thuộc ngoài.
+**Mục đích:** Nghiên cứu cập nhật trọng số mà không preprocessing lại toàn bộ khi traffic weights thay đổi.
 
 **Các bước thực hiện**
-1. Xác định nhu cầu cụ thể: speed by time, road closures, congestion, alternatives hoặc avoid areas.
-2. Đánh giá nguồn theo license, coverage, frequency, latency, timestamp và SLA.
-3. Thiết kế map matching tới graph edges, confidence và loại stale data.
-4. Có fallback về estimated profile khi provider lỗi; UI phân biệt realtime và estimate.
-5. Với time-dependent routing, kiểm tra FIFO; tạo phản ví dụ nếu điều kiện không thỏa.
-6. Đo lợi ích so với chi phí, latency, privacy và dependency.
-7. Thử nhỏ và lập decision record trước khi tích hợp toàn vùng.
+1. Xác định nguồn dữ liệu/giả định cho các metric thay đổi; không tự gọi dữ liệu mô phỏng là realtime.
+2. Chọn graph partition và metric customization strategy.
+3. Cài prototype và kiểm tra exactness với Dijkstra trên các metric khác nhau.
+4. Đo thời gian customization, query latency, bộ nhớ và mức thay đổi route.
+5. So sánh với CH/ALT và time-dependent baseline của Phase 4.
+6. Đánh giá khả năng cập nhật trong vài giây và giới hạn của dữ liệu đầu vào.
 
-**Đầu ra bắt buộc**
-- Đề xuất kỹ thuật
-- Source/SLA review
-- Prototype + benchmark
-- Decision record
+**Đầu ra**
+- CRP prototype.
+- Metric update fixtures.
+- Benchmark customization/query.
+
+**Tiêu chí đạt**
+- [ ] Kết quả route đúng với oracle.
+- [ ] Có số liệu preprocessing/customization/query/memory riêng.
+- [ ] Phân biệt rõ input realtime và speed profile mô hình.
+
+### 10.4 — Giao thông realtime và cải tiến ngoài rubric (nếu có)
+
+**Mục đích:** Thử tích hợp dữ liệu vận hành trực tiếp chỉ khi nguồn hợp lệ và có lợi ích đo được. Đây là mở rộng, không thay thế F5.
+
+**Các bước thực hiện**
+1. Xác định nguồn cụ thể: speed by time, road closures hoặc congestion; ghi owner, license, coverage, frequency, latency, timestamp và SLA.
+2. Đánh giá độ tin cậy và độ mới của feed; quy định stale-data threshold.
+3. Thiết kế map matching tới graph edges, confidence và cơ chế phát hiện dữ liệu cũ.
+4. Có fallback về F5 estimated speed profiles khi provider lỗi; UI phải phân biệt realtime và estimate.
+5. Đo lợi ích, latency, privacy và chi phí phụ thuộc provider.
+6. Thử trên phạm vi nhỏ và lập decision record trước khi tích hợp toàn vùng.
+
+**Đầu ra**
+- Feed evaluation/permission record.
+- Map-matching prototype nếu feed hợp lệ.
+- Stale-data/fallback tests.
+- Before/after report.
 
 **Tiêu chí đạt**
 - [ ] Nguồn và license rõ.
-- [ ] Realtime không nhầm estimate.
-- [ ] Có stale data fallback.
+- [ ] Realtime không bị nhầm với estimate.
+- [ ] Có stale-data fallback.
 - [ ] Lợi ích được đo.
-
 
 ## 5. Trình tự thực hiện
 
-1. **Mở rộng ô tô** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-2. **Mở rộng xe đạp** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-3. **Audit GTFS và định tuyến xe buýt** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-4. **Giao thông động và tính năng nâng cao** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+1. Mở rộng xe đạp nếu nhóm chọn làm.
+2. Hub labeling.
+3. Customizable Route Planning.
+4. Giao thông realtime/cải tiến khác nếu nguồn và thời gian cho phép.
 
-Có thể chạy song song task chỉ khi chúng không cùng sửa một schema/file/nguồn dữ liệu chưa ổn định. Không chạy song song hai việc cùng ghi vào một đầu ra chung.
+Các mục có thể được bỏ qua mà không ảnh hưởng việc hoàn thành bài tập lớn.
 
 ## 6. Cổng nghiệm thu phase
 
-Mỗi tính năng có audit dữ liệu, profile/logic riêng, tests và quyết định Go/No-Go riêng.
+Chỉ đóng Phase 10 khi từng hướng mở rộng đã có implementation/test/report và không làm suy giảm kết quả của baseline bắt buộc.
 
-Trước khi đóng phase:
-- [ ] Các gói việc có trạng thái rõ ràng.
-- [ ] Tất cả đầu ra cần thiết tồn tại và có link.
-- [ ] Test/phương pháp kiểm tra đã chạy và có kết quả lưu lại.
-- [ ] Các lỗi còn lại được phân loại theo mức độ/ảnh hưởng.
-- [ ] Không có giả định chưa xác minh bị trình bày thành sự thật.
-- [ ] File phase và kế hoạch tổng thể đã cập nhật.
-- [ ] Có quyết định Go / Go có điều kiện / No-Go.
+Trước khi kết thúc:
+- [ ] Các hướng đã làm có decision record và link bằng chứng.
+- [ ] Benchmark dùng điều kiện so sánh công bằng.
+- [ ] Không thay đổi hoặc làm sai lệch kết quả N1–N4.
+- [ ] Hồ sơ chính của bài tập lớn vẫn tái lập được.
 
 ## 7. Rủi ro trọng yếu và cách phản ứng
 
-| Rủi ro | Dấu hiệu nhận biết | Cách xử lý |
+| Rủi ro | Dấu hiệu | Cách xử lý |
 |---|---|---|
-| Thiếu đầu vào | Không có nguồn/snapshot/schema hợp lệ | Chuyển Chờ đầu vào; không tự tạo dữ liệu thay thế |
-| Bằng chứng yếu | Có kết quả nhưng không có nguồn/tái lập | Chuyển Cần xác minh; bổ sung log, nguồn và phương pháp |
-| Mâu thuẫn thiết kế | Các tài liệu hoặc module đưa ra quyết định khác nhau | Dừng task phụ thuộc; ghi decision record và cập nhật nơi liên quan |
-| Lỗi nghiệm thu | Code chạy nhưng output/test không đạt | Không đánh dấu hoàn thành; tạo issue và regression test |
-| Scope creep | Xuất hiện tính năng ngoài phạm vi phase | Đưa vào backlog/Phase 10 hoặc đề xuất điều chỉnh có review |
+| Lấn át yêu cầu bắt buộc | Phase 10 bắt đầu khi N/M/F/T còn thiếu | Dừng mở rộng, quay lại phase còn thiếu. |
+| Dữ liệu realtime không có license/freshness | Feed không rõ nguồn hoặc cũ | Không tích hợp; giữ profile estimate. |
+| Benchmark không công bằng | Khác snapshot/query/hardware | Chạy lại cùng điều kiện và ghi manifest. |
+| Chi phí bộ nhớ quá cao | Hub labels vượt giới hạn | Báo trade-off; không thay baseline. |
 
 ## 8. Phân công và bàn giao
 
-| Vai trò | Trách nhiệm |
-|---|---|
-| Trợ lý nghiên cứu/điều phối | Chia task, nghiên cứu nguồn, rà soát đầu ra, đối chiếu test, cập nhật file phase và kế hoạch tổng thể |
-| Người dùng/nhóm | Cung cấp rubric, trả lời câu hỏi thực địa cần thiết, duyệt demo/thiết kế và quyết định thay đổi phạm vi |
-| Agent lập trình | Code trong phạm vi được giao, thêm test, lưu log, cập nhật tài liệu và tạo PR |
-
-### Mẫu giao việc cho agent
-
-Mỗi task agent phải có đủ:
-1. **Bối cảnh:** phase, mã task và mục tiêu.
-2. **Đầu vào:** đường dẫn, commit SHA, snapshot ID, schema/API version.
-3. **Phạm vi sửa:** file/thư mục được phép thay đổi.
-4. **Đầu ra:** file/module/report phải tạo.
-5. **Kiểm thử:** command, fixture và kết quả mong đợi.
-6. **Giới hạn:** điều không được tự suy đoán hoặc thay đổi.
-7. **Bàn giao:** cập nhật file phase, nhật ký và PR; không tự merge thay đổi quan trọng.
-
-### Gói bàn giao cho phase tiếp theo
-
-- Danh sách tệp/PR/commit đã nghiệm thu.
-- Phiên bản dữ liệu/schema/API/graph liên quan.
-- Hướng dẫn tái tạo hoặc chạy test.
-- Những giới hạn còn tồn tại và người phụ trách.
-- Những giả định được phép dùng ở phase sau; ghi riêng các giả định bị cấm.
+Vai trò owner/reviewer do nhóm phân công theo năng lực. Mỗi hướng mở rộng phải có owner, reviewer, test, benchmark và evidence; không ảnh hưởng lịch sử đóng góp của các thành viên.
 
 ## 9. Nhật ký thực thi riêng
 
-| Ngày | Task ID | Người làm | Trạng thái | Thay đổi | Bằng chứng/commit | Bước tiếp theo |
-|---|---|---|---|---|---|---|
-| 11/12/2026 | Khởi tạo | Trợ lý | Đã lập kế hoạch | Tách phase thành gói việc, checklist và cổng nghiệm thu | `plan/project-roadmap` | Bắt đầu theo trạng thái thật của phase |
-| — | — | — | — | — | — | — |
-
-**Lưu ý:** có kế hoạch không đồng nghĩa công việc đã được thực hiện hoặc nghiệm thu.
+| Ngày | Task | Người làm | Trạng thái | Evidence |
+|---|---|---|---|---|
+| — | — | — | Chưa bắt đầu | — |

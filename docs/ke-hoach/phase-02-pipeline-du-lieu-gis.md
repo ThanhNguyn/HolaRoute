@@ -1,7 +1,6 @@
 # Phase 2 — Xây dựng pipeline dữ liệu GIS có thể tái lập
 
 > **Trạng thái:** Chưa bắt đầu  
-> **Nhánh kế hoạch:** `plan/project-roadmap`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
 > **Ngày cập nhật:** 12/12/2026
@@ -22,7 +21,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - Bản đồ hiện trạng VNU và bản vẽ quy hoạch 2019 có vai trò khác nhau; quy hoạch không chứng minh đường đã tồn tại.
 - Dữ liệu OSM phải giữ raw tags và source IDs.
 - Dữ liệu access mơ hồ là `unknown`, không tự biến thành cho phép.
-- Chỉ triển khai mode có dữ liệu và quyền tiếp cận đủ tin cậy.
+- Pipeline phải chuẩn bị dữ liệu cho cả ba mode ô tô, xe máy, đi bộ; giữ unknown và báo coverage riêng. Không loại mode khỏi phạm vi vì thiếu tag.
 - Thời gian nhanh nhất là ước tính theo mô hình tốc độ, không phải giao thông thời gian thực.
 - Thay đổi ảnh hưởng phase khác phải được ghi decision record và review.
 
@@ -135,18 +134,41 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - [ ] Tái tạo không cần file ngoài không khai báo.
 
 
+### 2.5 — Đóng gói graph đường bộ, GTFS và benchmark theo đúng vai trò
+
+**Các bước**
+1. Tạo directed adjacency/compact binary representation theo F1 cho OSM Hòa Lạc và OSM city-wide đã chọn; lưu mapping về OSM node/way/edge IDs.
+2. Không trộn graph đường bộ với transit timetable: GTFS được chuẩn hóa thành dataset transit riêng gồm stops, routes, trips, stop_times và calendar.
+3. Giữ thuộc tính access cho foot, motorcycle, motorcar; giữ one-way/restrictions và source tags để Phase 3 dựng profile độc lập.
+4. Giữ nguyên dữ liệu weighted DIMACS; tạo parser/manifest tách biệt, không chuyển thành unweighted graph.
+5. Version tất cả output bằng snapshot ID, schema version và checksum; script có thể chạy lại từ raw sources.
+
+**Đầu ra**
+- Compact directed adjacency cho OSM.
+- GTFS normalized dataset riêng.
+- DIMACS validated dataset riêng.
+- Manifest và scripts có thể tái lập.
+
+**Tiêu chí đạt**
+- [ ] Cả Hòa Lạc và city-wide OSM được nhận diện riêng.
+- [ ] Binary graph bảo toàn hướng và source mapping.
+- [ ] GTFS không bị mất lịch trình khi normalize.
+- [ ] DIMACS giữ đúng trọng số và đơn vị.
+- [ ] Ba road profiles có dữ liệu/tag đầu vào riêng.
+
 ## 5. Trình tự thực hiện
 
 1. **Thiết kế schema và CRS** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 2. **Nhập và cắt dữ liệu** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 3. **Chuẩn hóa geometry và chất lượng** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 4. **Manifest, versioning và snapshot diff** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+5. **Đóng gói directed adjacency, GTFS và DIMACS** — tạo binary graph theo F1 và giữ dữ liệu transit/benchmark thành bộ riêng.
 
 Có thể chạy song song task chỉ khi chúng không cùng sửa một schema/file/nguồn dữ liệu chưa ổn định. Không chạy song song hai việc cùng ghi vào một đầu ra chung.
 
 ## 6. Cổng nghiệm thu phase
 
-Từ snapshot và cấu hình đã ghi nhận có thể dựng lại kết quả tương đương; mọi feature vẫn truy nguyên được về nguồn.
+Từ snapshot và cấu hình đã ghi nhận có thể dựng lại kết quả tương đương; OSM Hòa Lạc/city-wide được phân biệt; directed adjacency được lưu dạng compact binary theo F1; GTFS timetable và DIMACS weighted được giữ đúng semantics và có manifest riêng.
 
 Trước khi đóng phase:
 - [ ] Các gói việc có trạng thái rõ ràng.
@@ -194,11 +216,12 @@ Mỗi task agent phải có đủ:
 - Những giới hạn còn tồn tại và người phụ trách.
 - Những giả định được phép dùng ở phase sau; ghi riêng các giả định bị cấm.
 
+
 ## 9. Nhật ký thực thi riêng
 
 | Ngày | Task ID | Người làm | Trạng thái | Thay đổi | Bằng chứng/commit | Bước tiếp theo |
 |---|---|---|---|---|---|---|
-| 11/12/2026 | Khởi tạo | Trợ lý | Đã lập kế hoạch | Tách phase thành gói việc, checklist và cổng nghiệm thu | `plan/project-roadmap` | Bắt đầu theo trạng thái thật của phase |
+| 12/12/2026 | Đồng bộ đề tài 18 | Trợ lý | Đã cập nhật kế hoạch; phase chưa được nghiệm thu | Đồng bộ yêu cầu M/R/F/T/N và cổng nghiệm thu | PR #7 | Tiếp tục theo checklist và trạng thái dữ liệu thực tế |
 | — | — | — | — | — | — | — |
 
 **Lưu ý:** có kế hoạch không đồng nghĩa công việc đã được thực hiện hoặc nghiệm thu.

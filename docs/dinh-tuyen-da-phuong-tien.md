@@ -3,7 +3,7 @@
 > **Dự án:** HolaRoute  
 > **Khu vực:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Trạng thái:** Đặc tả thiết kế, chưa phải tính năng đã triển khai  
-> **Phiên bản đầu:** Đi bộ và xe máy. Ô tô, xe đạp, xe buýt là các phần mở rộng có điều kiện.
+> **Bản đầu theo đề:** Ô tô, xe máy và đi bộ cùng được triển khai. Xe buýt là yêu cầu F7 qua GTFS công khai; xe đạp là phần mở rộng.
 
 ## 1. Mục tiêu và nguyên tắc sản phẩm
 
@@ -11,7 +11,7 @@ HolaRoute phải chọn tuyến theo phương tiện thực tế. Hệ thống k
 
 Hai lựa chọn phải độc lập:
 
-- **Phương tiện:** đi bộ, xe máy, ô tô, xe đạp hoặc xe buýt.
+- **Phương tiện:** đi bộ, xe máy hoặc ô tô cho road routing; walk–bus là hành trình đa phương thức theo F7. Xe đạp là phần mở rộng.
 - **Tiêu chí tối ưu:** ngắn nhất hoặc nhanh nhất.
 
 Ví dụ “xe máy + nhanh nhất” khác “xe máy + ngắn nhất”. Cùng một cặp điểm có thể có hai kết quả khác nhau.
@@ -20,13 +20,13 @@ Ví dụ “xe máy + nhanh nhất” khác “xe máy + ngắn nhất”. Cùng
 
 | Phương tiện | Phiên bản đầu | Điều kiện để mở |
 |---|---|---|
-| Đi bộ | Ưu tiên | Có dữ liệu lối đi, lối nối, quyền đi bộ và lối vào được xác minh |
-| Xe máy | Ưu tiên nếu đủ dữ liệu | Có dữ liệu quyền lưu thông xe máy, chiều đường, cổng và các đoạn hạn chế |
-| Ô tô | Chưa bật | Xác minh đường cho ô tô, cổng, điểm đón trả và bãi đỗ |
+| Đi bộ | Bắt buộc trong bản đầu | Có dữ liệu lối đi, lối nối, quyền đi bộ và lối vào được xác minh |
+| Xe máy | Bắt buộc trong bản đầu | Có dữ liệu quyền lưu thông xe máy, chiều đường, cổng và các đoạn hạn chế |
+| Ô tô | Bắt buộc trong bản đầu | Xác minh access, restriction, cổng và điểm đón trả |
 | Xe đạp | Chưa bật | Xác minh quyền đi xe đạp, chiều đường và các đoạn không thể đạp xe |
-| Xe buýt | Chưa bật | Có tuyến, điểm dừng, lịch trình/chuyến xe và dữ liệu chuyển tuyến đáng tin cậy |
+| Xe buýt | Bắt buộc theo F7 | Có GTFS công khai hợp lệ; ưu tiên thành phố Việt Nam, nếu không chọn thành phố có GTFS mở |
 
-Nếu dữ liệu của một phương tiện chưa đủ tin cậy ở một khu vực, giao diện phải báo chưa hỗ trợ tại khu vực đó. Không được mở chế độ chỉ vì bản đồ có vẽ đường.
+Cả ba mode vẫn là phạm vi của cùng một bản đầu. Nếu coverage một khu vực/mode thiếu evidence, API/UI phải cảnh báo/giới hạn rõ và kế hoạch nghiệm thu phải xử lý blocker; không tự ý loại mode khỏi phạm vi hoặc biến unknown thành allowed.
 
 ## 3. Mô hình đồ thị
 
@@ -51,7 +51,7 @@ Với mỗi phương tiện `m`, tạo đồ thị con:
 - `E_m`: tập cạnh hợp lệ cho phương tiện đó.
 - `w_m`: trọng số cạnh theo tiêu chí tối ưu.
 
-Hai hồ sơ ban đầu là `foot` và `motorcycle`. Các hồ sơ `car`, `bicycle` và `transit` chỉ bổ sung sau khi xác minh dữ liệu.
+Ba road profiles bắt buộc trong cùng bản đầu là `foot`, `motorcycle` và `motorcar`. Transit là mô hình đa phương thức walk–bus riêng theo F7/GTFS. Chỉ `bicycle` là phần mở rộng.
 
 ### 3.3. Bộ lọc quyền tiếp cận
 
@@ -110,7 +110,9 @@ Tổng thời gian ước tính:
 
 Mọi tốc độ mặc định phải có cấu hình tập trung, đơn vị nhất quán và nguồn hoặc giả định được công bố. Nếu chưa có dữ liệu tốc độ đáng tin cậy, giao diện phải ghi rõ thời gian chưa được xác minh, không tạo cảm giác chính xác giả. Không được gọi thời gian ước tính là thời gian giao thông trực tiếp.
 
-### 4.3. Thuật toán
+### 4.3. Thuật toán bắt buộc T1–T6
+
+Nhóm tự cài Dijkstra (T1), A* (T2), bidirectional Dijkstra, ALT và CH (T3), time-dependent Dijkstra dưới FIFO (T4), Yen k shortest loopless paths (T5) và một trong CSA/RAPTOR cho transit (T6). Dijkstra là oracle cho road shortest paths; time-expanded Dijkstra là oracle transit. NetworkX/OSRM chỉ được dùng đối chứng theo R1.
 
 Dijkstra là phương án đối chiếu chuẩn cho trọng số không âm. A* phải dùng heuristic phù hợp với tiêu chí:
 
@@ -121,6 +123,14 @@ Cần chứng minh heuristic chấp nhận được; nếu yêu cầu A* tối �
 
 Dijkstra hai chiều, ALT và Contraction Hierarchies được triển khai sau khi Dijkstra/A* trên từng hồ sơ đã được kiểm chứng.
 
+### 4.4. Time-dependent routing, k alternatives và transit
+
+**F5 — giờ khởi hành:** Mỗi edge có profile tốc độ theo thời điểm; query nhận departure time. Arrival function phải được kiểm tra FIFO trước khi dùng time-dependent Dijkstra. Nếu FIFO không đúng thì phải thể hiện giới hạn và không tuyên bố tính đúng theo T4.
+
+**F6 — tuyến thay thế:** Yen sinh k đường đi không lặp trên directed weighted graph. Lọc near-duplicate là bước sau khi sinh route; tiêu chí overlap phải được định nghĩa, deterministic và hiển thị được lý do loại tuyến.
+
+**F7 — walk–bus:** Sử dụng GTFS công khai đã kiểm định. Transit query trả các legs đi bộ/xe buýt, stop, trip, departure/arrival, waiting và transfer. Chọn CSA hoặc RAPTOR; kết quả phải đối chiếu với Dijkstra trên time-expanded graph theo T6/N4.
+
 ## 5. Giao diện người dùng
 
 ### 5.1. Bố cục trang bản đồ
@@ -130,11 +140,11 @@ Dijkstra hai chiều, ALT và Contraction Hierarchies được triển khai sau 
 - Dãy chọn phương tiện nằm ngay dưới hai ô địa điểm.
 - Tiếp theo là lựa chọn “Ngắn nhất” và “Nhanh nhất”.
 - Kết quả hiển thị chiều dài, thời gian ước tính, phương tiện, trạng thái dữ liệu và hướng dẫn từng đoạn.
-- Khi chưa có hồ sơ phương tiện đáng tin cậy, hiển thị “Chưa hỗ trợ ở khu vực này”, không giả lập kết quả.
+- Cả ba road modes là lựa chọn của bản đầu; nếu một vùng/mode có coverage thiếu evidence, hiển thị cảnh báo/giới hạn chính xác và không trả route qua edge unknown.
 
 ### 5.2. Nút chọn phương tiện
 
-Phiên bản đầu bật hai lựa chọn: **Đi bộ** và **Xe máy**. Ô tô, xe đạp và xe buýt có thể xuất hiện trong phần giới thiệu lộ trình phát triển nhưng phải ở trạng thái chưa khả dụng.
+Bản đầu triển khai đồng thời **Đi bộ, Xe máy và Ô tô**. Walk–bus là chức năng bắt buộc F7, dùng GTFS công khai đã kiểm định. Chỉ xe đạp thuộc phần mở rộng ngoài yêu cầu.
 
 ### 5.3. Kết quả định tuyến
 
@@ -196,7 +206,9 @@ Ví dụ phản hồi minh họa, chưa phải kết quả tính toán:
 - Không đưa đường quy hoạch chưa xây dựng vào đồ thị hiện trạng.
 - Không tự động dùng đường OSM có quyền tiếp cận chưa rõ.
 - Mọi tuyến phải liên tục về mặt đồ thị và nối đúng điểm đi/đến.
-- Dijkstra và A* phải trả cùng chi phí tối ưu trên cùng đồ thị, phương tiện và tiêu chí.
+- Mọi road algorithm T1–T5 phải đối chiếu cost với Dijkstra trên cùng graph/mode/objective.
+- Time-dependent FIFO tests phải đạt; Yen routes phải loopless và theo đúng ordering.
+- CSA/RAPTOR phải khớp time-expanded Dijkstra trên GTFS queries.
 - Tuyến ngắn nhất và nhanh nhất có thể khác nhau khi trọng số khác nhau.
 - Kiểm thử trường hợp không có tuyến, điểm ngoài mạng, cổng đóng và đường bị loại.
 - Cùng phiên bản dữ liệu và tham số phải cho kết quả có thể tái lập.
@@ -207,17 +219,17 @@ Ví dụ phản hồi minh họa, chưa phải kết quả tính toán:
 |---|---|---|
 | 1 | Kiểm kê OSM và đối chiếu hiện trạng VNU | Bảng thuộc tính, trạng thái và nguồn của các đoạn đường |
 | 2 | Chuẩn hóa mạng đường nền | Đồ thị có hướng cùng dữ liệu nguồn |
-| 3 | Xây dựng hồ sơ đi bộ | Đồ thị đi bộ và bộ kiểm thử |
-| 4 | Xây dựng hồ sơ xe máy | Đồ thị xe máy và bộ kiểm thử |
-| 5 | Cài đặt Dijkstra và A* cho hai tiêu chí | Bộ máy tìm đường có thể đối chiếu |
-| 6 | Tạo giao diện chọn phương tiện/tiêu chí | Bản đồ tìm đường phiên bản đầu |
-| 7 | Bổ sung thuật toán tăng tốc và đánh giá | Báo cáo tính đúng và hiệu năng |
-| 8 | Mở rộng ô tô, xe đạp, xe buýt khi đủ dữ liệu | Các hồ sơ phương tiện bổ sung |
+| 3 | Xây dựng ba hồ sơ đi bộ, xe máy và ô tô | Ba road graphs và bộ test độc lập |
+| 4 | Tích hợp time-dependent weights và GTFS transit model | FIFO profile và transit connections |
+| 5 | Cài T1–T6 và proof/Lean 4 | Lõi thuật toán đầy đủ và hồ sơ chứng minh |
+| 6 | Routing API cho ba mode, departure time, avoid-area, k routes và transit | API contract/response và tests |
+| 7 | UI cho F2–F7 và trực quan hóa F4 | Bản đồ tìm đường hoàn chỉnh |
+| 8 | Tích hợp, N1–N4 và R3/R8/R9 | Test, benchmark và CI reports |
 
 ## 10. Những điều không được giả định
 
 - Không mặc định mọi đường OSM đều đang mở cho mọi phương tiện.
-- Không mặc định bản đồ VNU mô tả đầy đủ quyền đi bộ/xe máy/ô tô của từng đoạn.
+- Không mặc định bản đồ VNU mô tả đầy đủ quyền đi bộ/xe máy/ô tô của từng đoạn; phải kiểm chứng ba profile riêng.
 - Không mặc định bản đồ quy hoạch 2019 phản ánh đường hiện hữu.
 - Không mặc định có dữ liệu ùn tắc thời gian thực.
 - Không lấy tốc độ ước tính làm tốc độ đo được.
@@ -225,4 +237,4 @@ Ví dụ phản hồi minh họa, chưa phải kết quả tính toán:
 
 ---
 
-**Quyết định thiết kế:** Phiên bản đầu của HolaRoute ưu tiên định tuyến có kiểm chứng cho đi bộ và xe máy, với hai tiêu chí độc lập là ngắn nhất và nhanh nhất. Kiến trúc được chuẩn bị để mở rộng ô tô, xe đạp và xe buýt khi dữ liệu đủ tin cậy.
+**Quyết định thiết kế:** Bản đầu triển khai đồng thời ô tô, xe máy và đi bộ theo F3; F5, F6 và F7 cũng bắt buộc. Mỗi profile được kiểm định riêng; dữ liệu unknown không phải allowed. Xe đạp, hub labeling và CRP là hướng mở rộng sau nghiệm thu.

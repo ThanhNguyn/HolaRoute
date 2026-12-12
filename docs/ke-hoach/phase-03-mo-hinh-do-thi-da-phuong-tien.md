@@ -1,7 +1,6 @@
 # Phase 3 — Xây dựng mô hình đồ thị đa phương tiện
 
 > **Trạng thái:** Chưa bắt đầu  
-> **Nhánh kế hoạch:** `plan/project-roadmap`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
 > **Ngày cập nhật:** 11/12/2026
@@ -22,7 +21,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - Bản đồ hiện trạng VNU và bản vẽ quy hoạch 2019 có vai trò khác nhau; quy hoạch không chứng minh đường đã tồn tại.
 - Dữ liệu OSM phải giữ raw tags và source IDs.
 - Dữ liệu access mơ hồ là `unknown`, không tự biến thành cho phép.
-- Chỉ triển khai mode có dữ liệu và quyền tiếp cận đủ tin cậy.
+- Thiết kế và dựng đủ ba road profiles ô tô, xe máy, đi bộ trong cùng baseline; từng profile chỉ nhận cạnh có access evidence hợp lệ. Unknown luôn được giữ riêng.
 - Thời gian nhanh nhất là ước tính theo mô hình tốc độ, không phải giao thông thời gian thực.
 - Thay đổi ảnh hưởng phase khác phải được ghi decision record và review.
 
@@ -78,13 +77,13 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 ### 3.3 — Sinh cung có hướng và access profiles
 
-**Mục đích:** Tạo graph đi bộ/xe máy độc lập và có thể giải thích.
+**Mục đích:** Tạo ba road graph profiles đi bộ/xe máy/ô tô độc lập và có thể giải thích, đồng thời mô hình transit graph riêng theo GTFS.
 
 **Các bước thực hiện**
 1. Chốt bảng quyết định theo highway, access, foot, vehicle, motor_vehicle, motorcycle, conditional, oneway và barrier.
 2. Áp dụng thứ tự ưu tiên thẻ OSM đã review; không dùng whitelist highway đơn giản thay cho access logic.
 3. Đánh giá hướng thuận/ngược độc lập; xử lý oneway và ngoại lệ mode.
-4. Đánh giá foot và motorcycle riêng; không suy từ vehicle=yes nếu có thẻ cụ thể hơn.
+4. Đánh giá foot, motorcycle và motorcar riêng; không suy từ vehicle=yes nếu có thẻ cụ thể hơn.
 5. Conditional chỉ được đưa vào route nếu engine hỗ trợ thời điểm/điều kiện; nếu chưa thì loại khỏi tuyến mặc định và cảnh báo.
 6. Barrier/gate chặn qua lại nếu không có entrance hợp lệ; unknown không vào tuyến mặc định.
 7. Mỗi cạnh có decision trace, reason code và raw tag evidence.
@@ -132,7 +131,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 **Các bước thực hiện**
 1. Kiểm tra ID/reference, geometry, length, adjacency và access states.
-2. Tính node/edge count, degree, isolated nodes và connected components riêng theo mode.
+2. Tính node/edge count, degree, isolated nodes và connected components riêng cho foot, motorcycle và motorcar; transit feed có thống kê stops/trips/connections riêng.
 3. Phân loại component rời do barrier, access cấm, dữ liệu thiếu hay topology lỗi.
 4. Chọn test pairs từ POI/lối vào đã xác minh.
 5. Vẽ layer allowed/prohibited/unknown/evidence và chú giải.
@@ -152,6 +151,27 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - [ ] Nghiệm thu từng mode độc lập.
 
 
+### 3.6 — Tích hợp trọng số phụ thuộc thời gian và mô hình transit
+
+**Các bước**
+1. Định nghĩa edge weight theo mode và objective: length, estimated travel time; lưu đơn vị và nguồn/giả định tốc độ.
+2. Thiết kế speed profile theo departure time/khung giờ cao điểm cho F5; biểu diễn arrival function và kiểm tra FIFO trên từng edge.
+3. Nếu edge profile vi phạm FIFO, không áp dụng time-dependent Dijkstra như thể giả thiết đúng; ghi cách xử lý/giới hạn.
+4. Chuẩn hóa GTFS thành transit connections có departure/arrival, service date/timezone và liên kết đi bộ đến/từ stops.
+5. Tạo walk–bus multimodal state/transfer model để Phase 4 triển khai CSA hoặc RAPTOR.
+6. Giữ data provenance từ normalized edges/connections ngược về OSM/GTFS source.
+
+**Đầu ra**
+- Weight-profile schema.
+- Time-dependent edge fixtures và FIFO report.
+- Transit connection dataset và transfer model.
+
+**Tiêu chí đạt**
+- [ ] Mỗi road mode có access + weight profile riêng.
+- [ ] F5 có departure-time representation và FIFO status.
+- [ ] GTFS giữ được trips, stop_times, service calendar và transfers.
+- [ ] Nguồn của từng edge/connection truy nguyên được.
+
 ## 5. Trình tự thực hiện
 
 1. **Thiết kế node/edge model** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
@@ -159,12 +179,13 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 3. **Sinh cung có hướng và access profiles** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 4. **Tính trọng số và lưu đồ thị** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 5. **Chẩn đoán liên thông và QA graph** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+6. **Tích hợp time-dependent weights và transit model** — kiểm tra FIFO và bảo toàn GTFS connections/transfers.
 
 Có thể chạy song song task chỉ khi chúng không cùng sửa một schema/file/nguồn dữ liệu chưa ổn định. Không chạy song song hai việc cùng ghi vào một đầu ra chung.
 
 ## 6. Cổng nghiệm thu phase
 
-Đồ thị từng mode có topology/chiều/access đúng, truy nguyên được nguồn và qua kiểm thử graph invariants.
+Cả ba road profiles có topology/chiều/access đúng, truy nguyên được nguồn; time-dependent weights có FIFO status; transit graph giữ đúng GTFS connections/transfers; tất cả qua graph/data invariants.
 
 Trước khi đóng phase:
 - [ ] Các gói việc có trạng thái rõ ràng.
@@ -212,11 +233,12 @@ Mỗi task agent phải có đủ:
 - Những giới hạn còn tồn tại và người phụ trách.
 - Những giả định được phép dùng ở phase sau; ghi riêng các giả định bị cấm.
 
+
 ## 9. Nhật ký thực thi riêng
 
 | Ngày | Task ID | Người làm | Trạng thái | Thay đổi | Bằng chứng/commit | Bước tiếp theo |
 |---|---|---|---|---|---|---|
-| 11/12/2026 | Khởi tạo | Trợ lý | Đã lập kế hoạch | Tách phase thành gói việc, checklist và cổng nghiệm thu | `plan/project-roadmap` | Bắt đầu theo trạng thái thật của phase |
+| 12/12/2026 | Đồng bộ đề tài 18 | Trợ lý | Đã cập nhật kế hoạch; phase chưa được nghiệm thu | Đồng bộ yêu cầu M/R/F/T/N và cổng nghiệm thu | PR #7 | Tiếp tục theo checklist và trạng thái dữ liệu thực tế |
 | — | — | — | — | — | — | — |
 
 **Lưu ý:** có kế hoạch không đồng nghĩa công việc đã được thực hiện hoặc nghiệm thu.

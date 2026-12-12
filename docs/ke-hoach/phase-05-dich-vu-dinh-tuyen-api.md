@@ -1,7 +1,6 @@
 # Phase 5 — Xây dựng dịch vụ định tuyến API
 
 > **Trạng thái:** Chưa bắt đầu  
-> **Nhánh kế hoạch:** `plan/project-roadmap`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
 > **Ngày cập nhật:** 11/12/2026
@@ -22,13 +21,15 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - Bản đồ hiện trạng VNU và bản vẽ quy hoạch 2019 có vai trò khác nhau; quy hoạch không chứng minh đường đã tồn tại.
 - Dữ liệu OSM phải giữ raw tags và source IDs.
 - Dữ liệu access mơ hồ là `unknown`, không tự biến thành cho phép.
-- Chỉ triển khai mode có dữ liệu và quyền tiếp cận đủ tin cậy.
+- Phải triển khai và kiểm thử cả ba mode ô tô, xe máy, đi bộ trong cùng bản đầu; chỉ đưa từng cạnh vào route khi access có evidence, unknown luôn bị loại khỏi routing mặc định và coverage gap phải được báo rõ.
 - Thời gian nhanh nhất là ước tính theo mô hình tốc độ, không phải giao thông thời gian thực.
 - Thay đổi ảnh hưởng phase khác phải được ghi decision record và review.
 
 ## 4. Kế hoạch thao tác theo gói việc
 
 ### 5.1 — Khóa hợp đồng API
+
+Request và response phải tách mode khỏi objective; mode bao gồm foot, motorcycle, motorcar. Contract chuẩn bị departure_time, avoid_area, alternatives và transit query theo các mục bắt buộc F3/F5/F6/F7.
 
 **Mục đích:** Ổn định giao tiếp giữa engine và frontend.
 
@@ -148,6 +149,21 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - [ ] Không lộ thông tin nội bộ.
 
 
+### 5.6 — Hợp đồng API cho F3, F5, F6 và F7
+
+**Các bước**
+1. Request road routing nhận mode foot/motorcycle/motorcar; objective shortest/fastest độc lập với mode.
+2. Nhận departure time/profile version cho F5; response thể hiện estimated duration và nguồn/giả định speed profile.
+3. Nhận avoid-area polygon cho F3; validate CRS/geometry và loại bỏ cạnh/giao cắt thuộc vùng tránh theo quy tắc đã định nghĩa.
+4. Nhận k và tiêu chí near-duplicate cho F6; trả danh sách route có rank, total distance/time và metadata so sánh.
+5. Transit API nhận origin/destination/departure time và trả walk/bus legs, stop IDs, departure/arrival, waiting và transfers theo GTFS.
+6. Metadata/error response phải nói rõ mode coverage, unsupported/unknown access, no route, no service và stale/invalid feed.
+
+**Tiêu chí đạt**
+- [ ] Contract cover đủ ba road modes.
+- [ ] F5 departure time, F6 alternatives và F7 itinerary có schema/API riêng rõ ràng.
+- [ ] Không trả kết quả giả lập như dữ liệu thực tế; estimated flag và provenance luôn hiện diện.
+
 ## 5. Trình tự thực hiện
 
 1. **Khóa hợp đồng API** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
@@ -155,6 +171,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 3. **Snap điểm vào graph** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 4. **Adapter engine và vòng đời graph** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 5. **Kiểm thử API** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+6. **Hoàn thiện contract F3/F5/F6/F7** — kiểm thử ba mode, departure time, avoid-area, k alternatives và transit itinerary.
 
 Có thể chạy song song task chỉ khi chúng không cùng sửa một schema/file/nguồn dữ liệu chưa ổn định. Không chạy song song hai việc cùng ghi vào một đầu ra chung.
 
@@ -208,11 +225,12 @@ Mỗi task agent phải có đủ:
 - Những giới hạn còn tồn tại và người phụ trách.
 - Những giả định được phép dùng ở phase sau; ghi riêng các giả định bị cấm.
 
+
 ## 9. Nhật ký thực thi riêng
 
 | Ngày | Task ID | Người làm | Trạng thái | Thay đổi | Bằng chứng/commit | Bước tiếp theo |
 |---|---|---|---|---|---|---|
-| 11/12/2026 | Khởi tạo | Trợ lý | Đã lập kế hoạch | Tách phase thành gói việc, checklist và cổng nghiệm thu | `plan/project-roadmap` | Bắt đầu theo trạng thái thật của phase |
+| 12/12/2026 | Đồng bộ đề tài 18 | Trợ lý | Đã cập nhật kế hoạch; phase chưa được nghiệm thu | Đồng bộ yêu cầu M/R/F/T/N và cổng nghiệm thu | PR #7 | Tiếp tục theo checklist và trạng thái dữ liệu thực tế |
 | — | — | — | — | — | — | — |
 
 **Lưu ý:** có kế hoạch không đồng nghĩa công việc đã được thực hiện hoặc nghiệm thu.

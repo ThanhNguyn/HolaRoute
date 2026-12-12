@@ -3,7 +3,6 @@
 > **Loại tài liệu:** Hồ sơ nghiên cứu và quyết định kỹ thuật (living document)  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc; dữ liệu benchmark quy mô thành phố/quốc gia  
 > **Ngày rà soát:** 12/12/2026  
-> **Nhánh nghiên cứu:** `plan/project-roadmap`  
 > **Trạng thái:** Đề xuất có căn cứ; các mục cần xác minh được giữ mở, chưa tự động trở thành dữ kiện hiện trạng.
 
 ## 1. Kết luận điều hành
@@ -15,7 +14,7 @@ Không nên thay toàn bộ stack chỉ vì có thư viện mới. Nên tách **
 | Thu thập OSM | Geofabrik Vietnam PBF cho snapshot; Overpass cho truy vấn nhỏ, có kiểm soát | Dữ liệu nguồn | Lưu ngày, URL, checksum, phạm vi và license; không dùng public Overpass như bulk-download service |
 | GIS / tiền xử lý | Python ≥3.12; OSMnx 2.2.0; GeoPandas; Shapely; PyProj; Pyogrio | Trích xuất PBF, kiểm tra, chuẩn hóa và phân tích mạng | OSMnx 2.2.0 có `graph_from_pbf`; benchmark Pyrosm 0.23.0 out-of-core như phương án thay thế, chưa mặc định dùng |
 | Lưu trữ dữ liệu | GeoParquet cho bảng lớn; GeoPackage cho QA/QGIS; GraphML cho trao đổi/debug; CSR/edge arrays cho runtime | Trao đổi, kiểm tra và chạy thuật toán | Không lấy GraphML làm định dạng runtime cho graph lớn; chưa cần PostGIS ở bản đầu |
-| Lõi thuật toán | Python tự cài Dijkstra/A*; NetworkX làm oracle độc lập; C++20 là hướng tăng tốc đầu tiên nếu benchmark cần | Dijkstra, A*, ALT, CH và đo đạc | Không dùng NetworkX thay implementation cần chứng minh; Rust là phương án nếu nhóm đủ năng lực |
+| Lõi thuật toán | Nhóm tự cài Dijkstra, A*, bidirectional Dijkstra, ALT, CH, time-dependent Dijkstra, Yen và CSA hoặc RAPTOR; Python làm baseline, C++20 là native path cho N2 nếu cần | T1–T6 và benchmark | NetworkX/OSRM chỉ làm oracle/đối chứng; không thay implementation cần chứng minh |
 | API | FastAPI + Pydantic; graph nạp một lần theo lifespan | API truy vấn và metadata | Không chạy CPU-bound routing dài trong event loop; dùng worker/process hoặc native core khi cần |
 | Web | React + TypeScript + MapLibre GL JS | Bản đồ, lớp đường, route overlay, trạng thái dữ liệu | Chọn MapLibre nếu cần vector tiles/đồ thị nhiều lớp; Leaflet vẫn hợp lý nếu prototype nhỏ và đơn giản |
 | Tile/data delivery | PMTiles tự host hoặc vector tiles từ nguồn có điều khoản rõ | Hiển thị nền/lớp dữ liệu | Không phụ thuộc tile server công cộng của OSM cho production; phải cấu hình attribution |
@@ -42,14 +41,14 @@ Không nên thay toàn bộ stack chỉ vì có thư viện mới. Nên tách **
 
 ### 2.2. Xe buýt và GTFS
 
-Có dấu hiệu tồn tại dữ liệu GTFS Hà Nội, nhưng **chưa đủ cơ sở để bật transit routing cho HolaRoute**:
+GTFS là yêu cầu bắt buộc F7/N4. Các nguồn đã biết chưa đủ để chốt feed phù hợp; đây là việc chọn dataset, không phải lý do chuyển transit sang phần mở rộng:
 
 - [World Bank Data Catalog - Hanoi GTFS](https://datacatalog.worldbank.org/search/dataset/0038236/hanoi-vietnam-general-transit-feed-specification-gtfs) mô tả ba gói AM/MD/PM, cập nhật lần cuối **12/06/2020**, license CC BY 4.0. Đây là dữ liệu cũ, không đại diện lịch chạy hiện hành.
 - [TUMI Datahub - Hanoi GTFS](https://hub.tumidata.org/dataset/gtfs-hanoi) ghi lần cập nhật **04/06/2024**, nhưng cảnh báo license có thể cũ/không rõ và dữ liệu có thể outdated.
 - [Sở Xây dựng Hà Nội - Danh mục dữ liệu mở](https://soxaydung.hanoi.gov.vn/vi-vn/tin/du-lieu-mo/681729-712696-314575) liệt kê dữ liệu mạng lưới tuyến, biểu đồ xe và giá vé xe buýt. Cần mở file đính kèm, kiểm tra định dạng, ngày cập nhật, giấy phép và khả năng chuyển đổi sang GTFS.
 - Chưa tìm thấy bằng chứng đủ mạnh về GTFS chính thức, mới và bao phủ tuyến xe buýt điện nội khu VNU Hòa Lạc.
 
-**Gate trước khi triển khai transit:** tải feed; chạy Canonical GTFS Schedule Validator; kiểm tra `agency.txt`, `routes.txt`, `trips.txt`, `stop_times.txt`, `stops.txt`, calendar/calendar_dates và tọa độ; xác minh feed có hiệu lực vào ngày khảo sát; đối chiếu với đơn vị vận hành. Nếu thiếu trip/stop_times hoặc dữ liệu hết hạn, chỉ hiển thị tuyến tham khảo, không tính hành trình theo lịch.
+**Gate chọn feed (không phải gate loại bỏ F7):** phải tìm một feed công khai đáp ứng đề; ưu tiên thành phố Việt Nam, nếu không có thì chọn thành phố khác có GTFS mở. Tải feed; chạy Canonical GTFS Schedule Validator; kiểm tra `agency.txt`, `routes.txt`, `trips.txt`, `stop_times.txt`, `stops.txt`, calendar/calendar_dates và tọa độ; xác minh feed có hiệu lực vào ngày khảo sát; đối chiếu với đơn vị vận hành. Nếu thiếu trip/stop_times hoặc dữ liệu hết hạn, chỉ hiển thị tuyến tham khảo, không tính hành trình theo lịch.
 
 ### 2.3. Benchmark đồ thị
 
@@ -84,12 +83,12 @@ Nguồn chính sách: [OSM Copyright](https://www.openstreetmap.org/copyright), 
 **Chọn OSMnx 2.2.0 làm lựa chọn mặc định ban đầu** cho pipeline và phân tích graph. Phiên bản này hỗ trợ đọc PBF trực tiếp bằng `graph_from_pbf`, bên cạnh `graph_from_polygon`, `features_from_polygon`, `graph_from_xml`, `project_graph`, `save_graphml`/`load_graphml` và `save_graph_geopackage`. Cần chú ý:
 
 - `graph_from_pbf` phù hợp với snapshot PBF đã khóa; `graph_from_polygon` nhận polygon EPSG:4326 và truy vấn Overpass với network presets/custom filter. Không cần gọi public Overpass lại nếu PBF đã có.
-- Preset/network filtering không thay thế access evaluator của HolaRoute. PBF filtering có giới hạn khi diễn giải access/Overpass QL và điều kiện phức tạp; lưu raw tags rồi áp dụng chính sách `foot`/`motorcycle` riêng, fail-closed khi unknown.
+- Preset/network filtering không thay thế access evaluator của HolaRoute. PBF filtering có giới hạn khi diễn giải access/Overpass QL và điều kiện phức tạp; lưu raw tags rồi áp dụng chính sách `foot`/`motorcycle`/`motorcar` riêng, fail-closed khi unknown.
 - `retain_all` cần cân nhắc: giữ các thành phần rời rạc để audit coverage, không chỉ giữ largest component quá sớm.
 - `add_edge_lengths` tính khoảng cách great-circle giữa node trên graph chưa project và chưa simplify; không chạy lại tùy tiện sau simplify rồi gọi đó là chiều dài theo geometry cong.
 - Giữ `MultiDiGraph`, edge key và hướng; không ép thành graph đơn vô hướng làm mất parallel edges/oneway.
 - Cấu hình `useful_tags_way`/node để giữ access, oneway, surface, highway, barrier và các tags cần thiết.
-- Custom filter của Overpass/PBF là bước lấy ứng viên, không phải quy tắc pháp lý hoàn chỉnh cho xe máy/đi bộ. Xây access evaluator riêng, có test theo thứ tự ưu tiên tags và trạng thái unknown.
+- Custom filter của Overpass/PBF là bước lấy ứng viên, không phải quy tắc pháp lý hoàn chỉnh cho xe máy/đi bộ. Xây access evaluator riêng cho foot, motorcycle và motorcar, có test theo thứ tự ưu tiên tags và trạng thái unknown.
 - **Pyrosm 0.23.0** là ứng viên benchmark thay thế/đối chiếu cho PBF lớn: changelog có out-of-core reader và graph export tối ưu bộ nhớ. Tuy nhiên PyPI vẫn đánh dấu project ở mức Alpha; không thay OSMnx mặc định trước khi đo trên cùng PBF, profile và hardware.
 
 Tài liệu: [OSMnx 2.2.0 stable reference](https://osmnx.readthedocs.io/en/stable/user-reference.html), [OSMnx 2.2.0 on PyPI](https://pypi.org/project/osmnx/2.2.0/), [Pyrosm changelog](https://pyrosm.readthedocs.io/en/stable/changelog.html), [Pyrosm on PyPI](https://pypi.org/project/pyrosm/).
@@ -98,11 +97,11 @@ Tài liệu: [OSMnx 2.2.0 stable reference](https://osmnx.readthedocs.io/en/stab
 
 **Kiến trúc hai tầng được khuyến nghị:**
 
-- Tầng kiểm chứng: tự cài Dijkstra/A* bằng Python trên adjacency representation của dự án; dùng NetworkX như oracle độc lập để đối chiếu cost/path trên graph fixtures và query ngẫu nhiên. Không gọi hàm shortest-path của NetworkX là implementation của nhóm.
+- Tầng kiểm chứng: tự cài toàn bộ T1–T6 bằng Python trên adjacency representation của dự án: Dijkstra, A*, bidirectional Dijkstra, ALT, CH, time-dependent Dijkstra, Yen và một trong CSA/RAPTOR. Dùng NetworkX/time-expanded Dijkstra làm oracle độc lập; không gọi hàm thư viện là implementation của nhóm.
 - Tầng hiệu năng: chỉ sau khi profile chứng minh Python là nút thắt, chuyển hot path sang C++20 trước (phù hợp hướng Python/C++ của đề bài); Rust là lựa chọn thay thế khi nhóm có năng lực và có benchmark chứng minh. Giữ graph schema/test vectors dùng chung.
 - Runtime graph lớn nên cân nhắc compact adjacency/CSR hoặc edge arrays; NetworkX MultiDiGraph tiện phân tích nhưng tốn bộ nhớ đối với graph lớn.
-- ALT/landmark và CH là giai đoạn tối ưu sau khi graph/access/weights ổn định. Đo preprocessing time, memory, query latency, settled nodes, route cost và kích thước artifact riêng.
-- Dijkstra hai chiều, Yen, time-dependent routing và transit CSA/RAPTOR không nên cùng nằm trong MVP nếu chưa có rubric bắt buộc; ưu tiên hoàn thiện đúng Dijkstra/A* trên hai profile trước.
+- T3–T6 là yêu cầu bắt buộc, không phải các tối ưu tùy chọn: cài sau khi graph/access/weights ổn định nhưng phải hoàn thành trong baseline bài tập lớn. Đo preprocessing, memory, query latency, settled nodes, route cost và artifact size riêng.
+- Dùng native C++20 (hoặc Rust nếu nhóm chọn và chứng minh phù hợp) cho hot path khi cần đạt N2; giữ Python làm pipeline/oracle/reference nếu phù hợp.
 
 **Không dùng OSRM/Valhalla/GraphHopper làm lõi thay thế cho phần thuật toán cần chứng minh.** Có thể dùng làm đối chứng ngoài:
 
@@ -152,12 +151,12 @@ Tài liệu: [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/), [PMTil
 | TS-01 | Python ≥3.12; OSMnx 2.2.0 là lựa chọn đã kiểm tra tại 12/12/2026 | Đề xuất; phải xác nhận môi trường nhóm và pin lockfile |
 | TS-02 | OSMnx 2.2.0 làm pipeline mặc định; benchmark Pyrosm 0.23.0 out-of-core như phương án thay thế | Đề xuất; Pyrosm chưa là default |
 | TS-03 | GeoParquet cho bảng lớn; GeoPackage cho QA; GraphML cho interchange; CSR/edge arrays cho runtime | Đề xuất; chưa thêm PostGIS |
-| TS-04 | Tự cài Dijkstra/A*; NetworkX chỉ làm oracle/đối chiếu độc lập | Đề xuất |
+| TS-04 | Tự cài toàn bộ T1–T6; NetworkX/time-expanded Dijkstra chỉ làm oracle/đối chiếu độc lập | Đề xuất |
 | TS-05 | C++20 là hướng native đầu tiên sau benchmark; Rust là phương án nếu nhóm đủ năng lực | Chưa triển khai |
 | TS-06 | FastAPI + Pydantic cho API | Đề xuất |
 | TS-07 | React + TypeScript + MapLibre GL JS; Leaflet là phương án prototype tối giản | Đề xuất, cần demo UI |
 | TS-08 | PMTiles/vector tiles khi GeoJSON/renderer bắt đầu quá tải | Có điều kiện |
-| TS-09 | Transit/GTFS là phase mở rộng sau khi feed hiện hành được xác thực | Chưa đủ dữ liệu |
+| TS-09 | F7/N4 walk–bus routing bằng GTFS công khai là bắt buộc; ưu tiên feed Việt Nam, nếu không có feed phù hợp thì chọn thành phố khác theo đề | Chưa chốt feed; phải khảo sát ở Phase 1 |
 | TS-10 | OSRM/Valhalla/GraphHopper chỉ làm baseline đối chiếu ngoài | Đề xuất |
 
 ## 6. Các việc phải cập nhật vào phase
@@ -167,8 +166,12 @@ Tài liệu: [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/), [PMTil
 - [ ] Xác minh boundary chính thức; không chốt `way/923220611` khi chưa có evidence.
 - [ ] Tải snapshot OSM có ngày, endpoint/URL và checksum.
 - [ ] Đối chiếu từng cụm đường/cổng với nguồn VNU và kiểm tra hiện trường hoặc ảnh có ngày.
-- [ ] Kiểm kê access tags và tỷ lệ unknown riêng cho foot/motorcycle.
+- [ ] Kiểm kê access tags và tỷ lệ unknown riêng cho foot/motorcycle/motorcar.
+- [ ] Chọn OSM city-wide Hà Nội hoặc TP.HCM phục vụ F1/N2; tách khỏi dataset Hòa Lạc.
+- [ ] Kiểm định đủ bộ DIMACS 9th FLA weighted cho N2.
+- [ ] Chọn và validate một feed GTFS công khai cho F7/N4; ưu tiên Việt Nam, nếu không có thì dùng thành phố khác theo đề.
 - [ ] Kiểm tra bộ dữ liệu mở xe buýt của Sở Xây dựng; không giả định file là GTFS.
+- [ ] Nếu không có feed GTFS Việt Nam đạt điều kiện, chọn feed công khai của thành phố khác đúng theo F7.
 - [ ] Lưu manifest nguồn và license.
 
 ### Phase 2 - Pipeline GIS
@@ -177,23 +180,25 @@ Tài liệu: [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/), [PMTil
 - [ ] Đọc PBF bằng `graph_from_pbf` hoặc benchmark Pyrosm 0.23.0 out-of-core; giữ raw PBF bất biến.
 - [ ] Xuất GeoParquet cho bảng lớn, GeoPackage cho QA; GraphML chỉ là interchange/debug, không mặc định dùng làm runtime graph.
 - [ ] Kiểm tra CRS, geometry validity, duplicate edges, disconnected components và edge direction.
+- [ ] Chuẩn bị compact directed adjacency theo F1; pipeline GTFS giữ timetable riêng; parser DIMACS giữ weighted arcs.
 - [ ] Giữ các component để audit trước khi tạo graph phục vụ routing.
-- [ ] Có báo cáo coverage/access unknown cho từng profile.
+- [ ] Có báo cáo coverage/access unknown cho cả ba profile foot/motorcycle/motorcar.
 
 ### Phase 3-4 - Graph và thuật toán
 
 - [ ] Tách access evaluator khỏi OSMnx query filter.
-- [ ] Tạo test cases cho `access`, `foot`, `vehicle`, `motor_vehicle`, `motorcycle`, `oneway`, `oneway:motor_vehicle`, `barrier` và conditional restrictions khi có.
-- [ ] Tự cài Dijkstra/A*; dùng NetworkX làm oracle độc lập trong randomized tests.
-- [ ] Lưu runtime representation compact (CSR/edge arrays) và mapping về OSM IDs nếu benchmark/graph size yêu cầu.
-- [ ] Benchmark Python baseline trước khi quyết định C++20/Rust.
-- [ ] Chỉ thêm ALT/CH sau khi weights và graph version ổn định.
+- [ ] Tạo test cases cho `access`, `foot`, `vehicle`, `motor_vehicle`, `motorcar`, `motorcycle`, `oneway`, `oneway:motor_vehicle`, `oneway:motorcar`, `barrier` và conditional restrictions khi có.
+- [ ] Tự cài đầy đủ T1–T6: Dijkstra, A*, bidirectional Dijkstra, ALT, CH, time-dependent Dijkstra, Yen và CSA hoặc RAPTOR.
+- [ ] Có proof/correctness tests; chọn theorem Lean 4 theo M6.
+- [ ] Lưu compact CSR/edge arrays và mapping về OSM IDs.
+- [ ] Benchmark Python baseline, dùng C++20/Rust nếu cần đạt N2.
+- [ ] So sánh mọi thuật toán với Dijkstra/time-expanded oracle.
 
 ### Phase 5-6 - API và giao diện
 
-- [ ] FastAPI lifespan nạp graph/index; API trả dataset/profile version và provenance.
-- [ ] Không chạy CPU-bound search trong event loop.
-- [ ] Demo MapLibre với một lớp OSM, boundary, route overlay và trạng thái xác minh; chụp ảnh trước khi chốt thiết kế.
+- [ ] FastAPI API trả ba road modes, objective, departure time, avoid-area, k routes và transit itinerary.
+- [ ] API trả dataset/profile version và provenance; không chạy CPU-bound search trong event loop.
+- [ ] Demo MapLibre thể hiện F4 exploration, ba mode, departure time, alternatives và walk–bus transfers.
 - [ ] Chỉ chuyển sang vector tiles/PMTiles khi có số liệu cho thấy GeoJSON không phù hợp.
 
 ## 7. Quy trình đánh giá nguồn và cập nhật định kỳ
