@@ -1,0 +1,241 @@
+# Nguồn dữ liệu và quyết định công nghệ HolaRoute
+
+> **Loại tài liệu:** Hồ sơ nghiên cứu và quyết định kỹ thuật (living document)  
+> **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc; dữ liệu benchmark quy mô thành phố/quốc gia  
+> **Ngày rà soát:** 12/12/2026  
+> **Nhánh nghiên cứu:** `research/data-techstack-refresh`  
+> **Trạng thái:** Đề xuất có căn cứ; các mục cần xác minh được giữ mở, chưa tự động trở thành dữ kiện hiện trạng.
+
+## 1. Kết luận điều hành
+
+Không nên thay toàn bộ stack chỉ vì có thư viện mới. Nên tách **pipeline GIS**, **lõi thuật toán học thuật**, **API** và **bản đồ web** thành các lớp độc lập:
+
+| Lớp | Đề xuất hiện tại | Vai trò | Điều kiện / ghi chú |
+|---|---|---|---|
+| Thu thập OSM | Geofabrik Vietnam PBF cho snapshot tái lập; Overpass cho truy vấn nhỏ, có kiểm soát | Dữ liệu nguồn | Lưu ngày, URL, checksum, phạm vi và license; không dùng public Overpass như bulk-download service |
+| GIS / tiền xử lý | Python 3.12+; OSMnx 2.x; GeoPandas; Shapely; PyProj; Pyogrio | Trích xuất, kiểm tra, chuẩn hóa và phân tích mạng | OSMnx dùng cho ingestion/analysis, không mặc định là routing engine cuối cùng |
+| Lưu trữ dữ liệu | GeoPackage cho GIS artifacts; GraphML cho graph trung gian; Parquet/GeoParquet khi cần bảng lớn | Trao đổi và tái lập | Chưa cần PostGIS ở bản đầu nếu chỉ có một snapshot tĩnh và một người dùng |
+| Lõi thuật toán | Python + NetworkX làm baseline đúng; sau khi benchmark mới cân nhắc C++20 hoặc Rust cho hot path | Dijkstra, A*, ALT, CH và đo đạc | Tự cài thuật toán trọng tâm để đáp ứng mục tiêu học thuật; không thay bằng OSRM/Valhalla |
+| API | FastAPI + Pydantic; graph nạp một lần theo lifespan | API truy vấn và metadata | Không chạy CPU-bound routing dài trong event loop; dùng worker/process hoặc native core khi cần |
+| Web | React + TypeScript + MapLibre GL JS | Bản đồ, lớp đường, route overlay, trạng thái dữ liệu | Chọn MapLibre nếu cần vector tiles/đồ thị nhiều lớp; Leaflet vẫn hợp lý nếu prototype nhỏ và đơn giản |
+| Tile/data delivery | PMTiles tự host hoặc vector tiles từ nguồn có điều khoản rõ | Hiển thị nền/lớp dữ liệu | Không phụ thuộc tile server công cộng của OSM cho production; phải cấu hình attribution |
+| Kiểm thử | pytest; kiểm thử oracle Dijkstra; property-based/randomized tests; benchmark cố định | Đúng đắn và hiệu năng | Đo riêng preprocessing, query, serialization và network latency |
+
+**Không chốt phiên bản patch hoặc benchmark target trong tài liệu kế hoạch.** Trước khi tạo repository code, lấy phiên bản stable tại thời điểm triển khai, pin bằng lockfile, ghi lại Python/compiler/OS và snapshot dữ liệu. Context7 đã được dùng để đối chiếu tài liệu hiện hành của OSMnx, FastAPI và MapLibre GL JS; xem mục 8.
+
+## 2. Phân loại nguồn dữ liệu
+
+### 2.1. Mạng đường và đối tượng địa lý
+
+| Nguồn | Dùng cho | Độ tin cậy / freshness | Hạn chế và hành động |
+|---|---|---|---|
+| [OpenStreetMap](https://www.openstreetmap.org/) | Hình học đường, lối đi, giao lộ, barrier, POI và raw tags | Dữ liệu cộng đồng, có thể cập nhật thường xuyên nhưng độ đầy đủ không đồng đều | Không coi OSM là ground truth; lưu raw tags, element type/ID, version, timestamp, changeset nếu có |
+| [Geofabrik Vietnam extract](https://download.geofabrik.de/asia/vietnam.html) | Snapshot PBF có thể tải và tái lập pipeline | Geofabrik công bố extract khu vực và daily updates | Chụp snapshot theo ngày; không gộp snapshot khác ngày vào cùng lần benchmark |
+| [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) | Truy vấn chọn lọc theo polygon/tag để khảo sát khu Hòa Lạc | Phù hợp truy vấn có phạm vi, phụ thuộc tải máy chủ | Ghi endpoint, query, thời điểm; cache kết quả; tuân thủ giới hạn instance; không dùng để tải hàng loạt lặp lại |
+| [VNU - Dự án hạ tầng kỹ thuật chung QG-HN02](https://vnu.edu.vn/co-so-hoa-lac/cac-du-an-thanh-phan/2-ha-tang-ky-thuat-chung-qg-hn02) | Đối chiếu tuyến đường, hạ tầng và tiến độ công trình | Nguồn chính thức của VNU; trang mô tả các tuyến có trạng thái hoàn thành/thi công theo nội dung công bố | Nội dung tiến độ có thể không phản ánh trạng thái tại ngày khảo sát; cần xác minh tại hiện trường hoặc nguồn mới hơn |
+| [VNU - cập nhật hạ tầng Hòa Lạc năm học 2026-2027](https://vnu.edu.vn/dhqghn-day-nhanh-hoan-thien-ha-tang-giao-thong-co-so-vat-chat-tai-hoa-lac-phuc-vu-gan-20000-sinh-vien-nam-hoc-2026-2027-post39628.html) | Tín hiệu hiện trạng/cập nhật triển khai hạ tầng | Bài chính thức VNU, nêu cuộc họp ngày 01/04/2026 và kế hoạch phục vụ năm học 2026-2027 | Là bằng chứng về hoạt động/tiến độ, không thay thế GIS geometry hoặc xác minh đoạn đường cụ thể |
+| [Bản đồ quy hoạch VNU Hòa Lạc](https://vnu.edu.vn/ban-do-quy-hoach-tong-mat-bang-su-dung-dat-duoc-dieu-chinh-cuc-bo-quy-hoach-phan-khu-xay-dung-dhqghn-tai-hoa-lac-truoc-day-la-quy-hoach-chi-tiet-xay-dung-ti-le-1-2000-dhqghn-tai-hoa-lac-ban-do-do-trung-tam-quy-hoach-va-thiet-ke-do-thi-thuoc-vien-kien-truc-quoc-gia-bo-xay-dung-lap-post38452.html) | Lớp tham chiếu quy hoạch | Tài liệu quy hoạch được VNU công bố | Không chứng minh đường đã xây dựng, mở cổng hoặc cho phép lưu thông |
+
+**Quy tắc ranh giới:** `way/923220611` chỉ là ứng viên cần kiểm tra, không phải boundary đã xác nhận. Cần tìm polygon chính thức có nguồn và CRS, so sánh với ranh giới khu đô thị trong tài liệu VNU, ghi rõ khu tái định cư và các khu vực giáp ranh có thuộc phạm vi nghiên cứu hay không. Không suy ra polygon từ ảnh quy hoạch nếu chưa số hóa và kiểm tra độc lập.
+
+**Quy tắc trạng thái cạnh:** tiếp tục dùng các trạng thái `existing_verified`, `shown_on_current_map`, `under_construction`, `planned_2019`, `unknown`. Chỉ cạnh đã xác minh hiện trạng và quyền tiếp cận mới được đưa vào routing profile chính thức. Ảnh/bản đồ tham chiếu không đủ để xác nhận quyền đi bộ hoặc xe máy.
+
+### 2.2. Xe buýt và GTFS
+
+Có dấu hiệu tồn tại dữ liệu GTFS Hà Nội, nhưng **chưa đủ cơ sở để bật transit routing cho HolaRoute**:
+
+- [World Bank Data Catalog - Hanoi GTFS](https://datacatalog.worldbank.org/search/dataset/0038236/hanoi-vietnam-general-transit-feed-specification-gtfs) mô tả ba gói AM/MD/PM, cập nhật lần cuối **12/06/2020**, license CC BY 4.0. Đây là dữ liệu cũ, không đại diện lịch chạy hiện hành.
+- [TUMI Datahub - Hanoi GTFS](https://hub.tumidata.org/dataset/gtfs-hanoi) ghi lần cập nhật **04/06/2024**, nhưng cảnh báo license có thể cũ/không rõ và dữ liệu có thể outdated.
+- [Sở Xây dựng Hà Nội - Danh mục dữ liệu mở](https://soxaydung.hanoi.gov.vn/vi-vn/tin/du-lieu-mo/681729-712696-314575) liệt kê dữ liệu mạng lưới tuyến, biểu đồ xe và giá vé xe buýt. Cần mở file đính kèm, kiểm tra định dạng, ngày cập nhật, giấy phép và khả năng chuyển đổi sang GTFS.
+- Chưa tìm thấy bằng chứng đủ mạnh về GTFS chính thức, mới và bao phủ tuyến xe buýt điện nội khu VNU Hòa Lạc.
+
+**Gate trước khi triển khai transit:** tải feed; chạy Canonical GTFS Schedule Validator; kiểm tra `agency.txt`, `routes.txt`, `trips.txt`, `stop_times.txt`, `stops.txt`, calendar/calendar_dates và tọa độ; xác minh feed có hiệu lực vào ngày khảo sát; đối chiếu với đơn vị vận hành. Nếu thiếu trip/stop_times hoặc dữ liệu hết hạn, chỉ hiển thị tuyến tham khảo, không tính hành trình theo lịch.
+
+### 2.3. Benchmark đồ thị
+
+| Dataset | Quy mô / đặc điểm đã xác minh | Khuyến nghị |
+|---|---|---|
+| [DIMACS 9th Shortest Paths Challenge](https://www.diag.uniroma1.it/challenge9/) | Bộ benchmark đường bộ Hoa Kỳ; trang challenge lưu trữ có 12 mạng chính. Florida `USA-road-d.FLA` có khoảng **1,070,376 nodes** và **2,712,798 arcs** trong bảng challenge | Dùng để benchmark thuật toán trên graph lớn; ghi rõ đây là dữ liệu lịch sử, không phải bản đồ hiện trạng |
+| [DIMACS - TIGER/Line road networks](https://www.diag.uniroma1.it/challenge9/data/tiger/) | Dữ liệu mạng đường TIGER/Line cũ, có bảng số node/edge theo bang; graph undirected theo mô tả trang | Chỉ dùng như bộ benchmark bổ sung, không dùng để kết luận về mạng đường hiện nay |
+| OSM Hà Nội hoặc TP.HCM | Dữ liệu OSM theo snapshot, quy mô đô thị | Dùng đánh giá pipeline OSM và profile thực tế; phải lưu ngày snapshot, tag coverage và quy tắc lọc |
+
+**Sửa cách diễn đạt quy mô:** không ghi chung “DIMACS khoảng 10^6 đỉnh” như thể mọi instance đều như vậy. FLA xấp xỉ 1.07 triệu node; các instance khác có thể nhỏ hơn hoặc lớn hơn đáng kể. Bộ benchmark challenge có ghi nhận lỗi dữ liệu như thiếu kết nối ở một số highway/bridge; phải nêu hạn chế khi phân tích kết quả.
+
+## 3. Chính sách tải, giấy phép và provenance
+
+1. **OSM attribution:** ghi “© OpenStreetMap contributors” và liên kết copyright/ODbL tại nơi hiển thị bản đồ và trong tài liệu.
+2. **ODbL:** kiểm tra nghĩa vụ khi phân phối database/derived database; không mặc định mọi dữ liệu kết hợp đều có cùng cách cấp phép. Lưu license của từng nguồn riêng.
+3. **Public tile server:** dữ liệu OSM miễn phí không có nghĩa tile server công cộng miễn phí cho mọi ứng dụng. Không dùng `tile.openstreetmap.org` làm tile backend production hoặc tải trước hàng loạt; chọn nhà cung cấp có SLA/điều khoản phù hợp hoặc tự host.
+4. **Overpass/Nominatim:** dùng đúng mục đích, giới hạn tốc độ, nhận diện ứng dụng, cache và không biến public endpoint thành dịch vụ backend tải liên tục.
+5. **Mỗi snapshot phải có manifest:** `source_id`, `source_url`, `retrieved_at_utc`, `data_timestamp`, `bbox_or_boundary_id`, `query_or_extract`, `license`, `attribution`, `sha256`, `tool_versions`, `transform_steps`, `known_gaps`.
+6. **Tách raw và derived:** raw OSM không bị ghi đè; mọi chỉnh sửa thủ công nằm ở overlay riêng, có người sửa, lý do, nguồn chứng minh và ngày xác minh.
+7. **Không commit dữ liệu thô lớn:** lưu manifest, script tải/tiền xử lý và checksum trong Git; artifacts lớn để object storage hoặc release phù hợp.
+
+Nguồn chính sách: [OSM Copyright](https://www.openstreetmap.org/copyright), [OSMF Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/), [OSMF Nominatim Usage Policy](https://operations.osmfoundation.org/policies/nominatim/), [OSMF API Usage Policy](https://operations.osmfoundation.org/policies/api/), [Geofabrik Downloads](https://www.geofabrik.de/en/data/download.html).
+
+## 4. Đánh giá tech stack
+
+### 4.1. GIS và graph ingestion
+
+**Chọn OSMnx 2.x làm công cụ phân tích/tiền xử lý**, không giao toàn bộ logic access profile cho một lệnh tải mặc định. Tài liệu stable hiện mô tả `graph_from_polygon`, `features_from_polygon`, `graph_from_xml`, `project_graph`, `save_graphml`/`load_graphml`, `save_graph_geopackage`. Cần chú ý:
+
+- `graph_from_polygon` nhận polygon EPSG:4326; có network presets và custom Overpass filter.
+- `retain_all` cần cân nhắc: giữ các thành phần rời rạc để audit coverage, không chỉ giữ largest component quá sớm.
+- `add_edge_lengths` tính khoảng cách great-circle giữa node trên graph chưa project và chưa simplify; không chạy lại tùy tiện sau simplify rồi gọi đó là chiều dài theo geometry cong.
+- Giữ `MultiDiGraph`, edge key và hướng; không ép thành graph đơn vô hướng làm mất parallel edges/oneway.
+- Cấu hình `useful_tags_way`/node để giữ access, oneway, surface, highway, barrier và các tags cần thiết.
+- Custom filter của Overpass là bước lấy ứng viên, không phải quy tắc pháp lý hoàn chỉnh cho xe máy/đi bộ. Xây access evaluator riêng, có test theo thứ tự ưu tiên tags và trạng thái unknown.
+
+Tài liệu: [OSMnx stable user reference](https://osmnx.readthedocs.io/en/stable/user-reference.html).
+
+### 4.2. Thuật toán và runtime
+
+**Kiến trúc hai tầng được khuyến nghị:**
+
+- Tầng kiểm chứng: Python + NetworkX để hiện thực rõ Dijkstra và A*, tạo oracle và test randomized. Có thể dùng NetworkX làm baseline, nhưng không dùng nó làm kết quả benchmark hiệu năng cuối cùng nếu đề bài yêu cầu tự cài đặt.
+- Tầng hiệu năng: chỉ sau khi profile chứng minh Python là nút thắt, chuyển phần hot path sang C++20 hoặc Rust. Giữ cùng graph schema và test vectors để đối chiếu.
+- ALT/landmark và CH là giai đoạn tối ưu sau khi graph/access/weights ổn định. Đo preprocessing time, memory, query latency, settled nodes, route cost và kích thước artifact riêng.
+- Dijkstra hai chiều, Yen, time-dependent routing và transit CSA/RAPTOR không nên cùng nằm trong MVP nếu chưa có rubric bắt buộc; ưu tiên hoàn thiện đúng Dijkstra/A* trên hai profile trước.
+
+**Không dùng OSRM/Valhalla/GraphHopper làm lõi thay thế cho phần thuật toán cần chứng minh.** Có thể dùng làm đối chứng ngoài:
+
+- [OSRM profiles](https://project-osrm.org/docs/v26.5.0/profiles) có profile Lua và quy trình preprocess theo profile; docs out-of-box tập trung car/bicycle/foot, profile xe máy cần tự thiết kế/kiểm chứng.
+- [GraphHopper routing profiles](https://docs.graphhopper.com/guides/map-data-and-routing-profiles) mô tả profile `scooter` và custom models, nhưng khả năng dùng phụ thuộc gói/điều kiện sản phẩm; không coi motorcycle profile là mặc định miễn phí.
+- [Valhalla](https://github.com/valhalla/valhalla) là lựa chọn đối chứng đáng xem cho costing đa phương tiện, nhưng cần kiểm tra chính xác costing, tag coverage và cách cấu hình cho motorbike trước khi chọn.
+
+### 4.3. API
+
+**FastAPI** phù hợp làm API layer, không phải nơi đặt thuật toán CPU-bound nặng trực tiếp trong async event loop.
+
+- Pydantic model cho request/response và enum `mode`/`objective`.
+- Dùng lifespan để nạp graph, spatial index và cấu hình một lần khi service khởi động; giải phóng khi shutdown.
+- Tách routing service khỏi HTTP adapter để test thuật toán không cần chạy server.
+- Endpoint trả cả `dataset_version`, `profile_version`, `algorithm`, `objective`, `distance_m`, `duration_s`, `estimated`, `warnings` và `provenance`.
+- Khi có native engine hoặc CPU-heavy work, chạy trong worker/process phù hợp; đo cả cold start và warm query.
+- Không dùng nhiều worker để nhân bản graph lớn nếu RAM chưa được đo.
+
+Tài liệu: [FastAPI](https://fastapi.tiangolo.com/).
+
+### 4.4. Bản đồ web
+
+**Đề xuất MapLibre GL JS + React + TypeScript** nếu mục tiêu là bản đồ hiện đại, nhiều lớp dữ liệu và vector tiles:
+
+- MapLibre GL JS là renderer WebGL cho vector tiles và GeoJSON.
+- Route line, candidate roads, verified/unverified layers và algorithm exploration nên là các source/layer riêng.
+- Với GeoJSON lớn, giảm dữ liệu, chia chunk hoặc chuyển sang vector tiles; không đẩy toàn bộ graph adjacency lên browser.
+- [PMTiles](https://docs.protomaps.com/pmtiles/maplibre/) cho phép đọc archive vector tiles trực tiếp qua HTTP range requests; hữu ích khi muốn đóng gói một khu vực demo và tự host.
+- Cần demo/screenshot trước khi chốt UI; nếu khu Hòa Lạc nhỏ và lớp dữ liệu ít, Leaflet vẫn có lợi thế đơn giản và nhẹ hơn.
+
+**Không mặc định dùng tile.openstreetmap.org trong production.** Chọn basemap provider theo điều khoản, quota, attribution, CORS, update cadence và khả năng tự host. Tách basemap khỏi dữ liệu đường dùng để tính route.
+
+Tài liệu: [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/), [PMTiles for MapLibre](https://docs.protomaps.com/pmtiles/maplibre/), [OpenFreeMap](https://openfreemap.org/).
+
+### 4.5. Database: chưa cần PostGIS ngay
+
+Bản đầu có thể dùng GeoPackage + GraphML/định dạng graph riêng có version. Chỉ thêm PostGIS khi xuất hiện nhu cầu thực tế: nhiều người chỉnh sửa, truy vấn không gian đồng thời, nhiều dataset/boundary, API spatial query, hoặc quản trị provenance trong DB. Nếu thêm, phải có migration, index strategy, backup và test.
+
+## 5. Quyết định đề xuất theo mức ưu tiên
+
+| Mã | Quyết định | Trạng thái |
+|---|---|---|
+| TS-01 | Python 3.12+ cho pipeline GIS và baseline thuật toán | Đề xuất; chốt sau khi kiểm tra môi trường nhóm |
+| TS-02 | OSMnx 2.x + GeoPandas/Shapely/PyProj/Pyogrio cho ingestion/QA | Đề xuất |
+| TS-03 | GeoPackage + GraphML cho artifacts đầu; chưa thêm PostGIS | Đề xuất |
+| TS-04 | NetworkX làm oracle/baseline; tự cài Dijkstra/A* để học thuật | Đề xuất |
+| TS-05 | C++20 hoặc Rust chỉ sau benchmark, không chọn theo cảm tính | Chưa quyết định |
+| TS-06 | FastAPI + Pydantic cho API | Đề xuất |
+| TS-07 | React + TypeScript + MapLibre GL JS; Leaflet là phương án prototype tối giản | Đề xuất, cần demo UI |
+| TS-08 | PMTiles/vector tiles khi GeoJSON/renderer bắt đầu quá tải | Có điều kiện |
+| TS-09 | Transit/GTFS là phase mở rộng sau khi feed hiện hành được xác thực | Chưa đủ dữ liệu |
+| TS-10 | OSRM/Valhalla/GraphHopper chỉ làm baseline đối chiếu ngoài | Đề xuất |
+
+## 6. Các việc phải cập nhật vào phase
+
+### Phase 1 - Khảo sát dữ liệu
+
+- [ ] Xác minh boundary chính thức; không chốt `way/923220611` khi chưa có evidence.
+- [ ] Tải snapshot OSM có ngày, endpoint/URL và checksum.
+- [ ] Đối chiếu từng cụm đường/cổng với nguồn VNU và kiểm tra hiện trường hoặc ảnh có ngày.
+- [ ] Kiểm kê access tags và tỷ lệ unknown riêng cho foot/motorcycle.
+- [ ] Kiểm tra bộ dữ liệu mở xe buýt của Sở Xây dựng; không giả định file là GTFS.
+- [ ] Lưu manifest nguồn và license.
+
+### Phase 2 - Pipeline GIS
+
+- [ ] Pin OSMnx 2.x và bộ thư viện GIS bằng lockfile.
+- [ ] Giữ raw PBF/OSM snapshot bất biến; xử lý thành GeoPackage/GraphML.
+- [ ] Kiểm tra CRS, geometry validity, duplicate edges, disconnected components và edge direction.
+- [ ] Giữ các component để audit trước khi tạo graph phục vụ routing.
+- [ ] Có báo cáo coverage/access unknown cho từng profile.
+
+### Phase 3-4 - Graph và thuật toán
+
+- [ ] Tách access evaluator khỏi OSMnx query filter.
+- [ ] Tạo test cases cho `access`, `foot`, `vehicle`, `motor_vehicle`, `motorcycle`, `oneway`, `oneway:motor_vehicle`, `barrier` và conditional restrictions khi có.
+- [ ] Dùng Dijkstra làm oracle cho randomized test của A*.
+- [ ] Benchmark Python baseline trước khi quyết định C++/Rust.
+- [ ] Chỉ thêm ALT/CH sau khi weights và graph version ổn định.
+
+### Phase 5-6 - API và giao diện
+
+- [ ] FastAPI lifespan nạp graph/index; API trả dataset/profile version và provenance.
+- [ ] Không chạy CPU-bound search trong event loop.
+- [ ] Demo MapLibre với một lớp OSM, boundary, route overlay và trạng thái xác minh; chụp ảnh trước khi chốt thiết kế.
+- [ ] Chỉ chuyển sang vector tiles/PMTiles khi có số liệu cho thấy GeoJSON không phù hợp.
+
+## 7. Quy trình đánh giá nguồn và cập nhật định kỳ
+
+Mỗi lần cập nhật dữ liệu/công nghệ cần ghi:
+
+1. Ngày kiểm tra và ngày xuất bản/cập nhật của nguồn.
+2. Chủ thể xuất bản: cơ quan chính thức, maintainer, tổ chức dữ liệu hay cộng đồng.
+3. Bằng chứng trực tiếp: tài liệu, API schema, release note, file dataset, changelog.
+4. Trạng thái: `verified`, `partially_verified`, `stale`, `needs_field_check`, `not_found`.
+5. Tác động đến quyết định hiện tại và migration cost.
+6. Người duyệt và commit/PR cập nhật.
+
+Không dùng bài tổng hợp SEO làm căn cứ duy nhất cho version/API/benchmark. Dùng last30days để tìm tín hiệu cộng đồng gần đây, nhưng xác minh kết luận kỹ thuật bằng docs/release notes của maintainer và kiểm thử thực tế.
+
+## 8. Nhật ký công cụ và giới hạn lần rà soát
+
+- **Last30Days skill:** đọc được root skill v4.10.0 và changelog ngày 10/12/2026. Chưa chạy Python engine vì phiên làm việc này không có thư mục cài đặt skill/runtime Python 3.12+ và preflight của skill. Không ghi nhận đây là một lần chạy `/last30days`.
+- **Context7:** đã tra tài liệu OSMnx stable, FastAPI và MapLibre GL JS. Kết quả xác nhận các API/tài liệu quan trọng nêu tại mục 4; không dùng Context7 để kết luận về mức độ bao phủ dữ liệu Hòa Lạc.
+- **Exa/web research:** dùng để phát hiện nguồn OSM/VNU/GTFS/DIMACS và so sánh tài liệu maintainer. Các kết quả web chưa thay thế việc tải file, chạy validator hoặc xác minh thực địa.
+- **Giới hạn:** chưa tải/kiểm định PBF, chưa xác minh boundary GIS, chưa mở/validate các file GTFS đính kèm, chưa chạy benchmark trên máy nhóm.
+
+## 9. Tài liệu tham khảo kỹ thuật
+
+### OSM và GIS
+- [OpenStreetMap Copyright / ODbL](https://www.openstreetmap.org/copyright)
+- [OSMF Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/)
+- [OSMF Nominatim Usage Policy](https://operations.osmfoundation.org/policies/nominatim/)
+- [OSMF API Usage Policy](https://operations.osmfoundation.org/policies/api/)
+- [Overpass API / QL](https://wiki.openstreetmap.org/wiki/Overpass_API)
+- [Geofabrik Vietnam](https://download.geofabrik.de/asia/vietnam.html)
+- [OSMnx stable documentation](https://osmnx.readthedocs.io/en/stable/user-reference.html)
+- [GeoPackage standard](https://www.ogc.org/standard/geopackage/)
+- [GeoJSON RFC 7946](https://www.rfc-editor.org/rfc/rfc7946)
+
+### Routing và thuật toán
+- [OSRM profiles](https://project-osrm.org/docs/v26.5.0/profiles)
+- [GraphHopper profiles](https://docs.graphhopper.com/guides/map-data-and-routing-profiles)
+- [Valhalla](https://github.com/valhalla/valhalla)
+- [DIMACS 9th Shortest Paths Challenge](https://www.diag.uniroma1.it/challenge9/)
+- [DIMACS TIGER/Line networks](https://www.diag.uniroma1.it/challenge9/data/tiger/)
+- [A* - Hart, Nilsson, Raphael (1968)](https://doi.org/10.1109/TSSC.1968.300136)
+
+### API và bản đồ
+- [FastAPI documentation](https://fastapi.tiangolo.com/)
+- [MapLibre GL JS documentation](https://maplibre.org/maplibre-gl-js/docs/)
+- [PMTiles for MapLibre](https://docs.protomaps.com/pmtiles/maplibre/)
+- [OpenFreeMap](https://openfreemap.org/)
+
+### Transit
+- [Hanoi GTFS - World Bank Data Catalog](https://datacatalog.worldbank.org/search/dataset/0038236/hanoi-vietnam-general-transit-feed-specification-gtfs)
+- [Hanoi GTFS - TUMI Datahub](https://hub.tumidata.org/dataset/gtfs-hanoi)
+- [Sở Xây dựng Hà Nội - Dữ liệu mở](https://soxaydung.hanoi.gov.vn/vi-vn/tin/du-lieu-mo/681729-712696-314575)
+- [GTFS Schedule Reference](https://gtfs.org/documentation/schedule/reference/)
+
+---
+
+**Nguyên tắc cuối:** công nghệ tốt nhất cho HolaRoute là công nghệ đáp ứng được mục tiêu chứng minh thuật toán, bảo toàn dữ liệu và tái lập thí nghiệm. Không chọn stack chỉ vì đang thịnh hành; mọi nâng cấp phải có bằng chứng về tính cần thiết.
