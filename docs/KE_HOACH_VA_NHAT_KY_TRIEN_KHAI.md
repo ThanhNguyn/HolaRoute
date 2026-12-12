@@ -2,10 +2,13 @@
 
 > **Nguồn trạng thái chính của dự án.** Chi tiết thao tác của từng phase được lưu trong [bộ kế hoạch chi tiết](ke-hoach/README.md). Sau mỗi phiên, phải cập nhật file phase đang hoạt động và đồng bộ trạng thái ở đây.
 >
-> **Nhánh kế hoạch:** `plan/project-roadmap`  
+> **Nhánh kế hoạch gốc:** `plan/project-roadmap`  
+> **Nhánh nghiên cứu:** `research/data-techstack-refresh`  
 > **Nhánh gốc:** `main`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
-> **Ngày cập nhật:** 11/12/2026
+> **Ngày rà soát nghiên cứu:** 12/12/2026
+>
+> **Hồ sơ nguồn và công nghệ mới:** [docs/NGUON_DU_LIEU_VA_TECH_STACK.md](NGUON_DU_LIEU_VA_TECH_STACK.md). Đây là đề xuất nghiên cứu; không coi stack mới là quyết định đã duyệt cho đến khi review.
 
 ## 1. Tầm nhìn
 
@@ -88,6 +91,8 @@ Không làm trực tiếp trên main. Mỗi task agent phải nêu phase/task ID
 - [ ] Kiểm kê road/access/POI/barrier.
 - [ ] Đối chiếu bản đồ hiện trạng VNU, giữ quy hoạch 2019 riêng.
 - [ ] Audit connectivity và ra quyết định Phase 1.
+- [ ] Kiểm tra dữ liệu mở xe buýt Hà Nội và GTFS có còn hiệu lực; chưa bật transit mode.
+- [ ] Review hồ sơ nguồn và tech stack ở nhánh nghiên cứu trước khi chốt quyết định kiến trúc.
 
 ## 10. Nhật ký tổng thể
 
@@ -97,6 +102,7 @@ Không làm trực tiếp trên main. Mỗi task agent phải nêu phase/task ID
 | 11/12/2026 | 0–1 | Tạo nhánh kế hoạch ban đầu và roadmap tổng thể. | `plan/project-roadmap` |
 | 11/12/2026 | 0–10 | Mỗi phase có một file riêng với mục tiêu, task, output và nghiệm thu. | `docs/ke-hoach/` |
 | 11/12/2026 | 0–10 | Mở rộng từng file thành hướng dẫn thực thi nhiều bước, checklist, risk và handoff agent. | Commit trên nhánh kế hoạch |
+| 12/12/2026 | Research | Rà soát last30days-skill v4.10.0, Context7 (OSMnx/FastAPI/MapLibre), nguồn VNU/OSM/GTFS/DIMACS; tạo hồ sơ đề xuất nguồn và tech stack. | `research/data-techstack-refresh`, commit `e44078a`; hồ sơ [NGUON_DU_LIEU_VA_TECH_STACK.md](NGUON_DU_LIEU_VA_TECH_STACK.md) |
 
 ## 11. Cách cập nhật sau mỗi phiên
 
@@ -104,5 +110,5 @@ Không làm trực tiếp trên main. Mỗi task agent phải nêu phase/task ID
 2. Khi bắt đầu task, cập nhật trạng thái/người phụ trách.
 3. Khi xong, thêm link output/test/log/PR/commit.
 4. Nếu bị chặn, ghi rõ lý do và bước tiếp theo.
-5. Cập nhật cả file phase và bảng tổng thể.
+5. Cập nhật cả file phase và kế hoạch tổng thể.
 6. Chỉ chuyển phase sau Go/Go có điều kiện/No-Go có bằng chứng.
