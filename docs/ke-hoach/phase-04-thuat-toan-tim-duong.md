@@ -4,7 +4,7 @@
 > **Nhánh kế hoạch:** `plan/project-roadmap`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 11/12/2026
+> **Ngày cập nhật:** 12/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -129,17 +129,21 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 **Mục đích:** Chỉ thêm thuật toán phức tạp khi có số đo chứng minh nhu cầu.
 
+**Dataset tham chiếu:** dùng DIMACS 9th FLA weighted (distance/travel-time + coordinates) làm benchmark ngoài chính nếu tải và kiểm định đủ file. KONECT `dimacs9-FLA` và SNAP `roadNet-*` chỉ bổ sung topology/unweighted; không thay thế weighted DIMACS. Dataset Hòa Lạc là benchmark ứng dụng địa phương, không thay thế benchmark chuẩn độc lập.
+
 **Các bước thực hiện**
 1. Khóa graph snapshot, mode, objective, query set, hardware và commit.
-2. Phân tầng query gần/xa, reachable/unreachable, component nhỏ/lớn và topology phức tạp.
-3. Chạy warm-up và lặp nhiều lần; báo median/p95.
-4. Đo preprocessing, query latency, node/edge visited, memory và index size.
-5. Đánh giá bidirectional, ALT landmarks hoặc CH theo lợi ích và chi phí cập nhật.
-6. Giữ Dijkstra làm chuẩn; mọi thuật toán mới phải khớp cost trên cùng query set.
-7. Ra quyết định có/không triển khai kèm số đo; không thêm thuật toán chỉ để tăng số lượng.
+2. Lưu riêng nguồn, license, URL, ngày tải, SHA-256, parser version, graph directedness, weight semantics và node/edge counts cho từng benchmark dataset.
+3. Phân tầng query gần/xa, reachable/unreachable, component nhỏ/lớn và topology phức tạp.
+4. Chạy warm-up và lặp nhiều lần; báo median/p95.
+5. Đo preprocessing, query latency, node/edge visited, memory và index size.
+6. Đánh giá bidirectional, ALT landmarks hoặc CH theo lợi ích và chi phí cập nhật.
+7. Giữ Dijkstra làm chuẩn; mọi thuật toán mới phải khớp cost trên cùng query set.
+8. Ra quyết định có/không triển khai kèm số đo; không thêm thuật toán chỉ để tăng số lượng.
 
 **Đầu ra bắt buộc**
 - Benchmark harness và query set
+- Dataset manifest cho DIMACS/KONECT/SNAP và Hòa Lạc
 - `docs/reports/algorithm-benchmark-initial.md`
 - Decision record
 
