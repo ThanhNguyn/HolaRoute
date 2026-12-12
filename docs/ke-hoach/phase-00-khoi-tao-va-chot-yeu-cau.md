@@ -46,18 +46,23 @@ Không được coi việc viết kế hoạch là đã triển khai thuật to�
 
 **Đầu ra:** Đề cương 2–3 trang GĐ1 và mô tả phạm vi trong README/đặc tả định tuyến hiện có.
 
-### 0.3 — Chốt chiến lược dữ liệu và bằng chứng
+### 0.3 — Chốt nguồn, vai trò dataset và tiêu chí xác minh
 
-- [ ] Hòa Lạc: xác minh boundary, OSM snapshot, bản đồ hiện trạng VNU, quy hoạch 2019 và access bằng nguồn phù hợp.
-- [ ] OSM city-wide: chọn Hà Nội hoặc TP.HCM để đáp ứng F1/N2; dataset này khác với vùng demo Hòa Lạc.
-- [ ] DIMACS: xác minh DIMACS 9th weighted road graph khoảng 10^6 đỉnh (ví dụ USA-road-d.FLA); lưu đúng file, nguồn, license, ngày tải và SHA-256.
-- [ ] GTFS: F7/N4 bắt buộc phải dùng feed công khai; ưu tiên một thành phố Việt Nam nếu có feed phù hợp, nếu không dùng thành phố khác có GTFS mở theo đúng đề.
-- [ ] GTFS phải kiểm tra agency, routes, trips, stop_times, stops, calendar/calendar_dates, timezone, service dates, tọa độ, license và freshness; sơ đồ tuyến không thay GTFS.
-- [ ] Mỗi snapshot có source URL/owner, retrieved date, data date, license, coverage, version, checksum và preprocessing record.
-- [ ] Giữ raw OSM tags/source IDs; phân biệt existing, under construction, planned và unknown.
-- [ ] Ghi rõ speed profile dùng cho F5 là mô hình theo giờ hay dữ liệu thực tế; không quảng bá estimate thành traffic realtime.
+**Ranh giới với Phase 1:** Phase 0 chỉ chốt dataset cần dùng, nguồn dự kiến, tiêu chí chọn và metadata bắt buộc. Việc tải snapshot, xác minh boundary, kiểm tra file, tính checksum, audit coverage/access và validate feed là công việc thực thi của Phase 1; không làm Phase 0 phụ thuộc vào việc hoàn tất khảo sát thực địa.
 
-**Đầu ra:** Cập nhật hồ sơ nguồn dữ liệu/tech stack và các file khảo sát hiện có; không tạo bộ tài liệu nguồn song song.
+- [x] Chốt Hòa Lạc là vùng demo/khảo sát địa phương; quy định phải phân biệt bản đồ hiện trạng VNU, OSM và quy hoạch 2019. Việc xác minh boundary, snapshot và access thực tế chuyển sang Phase 1.
+- [ ] Chọn thành phố OSM city-wide (Hà Nội hoặc TP.HCM) cho F1/N2; ghi tiêu chí chọn và tách khỏi dataset Hòa Lạc.
+- [ ] Chốt bộ DIMACS 9th weighted road graph cần tải (ví dụ USA-road-d.FLA), nguồn tải và các file thành phần bắt buộc; việc xác minh nội dung và SHA-256 thuộc Phase 1.
+- [ ] Chọn thành phố/feed GTFS công khai cho F7/N4; ưu tiên Việt Nam nếu feed phù hợp, nếu không chọn thành phố có GTFS mở khác theo đề.
+- [x] Chốt checklist validate GTFS: agency, routes, trips, stop_times, stops, calendar/calendar_dates, timezone, service dates, tọa độ, license và freshness.
+- [x] Chốt metadata manifest cho mọi snapshot: source URL/owner, retrieved date, data date, license, coverage, version, checksum và preprocessing record.
+- [x] Chốt nguyên tắc bảo toàn raw OSM tags/source IDs; phân biệt existing, under construction, planned và unknown. Việc audit các tags/đường thực tế thuộc Phase 1.
+- [x] Chốt F5 dùng departure-time/peak-hour speed profile theo mô hình có ghi rõ giả định; không gọi là traffic realtime nếu chưa có nguồn realtime được xác minh.
+
+**Đầu ra Phase 0**
+- Quyết định vai trò của từng dataset và tiêu chí chọn nguồn.
+- Data acquisition/validation checklist được bàn giao cho Phase 1.
+- Quy tắc provenance, license, versioning, checksum và giới hạn kết luận.
 
 ### 0.4 — Phân công nhóm và quy trình kỹ thuật nội bộ
 
