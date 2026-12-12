@@ -22,25 +22,27 @@ Không được coi việc viết kế hoạch là đã triển khai thuật to�
 
 ## 2. Gói công việc
 
+> **Cách đọc trạng thái:** Các ô đã tick xác nhận đầu ra tài liệu/quyết định lập kế hoạch đã có trong repository; không có nghĩa là dữ liệu GIS/GTFS/DIMACS đã tải và xác minh, chức năng đã code, CI đã chạy hay nhóm đã hoàn tất phân công. Các phần đó vẫn để trống cho tới khi có bằng chứng thực tế.
+
 ### 0.1 — Đọc đề gốc và lập ma trận truy vết
 
-- [ ] Đối chiếu mục 1.1–1.9: mục tiêu, CLO, quy định nhóm, M1–M7, R1–R9, hồ sơ nộp, liêm chính học thuật và cách đọc đề.
-- [ ] Đối chiếu toàn bộ F1–F7, T1–T6, N1–N4 ở Đề tài 18, trang in 40–41.
+- [x] Đối chiếu mục 1.1–1.9: mục tiêu, CLO, quy định nhóm, M1–M7, R1–R9, hồ sơ nộp, liêm chính học thuật và cách đọc đề.
+- [x] Đối chiếu toàn bộ F1–F7, T1–T6, N1–N4 ở Đề tài 18, trang in 40–41.
 - [ ] Gán mỗi yêu cầu một Phase sở hữu, dependency, owner và bằng chứng nghiệm thu.
-- [ ] Giữ nguyên các ngưỡng, đơn vị và điều kiện của đề; mọi đề xuất của nhóm phải được đánh dấu là đề xuất, không trộn với yêu cầu gốc.
-- [ ] Đưa các vấn đề chưa rõ vào mục 7 của tài liệu này, không tự điền giả định thành sự thật.
+- [x] Giữ nguyên các ngưỡng, đơn vị và điều kiện của đề; mọi đề xuất của nhóm phải được đánh dấu là đề xuất, không trộn với yêu cầu gốc.
+- [x] Đưa các vấn đề chưa rõ vào mục 6 của tài liệu này, không tự điền giả định thành sự thật.
 
 **Đầu ra:** Ma trận truy vết ở Mục 4; nội dung này là nguồn chuẩn, không tách thêm một bộ requirements khác.
 
 ### 0.2 — Chốt phạm vi sản phẩm và mô hình toán
 
-- [ ] Chốt mục tiêu sản phẩm: ứng dụng web bản đồ tìm đường trên dữ liệu OpenStreetMap, dựa trên đồ thị có hướng có trọng số.
-- [ ] Chốt cả ba mode ô tô, xe máy và đi bộ cùng thuộc một bản đầu theo F3; không chia thành các đợt phát hành theo phương tiện.
-- [ ] Mỗi mode có access/restriction, chiều lưu thông và speed/weight profile riêng; unknown không được tự động coi là allowed.
-- [ ] Chốt objective ngắn nhất và nhanh nhất độc lập với mode.
-- [ ] Đặc tả departure time/peak-hour profiles (F5), avoid-area (F3), k tuyến thay thế (F6), walk–bus GTFS (F7).
-- [ ] Mô tả trường hợp ngoài coverage, no-route, access unknown, vùng tránh không hợp lệ, GTFS không có chuyến và feed lỗi.
-- [ ] Đối chiếu mô hình đồ thị có hướng có trọng số, shortest path, A* heuristic, FIFO và earliest-arrival transit với đề.
+- [x] Chốt mục tiêu sản phẩm: ứng dụng web bản đồ tìm đường trên dữ liệu OpenStreetMap, dựa trên đồ thị có hướng có trọng số.
+- [x] Chốt cả ba mode ô tô, xe máy và đi bộ cùng thuộc một bản đầu theo F3; không chia thành các đợt phát hành theo phương tiện.
+- [x] Mỗi mode có access/restriction, chiều lưu thông và speed/weight profile riêng; unknown không được tự động coi là allowed.
+- [x] Chốt objective ngắn nhất và nhanh nhất độc lập với mode.
+- [x] Đặc tả departure time/peak-hour profiles (F5), avoid-area (F3), k tuyến thay thế (F6), walk–bus GTFS (F7).
+- [x] Mô tả trường hợp ngoài coverage, no-route, access unknown, vùng tránh không hợp lệ, GTFS không có chuyến và feed lỗi.
+- [x] Đối chiếu mô hình đồ thị có hướng có trọng số, shortest path, A* heuristic, FIFO và earliest-arrival transit với đề.
 
 **Đầu ra:** Đề cương 2–3 trang GĐ1 và mô tả phạm vi trong README/đặc tả định tuyến hiện có.
 
@@ -65,19 +67,19 @@ Không được coi việc viết kế hoạch là đã triển khai thuật to�
 - [ ] Lịch sử commit phải phản ánh đóng góp thực của từng người; đây cũng là căn cứ xác định điểm cá nhân.
 - [ ] Làm việc trên branch; mọi thay đổi vào main đi qua PR có ít nhất một thành viên khác duyệt (R9).
 - [ ] CI tự động chạy test, coverage, static type và kiểm tra Lean 4 (R9).
-- [ ] Kế hoạch test đáp ứng R3: branch coverage lõi tối thiểu 85%, oracle/exhaustive tests, property-based tests cho bất biến toán học và mutation test ít nhất một module lõi.
-- [ ] Dataset lớn không đưa tùy tiện vào Git; giữ script, manifest, license, checksum và hướng dẫn tái lập.
-- [ ] Không tạo CONTRIBUTING, contributor guide, community issue templates hay quy trình nhận đóng góp bên ngoài.
+- [x] Kế hoạch test đáp ứng R3: branch coverage lõi tối thiểu 85%, oracle/exhaustive tests, property-based tests cho bất biến toán học và mutation test ít nhất một module lõi.
+- [x] Dataset lớn không đưa tùy tiện vào Git; giữ script, manifest, license, checksum và hướng dẫn tái lập.
+- [x] Không tạo CONTRIBUTING, contributor guide, community issue templates hay quy trình nhận đóng góp bên ngoài.
 
 **Đầu ra:** Bảng phân công trong hồ sơ/README và cấu hình CI/PR nội bộ khi đến Phase 7; không cần file governance riêng.
 
 ### 0.5 — Review và nghiệm thu Phase 0
 
-- [ ] Review chéo ma trận M/R/F/T/N với PDF gốc.
-- [ ] Kiểm tra README, kế hoạch tổng thể, tech stack, đặc tả định tuyến và từng file Phase không mâu thuẫn.
-- [ ] Kiểm tra ba mode cùng bản đầu; F5/F6/F7, T3–T6 và N4 không bị đẩy sang Phase 10.
+- [x] Review chéo ma trận M/R/F/T/N với PDF gốc.
+- [x] Kiểm tra README, kế hoạch tổng thể, tech stack, đặc tả định tuyến và từng file Phase không mâu thuẫn.
+- [x] Kiểm tra ba mode cùng bản đầu; F5/F6/F7, T3–T6 và N4 không bị đẩy sang Phase 10.
 - [ ] Chốt câu hỏi mở, owner, thời điểm cần xác nhận và phương án nếu bị chặn.
-- [ ] Chốt dependencies giữa Phase 1–9; Phase 10 chỉ dành cho phần thực sự tùy chọn.
+- [x] Chốt dependencies giữa Phase 1–9; Phase 10 chỉ dành cho phần thực sự tùy chọn.
 - [ ] Tạo biên bản Go / Go có điều kiện / No-Go và handoff Phase 1.
 
 **Đầu ra:** Phase 0 review/decision log ghi trong kế hoạch tổng thể và lịch sử PR; không tạo một hệ thống tài liệu trùng lặp.
@@ -196,14 +198,14 @@ Không được hạ các ngưỡng trên hoặc ghi “đạt” nếu số đo
 
 Phase 0 chỉ hoàn thành khi:
 - [ ] Đề cương GĐ1 2–3 trang có bài toán, mô hình toán sơ bộ, kiến trúc, dữ liệu và phân công.
-- [ ] M1–M7 và R1–R9 đã được ánh xạ vào kế hoạch.
-- [ ] F1–F7, T1–T6, N1–N4 có Phase sở hữu và bằng chứng nghiệm thu.
-- [ ] Ba mode ô tô/xe máy/đi bộ cùng bản đầu được ghi nhất quán trong README, routing spec và phases.
-- [ ] F5/F6/F7 và T3–T6/N4 không bị xếp vào Phase 10.
-- [ ] Hòa Lạc, OSM city-wide, DIMACS và GTFS được phân biệt.
+- [x] M1–M7 và R1–R9 đã được ánh xạ vào kế hoạch.
+- [x] F1–F7, T1–T6, N1–N4 có Phase sở hữu và bằng chứng nghiệm thu.
+- [x] Ba mode ô tô/xe máy/đi bộ cùng bản đầu được ghi nhất quán trong README, routing spec và phases.
+- [x] F5/F6/F7 và T3–T6/N4 không bị xếp vào Phase 10.
+- [x] Hòa Lạc, OSM city-wide, DIMACS và GTFS được phân biệt.
 - [ ] Mọi câu hỏi mở có owner và bước xử lý.
 - [ ] Bảng phân công ba thành viên và workflow R9 nội bộ đã thống nhất.
-- [ ] README, kế hoạch tổng thể, tech stack, routing spec và từng Phase không mâu thuẫn.
+- [x] README, kế hoạch tổng thể, tech stack, routing spec và từng Phase không mâu thuẫn.
 - [ ] Có quyết định Go/Go có điều kiện/No-Go và handoff Phase 1.
 
 ## 8. Nguyên tắc cập nhật
@@ -218,6 +220,6 @@ Phase 0 chỉ hoàn thành khi:
 
 | Ngày | Task | Trạng thái | Evidence |
 |---|---|---|---|
-| 12/12/2026 | Đối chiếu PDF gốc và đồng bộ baseline | Đang thực hiện | PR #7 — plan/align-assignment-requirements |
-| — | — | — | — |
+| 12/12/2026 | Đối chiếu PDF và đồng bộ baseline tài liệu | Hoàn thành | Đối chiếu mục 1.1–1.9 và Đề tài 18 tr. 40–41; PR #7 đã merge vào main. |
+| 12/12/2026 | Theo dõi dữ liệu, phân công và quyết định còn mở | Đang thực hiện | Phase 0 tiếp tục; chưa có Go/No-Go và handoff Phase 1. |
 
