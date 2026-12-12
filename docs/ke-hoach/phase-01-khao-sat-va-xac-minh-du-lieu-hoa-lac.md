@@ -3,7 +3,7 @@
 > **Trạng thái:** Phase hoạt động; chưa có bộ dữ liệu GIS đã xác minh  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 11/12/2026
+> **Ngày cập nhật:** 12/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -91,6 +91,8 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 6. Không tự hiểu vehicle=yes là luôn cho xe máy khi có thẻ cụ thể hơn; không hiểu thiếu tag là được phép.
 7. Đánh dấu các đoạn ảnh hưởng lớn: cổng duy nhất, nối giữa hai cụm, lối vào POI và đoạn có restriction mâu thuẫn cho cả ba mode.
 8. Lập danh sách cần xác minh người/nguồn, không tự sửa raw OSM.
+9. Với access/restriction chưa rõ, đối chiếu OSM tags với biển báo tại chỗ, quy định pháp luật hiện hành và xác nhận của VNU/đơn vị quản lý (ưu tiên văn bản, kèm ngày và phạm vi áp dụng). Lập kết luận riêng cho từng segment, direction, foot/motorcycle/motorcar và điều kiện thời gian; lưu reference/ảnh/biên bản nếu được phép.
+10. Không dùng bản đồ hiện trạng/quy hoạch làm bằng chứng quyền lưu thông; cũng không coi việc nhìn thấy một loại phương tiện đi qua là quyền access công khai. Mâu thuẫn hoặc không tiếp cận được bằng chứng thì `unknown`.
 
 **Đầu ra bắt buộc**
 - `data/derived/roads-inventory.csv`
@@ -182,10 +184,10 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 **Mục đích:** Xác minh OSM của toàn khu đô thị ĐHQGHN tại Hòa Lạc cho sản phẩm. Chuẩn bị OSM city-wide + DIMACS bắt buộc cho N2 và feed GTFS cho F7/N4. Với F1, giữ OSM Hòa Lạc làm pipeline của sản phẩm; Q8 trong Phase 0 xác định liệu có cần chạy thêm pipeline trên OSM city-wide để khớp chặt câu chữ “một quận hoặc thành phố”. Không thay địa bàn sản phẩm bằng thành phố benchmark.
 
 **Các bước thực hiện**
-1. Giữ OSM Hòa Lạc làm dataset sản phẩm và khóa snapshot riêng. Chọn thêm OSM city-wide Hà Nội hoặc TP.HCM bắt buộc cho N2; tùy kết quả Q8, dùng chính pipeline city-wide này làm bằng chứng F1 bổ sung nếu cần. Ghi nguồn, ngày dữ liệu, license, checksum và quy trình trích xuất.
+1. Giữ OSM Hòa Lạc làm dataset sản phẩm và khóa snapshot riêng. Đề xuất OSM city-wide Hà Nội cho N2 vì gần vùng sản phẩm; tại rà soát 12/12/2026, Geofabrik Vietnam liệt kê `vietnam-261211.osm.pbf` (extract 11/12/2026), ODbL 1.0, cùng PBF `latest` cập nhật hằng ngày. Khóa snapshot cụ thể rồi cắt bằng boundary hành chính Hà Nội có nguồn/ngày và buffer giải thích được. TP.HCM là phương án dự phòng; ghi rõ thay đổi nếu boundary hoặc khả năng dữ liệu không phù hợp. Tùy kết quả Q8, dùng chính pipeline city-wide này làm bằng chứng F1 bổ sung nếu cần. Chưa có phép đo quy mô graph; không kết luận thành phố nào lớn hơn hoặc đạt hiệu năng trước khi trích xuất/benchmark.
 2. Xác minh DIMACS 9th FLA weighted: distance, travel-time và coordinates; kiểm tra header, số node/arc, trọng số, ID range, tọa độ và SHA-256.
-3. Audit GTFS theo feed công khai: ưu tiên thành phố Việt Nam nếu feed phù hợp; nếu không có feed đủ điều kiện, chọn thành phố khác có GTFS mở đúng F7.
-4. Kiểm tra agency/routes/trips/stop_times/stops/calendar/calendar_dates, timezone, service dates, tọa độ, license và freshness; chạy Canonical GTFS Schedule Validator.
+3. Audit GTFS theo feed công khai: ứng viên Hà Nội gồm World Bank Hanoi GTFS (ba gói AM/MD/PM, từng file cập nhật 12/06/2020, CC BY 4.0; dùng như snapshot lịch sử nếu phù hợp) và TUMI Hanoi (được ghi cập nhật 04/06/2024 nhưng license chưa rõ, chưa chọn cho tới khi kiểm tra được). Nếu không có feed Việt Nam đủ điều kiện, chọn feed mở thành phố khác đúng F7.
+4. Kiểm tra agency/routes/trips/stop_times/stops/calendar/calendar_dates, timezone, service dates, tọa độ, license và freshness; chạy Canonical GTFS Schedule Validator. Feed World Bank không được trình bày như lịch đang vận hành; nếu lịch/giấy phép/validator không đạt mục đích sử dụng thì tìm feed khác, không tuyên bố N4/F7 đã đạt.
 5. Ghi rõ GTFS phục vụ bộ transit benchmark riêng; không giả định feed đó bao phủ xe buýt nội khu Hòa Lạc.
 6. Xác định nguồn hoặc giả định cho peak-hour speed profiles của F5; phân biệt profile mô hình với traffic realtime.
 7. Nếu feed/DIMACS không tải được hoặc không hợp lệ, ghi Blocked và phương án; không đổi sang dataset không tương đương nhưng vẫn tuyên bố đạt N2/N4.

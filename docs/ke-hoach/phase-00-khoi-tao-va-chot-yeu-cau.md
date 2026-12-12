@@ -192,16 +192,28 @@ Không được hạ các ngưỡng trên hoặc ghi “đạt” nếu số đo
 
 | ID | Câu hỏi | Tác động | Người phụ trách |
 |---|---|---|---|
-| Q1 | Chọn OSM city-wide Hà Nội hay TP.HCM làm bộ benchmark riêng cho N2? | Khóa snapshot, nguồn và query set; không đổi phạm vi sản phẩm Hòa Lạc. | Phụ trách dữ liệu |
-| Q2 | GTFS công khai nào có license/freshness/service calendar phù hợp? Ưu tiên Việt Nam; nếu không có, chọn thành phố GTFS mở khác. | Chọn dataset cho F7/N4; không mặc định feed bao phủ Hòa Lạc. | Phụ trách dữ liệu |
+| Q1 | Chọn Hà Nội làm OSM city-wide baseline cho N2; TP.HCM là phương án dự phòng. | Khóa snapshot, xác minh boundary hành chính Hà Nội, cắt PBF và lưu manifest/checksum trong Phase 1. | Nguyễn Quang Thịnh |
+| Q2 | Chọn World Bank Hanoi GTFS làm baseline lịch sử cho F7/N4; không coi là lịch hiện hành. | Kiểm tra license, service calendar, timezone, trips/stop_times và validator trong Phase 1; nếu không đạt thì tìm feed mở khác. | Nguyễn Quang Thịnh |
 | Q3 | F5 sẽ dùng mô hình tốc độ theo giờ khởi hành như thế nào? | Chọn peak-hour speed profiles theo từng đoạn đường và từng mode; không bắt buộc traffic realtime. Khung giờ và tốc độ cụ thể phải được nghiên cứu/ghi nguồn ở Phase 1, không coi giả định là số liệu đo. | Nhóm trưởng — đã chọn phương án; chuyển xác minh dữ liệu sang Phase 1 |
-| Q4 | Những nguồn nào xác minh restriction/access cho ô tô, xe máy và đi bộ tại Hòa Lạc ngoài OSM/VNU? | Ảnh hưởng coverage F3 và tính hợp lệ của route. | Phụ trách dữ liệu |
+| Q4 | Xác minh access bằng nhiều nguồn: OSM tags/IDs, quy định/biển báo, xác nhận VNU và khảo sát được phép. | Ghi kết luận riêng theo segment, direction, mode và điều kiện; thiếu/mâu thuẫn evidence thì unknown/fail-closed. | Nguyễn Quang Thịnh |
 | Q5 | Chọn định lý nào để hình thức hóa theo M6/Lean 4? | Chọn T2 — A* với heuristic khoảng cách đường tròn lớn chia vận tốc tối đa, đúng ứng viên đề gợi ý; không chọn định lý ngoài đề nên không cần xin phép riêng. Nhóm trưởng phối hợp phụ trách thuật toán chốt phát biểu và phạm vi chứng minh. | Nhóm trưởng + phụ trách thuật toán — chọn T2 |
 | Q6 | Cấu hình benchmark và khả năng dùng C++/Rust cho N2? | Ảnh hưởng runtime và khả năng đạt ngưỡng CH. | Phụ trách thuật toán |
 | Q7 | Các cổng/điểm test nào trong khu đô thị ĐHQGHN Hòa Lạc có thể xác minh thực địa? | Tạo acceptance fixtures có căn cứ cho sản phẩm. | Cả nhóm |
 | Q8 | F1 ghi “OSM của một quận hoặc thành phố”: có nên chạy pipeline F1 trên OSM Hà Nội city-wide, đồng thời giữ Hòa Lạc làm dữ liệu sản phẩm? | Chọn OSM Hà Nội city-wide cho pipeline F1; đề xuất đồng bộ Q1/N2 để tái sử dụng cùng snapshot. Giữ dữ liệu, manifest và kết quả F1/N2 tách biệt; không đổi phạm vi sản phẩm Hòa Lạc. | Nhóm trưởng — chọn Hà Nội cho F1; phối hợp Thịnh đồng bộ Q1/N2 |
 
 
+
+### Ghi nhận nghiên cứu Q1, Q2, Q4 của Nguyễn Quang Thịnh
+
+**Trạng thái:** đây là nghiên cứu và baseline đề xuất để triển khai; không có nghĩa snapshot OSM/GTFS đã được tải hoặc kiểm chứng, hay quyền access tại từng tuyến đã được xác nhận. Những việc đó vẫn thuộc Phase 1.
+
+- **Q1 — OSM Hà Nội city-wide:** Geofabrik Vietnam (https://download.geofabrik.de/asia/vietnam.html) là nguồn PBF cấp quốc gia, không phải city extract. Lần rà soát ngày 12/12/2026 ghi nhận \`vietnam-261211.osm.pbf\` (extract 11/12/2026) và PBF \`latest\` cập nhật hằng ngày; trang ghi license ODbL 1.0 và lưu ý extract không chứa username/user ID/changeset ID. Chọn Hà Nội vì cùng vùng với sản phẩm Hòa Lạc và thuận lợi đối chiếu/tái lập; Phase 1 phải khóa một snapshot cụ thể rồi cắt theo boundary hành chính có nguồn/ngày và buffer giải thích được. TP.HCM là phương án dự phòng. Chưa có phép đo graph để kết luận thành phố nào lớn hơn hoặc benchmark nhanh hơn.
+
+- **Q2 — GTFS Hà Nội:** World Bank Data Catalog (https://datacatalog.worldbank.org/search/dataset/0038236/hanoi-vietnam-general-transit-feed-specification-gtfs) cung cấp ba gói AM/MD/PM; từng gói ghi Last Updated 12/06/2020, license CC BY 4.0; metadata catalog ghi cập nhật 19/01/2023. TUMI Hanoi (https://hub.tumidata.org/dataset/gtfs-hanoi) được ghi nhận cập nhật 04/06/2024 nhưng lần truy cập trực tiếp trong lượt rà soát lỗi transport và license chưa rõ. Vì vậy chọn World Bank làm baseline có license minh bạch hơn cho benchmark lịch sử, **không phải bằng chứng lịch xe hiện hành**. Phase 1 phải kiểm tra calendar/service dates, timezone, trips/stop_times và ngày phục vụ; nếu feed không phù hợp mục đích hoặc cần lịch hiện hành thì thay bằng feed mở khác có license rõ. Danh mục dữ liệu mở Sở Xây dựng Hà Nội (https://soxaydung.hanoi.gov.vn/vi-vn/tin/du-lieu-mo/681729-712696-314575) trả 404 khi rà soát; không coi danh mục này là GTFS trước khi lấy được file và xác minh.
+
+- **Q4 — access tại Hòa Lạc:** trang VNU về QG-HN02 (https://vnu.edu.vn/co-so-hoa-lac/cac-du-an-thanh-phan/2-ha-tang-ky-thuat-chung-qg-hn02) mô tả hạ tầng/dự án và trạng thái thi công lịch sử, không xác nhận quyền đi tại từng đoạn hiện nay. Tin VNU ngày 01/04/2026 (https://vnu.edu.vn/dhqghn-day-nhanh-hoan-thien-ha-tang-giao-thong-co-so-vat-chat-tai-hoa-lac-phuc-vu-gan-20000-sinh-vien-nam-hoc-2026-2027-post39628.html) ghi nhận chương trình khoảng 500 xe đạp điện và dùng thử nội khu 01–15/04/2026; điều đó không xác nhận quyền xe máy/ô tô hoặc quyền đi trên toàn bộ đường. OSM access wiki (https://wiki.openstreetmap.org/wiki/Key:access) dùng để diễn giải tags, không phải căn cứ pháp lý hay ground truth. Phase 1 cần đối chiếu quy định pháp luật hiện hành trên CSDL văn bản Chính phủ (https://vanban.chinhphu.vn/) với biển báo tại chỗ và xin xác nhận bằng văn bản từ VNU/đơn vị quản lý; quy định chung không thay thế nội quy nội khu.
+
+**Phương pháp Q4:** lập hồ sơ theo segment × direction × mode (foot, motorcycle, motorcar) × time/condition; giữ raw OSM tags/IDs và phân loại allowed/prohibited/conditional/unknown kèm nguồn, ngày và evidence được phép lưu. Ưu tiên văn bản/quy định của đơn vị quản lý và biển báo; kiểm tra cổng/barrier, thời gian mở, ngoại lệ và lối đi riêng. Quan sát thấy phương tiện đi qua không đủ chứng minh quyền lưu thông của công chúng. Thiếu hoặc mâu thuẫn bằng chứng thì giữ unknown, không tự sửa raw OSM và không đưa cạnh vào profile được phép.
 
 ### Quyết định của nhóm trưởng cho Q3, Q5 và Q8
 
