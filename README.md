@@ -54,8 +54,6 @@ Tài liệu thiết kế chi tiết cho các chế độ đi bộ, xe máy và p
 | Thành viên | Nguyễn Quang Thịnh | 25112108 |
 | Thành viên | Bùi Minh Trí | 25112116 |
 
-> **Ghi chú:** Danh sách thành viên được giữ theo bảng đã cập nhật trên `main`.
-
 ## 4. Chiến lược khu vực và dữ liệu
 
 ### 4.1. Khu vực trình diễn chính: VNU Hòa Lạc
