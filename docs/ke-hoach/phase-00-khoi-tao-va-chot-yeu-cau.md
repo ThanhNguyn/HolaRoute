@@ -226,5 +226,5 @@ Phase 0 chỉ hoàn thành khi:
 | Ngày | Task | Trạng thái | Evidence |
 |---|---|---|---|
 | 12/12/2026 | Đối chiếu PDF và đồng bộ baseline tài liệu | Hoàn thành | Đối chiếu mục 1.1–1.9 và Đề tài 18 tr. 40–41; PR #7 đã merge vào main. |
-| 12/12/2026 | Theo dõi dữ liệu, phân công và quyết định còn mở | Đang thực hiện | Phase 0 tiếp tục; chưa có Go/No-Go và handoff Phase 1. |
+| 12/12/2026 | Cập nhật checklist sau khi tách chiến lược dữ liệu khỏi xác minh thực tế | Đang thực hiện — 29/43 mục đã có evidence tài liệu; 14 mục còn mở | Còn lựa chọn nguồn/dataset, câu hỏi cần giảng viên, phân công ba thành viên, đề cương GĐ1 và Go/No-Go. Việc tải/validate dữ liệu thuộc Phase 1. |
 
