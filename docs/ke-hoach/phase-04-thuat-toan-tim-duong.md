@@ -128,7 +128,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 **Mục đích:** Hoàn thành T3: cài đặt và đánh giá bidirectional Dijkstra, ALT landmarks và Contraction Hierarchies; đây không phải tùy chọn.
 
-**Dataset tham chiếu:** dùng DIMACS 9th FLA weighted (distance/travel-time + coordinates) làm benchmark ngoài chính nếu tải và kiểm định đủ file. KONECT `dimacs9-FLA` và SNAP `roadNet-*` chỉ bổ sung topology/unweighted; không thay thế weighted DIMACS. Dataset Hòa Lạc là benchmark ứng dụng địa phương, không thay thế benchmark chuẩn độc lập.
+**Dataset bắt buộc cho N2:** dùng cả OSM toàn thành phố Hà Nội hoặc TP.HCM và DIMACS 9th FLA weighted (distance/travel-time + coordinates) sau khi tải/kiểm định. Đây là hai bộ benchmark riêng, đều được yêu cầu trong đề. OSM Hòa Lạc tiếp tục là graph sản phẩm và benchmark ứng dụng địa phương, không bị thay thế. KONECT `dimacs9-FLA` và SNAP `roadNet-*` chỉ bổ sung topology/unweighted; không thay thế hai bộ dữ liệu N2.
 
 **Các bước thực hiện**
 1. Khóa graph snapshot, mode, objective, query set, hardware và commit.
@@ -224,11 +224,11 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 ### 4.10 — Hình thức hóa Lean 4 theo M6
 
 **Các bước**
-1. Chọn định lý then chốt, ưu tiên tính đúng Dijkstra hoặc tính nhất quán/admissibility của heuristic A*.
+1. Dùng định lý T2 về tính nhất quán của heuristic A* làm ứng viên M6 mặc định theo đề gốc. Nếu nhóm muốn hình thức hóa một định lý khác, phải xin giảng viên đồng ý trước và lưu quyết định.
 2. Chốt phát biểu, giả thiết và mapping sang mô hình trong code.
 3. Hình thức hóa theorem và proof trong Lean 4; không để sorry/admit hoặc axiom không được giải trình.
 4. Chạy Lean check cục bộ và đưa lệnh vào CI ở Phase 7.
-5. Ghi rõ phần nào đã hình thức hóa và phần nào vẫn là proof paper/code argument.
+5. Ghi rõ phần nào đã hình thức hóa và phần nào vẫn là proof paper/code argument; không coi proof trên giấy thay thế cho Lean proof.
 
 **Tiêu chí đạt**
 - [ ] Có theorem và proof Lean 4 hoàn chỉnh.
