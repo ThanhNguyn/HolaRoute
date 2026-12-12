@@ -2,9 +2,11 @@
 
 > Mỗi phase có một tài liệu riêng, đủ để chuyển thành nhóm issue/task hoặc giao cho agent. Tài liệu gồm mục tiêu, phụ thuộc, quyết định, công việc tuần tự, đầu ra, tiêu chí nghiệm thu, rủi ro, phân công và nhật ký.
 >
-> **Nhánh:** `plan/project-roadmap`  
+> **Nhánh:** `plan/project-roadmap` (bản kế hoạch gốc)  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
-> **Ngày cập nhật:** 11/12/2026
+> **Ngày cập nhật:** 12/12/2026
+>
+> **Hồ sơ nghiên cứu nguồn và công nghệ:** [Nguồn dữ liệu và tech stack](../NGUON_DU_LIEU_VA_TECH_STACK.md) - tài liệu rà soát riêng trên nhánh `research/data-techstack-refresh`; các đề xuất chưa tự động trở thành quyết định đã duyệt.
 
 ## Danh sách tài liệu
 
