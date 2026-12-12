@@ -9,7 +9,7 @@
 
 ## 1. Tầm nhìn
 
-HolaRoute là ứng dụng web theo Đề tài 18. Bản đầu triển khai đồng thời ô tô, xe máy và đi bộ theo F3; F5 (time-dependent), F6 (Yen alternatives) và F7 (walk–bus GTFS) là bắt buộc. Hòa Lạc là vùng demo; OSM tại Hòa Lạc phục vụ sản phẩm/F1; OSM city-wide Hà Nội/TP.HCM và DIMACS chỉ phục vụ benchmark N2; GTFS công khai phục vụ F7/N4.
+HolaRoute là ứng dụng web theo Đề tài 18 với phạm vi sản phẩm và khảo sát là toàn khu đô thị ĐHQGHN tại Hòa Lạc. Bản đầu triển khai đồng thời ô tô, xe máy và đi bộ theo F3; F5, F6 và F7 là bắt buộc. OSM Hòa Lạc phục vụ sản phẩm; OSM city-wide Hà Nội/TP.HCM và DIMACS là hai bộ benchmark bắt buộc theo N2; GTFS công khai phục vụ F7/N4.
 
 Xe đạp, hub labeling và CRP là hướng mở rộng; không đẩy ô tô, F5, F6 hoặc F7 sang Phase 10. Traffic realtime không được giả định nếu không có nguồn.
 
@@ -27,7 +27,7 @@ Xe đạp, hub labeling và CRP là hướng mở rộng; không đẩy ô tô, 
 | D-06 | Mode và objective độc lập. | Đã chốt |
 | D-07 | F5/F6/F7 và T1–T6 là bắt buộc; xe đạp/hub labeling/CRP mới là mở rộng. | Đã chốt theo đề |
 | D-08 | Giữ raw OSM tags và source IDs; thay đổi thủ công phải đánh dấu. | Đã chốt |
-| D-09 | Không chọn thuật toán tăng tốc/ngưỡng hiệu năng cuối cùng trước benchmark. | Đã chốt |
+| D-09 | T3 và các ngưỡng N2 là bắt buộc theo đề; benchmark dùng để đánh giá kết quả thực tế, chọn cấu hình/tối ưu và xác định khả năng đạt ngưỡng, không phải để quyết định bỏ thuật toán hoặc bỏ ngưỡng. | Đã chốt theo đề |
 
 ## 3. Lộ trình và trạng thái
 
@@ -90,7 +90,7 @@ Không làm trực tiếp trên main. Mỗi task agent phải nêu phase/task ID
 
 - [ ] Tạo đề cương GĐ1 dài 2–3 trang theo yêu cầu học phần, dựa trên ma trận và phạm vi đã chốt trong [Phase 0](ke-hoach/phase-00-khoi-tao-va-chot-yeu-cau.md).
 - [ ] Chốt tên ba thành viên, vai trò, owner/reviewer cho từng nhóm yêu cầu; không chỉ dừng ở vai trò chung.
-- [ ] Xử lý các câu hỏi Q1–Q7 trong Phase 0: chốt OSM city-wide benchmark riêng cho N2, GTFS, speed profile F5, nguồn xác minh access tại Hòa Lạc, định lý Lean 4 và benchmark runtime. Phạm vi Hòa Lạc đã chốt, không cần xin xác nhận lại.
+- [ ] Xử lý các câu hỏi Q1–Q8 trong Phase 0: chốt OSM city-wide benchmark riêng cho N2, GTFS, speed profile F5, nguồn xác minh access tại Hòa Lạc, định lý Lean 4 và benchmark runtime. Phạm vi Hòa Lạc đã chốt, không cần xin xác nhận lại.
 - [ ] Review và chốt các đề xuất kỹ thuật trong [hồ sơ nguồn dữ liệu và tech stack](NGUON_DU_LIEU_VA_TECH_STACK.md).
 - [ ] Lập decision log Go/Go có điều kiện/No-Go và handoff sang Phase 1.
 
