@@ -1,8 +1,8 @@
 # HolaRoute
 
-**Hệ thống tìm đường và tối ưu hóa lộ trình thông minh cho khuôn viên VNU Hòa Lạc**
+**Nền tảng định tuyến đa phương tiện cho khu đô thị ĐHQGHN tại Hòa Lạc**
 
-HolaRoute là dự án định tuyến dựa trên lý thuyết đồ thị, được xây dựng theo định hướng của **Đề tài 18 – ViRoute: Tìm đường đô thị trên dữ liệu OpenStreetMap** trong học phần Toán rời rạc tại Trường Đại học Việt Nhật – ĐHQGHN.
+HolaRoute là nền tảng tìm đường dựa trên lý thuyết đồ thị, được xây dựng theo định hướng của **Đề tài 18 – ViRoute: Tìm đường đô thị trên dữ liệu OpenStreetMap** trong học phần Toán rời rạc tại Trường Đại học Việt Nhật – ĐHQGHN. Hệ thống tìm tuyến phù hợp với từng phương tiện, thay vì dùng một mạng đường và một quy tắc duy nhất cho mọi cách di chuyển.
 
 Dự án lấy **khuôn viên VNU Hòa Lạc làm khu vực trình diễn và thử nghiệm tương tác chính**, đồng thời sử dụng dữ liệu mạng lưới đường quy mô thành phố và các bộ dữ liệu chuẩn để đánh giá thuật toán.
 
@@ -19,7 +19,10 @@ HolaRoute hướng đến việc chuyển các khái niệm cốt lõi của lý
 - Mô hình hóa mạng lưới đường bộ và đường đi bộ thực tế thành đồ thị có hướng, có trọng số.
 - Tìm đường giữa hai điểm được chọn trên bản đồ hoặc nhập qua tìm kiếm địa chỉ.
 - So sánh các thuật toán tìm đường ngắn nhất cơ bản với các thuật toán tăng tốc dựa trên tiền xử lý.
-- Hỗ trợ nhiều loại phương tiện, khu vực hạn chế, hồ sơ giao thông theo giờ khởi hành, các tuyến đường thay thế và hành trình giao thông công cộng.
+- Xây dựng định tuyến riêng theo từng phương tiện, xét loại đường, chiều lưu thông và quyền tiếp cận.
+- Ưu tiên phiên bản đầu với **đi bộ và xe máy**; thiết kế dữ liệu để mở rộng sang ô tô, xe đạp và hành trình xe buýt kết hợp đi bộ.
+- Tách lựa chọn phương tiện khỏi tiêu chí tối ưu: cùng một phương tiện có thể tìm tuyến ngắn nhất hoặc nhanh nhất.
+- Hỗ trợ khu vực hạn chế, tuyến đường thay thế và hồ sơ giao thông theo thời điểm khi có dữ liệu đủ tin cậy.
 - Trực quan hóa các đỉnh đã được thuật toán duyệt; đánh giá tính đúng đắn, thời gian tiền xử lý, độ trễ truy vấn và khối lượng tìm kiếm.
 
 Khu vực địa lý được ưu tiên trong giai đoạn đầu là **khuôn viên VNU Hòa Lạc**. Đây là phạm vi phù hợp để kiểm tra tương tác bản đồ và quá trình xây dựng đồ thị. Tuy nhiên, dữ liệu khuôn viên không thay thế được các bộ dữ liệu Hà Nội/TP. Hồ Chí Minh và DIMACS quy mô lớn trong yêu cầu đánh giá của đề tài.
@@ -41,6 +44,8 @@ Dự án được xây dựng dựa trên **Đề tài 18 – ViRoute: Tìm đư
 
 Đề tài yêu cầu phát triển dịch vụ tìm đường cho một thành phố Việt Nam từ dữ liệu OpenStreetMap, triển khai các thuật toán từ cơ bản đến tăng tốc, đồng thời xét đến đường một chiều, loại phương tiện và tình trạng ùn tắc thay đổi theo giờ.
 
+Tài liệu thiết kế chi tiết cho các chế độ đi bộ, xe máy và phương tiện mở rộng nằm tại [Đặc tả định tuyến đa phương tiện](docs/dinh-tuyen-da-phuong-tien.md).
+
 ## 3. Chiến lược khu vực và dữ liệu
 
 ### 3.1. Khu vực trình diễn chính: VNU Hòa Lạc
@@ -49,8 +54,9 @@ Trước khi triển khai thuật toán định tuyến hoặc hoàn thiện gia
 
 Việc kiểm tra cần xác định dữ liệu có đầy đủ và sử dụng được cho các thành phần sau hay không:
 
-- Đường dành cho ô tô và thuộc tính xác định chiều lưu thông.
-- Đường đi bộ, lối đi dành cho người đi bộ và các kết nối giữa chúng.
+- Đường đi bộ, lối đi, cầu thang và các kết nối dành cho người đi bộ.
+- Đường dành cho xe máy và thuộc tính xác định chiều lưu thông, quyền tiếp cận.
+- Đường dành cho ô tô và xe đạp để chuẩn bị mở rộng ở các giai đoạn sau.
 - Các giao lộ và tính liên thông của cấu trúc đồ thị.
 - Tòa nhà, lối vào và các địa điểm quan tâm có liên quan.
 - Các thuộc tính đường và quyền tiếp cận cần thiết để xây dựng hồ sơ cho từng loại phương tiện.
@@ -70,7 +76,7 @@ Các bộ dữ liệu này phục vụ đánh giá hiệu năng và thời gian 
 
 ### 3.3. Giao thông công cộng
 
-Mục tiêu là hỗ trợ hành trình kết hợp đi bộ và xe buýt bằng dữ liệu GTFS công khai. Trước tiên cần kiểm tra xem có nguồn GTFS mở phù hợp cho thành phố tại Việt Nam hay không. Nếu không có, đề tài cho phép sử dụng một thành phố khác có dữ liệu GTFS mở.
+Định tuyến xe buýt kết hợp đi bộ là **phần mở rộng**, không thuộc phạm vi bắt buộc của phiên bản đầu tại Hòa Lạc. Trước khi triển khai cần kiểm tra có bộ dữ liệu GTFS công khai, còn hiệu lực và phù hợp hay không. Nếu không có, sơ đồ tuyến hoặc ảnh bản đồ chỉ được dùng làm tài liệu tham khảo; không được giả định rằng đã có đủ giờ chạy và dữ liệu chuyến xe.
 
 Có thể nghiên cứu sơ đồ tuyến xe buýt điện nội khu VNU hoặc các tài liệu giao thông của trường làm nguồn tham khảo bổ sung. Tuy nhiên, một sơ đồ tuyến không tự động trở thành bộ dữ liệu GTFS: cần số hóa và kiểm tra tọa độ điểm dừng, chuyến xe, giờ dừng, giờ khởi hành và quan hệ giữa các tuyến trước khi sử dụng cho định tuyến theo lịch trình.
 
@@ -89,17 +95,16 @@ Cần ghi công OpenStreetMap và tuân thủ các nghĩa vụ liên quan theo O
 
 ## 4. Mô hình toán học
 
-Mô hình hóa mạng lưới đường thành đồ thị có hướng, có trọng số:
+Mạng đường nền được biểu diễn bằng đồ thị có hướng `G = (V, E)`. `V` là tập giao lộ, điểm nối và điểm tiếp cận; `E` là các cung biểu diễn đoạn đường có hướng.
 
-`G = (V, E, w)`
+Với mỗi phương tiện `m`, tạo một đồ thị con hợp lệ:
 
-- `V`: tập đỉnh, biểu diễn các giao lộ hoặc trạng thái định tuyến.
-- `E`: tập cung có hướng, biểu diễn các đoạn đường hoặc lối đi; chiều cung thể hiện quy định đường một chiều và hướng di chuyển được phép.
-- `w(e)`: trọng số của cung, chẳng hạn độ dài hoặc thời gian di chuyển.
+`G_m = (V_m, E_m, w_m)`
 
-Với truy vấn `(s, t)`, cần tìm đường đi `P` tối thiểu hóa:
+- `E_m`: chỉ gồm các cung được phép sử dụng bởi phương tiện `m` theo dữ liệu và quy tắc tiếp cận đã xác minh.
+- `w_m(e)`: trọng số cạnh theo phương tiện và tiêu chí tối ưu đang chọn.
 
-`w(P) = Σ(e ∈ P) w(e)`
+Với truy vấn `(s, t, m, c)`, trong đó `m` là phương tiện và `c` là tiêu chí tối ưu, hệ thống tìm đường đi `P` có tổng trọng số nhỏ nhất. Hai tiêu chí cơ bản là **ngắn nhất** (trọng số là chiều dài) và **nhanh nhất** (trọng số là thời gian ước tính). Tốc độ dùng để ước tính phải có nguồn hoặc giả định được công bố; khi chưa có dữ liệu giao thông trực tiếp, không được gọi đó là thời gian giao thông thực tế.
 
 Trong định tuyến phụ thuộc thời gian, thời gian đi trên cung là `w_e(θ)`, với `θ` là thời điểm khởi hành. Điều kiện FIFO được viết như sau:
 
@@ -113,11 +118,34 @@ Trong định tuyến phụ thuộc thời gian, thời gian đi trên cung là 
 |---|---|
 | F1 | Tải và tiền xử lý dữ liệu OSM của một quận hoặc thành phố; xây dựng danh sách kề có hướng và lưu dưới dạng nhị phân gọn. |
 | F2 | Chọn điểm đi, điểm đến trên bản đồ hoặc tìm kiếm địa chỉ; hiển thị đường đi, độ dài và thời gian dự kiến. |
-| F3 | Cho phép chọn phương tiện (ô tô, xe máy, đi bộ) với quy tắc tiếp cận và tốc độ khác nhau; hỗ trợ tránh một khu vực do người dùng khoanh vùng. |
+| F3 | Phiên bản đầu cho phép chọn đi bộ hoặc xe máy; mỗi lựa chọn dùng tập cạnh hợp lệ và quy tắc tiếp cận riêng. Hỗ trợ tránh một khu vực do người dùng khoanh vùng. |
 | F4 | Trực quan hóa vùng đỉnh đã được duyệt bởi từng thuật toán để so sánh cách thức tìm kiếm. |
 | F5 | Định tuyến theo giờ khởi hành với hồ sơ tốc độ thay đổi theo thời điểm, bao gồm giờ cao điểm. |
 | F6 | Đề xuất `k` đường đi thay thế không lặp và lọc bỏ những tuyến gần như trùng nhau. |
-| F7 | Hỗ trợ định tuyến đa phương thức đi bộ – xe buýt bằng dữ liệu GTFS công khai; hiển thị hành trình và các lần chuyển tuyến. |
+| F7 | Phần mở rộng: hỗ trợ hành trình kết hợp đi bộ – xe buýt khi có dữ liệu tuyến, điểm dừng và lịch trình đáng tin cậy; hiển thị các lần chuyển tuyến. |
+| F8 | Cho phép chọn tiêu chí tìm đường ngắn nhất hoặc nhanh nhất độc lập với phương tiện. |
+| F9 | Hiển thị trạng thái dữ liệu đường: đã xác minh, chỉ có trên bản đồ tham chiếu, đang thi công hoặc chưa xác minh; không tự động coi dữ liệu chưa xác minh là đường hợp lệ. |
+
+### 5.1. Phạm vi phương tiện theo phiên bản
+
+| Phương tiện | Phiên bản đầu | Định hướng mở rộng | Điều kiện dữ liệu |
+|---|---|---|---|
+| Đi bộ | Có | Tiếp tục hoàn thiện | Cần đường đi bộ, lối nối, cầu thang, quyền đi bộ và điểm vào thực tế |
+| Xe máy | Có | Tiếp tục hoàn thiện | Cần xác minh quyền lưu thông xe máy, chiều đường, cổng và các đoạn hạn chế |
+| Ô tô | Chưa bật | Giai đoạn sau | Cần xác minh đường cho ô tô, cổng, hạn chế phương tiện và điểm đỗ |
+| Xe đạp | Chưa bật | Giai đoạn sau | Cần xác minh đường cho xe đạp, chiều đường và lối không thể đi xe |
+| Xe buýt | Chưa bật | Giai đoạn nâng cao | Cần tuyến, tọa độ điểm dừng, chuyến xe, thời gian và dữ liệu chuyển tuyến |
+
+**Phương tiện không đồng nghĩa với tiêu chí tối ưu.** Ví dụ, người dùng có thể chọn xe máy rồi chọn ngắn nhất hoặc nhanh nhất. Đây là hai lựa chọn độc lập.
+
+### 5.2. Nguyên tắc xác định cạnh hợp lệ
+
+- Bộ lọc phương tiện phải xét thẻ đường và quyền tiếp cận tương ứng; không chỉ dựa vào tên loại đường.
+- Quy tắc một chiều phải được áp dụng theo từng phương tiện khi dữ liệu có quy định riêng.
+- Đường đi bộ không tự động được dùng cho xe máy hoặc ô tô. Đường xe cơ giới cũng không mặc nhiên là đường đi bộ hợp lệ.
+- Các giá trị hạn chế như `no`, `private`, `destination` hoặc quy định có điều kiện cần được xử lý theo ngữ nghĩa riêng; trường hợp chưa rõ phải đánh dấu cần xác minh.
+- Đường chỉ có trong bản đồ quy hoạch năm 2019 không được đưa vào đồ thị hiện trạng. Đường OSM chưa kiểm chứng quyền tiếp cận cũng không được tự động coi là hợp lệ.
+- Tốc độ mặc định chỉ là giả định tính toán, phải cấu hình được và ghi rõ trong kết quả; không đại diện cho tình trạng giao thông trực tiếp.
 
 ## 6. Thuật toán và yêu cầu chứng minh
 
@@ -204,23 +232,24 @@ Kiến trúc theo mô-đun giúp tách phần xử lý đồ thị khỏi giao d
 
 **Điều kiện hoàn thành:** Có báo cáo mức độ bao phủ dữ liệu và kế hoạch thu thập dữ liệu có thể tái lập.
 
-### Giai đoạn 1 — Xây dựng đồ thị
+### Giai đoạn 1 — Xây dựng đồ thị và hồ sơ phương tiện
 
-- Phân tích các nút và tuyến đường OSM.
-- Xây dựng cung có hướng, tính liên thông tại giao lộ và thuộc tính cạnh.
-- Triển khai bộ lọc theo hồ sơ phương tiện và cơ chế lưu đồ thị nhị phân gọn.
-- Bổ sung thống kê đồ thị và các bước kiểm tra dữ liệu.
+- Phân tích các nút, tuyến đường và thuộc tính OSM.
+- Xây dựng cung có hướng, kiểm tra kết nối tại giao lộ và lưu thuộc tính tiếp cận.
+- Tạo hai hồ sơ ban đầu: đi bộ và xe máy; mỗi hồ sơ có tập cạnh hợp lệ riêng.
+- Tách tiêu chí tối ưu chiều dài khỏi thời gian ước tính.
+- Lưu lý do một cạnh được cho phép, bị loại hoặc cần xác minh.
 
-**Điều kiện hoàn thành:** Có đồ thị khuôn viên đã được kiểm tra và tài liệu về nguồn gốc dữ liệu.
+**Điều kiện hoàn thành:** Có thể tạo và kiểm tra riêng đồ thị đi bộ, đồ thị xe máy; không có cạnh bị cấm rõ ràng lọt vào hồ sơ.
 
-### Giai đoạn 2 — Định tuyến cơ bản và bản đồ tương tác
+### Giai đoạn 2 — Định tuyến ban đầu và bản đồ tương tác
 
-- Cài đặt Dijkstra và A*.
-- Bổ sung tính toán độ dài/thời gian lộ trình và khôi phục đường đi.
-- Xây dựng chức năng chọn điểm đi/đến và hiển thị đường đi trên bản đồ.
-- Cung cấp thông tin các đỉnh đã duyệt để trực quan hóa.
+- Cài đặt Dijkstra và A* trên từng hồ sơ đi bộ, xe máy.
+- Cho phép chọn điểm đi, điểm đến, phương tiện và tiêu chí ngắn nhất/nhanh nhất.
+- Hiển thị đường đi, chiều dài, thời gian ước tính và các đỉnh đã duyệt.
+- Kiểm thử cùng một cặp điểm trên hai hồ sơ để xác nhận các tuyến tuân theo quy tắc phương tiện.
 
-**Điều kiện hoàn thành:** Có thể tìm đường trong khuôn viên một cách tái lập và có kiểm thử đối chiếu với phương án chuẩn.
+**Điều kiện hoàn thành:** Có thể tìm đường đi bộ và xe máy trên dữ liệu đã xác minh, với kết quả có thể tái lập.
 
 ### Giai đoạn 3 — Tăng tốc tìm đường ngắn nhất
 
@@ -238,10 +267,11 @@ Kiến trúc theo mô-đun giúp tách phần xử lý đồ thị khỏi giao d
 
 **Điều kiện hoàn thành:** Có kiểm thử cho các trường hợp biên của định tuyến phụ thuộc thời gian và tính đúng của các tuyến thay thế.
 
-### Giai đoạn 5 — Định tuyến giao thông công cộng
+### Giai đoạn 5 — Mở rộng phương tiện và định tuyến giao thông công cộng
 
-- Phân tích và kiểm tra các bảng dữ liệu GTFS.
-- Cài đặt CSA hoặc RAPTOR.
+- Chỉ mở chế độ ô tô và xe đạp sau khi dữ liệu và quyền tiếp cận tương ứng được kiểm chứng.
+- Phân tích và kiểm tra các bảng dữ liệu GTFS; xác minh tuyến và điểm dừng ở Hòa Lạc.
+- Cài đặt CSA hoặc RAPTOR khi có lịch trình đủ tin cậy.
 - Đối chiếu hành trình đến sớm nhất với phương án Dijkstra trên đồ thị mở rộng theo thời gian.
 
 **Điều kiện hoàn thành:** Có kết quả truy vấn GTFS khớp với phương án đối chiếu và có trực quan hóa hành trình/chuyển tuyến.
@@ -263,6 +293,8 @@ Kiến trúc theo mô-đun giúp tách phần xử lý đồ thị khỏi giao d
 - **Kiểm thử phụ thuộc thời gian:** Kiểm tra hồ sơ FIFO và đưa vào trường hợp phản ví dụ cố ý không thỏa FIFO.
 - **Đường đi thay thế:** Kiểm tra tính không lặp, tính hợp lệ của đường đi, thứ tự kết quả và bộ lọc độ tương đồng.
 - **Kiểm thử giao thông công cộng:** Kiểm tra các tham chiếu trong GTFS và đối chiếu CSA/RAPTOR với Dijkstra trên đồ thị mở rộng theo thời gian.
+- **Kiểm thử theo phương tiện:** Mỗi hồ sơ chỉ chứa cạnh hợp lệ; kiểm tra riêng quyền đi bộ, xe máy, chiều đường, cổng và đường bị hạn chế.
+- **Kiểm thử tiêu chí:** Với cùng phương tiện, so sánh riêng tuyến ngắn nhất và nhanh nhất; kiểm tra đơn vị và giả định tốc độ.
 - **Kiểm thử tích hợp:** Lược đồ API, tọa độ không hợp lệ, điểm đến không thể tới, khu vực hạn chế và quyền tiếp cận theo hồ sơ phương tiện.
 - **Khả năng tái lập:** Bộ truy vấn có tính xác định và kết quả đo kiểm ở định dạng máy có thể đọc.
 
@@ -275,6 +307,7 @@ HolaRoute/
 ├── README.md
 ├── docs/
 │   ├── project-scope.md
+│   ├── dinh-tuyen-da-phuong-tien.md
 │   ├── data-sources.md
 │   ├── graph-model.md
 │   ├── algorithm-proofs/
