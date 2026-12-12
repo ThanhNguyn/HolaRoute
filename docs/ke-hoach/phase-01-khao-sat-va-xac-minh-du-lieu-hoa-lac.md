@@ -179,10 +179,10 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 ### 1.7 — Xác minh bộ dữ liệu city-wide, DIMACS và GTFS
 
-**Mục đích:** Chuẩn bị đủ các nguồn dữ liệu độc lập cho F1, F7, N2 và N4; không dùng riêng Hòa Lạc thay cho benchmark đề bài.
+**Mục đích:** Xác minh OSM của toàn khu đô thị ĐHQGHN tại Hòa Lạc cho sản phẩm/F1; đồng thời chuẩn bị bộ benchmark city-wide + DIMACS riêng cho N2 và feed GTFS riêng cho F7/N4. Không thay địa bàn sản phẩm bằng thành phố benchmark.
 
 **Các bước thực hiện**
-1. Chọn OSM city-wide của Hà Nội hoặc TP.HCM; khóa snapshot, ngày dữ liệu, source URL, license, checksum và quy trình lọc.
+1. Giữ OSM Hòa Lạc làm dataset sản phẩm/F1 và khóa snapshot riêng. Chọn thêm OSM city-wide Hà Nội hoặc TP.HCM chỉ cho N2; ghi rõ nguồn, ngày dữ liệu, license, checksum và quy trình trích xuất.
 2. Xác minh DIMACS 9th FLA weighted: distance, travel-time và coordinates; kiểm tra header, số node/arc, trọng số, ID range, tọa độ và SHA-256.
 3. Audit GTFS theo feed công khai: ưu tiên thành phố Việt Nam nếu feed phù hợp; nếu không có feed đủ điều kiện, chọn thành phố khác có GTFS mở đúng F7.
 4. Kiểm tra agency/routes/trips/stop_times/stops/calendar/calendar_dates, timezone, service dates, tọa độ, license và freshness; chạy Canonical GTFS Schedule Validator.
@@ -191,13 +191,15 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 7. Nếu feed/DIMACS không tải được hoặc không hợp lệ, ghi Blocked và phương án; không đổi sang dataset không tương đương nhưng vẫn tuyên bố đạt N2/N4.
 
 **Đầu ra bắt buộc**
-- OSM city-wide snapshot manifest.
+- OSM Hòa Lạc snapshot manifest cho sản phẩm/F1.
+- OSM city-wide benchmark manifest riêng cho N2.
 - DIMACS FLA files + checksum/validation report.
 - GTFS feed manifest + validator report.
 - Báo cáo mức sẵn sàng của dữ liệu benchmark.
 
 **Tiêu chí đạt**
-- [ ] OSM city-wide khác biệt rõ với dataset demo Hòa Lạc.
+- [ ] OSM Hòa Lạc được xác minh cho toàn bộ phạm vi sản phẩm/F1.
+- [ ] OSM city-wide benchmark N2 được lưu riêng, không làm thay đổi phạm vi Hòa Lạc.
 - [ ] DIMACS đúng bản weighted và có checksum.
 - [ ] GTFS có license, freshness, calendar và bảng lịch trình hợp lệ.
 - [ ] Có quyết định Go/Blocked riêng cho N2 và N4.
@@ -210,14 +212,14 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 3. **Kiểm kê đường và quyền tiếp cận theo ba mode** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 4. **Đối chiếu bản đồ hiện trạng VNU và quy hoạch** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 5. **Audit topology và khả năng kết nối** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-6. **Xác minh bộ dữ liệu city-wide, DIMACS và GTFS** — khóa OSM city-wide, weighted DIMACS và GTFS feed theo manifest/validator.
+6. **Xác minh bộ dữ liệu benchmark và transit** — khóa OSM city-wide/DIMACS riêng cho N2 và GTFS cho F7/N4; tiếp tục dùng OSM Hòa Lạc làm dữ liệu sản phẩm.
 7. **Tổng hợp báo cáo và ra quyết định Go/No-Go** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 
 Có thể chạy song song task chỉ khi chúng không cùng sửa một schema/file/nguồn dữ liệu chưa ổn định. Không chạy song song hai việc cùng ghi vào một đầu ra chung.
 
 ## 6. Cổng nghiệm thu phase
 
-Chỉ chuyển Phase 2 khi boundary và OSM snapshot Hòa Lạc truy nguyên được; ba road profiles đã được khảo sát và có access evidence riêng; OSM city-wide, DIMACS và GTFS có trạng thái readiness rõ (Ready/Blocked), lý do, owner và tác động. Không bỏ qua N2/N4 chỉ vì dataset local đã đạt.
+Chỉ chuyển Phase 2 khi boundary và OSM snapshot Hòa Lạc truy nguyên được; ba road profiles đã được khảo sát và có access evidence riêng; OSM Hòa Lạc có evidence đủ cho Phase 1; OSM city-wide/DIMACS có trạng thái benchmark N2 rõ; GTFS có trạng thái F7/N4 rõ. Mỗi dataset có owner và blocker riêng. Không bỏ qua N2/N4 chỉ vì dataset local đã đạt.
 
 Trước khi đóng phase:
 - [ ] Các gói việc có trạng thái rõ ràng.
