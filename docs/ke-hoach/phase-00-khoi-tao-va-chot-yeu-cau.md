@@ -194,12 +194,22 @@ Không được hạ các ngưỡng trên hoặc ghi “đạt” nếu số đo
 |---|---|---|---|
 | Q1 | Chọn OSM city-wide Hà Nội hay TP.HCM làm bộ benchmark riêng cho N2? | Khóa snapshot, nguồn và query set; không đổi phạm vi sản phẩm Hòa Lạc. | Phụ trách dữ liệu |
 | Q2 | GTFS công khai nào có license/freshness/service calendar phù hợp? Ưu tiên Việt Nam; nếu không có, chọn thành phố GTFS mở khác. | Chọn dataset cho F7/N4; không mặc định feed bao phủ Hòa Lạc. | Phụ trách dữ liệu |
-| Q3 | F5 dùng peak-hour speed profiles mô hình hóa hay giảng viên yêu cầu thêm nguồn traffic realtime? | Không được đánh đồng ETA estimate với realtime. | Nhóm trưởng hỏi giảng viên |
+| Q3 | F5 có yêu cầu traffic realtime ngoài hồ sơ tốc độ giờ cao điểm không? | Đề gốc ghi rõ “định tuyến theo giờ khởi hành với hồ sơ tốc độ giờ cao điểm”; realtime không phải yêu cầu F5. Chỉ bổ sung nếu giảng viên yêu cầu ngoài đề và có nguồn dữ liệu phù hợp. | Đã đối chiếu đề gốc; không cần mở câu hỏi realtime |
 | Q4 | Những nguồn nào xác minh restriction/access cho ô tô, xe máy và đi bộ tại Hòa Lạc ngoài OSM/VNU? | Ảnh hưởng coverage F3 và tính hợp lệ của route. | Phụ trách dữ liệu |
 | Q5 | Nhóm dùng T2 (ứng viên M6 đề gợi ý) hay muốn xin phép giảng viên chọn định lý khác? | Chọn khác T2 phải được giảng viên đồng ý theo mục 1.4 của đề. | Nhóm trưởng + phụ trách thuật toán |
 | Q6 | Cấu hình benchmark và khả năng dùng C++/Rust cho N2? | Ảnh hưởng runtime và khả năng đạt ngưỡng CH. | Phụ trách thuật toán |
 | Q7 | Các cổng/điểm test nào trong khu đô thị ĐHQGHN Hòa Lạc có thể xác minh thực địa? | Tạo acceptance fixtures có căn cứ cho sản phẩm. | Cả nhóm |
-| Q8 | Với F1 ghi “OSM của một quận hoặc thành phố”, dataset toàn khu đô thị ĐHQGHN tại Hòa Lạc có được chấp nhận là phạm vi F1 không; hay cần chạy pipeline F1 trên dataset city-wide riêng? | Tránh để dataset sản phẩm Hòa Lạc bị hiểu là không đạt quy mô/loại vùng F1; không làm thay đổi địa bàn sản phẩm. | Nhóm trưởng hỏi giảng viên; phụ trách dữ liệu chuẩn bị phương án city-wide |
+| Q8 | F1 ghi “OSM của một quận hoặc thành phố”: nhóm có nên chạy pipeline F1 trên snapshot city-wide riêng, đồng thời giữ Hòa Lạc làm dữ liệu sản phẩm? | Tránh mặc định khu đô thị Hòa Lạc tương đương một quận/thành phố; có thể tái sử dụng snapshot city-wide đã chọn cho N2. Không thay đổi địa bàn sản phẩm. | Nhóm trưởng hỏi giảng viên; phụ trách dữ liệu phối hợp lựa chọn city-wide tại Q1 |
+
+
+
+### Đề xuất xử lý Q3 và Q8 (nhóm trưởng)
+
+- **Q3 — F5:** Chốt theo đúng đề gốc: định tuyến theo giờ khởi hành với hồ sơ tốc độ giờ cao điểm; kiểm tra FIFO và ghi rõ đây là mô hình ước tính, không phải traffic realtime. Không cần bổ sung realtime trừ khi giảng viên yêu cầu ngoài đề.
+- **Q8 — F1:** Phương án an toàn là giữ OSM Hòa Lạc cho sản phẩm/khảo sát và chạy pipeline F1 thêm trên một snapshot OSM city-wide Hà Nội hoặc TP.HCM. Có thể dùng cùng snapshot city-wide đã chọn cho N2, nhưng lưu kết quả và manifest F1/N2 riêng; không trộn graph với Hòa Lạc.
+- **Câu hỏi xác nhận giảng viên:** “Nhóm em giữ Hòa Lạc làm phạm vi sản phẩm, đồng thời chạy pipeline F1 trên snapshot OSM city-wide dùng cho N2. Cách tách dataset như vậy có đáp ứng F1 không ạ?”
+- **Trạng thái:** Q3 đã rõ theo câu chữ đề gốc; Q8 vẫn chờ giảng viên xác nhận. Phạm vi sản phẩm Hòa Lạc không thay đổi.
+
 
 ## 7. Cổng nghiệm thu Phase 0
 
@@ -229,4 +239,5 @@ Phase 0 chỉ hoàn thành khi:
 |---|---|---|---|
 | 12/12/2026 | Đối chiếu PDF và đồng bộ baseline tài liệu | Hoàn thành | Đối chiếu mục 1.1–1.9 và Đề tài 18 tr. 40–41; PR #7 đã merge vào main. |
 | 12/12/2026 | Rà soát và sửa các mâu thuẫn còn lại sau đồng bộ | Đang thực hiện — 27/43 mục đã có evidence; 16 mục còn mở | Còn lại: đề cương GĐ1; chốt Q1–Q8; phân công 3 thành viên và owner/reviewer; rà soát đồng bộ tài liệu; Go/No-Go và bàn giao Phase 1. Tải/kiểm định dữ liệu thuộc Phase 1. |
+| 12/12/2026 | Nhóm trưởng đối chiếu và xử lý Q3/Q8 | Q3 đã rõ theo đề gốc; Q8 chờ giảng viên | F5 yêu cầu peak-hour speed profiles, không nêu realtime; đề xuất tách OSM Hòa Lạc cho sản phẩm và OSM city-wide cho F1/N2. |
 
