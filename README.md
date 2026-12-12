@@ -46,9 +46,17 @@ Dự án được xây dựng dựa trên **Đề tài 18 – ViRoute: Tìm đư
 
 Tài liệu thiết kế chi tiết cho các chế độ đi bộ, xe máy và phương tiện mở rộng nằm tại [Đặc tả định tuyến đa phương tiện](docs/dinh-tuyen-da-phuong-tien.md).
 
-## 3. Chiến lược khu vực và dữ liệu
+## 3. Thành viên nhóm
 
-### 3.1. Khu vực trình diễn chính: VNU Hòa Lạc
+| Vai trò | Họ và tên | Mã sinh viên |
+|---|---|---|
+| Nhóm trưởng | Nguyễn Tuấn Thành | 25112107 |
+| Thành viên | Nguyễn Quang Thịnh | 25112108 |
+| Thành viên | Bùi Minh Trí | *(bổ sung sau)* |
+
+## 4. Chiến lược khu vực và dữ liệu
+
+### 4.1. Khu vực trình diễn chính: VNU Hòa Lạc
 
 Trước khi triển khai thuật toán định tuyến hoặc hoàn thiện giao diện, cần kiểm tra mức độ bao phủ dữ liệu OpenStreetMap trong ranh giới khuôn viên đã chọn.
 
@@ -65,7 +73,7 @@ OpenStreetMap là nguồn dữ liệu chính cho hình học và thuộc tính c
 
 **Lưu ý:** Không mặc định dữ liệu đã bao phủ đầy đủ. Các đoạn đường còn thiếu, lối đi bị đứt kết nối, lối vào hoặc thẻ dữ liệu không đầy đủ cần được ghi lại. Mọi đối tượng được bổ sung hoặc chỉnh sửa thủ công phải truy xuất được nguồn và phân biệt rõ với dữ liệu OSM gốc.
 
-### 3.2. Dữ liệu đánh giá quy mô thành phố
+### 4.2. Dữ liệu đánh giá quy mô thành phố
 
 Ngoài phần trình diễn tại khuôn viên, yêu cầu của đề tài cần các đồ thị lớn hơn để đo hiệu năng:
 
@@ -74,13 +82,13 @@ Ngoài phần trình diễn tại khuôn viên, yêu cầu của đề tài cầ
 
 Các bộ dữ liệu này phục vụ đánh giá hiệu năng và thời gian tiền xử lý. Khuôn viên VNU Hòa Lạc vẫn là khu vực trình diễn chính của sản phẩm.
 
-### 3.3. Giao thông công cộng
+### 4.3. Giao thông công cộng
 
 Định tuyến xe buýt kết hợp đi bộ là **phần mở rộng**, không thuộc phạm vi bắt buộc của phiên bản đầu tại Hòa Lạc. Trước khi triển khai cần kiểm tra có bộ dữ liệu GTFS công khai, còn hiệu lực và phù hợp hay không. Nếu không có, sơ đồ tuyến hoặc ảnh bản đồ chỉ được dùng làm tài liệu tham khảo; không được giả định rằng đã có đủ giờ chạy và dữ liệu chuyến xe.
 
 Có thể nghiên cứu sơ đồ tuyến xe buýt điện nội khu VNU hoặc các tài liệu giao thông của trường làm nguồn tham khảo bổ sung. Tuy nhiên, một sơ đồ tuyến không tự động trở thành bộ dữ liệu GTFS: cần số hóa và kiểm tra tọa độ điểm dừng, chuyến xe, giờ dừng, giờ khởi hành và quan hệ giữa các tuyến trước khi sử dụng cho định tuyến theo lịch trình.
 
-### 3.4. Truy xuất nguồn gốc dữ liệu
+### 4.4. Truy xuất nguồn gốc dữ liệu
 
 Với mỗi bộ dữ liệu, cần lưu lại:
 
@@ -93,7 +101,7 @@ Với mỗi bộ dữ liệu, cần lưu lại:
 
 Cần ghi công OpenStreetMap và tuân thủ các nghĩa vụ liên quan theo ODbL. Không đưa các tệp dữ liệu thô dung lượng lớn hoặc tệp đồ thị được sinh ra vào Git khi chưa xác định cách phân phối phù hợp; thay vào đó, cần mô tả quy trình tải và tiền xử lý có thể tái lập.
 
-## 4. Mô hình toán học
+## 5. Mô hình toán học
 
 Mạng đường nền được biểu diễn bằng đồ thị có hướng `G = (V, E)`. `V` là tập giao lộ, điểm nối và điểm tiếp cận; `E` là các cung biểu diễn đoạn đường có hướng.
 
@@ -112,7 +120,7 @@ Trong định tuyến phụ thuộc thời gian, thời gian đi trên cung là 
 
 Đối với giao thông công cộng, một kết nối được biểu diễn bởi điểm dừng đi, điểm dừng đến, giờ khởi hành và giờ đến thuộc một chuyến xe. Mục tiêu là tìm hành trình đến sớm nhất, có xét thời gian đi bộ và thời gian chuyển tuyến.
 
-## 5. Yêu cầu chức năng
+## 6. Yêu cầu chức năng
 
 | Mã | Yêu cầu |
 |---|---|
@@ -126,7 +134,7 @@ Trong định tuyến phụ thuộc thời gian, thời gian đi trên cung là 
 | F8 | Cho phép chọn tiêu chí tìm đường ngắn nhất hoặc nhanh nhất độc lập với phương tiện. |
 | F9 | Hiển thị trạng thái dữ liệu đường: đã xác minh, chỉ có trên bản đồ tham chiếu, đang thi công hoặc chưa xác minh; không tự động coi dữ liệu chưa xác minh là đường hợp lệ. |
 
-### 5.1. Phạm vi phương tiện theo phiên bản
+### 6.1. Phạm vi phương tiện theo phiên bản
 
 | Phương tiện | Phiên bản đầu | Định hướng mở rộng | Điều kiện dữ liệu |
 |---|---|---|---|
@@ -138,7 +146,7 @@ Trong định tuyến phụ thuộc thời gian, thời gian đi trên cung là 
 
 **Phương tiện không đồng nghĩa với tiêu chí tối ưu.** Ví dụ, người dùng có thể chọn xe máy rồi chọn ngắn nhất hoặc nhanh nhất. Đây là hai lựa chọn độc lập.
 
-### 5.2. Nguyên tắc xác định cạnh hợp lệ
+### 6.2. Nguyên tắc xác định cạnh hợp lệ
 
 - Bộ lọc phương tiện phải xét thẻ đường và quyền tiếp cận tương ứng; không chỉ dựa vào tên loại đường.
 - Quy tắc một chiều phải được áp dụng theo từng phương tiện khi dữ liệu có quy định riêng.
@@ -147,7 +155,7 @@ Trong định tuyến phụ thuộc thời gian, thời gian đi trên cung là 
 - Đường chỉ có trong bản đồ quy hoạch năm 2019 không được đưa vào đồ thị hiện trạng. Đường OSM chưa kiểm chứng quyền tiếp cận cũng không được tự động coi là hợp lệ.
 - Tốc độ mặc định chỉ là giả định tính toán, phải cấu hình được và ghi rõ trong kết quả; không đại diện cho tình trạng giao thông trực tiếp.
 
-## 6. Thuật toán và yêu cầu chứng minh
+## 7. Thuật toán và yêu cầu chứng minh
 
 Phần cài đặt thuật toán và lập luận chứng minh tính đúng đắn là nội dung trọng tâm của bài tập lớn. Việc sử dụng một bộ định tuyến có sẵn làm phần cài đặt thay thế cho các thuật toán lõi sẽ không đáp ứng mục tiêu đó.
 
@@ -162,7 +170,7 @@ Phần cài đặt thuật toán và lập luận chứng minh tính đúng đ�
 
 Các thuật toán cần có khả năng kiểm thử độc lập và dùng chung một giao diện kết quả định tuyến cùng thông tin đo đạc.
 
-## 7. Tiêu chí nghiệm thu và đánh giá hiệu năng
+## 8. Tiêu chí nghiệm thu và đánh giá hiệu năng
 
 Đây là các mục tiêu được nêu trong đề bài, **không phải kết quả mà kho mã nguồn đã đạt được**.
 
@@ -175,7 +183,7 @@ Các thuật toán cần có khả năng kiểm thử độc lập và dùng chu
 
 Báo cáo hiệu năng cần nêu rõ phần cứng, phiên bản trình biên dịch hoặc môi trường chạy, phiên bản dữ liệu, kích thước đồ thị, tham số tiền xử lý, cách tạo truy vấn, quy trình làm nóng và việc thời gian đo có bao gồm độ trễ API/mạng hay không. Không so sánh trực tiếp các số liệu đo trong điều kiện khác nhau nếu không giải thích sự khác biệt.
 
-## 8. Kiến trúc hệ thống đề xuất
+## 9. Kiến trúc hệ thống đề xuất
 
 Kiến trúc theo mô-đun giúp tách phần xử lý đồ thị khỏi giao diện bản đồ.
 
@@ -221,7 +229,7 @@ Kiến trúc theo mô-đun giúp tách phần xử lý đồ thị khỏi giao d
 
 Đây là các lựa chọn công nghệ dự kiến, không có nghĩa các thành phần trên đã tồn tại trong kho mã nguồn. Thư viện có thể hỗ trợ xử lý dữ liệu và xây dựng phương án đối chứng; các thuật toán lõi cùng phần chứng minh của bài tập cần được thể hiện rõ là phần HolaRoute tự triển khai.
 
-## 9. Lộ trình phát triển
+## 10. Lộ trình phát triển
 
 ### Giai đoạn 0 — Đánh giá tính khả thi của dữ liệu
 
@@ -285,7 +293,7 @@ Kiến trúc theo mô-đun giúp tách phần xử lý đồ thị khỏi giao d
 
 **Điều kiện hoàn thành:** Các tiêu chí của đề tài được chứng minh bằng bằng chứng có thể tái lập hoặc được báo cáo rõ là chưa đạt, kèm nguyên nhân.
 
-## 10. Chiến lược kiểm thử
+## 11. Chiến lược kiểm thử
 
 - **Bất biến đồ thị:** Tham chiếu đỉnh/cạnh hợp lệ, đúng chiều di chuyển, trọng số tĩnh không âm, không tạo thành phần mất liên thông ngoài dự kiến do lỗi phân tích dữ liệu.
 - **Tính đúng của thuật toán:** So sánh chi phí đường đi giữa Dijkstra, A*, Dijkstra hai chiều, ALT và CH trên cùng bộ truy vấn.
@@ -298,7 +306,7 @@ Kiến trúc theo mô-đun giúp tách phần xử lý đồ thị khỏi giao d
 - **Kiểm thử tích hợp:** Lược đồ API, tọa độ không hợp lệ, điểm đến không thể tới, khu vực hạn chế và quyền tiếp cận theo hồ sơ phương tiện.
 - **Khả năng tái lập:** Bộ truy vấn có tính xác định và kết quả đo kiểm ở định dạng máy có thể đọc.
 
-## 11. Cấu trúc thư mục dự kiến
+## 12. Cấu trúc thư mục dự kiến
 
 Cấu trúc dưới đây là định hướng ban đầu và có thể được điều chỉnh khi bắt đầu triển khai.
 
@@ -329,7 +337,7 @@ HolaRoute/
 └── scripts/
 ```
 
-## 12. Sử dụng dữ liệu có trách nhiệm
+## 13. Sử dụng dữ liệu có trách nhiệm
 
 - Ghi công OpenStreetMap hiển thị rõ ràng khi sử dụng dữ liệu OSM trên bản đồ.
 - Tuân thủ ODbL và các điều khoản giấy phép/quy định phân phối của từng nguồn dữ liệu.
@@ -337,7 +345,7 @@ HolaRoute/
 - Không trình bày thời gian di chuyển ước tính hoặc kết quả định tuyến thử nghiệm như chỉ dẫn dẫn đường có tính chính thức.
 - Ghi rõ dữ liệu tổng hợp, dữ liệu đã chỉnh sửa thủ công hoặc dữ liệu chưa đầy đủ; không trình bày chúng như dữ liệu nguồn nguyên bản.
 
-## 13. Tài liệu tham khảo
+## 14. Tài liệu tham khảo
 
 1. **Tài liệu học phần:** *DANH SÁCH BÀI TẬP LỚN.pdf*, học phần Toán rời rạc, Trường Đại học Việt Nhật – ĐHQGHN — Đề tài 18, trang in 40–41.
 2. **OpenStreetMap:** https://www.openstreetmap.org/
