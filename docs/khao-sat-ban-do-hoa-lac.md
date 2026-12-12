@@ -1,0 +1,254 @@
+# Khảo sát dữ liệu bản đồ ĐHQGHN Hòa Lạc
+
+> **Trạng thái:** Khảo sát sơ bộ, chưa phải kết quả kiểm kê GIS hoàn chỉnh.  
+> **Ngày lập:** 11/12/2026  
+> **Phạm vi đã chọn:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc, tập trung vào khu đất của ĐHQGHN khoảng 1.000 ha.  
+> **Mục tiêu:** Xác định nguồn dữ liệu, ranh giới nghiên cứu, các lớp đối tượng cần đối chiếu và những phần chưa thể xác minh trước khi xây dựng đồ thị định tuyến của HolaRoute.
+
+## 1. Kết luận sơ bộ
+
+1. Đã xác định được **đối tượng khuôn viên ĐHQGHN Hòa Lạc trên OpenStreetMap**: `way/923220611`, thẻ được công bố là `amenity=university`, tâm xấp xỉ 21.0057°N, 105.5035°E. Đây là mốc để truy xuất hình học ranh giới, chưa phải bằng chứng rằng toàn bộ đường nội bộ, lối đi bộ và POI đã được lập bản đồ đầy đủ.
+2. Đã tìm được **bản đồ quy hoạch tổng mặt bằng sử dụng đất tỷ lệ 1:5000** do VNU đăng tải. Bản vẽ có ranh giới quy hoạch, hệ thống đường, các ô chức năng, công viên/cây xanh, mặt nước và các khu đào tạo, ký túc xá, nghiên cứu.
+3. Đã tìm được bản đồ **“Green & Smart Campus Map – ĐHQGHN Hòa Lạc”** được nhúng trên trang của Trường Đại học Giáo dục. Các lớp có thông tin về phạm vi khu đô thị, đường xanh, trạm kiểm soát, tuyến xe buýt nội khu, điểm đón, bãi đỗ xe và công trình/khu chức năng.
+4. **Chưa thể thống kê số đường, chiều dài mạng đường, số tòa nhà, số POI hoặc tỷ lệ bao phủ OSM** trong lượt khảo sát này. Truy vấn trực tiếp Overpass gặp lỗi quá tải/lỗi máy chủ và giao diện API OSM không trả về hình học. Vì thế, không đưa ra các con số đếm chưa được kiểm chứng.
+5. Chưa thực hiện chồng xếp không gian thực sự giữa hình học OSM và bản đồ quy hoạch. Bản đồ PDF hiện là bản vẽ quy hoạch, chưa có dữ liệu GIS có tọa độ để so sánh trực tiếp. Việc đối chiếu hình học phải thực hiện sau khi lấy được ranh giới OSM và hiệu chỉnh địa lý bản đồ quy hoạch.
+
+**Kết luận:** Có đủ nguồn tham chiếu để bắt đầu kiểm kê có hệ thống, nhưng chưa đủ bằng chứng để kết luận OSM đang đầy đủ hay thiếu ở những đoạn đường cụ thể.
+
+## 2. Chốt ranh giới nghiên cứu
+
+Cần phân biệt ba phạm vi thường bị gọi lẫn là “Hòa Lạc”:
+
+| Phạm vi | Diện tích trong tài liệu | Cách HolaRoute sử dụng |
+|---|---:|---|
+| Khu đất ĐHQGHN trong dự án tổng thể | Khoảng 1.000 ha | Phạm vi nghiên cứu chính |
+| Khu tái định cư trong dự án | 113,7 ha | Không gộp vào mạng đường nội khu; chỉ đưa vào nếu cần mô hình hóa kết nối bên ngoài |
+| Tổng diện tích dự án đầu tư nêu trong tài liệu tổng quan | 1.113,7 ha | Không dùng toàn bộ làm ranh giới đồ thị campus |
+
+Tài liệu tổng quan dự án của ĐHQGHN nêu quy mô sử dụng đất 1.113,7 ha, gồm 1.000 ha khu vực dự án ĐHQGHN và 113,7 ha khu tái định cư. Trong phần cơ cấu thành phần, 1.000 ha khu ĐHQGHN được tách thành 887,9 ha các dự án thành phần thuộc ĐHQGHN và 112,1 ha các cơ sở nghiên cứu cao cấp.
+
+Bản đồ quy hoạch tổng mặt bằng tỷ lệ 1:5000 có tổng diện tích quy hoạch **999,92 ha**, phù hợp để làm mốc diện tích gần đúng cho khu đất ĐHQGHN. Hai con số 999,92 ha và 1.000 ha không nên bị coi là hai ranh giới khác nhau nếu chưa kiểm tra sai số đo, ranh giới và cách làm tròn.
+
+### 2.1. Đối tượng OSM tìm thấy
+
+- Đối tượng: [OpenStreetMap way/923220611](https://www.openstreetmap.org/way/923220611)
+- Tên được ghi nhận: Vietnam National University – Hoa Lac Campus.
+- Thẻ chính được hiển thị: `amenity=university`.
+- Tọa độ tâm tham khảo: khoảng `21.0057, 105.5035`.
+- Nguồn tra cứu phụ: [Mapcarta – Vietnam National University, Hoa Lac Campus](https://mapcarta.com/W923220611), trang này dẫn về đối tượng OSM nói trên.
+
+**Việc còn thiếu:** tải hình học đầy đủ của way, kiểm tra nó có phải đa giác khép kín, đo diện tích bằng hệ tọa độ phù hợp và so ranh giới với đường chấm tím trên bản đồ quy hoạch. Tọa độ tâm không được dùng thay cho ranh giới.
+
+### 2.2. Ranh giới ngoài khuôn viên
+
+Tài liệu tổng quan quy hoạch mô tả khu đất tại huyện Thạch Thất, Hà Nội, với các phía giáp hoặc hướng tới Quốc lộ 21, núi Thằn Lằn, đường Láng – Hòa Lạc kéo dài và khu vực đường băng sân bay Hòa Lạc. Đây là mô tả định hướng theo tài liệu quy hoạch, không phải tọa độ ranh giới GIS đủ để cắt dữ liệu.
+
+Đối với định tuyến, nên lấy ranh giới khu ĐHQGHN làm vùng chính và bổ sung một dải đệm bên ngoài để giữ các nút kết nối với đường công cộng. Độ rộng dải đệm sẽ được quyết định sau khi có đa giác chính xác và kiểm tra các lối ra/vào; chưa cố định con số ở giai đoạn này.
+
+## 3. Nguồn quy hoạch và bản đồ vận hành
+
+### 3.1. Bản đồ quy hoạch tổng mặt bằng tỷ lệ 1:5000
+
+Nguồn chính thức: [Trang VNU – Bản đồ quy hoạch tổng mặt bằng sử dụng đất](https://vnu.edu.vn/co-so-hoa-lac/gioi-thieu-ve-du-an)
+
+Tệp PDF: [Tải bản đồ quy hoạch tỷ lệ 1:5000](https://cdnportal.vnu.edu.vn/data/0/documents/2025/07/08/upload_2/qh02a-qh-tmb-sdd-dhqghn-1-5000-1a0-vnumedia-july2025.pdf)
+
+Thông tin cần lưu ý:
+
+- Trang VNU giới thiệu đây là bản đồ quy hoạch tổng mặt bằng sử dụng đất được điều chỉnh cục bộ quy hoạch phân khu xây dựng ĐHQGHN tại Hòa Lạc.
+- Trang VNU đăng liên kết tải PDF vào tháng 7/2025.
+- Khung tên của bản vẽ ghi tỷ lệ 1:5000 và năm bản vẽ 2019. Vì vậy, không mô tả đây là bản quy hoạch được lập mới năm 2025.
+- Bản đồ thể hiện ranh giới quy hoạch, mạng đường nội khu, các khu chức năng, hồ/mặt nước, cây xanh, công viên và kết nối ra các tuyến đường bên ngoài.
+
+#### 3.1.1. Bảng diện tích theo bản vẽ
+
+| Nhóm sử dụng đất | Diện tích (ha) | Tỷ lệ |
+|---|---:|---:|
+| Đất khu trung tâm | 58,82 | 5,88% |
+| Đất các khoa/trường đại học | 386,79 | 38,68% |
+| Đất khu ký túc xá sinh viên | 88,80 | 8,88% |
+| Đất viện, trung tâm nghiên cứu | 124,01 | 12,40% |
+| Đất khu nhà công vụ | 26,70 | 2,67% |
+| Đất cây xanh công viên | 139,10 | 13,91% |
+| Đất trung tâm thể dục thể thao | 40,60 | 4,06% |
+| Đất giao thông | 129,10 | 12,91% |
+| Đất mặt hồ | 6,00 | 0,60% |
+| **Tổng** | **999,92** | **100,00%** |
+
+Các nhóm đất này là phân loại quy hoạch, không phải số liệu về công trình đã xây dựng hoặc đang hoạt động. Không được đưa toàn bộ các tuyến đường quy hoạch vào đồ thị định tuyến như đường hiện hữu khi chưa xác minh tình trạng thực tế.
+
+### 3.2. Bản đồ “Green & Smart Campus Map”
+
+- Trang đăng tải: [Bản đồ Khu đô thị ĐHQGHN tại Hòa Lạc – Trường Đại học Giáo dục](https://education.vnu.edu.vn/tin-tuc/tin-tuc-dai-hoc-quoc-gia-ha-noi/ban-do-khu-do-thi-dhqghn-tai-hoa-lac/)
+- Bản đồ tương tác: [Mở Google My Maps](https://www.google.com/maps/d/viewer?mid=1D9Eaubo9sK9_KCTOqSD4n2_5AbZkoV4)
+
+Bản đồ có các nhóm lớp/đối tượng đọc được từ chú giải:
+
+| Lớp | Ví dụ đối tượng/nhãn |
+|---|---|
+| Phạm vi khu đô thị, đường xanh, trạm kiểm soát | Các vùng/đường thể hiện phạm vi và tuyến nội khu |
+| Tuyến xe buýt nội khu, điểm đón, bãi đỗ xe | Các nhãn “BUS: 71, nội khu”, “BUS: nội khu”; bãi đỗ xe QPAN, Nhà điều hành tạm, Zone 3, Zone 4 và các điểm khác |
+| Công trình và khu chức năng | HT1, HT2/HT2A, HT3/HT3A, HT4, Nhà điều hành ĐHQGHN, Trạm an ninh, Trạm Y tế, VNC2 |
+| Cổng/khu kiểm soát | Cổng số 3, Cổng số 4, Cổng số 5 |
+| Quy hoạch sử dụng đất | Lớp được ghi “Theo QĐ 878” |
+
+**Đánh giá nguồn:** Đây là bản đồ tham chiếu POI và tổ chức vận hành rất hữu ích, nhưng trang bản đồ tương tác ghi tên người tạo là “bui cuong”. Không coi các lớp do người dùng tạo là văn bản quy hoạch có giá trị pháp lý. Cần đối chiếu các vị trí với tài liệu chính thức và dữ liệu hiện trạng.
+
+### 3.3. Thông tin giao thông nội khu
+
+Bài viết của ĐHQGHN ngày 01/06/2026 thông tin về việc vận hành thử nghiệm xe buýt điện nội khu từ 01/06 đến 05/06/2026. Nội dung công bố khi đó nêu hai lộ trình thử nghiệm, kết nối các khu vực trọng điểm như bãi đỗ xe trung tâm tại Cổng 3, Công viên trung tâm, Nhà điều hành, Trung tâm Thông tin – Thư viện, Trường Đại học Công nghệ, ký túc xá và Trung tâm Giáo dục Quốc phòng và An ninh.
+
+Đây là thông tin lịch sử về giai đoạn thử nghiệm, không chứng minh rằng lịch chạy, số tuyến, điểm dừng hoặc tình trạng hoạt động tháng 6/2026 vẫn giữ nguyên vào tháng 12/2026. Bản đồ My Maps có ký hiệu xe buýt nội khu, nhưng cần kiểm tra lại tọa độ và tên điểm dừng.
+
+## 4. Đối chiếu theo lớp dữ liệu
+
+| Lớp cần kiểm tra | Bản đồ quy hoạch / bản đồ VNU | OpenStreetMap | Kết luận hiện tại |
+|---|---|---|---|
+| Ranh giới campus | Bản vẽ 1:5000 thể hiện ranh giới quy hoạch, tổng 999,92 ha | Đã tìm thấy way 923220611 gắn với campus | Chưa lấy được hình học way để đo và so khớp |
+| Đường ô tô | Có mạng đường quy hoạch và các tuyến đánh số | Chưa truy xuất được danh sách `highway=*` trong ranh giới | Chưa thể kết luận đường nào thiếu/thừa |
+| Đường đi bộ | Một số đường xanh/lối kết nối thể hiện trên bản đồ vận hành; bản vẽ quy hoạch có đường giao thông | Chưa kiểm kê `footway`, `path`, `pedestrian`, `steps` | Đây là nhóm cần ưu tiên kiểm tra vì ảnh hưởng định tuyến đi bộ |
+| Tòa nhà | Quy hoạch có nhiều lô công trình theo chức năng; bản đồ vận hành nêu HT1–HT4 và các điểm chức năng | Chưa đếm `building=*` hoặc kiểm tra tên/cửa vào | Chưa thể đánh giá mức độ đầy đủ |
+| Cổng và kiểm soát | Bản đồ vận hành gắn nhãn Cổng 3, 4, 5 và trạm an ninh | Chưa kiểm tra `barrier=gate`, `entrance=*`, `access=*` | Cần xác minh hiện trạng và quyền đi qua |
+| Bến xe buýt | Bản đồ vận hành có nhãn xe buýt nội khu và điểm đón | Chưa kiểm tra `public_transport=*`, `highway=bus_stop` | Chưa đủ căn cứ để xây mạng GTFS |
+| Bãi đỗ xe | Có nhiều điểm bãi đỗ xe trên My Maps | Chưa kiểm tra `amenity=parking` và vùng đỗ xe | Cần đối chiếu vị trí, lối vào và khả năng tiếp cận |
+| Cây xanh, hồ | Quy hoạch phân khu đất cây xanh/công viên và mặt hồ | Chưa kiểm tra `leisure=park`, `natural=water`, `water=*` | Có thể dùng làm mốc đối chiếu sau khi tải dữ liệu |
+
+### 4.1. Các loại sai khác cần phân loại
+
+Không phải mọi sai khác giữa OSM và bản đồ quy hoạch đều là lỗi dữ liệu. Cần phân biệt:
+
+1. **Thiếu trong OSM:** một đoạn đường/tòa nhà/cổng có thật nhưng chưa được vẽ.
+2. **Khác thời điểm:** quy hoạch thể hiện công trình dự kiến; hiện trạng chưa xây hoặc chưa mở.
+3. **Khác chức năng:** đường kỹ thuật, đường công trường hoặc đường hạn chế không mặc nhiên là đường công cộng.
+4. **Khác hình học:** OSM có đường nhưng lệch vị trí, chưa nối đúng giao lộ hoặc thiếu lối vào.
+5. **Khác thẻ:** hình học đã có nhưng thiếu `oneway`, `access`, `foot`, `motor_vehicle`, `surface`, `width` hoặc loại đường phù hợp.
+6. **Thay đổi vận hành:** cổng hoặc đoạn đường có thể mở/đóng theo thi công, an ninh hoặc lịch hoạt động.
+
+## 5. Những điều chưa được xác minh
+
+Các thông tin dưới đây không được suy diễn từ bản đồ quy hoạch hoặc nhãn điểm đến:
+
+- Số lượng thực tế các đoạn đường OSM, tổng chiều dài và số giao lộ.
+- Tỷ lệ chiều dài đường OSM trùng với mạng đường hiện trạng.
+- Số lượng và vị trí tòa nhà, lối vào chính xác.
+- Trạng thái mở/đóng hiện tại của từng cổng.
+- Đường nào cho phép ô tô, xe máy, xe đạp hoặc người đi bộ.
+- Tình trạng đường đang thi công hoặc đường chỉ dành cho nhân viên/dịch vụ.
+- Lộ trình, giờ chạy và tần suất xe buýt nội khu hiện tại.
+- Có hay không bộ dữ liệu GTFS chính thức, công khai và cập nhật.
+- Diện tích chính xác của đa giác OSM và sai số so với bản đồ quy hoạch.
+
+Trong quá trình truy xuất, máy chủ Overpass công khai trả về lỗi quá tải/lỗi nội bộ; API đối tượng OSM cũng không trả về hình học qua công cụ truy cập được. Do đó, báo cáo này không đưa ra thống kê đối tượng OSM giả định. Cần chạy lại truy vấn từ môi trường có kết nối OSM ổn định hoặc dùng bản trích xuất dữ liệu có ngày phát hành rõ ràng.
+
+## 6. Quy trình hoàn thiện đối chiếu GIS
+
+### Bước 1 — Lấy hình học ranh giới OSM
+
+Truy xuất đầy đủ way 923220611, xác minh đa giác khép kín và đo diện tích trong hệ tọa độ phù hợp. Nếu đối tượng không bao phủ đúng khu đất ĐHQGHN hoặc không còn phù hợp, phải tìm/định nghĩa ranh giới bằng dữ liệu OSM và nguồn quy hoạch; không tự sửa ranh giới để ép khớp diện tích.
+
+### Bước 2 — Lấy dữ liệu OSM hiện hành
+
+Lấy toàn bộ đối tượng trong ranh giới campus và vùng đệm kết nối. Tối thiểu cần các nhóm thẻ:
+
+- Mạng đường: `highway=*`, `oneway=*`, `access=*`, `foot=*`, `motor_vehicle=*`, `surface=*`, `service=*`, `construction=*`.
+- Tòa nhà: `building=*`, `name=*`, `entrance=*`.
+- Cổng và rào chắn: `barrier=*`, `access=*`.
+- POI: `amenity=*`, `office=*`, `shop=*`, `leisure=*), `tourism=*`.
+- Giao thông công cộng: `public_transport=*`, `highway=bus_stop`, `route=bus`, `network=*).
+- Không gian xanh và mặt nước: `leisure=park`, `landuse=grass`, `natural=water`, `water=*).
+
+Truy vấn mẫu để chạy trên Overpass Turbo sau khi dịch vụ hoạt động:
+
+```overpass
+[out:json][timeout:120];
+way(923220611)->.boundary;
+.boundary map_to_area -> .campus;
+(
+  way(area.campus)["highway"];
+  way(area.campus)["building"];
+  nwr(area.campus)["amenity"];
+  nwr(area.campus)["public_transport"];
+  nwr(area.campus)["leisure"];
+  nwr(area.campus)["shop"];
+  nwr(area.campus)["office"];
+);
+out center tags;
+```
+
+Truy vấn này là bước thu thập ban đầu; cần kiểm tra cú pháp và phạm vi sau khi lấy được kết quả. Muốn kiểm tra đầy đủ hình học đường, lối đi, ranh giới và quan hệ, cần xuất thêm hình học thay vì chỉ lấy tâm và thẻ.
+
+### Bước 3 — Chuẩn hóa bản đồ quy hoạch
+
+- Lưu PDF gốc và thông tin nguồn/phiên bản.
+- Nạp bản PDF vào QGIS và hiệu chỉnh địa lý bằng các điểm khống chế nhận diện được trên cả bản vẽ và OSM/ảnh nền.
+- Ưu tiên các điểm ổn định: giao lộ lớn, nút vòng xuyến, hồ, ranh giới đường lớn và công trình đã xác định được.
+- Lưu lớp số hóa riêng cho đường quy hoạch, lô đất, công viên, mặt nước và công trình.
+- Gắn trạng thái cho đối tượng: `existing`, `planned`, `under_construction`, `unknown`. Không biến đường quy hoạch thành đường định tuyến hiện hữu nếu chưa xác minh.
+
+### Bước 4 — Đối chiếu và đo mức độ bao phủ
+
+Các phép đo dự kiến:
+
+- Tỷ lệ chiều dài đường OSM khớp với đường hiện trạng đã xác minh.
+- Số đoạn quy hoạch chưa có đường hiện trạng tương ứng.
+- Số đoạn OSM nằm ngoài hành lang/quỹ đạo đường được đối chiếu.
+- Số giao lộ không kết nối hoặc các thành phần đồ thị bị tách.
+- Số tòa nhà/POI có trong bản đồ vận hành nhưng chưa có đối tượng OSM tương ứng.
+- Sai lệch vị trí của cổng, lối vào và bến xe buýt.
+- Tỷ lệ đối tượng có đủ thẻ cần thiết cho từng hồ sơ phương tiện.
+
+Kết quả phải kèm ngày dữ liệu, hệ tọa độ, quy tắc ghép đối tượng và ngưỡng sai số không gian.
+
+### Bước 5 — Kiểm tra hiện trạng
+
+Các đối tượng ảnh hưởng trực tiếp tới khả năng đi lại cần được xác minh bằng thông báo vận hành gần thời điểm thu thập, ảnh hiện trạng hoặc khảo sát tại chỗ:
+
+- Cổng ra/vào và quy định tiếp cận.
+- Đường mới mở, đường đang thi công hoặc bị chặn.
+- Lối đi bộ và đường nối giữa các khối giảng đường.
+- Lối vào thực tế của tòa nhà, thư viện, ký túc xá và bãi xe.
+- Điểm dừng xe buýt và lịch chạy đang áp dụng.
+
+## 7. Những khu vực và đối tượng nên ưu tiên kiểm tra
+
+Các tên sau được ghi nhận trong bản đồ quy hoạch hoặc bản đồ Green & Smart; danh sách này dùng để tạo bộ điểm kiểm thử, không phải xác nhận toàn bộ đang mở cửa:
+
+- Các khối giảng đường HT1, HT2/HT2A, HT3/HT3A, HT4.
+- Nhà điều hành ĐHQGHN.
+- Trung tâm Thông tin – Thư viện.
+- Các khu ký túc xá.
+- Trung tâm Giáo dục Quốc phòng và An ninh.
+- Trường Đại học Công nghệ và các khu trường thành viên.
+- Trạm Y tế.
+- Các điểm bãi đỗ xe QPAN, Nhà điều hành tạm, Zone 3, Zone 4.
+- Cổng số 3, 4, 5 và các trạm an ninh.
+- Các hồ và công viên làm mốc không gian.
+
+## 8. Ảnh hưởng đến thiết kế HolaRoute
+
+Từ kết quả sơ bộ, nên xây dựng bộ dữ liệu theo các lớp độc lập:
+
+1. **Ranh giới nghiên cứu:** đa giác khu ĐHQGHN khoảng 1.000 ha và vùng đệm kết nối.
+2. **Mạng đường ô tô/xe máy:** chỉ đưa các đoạn có hiện trạng và quyền tiếp cận được xác minh vào hồ sơ phù hợp.
+3. **Mạng đi bộ:** có đường đi bộ, lối nối giữa công trình, cầu/thang và lối vào.
+4. **POI và công trình:** tòa nhà, cổng, thư viện, ký túc xá, nhà điều hành, trạm y tế, bãi đỗ xe, khu dịch vụ.
+5. **Ràng buộc tiếp cận:** cổng, giờ mở, cấm phương tiện, vùng hạn chế và trạng thái thi công.
+6. **Giao thông công cộng:** điểm dừng, tuyến, lịch trình; chỉ triển khai định tuyến theo lịch khi có dữ liệu đủ tin cậy.
+
+Nên lưu riêng dữ liệu OSM gốc, dữ liệu quy hoạch đã số hóa và lớp hiệu chỉnh có xác minh. Không ghi đè dữ liệu nguồn bằng các điều chỉnh thủ công không có lịch sử.
+
+## 9. Nguồn tham khảo
+
+1. ĐHQGHN, [Bản đồ quy hoạch tổng mặt bằng sử dụng đất của ĐHQGHN tại Hòa Lạc](https://vnu.edu.vn/co-so-hoa-lac/gioi-thieu-ve-du-an), trang chính thức đăng tải PDF tháng 7/2025; bản vẽ ghi tỷ lệ 1:5000 và năm lập 2019.
+2. ĐHQGHN, [PDF bản đồ quy hoạch tổng mặt bằng tỷ lệ 1:5000](https://cdnportal.vnu.edu.vn/data/0/documents/2025/07/08/upload_2/qh02a-qh-tmb-sdd-dhqghn-1-5000-1a0-vnumedia-july2025.pdf).
+3. ĐHQGHN, [Giới thiệu chung về dự án đầu tư xây dựng ĐHQGHN tại Hòa Lạc](https://dip.vnu.edu.vn/du-an-khu-do-thi-dhqghn/gioi-thieu-chung-ve-du-an-dau-tu-xay-dung-dhqghn-tai-hoa-lac.html).
+4. Trường Đại học Giáo dục – ĐHQGHN, [Bản đồ Khu đô thị ĐHQGHN tại Hòa Lạc](https://education.vnu.edu.vn/tin-tuc/tin-tuc-dai-hoc-quoc-gia-ha-noi/ban-do-khu-do-thi-dhqghn-tai-hoa-lac/).
+5. [Green & Smart Campus Map – ĐHQGHN Hòa Lạc (Google My Maps)](https://www.google.com/maps/d/viewer?mid=1D9Eaubo9sK9_KCTOqSD4n2_5AbZkoV4).
+6. OpenStreetMap, [Vietnam National University – Hoa Lac Campus, way 923220611](https://www.openstreetmap.org/way/923220611).
+7. ĐHQGHN, [Vận hành thử nghiệm tuyến xe buýt điện nội khu tại Hòa Lạc từ ngày 01/06/2026](https://vnu.edu.vn/dhqghn-van-hanh-thu-nghiem-tuyen-xe-buyt-dien-noi-khu-tai-hoa-lac-tu-ngay-01-6-2026-post40032.html).
+8. Trung tâm Quản lý đô thị đại học, [Sẵn sàng vận hành hệ thống xe buýt điện nội khu](https://cmc.vnu.edu.vn/trung-tam-quan-ly-do-thi-dai-hoc-san-sang-van-hanh-he-thong-xe-buyt-dien-noi-khu-phuc-vu-sinh-vien-tai-hoa-lac.html), đăng ngày 31/05/2026.
+9. Trường Đại học Ngoại ngữ – ĐHQGHN, [Hội nghị triển khai chủ trương đưa sinh viên QH.2027 lên học tập tại Hòa Lạc](https://ulis.vnu.edu.vn/hoi-nghi-trien-khai-chu-truong-dua-sinh-vien-qh-2027-len-hoc-tap-tai-hoa-lac/), đăng ngày 08/12/2026.
+
+---
+
+**Trạng thái chốt:** Đã xác định được nguồn quy hoạch và các lớp bản đồ vận hành, đồng thời nhận diện được đối tượng OSM cấp khuôn viên. Việc kiểm kê số lượng và đối chiếu hình học OSM vẫn đang chờ truy xuất dữ liệu thô; không được coi báo cáo sơ bộ này là kết quả đo độ đầy đủ của OpenStreetMap.
