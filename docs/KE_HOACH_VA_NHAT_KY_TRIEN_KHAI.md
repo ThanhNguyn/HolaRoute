@@ -9,7 +9,7 @@
 
 ## 1. Tầm nhìn
 
-HolaRoute là ứng dụng web theo Đề tài 18 với phạm vi sản phẩm và khảo sát là toàn khu đô thị ĐHQGHN tại Hòa Lạc. Bản đầu triển khai đồng thời ô tô, xe máy và đi bộ theo F3; F5, F6 và F7 là bắt buộc. OSM Hòa Lạc phục vụ sản phẩm; OSM city-wide Hà Nội/TP.HCM và DIMACS là hai bộ benchmark bắt buộc theo N2; GTFS công khai phục vụ F7/N4.
+HolaRoute là ứng dụng web theo Đề tài 18 với phạm vi sản phẩm và khảo sát là toàn khu đô thị ĐHQGHN tại Hòa Lạc. Bản đầu triển khai đồng thời ô tô, xe máy và đi bộ theo F3; F5, F6 và F7 là bắt buộc. OSM Hòa Lạc phục vụ sản phẩm; OSM city-wide Hà Nội/TP.HCM và DIMACS là hai bộ benchmark bắt buộc theo N2. Q8 trong Phase 0 xác định có cần chạy thêm pipeline city-wide để chứng minh F1 hay không; GTFS công khai phục vụ F7/N4.
 
 Xe đạp, hub labeling và CRP là hướng mở rộng; không đẩy ô tô, F5, F6 hoặc F7 sang Phase 10. Traffic realtime không được giả định nếu không có nguồn.
 
