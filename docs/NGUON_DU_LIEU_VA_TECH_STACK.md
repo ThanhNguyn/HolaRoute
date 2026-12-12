@@ -167,7 +167,7 @@ Tài liệu: [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/), [PMTil
 - [ ] Tải snapshot OSM có ngày, endpoint/URL và checksum.
 - [ ] Đối chiếu từng cụm đường/cổng với nguồn VNU và kiểm tra hiện trường hoặc ảnh có ngày.
 - [ ] Kiểm kê access tags và tỷ lệ unknown riêng cho foot/motorcycle/motorcar.
-- [ ] Chọn OSM city-wide Hà Nội hoặc TP.HCM phục vụ F1/N2; tách khỏi dataset Hòa Lạc.
+- [ ] Chọn OSM city-wide Hà Nội hoặc TP.HCM làm benchmark N2 riêng; OSM Hòa Lạc là dữ liệu sản phẩm/F1.
 - [ ] Kiểm định đủ bộ DIMACS 9th FLA weighted cho N2.
 - [ ] Chọn và validate một feed GTFS công khai cho F7/N4; ưu tiên Việt Nam, nếu không có thì dùng thành phố khác theo đề.
 - [ ] Kiểm tra bộ dữ liệu mở xe buýt của Sở Xây dựng; không giả định file là GTFS.
