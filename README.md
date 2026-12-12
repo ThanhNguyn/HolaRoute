@@ -52,7 +52,7 @@ Tài liệu thiết kế chi tiết cho các chế độ đi bộ, xe máy và p
 |---|---|---|
 | Nhóm trưởng | Nguyễn Tuấn Thành | 25112107 |
 | Thành viên | Nguyễn Quang Thịnh | 25112108 |
-| Thành viên | Bùi Minh Trí | *(bổ sung sau)* |
+| Thành viên | Bùi Minh Trí | 25112116 |
 
 ## 4. Chiến lược khu vực và dữ liệu
 
