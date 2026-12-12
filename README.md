@@ -4,7 +4,7 @@
 
 HolaRoute là nền tảng tìm đường dựa trên lý thuyết đồ thị, được xây dựng theo định hướng của **Đề tài 18 – ViRoute: Tìm đường đô thị trên dữ liệu OpenStreetMap** trong học phần Toán rời rạc tại Trường Đại học Việt Nhật – ĐHQGHN. Hệ thống tìm tuyến phù hợp với từng phương tiện, thay vì dùng một mạng đường và một quy tắc duy nhất cho mọi cách di chuyển.
 
-Dự án lấy **khuôn viên VNU Hòa Lạc làm khu vực trình diễn và thử nghiệm tương tác chính**, đồng thời sử dụng dữ liệu mạng lưới đường quy mô thành phố và các bộ dữ liệu chuẩn để đánh giá thuật toán.
+Dự án lấy **toàn khu đô thị ĐHQGHN tại Hòa Lạc làm phạm vi sản phẩm, khảo sát và trình diễn chính**, đồng thời sử dụng dữ liệu mạng lưới đường quy mô thành phố và các bộ dữ liệu chuẩn để đánh giá thuật toán.
 
 > **Trạng thái dự án:** Giai đoạn khởi tạo và đặc tả. Mức độ bao phủ dữ liệu, các thuật toán định tuyến và kết quả đo kiểm chưa được xác minh hoặc triển khai trong kho mã nguồn này.
 
@@ -26,7 +26,7 @@ HolaRoute hướng đến việc chuyển các khái niệm cốt lõi của lý
 - Hỗ trợ khu vực hạn chế, tuyến đường thay thế và hồ sơ giao thông theo thời điểm khi có dữ liệu đủ tin cậy.
 - Trực quan hóa các đỉnh đã được thuật toán duyệt; đánh giá tính đúng đắn, thời gian tiền xử lý, độ trễ truy vấn và khối lượng tìm kiếm.
 
-Khu vực địa lý được ưu tiên trong giai đoạn đầu là **khuôn viên VNU Hòa Lạc**. Đây là phạm vi phù hợp để kiểm tra tương tác bản đồ và quá trình xây dựng đồ thị. Tuy nhiên, dữ liệu khuôn viên không thay thế được các bộ dữ liệu Hà Nội/TP. Hồ Chí Minh và DIMACS quy mô lớn trong yêu cầu đánh giá của đề tài.
+Phạm vi địa lý của sản phẩm và khảo sát là **toàn khu đô thị ĐHQGHN tại Hòa Lạc**. Đây là phạm vi phù hợp để kiểm tra tương tác bản đồ và quá trình xây dựng đồ thị. Tuy nhiên, dữ liệu khuôn viên không thay thế được các bộ dữ liệu Hà Nội/TP. Hồ Chí Minh và DIMACS quy mô lớn trong yêu cầu đánh giá của đề tài.
 
 ## 2. Phạm vi đề tài học phần
 
