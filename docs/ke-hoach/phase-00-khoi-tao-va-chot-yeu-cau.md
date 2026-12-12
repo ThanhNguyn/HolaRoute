@@ -81,7 +81,7 @@ Không được coi việc viết kế hoạch là đã triển khai thuật to�
 ### 0.5 — Review và nghiệm thu Phase 0
 
 - [x] Review chéo ma trận M/R/F/T/N với PDF gốc.
-- [x] Kiểm tra README, kế hoạch tổng thể, tech stack, đặc tả định tuyến và từng file Phase không mâu thuẫn.
+- [ ] Kiểm tra README, kế hoạch tổng thể, tech stack, đặc tả định tuyến và từng file Phase không mâu thuẫn.
 - [x] Kiểm tra ba mode cùng bản đầu; F5/F6/F7, T3–T6 và N4 không bị đẩy sang Phase 10.
 - [ ] Chốt câu hỏi mở, owner, thời điểm cần xác nhận và phương án nếu bị chặn.
 - [x] Chốt dependencies giữa Phase 1–9; Phase 10 chỉ dành cho phần thực sự tùy chọn.
@@ -146,7 +146,7 @@ R9 chỉ yêu cầu quy trình kỹ thuật nội bộ cho kho mã của nhóm. 
 
 **Quyết định F3:** ô tô, xe máy và đi bộ cùng thuộc một bản đầu; không tách phát hành theo mode. Dữ liệu access được đánh giá riêng theo từng mode. Thiếu evidence phải được ghi rõ, xử lý bằng nguồn bổ sung hoặc ghi nhận blocker/giới hạn có phê duyệt; không biến mode bắt buộc thành phần mở rộng.
 
-**Phân biệt dataset:** Hòa Lạc là vùng demo địa phương; OSM city-wide Hà Nội/TP.HCM và DIMACS là bộ dữ liệu đánh giá quy mô; GTFS là feed transit được chọn theo F7. Không dùng dataset này để tuyên bố đã đáp ứng dataset khác.
+**Phân biệt dataset:** Hòa Lạc là phạm vi sản phẩm/khảo sát; OSM city-wide Hà Nội/TP.HCM và DIMACS là hai bộ benchmark bắt buộc cho N2; GTFS là feed transit được chọn theo F7. Không dùng dataset này để tuyên bố đã đáp ứng dataset khác.
 
 ### 4.4. Yêu cầu thuật toán và chứng minh (T)
 
@@ -196,9 +196,10 @@ Không được hạ các ngưỡng trên hoặc ghi “đạt” nếu số đo
 | Q2 | GTFS công khai nào có license/freshness/service calendar phù hợp? Ưu tiên Việt Nam; nếu không có, chọn thành phố GTFS mở khác. | Chọn dataset cho F7/N4; không mặc định feed bao phủ Hòa Lạc. | Phụ trách dữ liệu |
 | Q3 | F5 dùng peak-hour speed profiles mô hình hóa hay giảng viên yêu cầu thêm nguồn traffic realtime? | Không được đánh đồng ETA estimate với realtime. | Nhóm trưởng hỏi giảng viên |
 | Q4 | Những nguồn nào xác minh restriction/access cho ô tô, xe máy và đi bộ tại Hòa Lạc ngoài OSM/VNU? | Ảnh hưởng coverage F3 và tính hợp lệ của route. | Phụ trách dữ liệu |
-| Q5 | Chọn định lý nào trong T1–T6 để formalize Lean 4? | M6 bắt buộc; phải tính effort và mapping với proof. | Phụ trách thuật toán |
+| Q5 | Nhóm dùng T2 (ứng viên M6 đề gợi ý) hay muốn xin phép giảng viên chọn định lý khác? | Chọn khác T2 phải được giảng viên đồng ý theo mục 1.4 của đề. | Nhóm trưởng + phụ trách thuật toán |
 | Q6 | Cấu hình benchmark và khả năng dùng C++/Rust cho N2? | Ảnh hưởng runtime và khả năng đạt ngưỡng CH. | Phụ trách thuật toán |
 | Q7 | Các cổng/điểm test nào trong khu đô thị ĐHQGHN Hòa Lạc có thể xác minh thực địa? | Tạo acceptance fixtures có căn cứ cho sản phẩm. | Cả nhóm |
+| Q8 | Với F1 ghi “OSM của một quận hoặc thành phố”, dataset toàn khu đô thị ĐHQGHN tại Hòa Lạc có được chấp nhận là phạm vi F1 không; hay cần chạy pipeline F1 trên dataset city-wide riêng? | Tránh để dataset sản phẩm Hòa Lạc bị hiểu là không đạt quy mô/loại vùng F1; không làm thay đổi địa bàn sản phẩm. | Nhóm trưởng hỏi giảng viên; phụ trách dữ liệu chuẩn bị phương án city-wide |
 
 ## 7. Cổng nghiệm thu Phase 0
 
@@ -211,7 +212,7 @@ Phase 0 chỉ hoàn thành khi:
 - [x] Hòa Lạc, OSM city-wide, DIMACS và GTFS được phân biệt.
 - [ ] Mọi câu hỏi mở có owner và bước xử lý.
 - [ ] Bảng phân công ba thành viên và workflow R9 nội bộ đã thống nhất.
-- [x] README, kế hoạch tổng thể, tech stack, routing spec và từng Phase không mâu thuẫn.
+- [ ] README, kế hoạch tổng thể, tech stack, routing spec và từng Phase không mâu thuẫn.
 - [ ] Có quyết định Go/Go có điều kiện/No-Go và handoff Phase 1.
 
 ## 8. Nguyên tắc cập nhật
