@@ -3,9 +3,10 @@
 > **Nguồn trạng thái chính của dự án.** Chi tiết thao tác của từng phase được lưu trong [bộ kế hoạch chi tiết](ke-hoach/README.md). Sau mỗi phiên, phải cập nhật file phase đang hoạt động và đồng bộ trạng thái ở đây.
 >
 > **Nhánh kế hoạch:** `plan/project-roadmap`  
+> **Hồ sơ nguồn và công nghệ:** [Nguồn dữ liệu và tech stack](NGUON_DU_LIEU_VA_TECH_STACK.md). Các đề xuất stack chỉ thành quyết định sau review và thử nghiệm.  
 > **Nhánh gốc:** `main`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
-> **Ngày cập nhật:** 11/12/2026
+> **Ngày cập nhật:** 12/12/2026
 
 ## 1. Tầm nhìn
 
@@ -80,6 +81,9 @@ Không làm trực tiếp trên main. Mỗi task agent phải nêu phase/task ID
 
 ## 9. Việc đang mở
 
+- [ ] Review và chốt các đề xuất kỹ thuật trong [hồ sơ nguồn và tech stack](NGUON_DU_LIEU_VA_TECH_STACK.md).
+- [ ] Tải/kiểm định ba file DIMACS FLA và ghi SHA-256; trang chính thức đã truy cập được nhưng binary chưa xác minh.
+
 - [ ] Đối chiếu rubric/đề bài chính thức theo Phase 0.
 - [ ] Xác minh geometry của OSM way/923220611; đây chỉ là ứng viên boundary.
 - [ ] Tìm nguồn boundary GIS chính thức.
@@ -97,6 +101,7 @@ Không làm trực tiếp trên main. Mỗi task agent phải nêu phase/task ID
 | 11/12/2026 | 0–1 | Tạo nhánh kế hoạch ban đầu và roadmap tổng thể. | `plan/project-roadmap` |
 | 11/12/2026 | 0–10 | Mỗi phase có một file riêng với mục tiêu, task, output và nghiệm thu. | `docs/ke-hoach/` |
 | 11/12/2026 | 0–10 | Mở rộng từng file thành hướng dẫn thực thi nhiều bước, checklist, risk và handoff agent. | Commit trên nhánh kế hoạch |
+| 12/12/2026 | Research | Thêm hồ sơ nguồn dữ liệu/tech stack; cập nhật DIMACS, OSMnx/PBF, Pyrosm, GeoParquet, runtime graph, API/map/tile policy và benchmark strategy. | `docs/NGUON_DU_LIEU_VA_TECH_STACK.md` |
 
 ## 11. Cách cập nhật sau mỗi phiên
 
