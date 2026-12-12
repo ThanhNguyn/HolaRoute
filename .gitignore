@@ -1,0 +1,46 @@
+# Dữ liệu nguồn và artifact lớn không commit
+data/raw/
+data/processed/
+data/reference/
+
+# Định dạng dữ liệu nặng
+*.pbf
+*.osm
+*.osm.bz2
+*.osm.pbf
+*.gtfs.zip
+*.mbtiles
+*.pmtiles
+*.graphml
+*.parquet
+*.geopackage
+*.gpkg
+*.shp
+*.shx
+*.dbf
+
+# Cho phép các thư mục nhỏ được commit có chọn lọc
+!data/fixtures/**
+!data/metadata/**
+!data/overlay/**
+!data/planned/**
+!data/boundary/**
+
+# Môi trường và công cụ
+.env
+.env.*
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+dist/
+build/
+.DS_Store
+Thumbs.db
+
+# Tệp tạm
+*.tmp

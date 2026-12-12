@@ -11,7 +11,7 @@
 
 | Phase | Nội dung | Trạng thái |
 |---:|---|---|
-| 0 | [Phase 0 — Khởi tạo và chốt yêu cầu](phase-00-khoi-tao-va-chot-yeu-cau.md) | Đang rà soát |
+| 0 | [Phase 0 — Khởi tạo và chốt yêu cầu](phase-00-khoi-tao-va-chot-yeu-cau.md) | Đầu ra đã lập; chờ nhóm duyệt (đề xuất Go có điều kiện) |
 | 1 | [Phase 1 — Khảo sát và xác minh dữ liệu Hòa Lạc](phase-01-khao-sat-va-xac-minh-du-lieu-hoa-lac.md) | Phase hoạt động; chưa có bộ dữ liệu GIS đã xác minh |
 | 2 | [Phase 2 — Xây dựng pipeline dữ liệu GIS có thể tái lập](phase-02-pipeline-du-lieu-gis.md) | Chưa bắt đầu |
 | 3 | [Phase 3 — Xây dựng mô hình đồ thị đa phương tiện](phase-03-mo-hinh-do-thi-da-phuong-tien.md) | Chưa bắt đầu |

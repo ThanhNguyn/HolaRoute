@@ -78,11 +78,15 @@ Quy tắc xử lý:
 
 | Trạng thái | Ý nghĩa | Được dùng định tuyến? |
 |---|---|---|
-| `existing_verified` | Có nguồn hiện trạng độc lập xác nhận | Có, nếu quyền tiếp cận hợp lệ |
-| `shown_on_current_map` | Có trên bản đồ VNU nhưng chưa kiểm chứng đầy đủ | Chỉ sau khi kiểm tra hình học và quyền tiếp cận |
+| `field_verified` | Có ảnh/khảo sát thực địa kèm ngày, người, vị trí | Có, nếu quyền tiếp cận hợp lệ |
+| `independently_verified` | Có ít nhất hai nguồn độc lập xác nhận | Có, nếu quyền tiếp cận hợp lệ |
+| `vnu_current_map` | Có trên bản đồ VNU nhưng chưa kiểm chứng độc lập | Chỉ sau khi kiểm tra hình học và quyền tiếp cận |
+| `osm_only` | Chỉ có trong OSM, chưa đối chiếu nguồn hiện trạng | Chỉ khi access rõ và profile chấp nhận; luôn cảnh báo |
 | `under_construction` | Đang thi công hoặc bị hạn chế | Không, trừ khi có xác nhận mở lưu thông |
 | `planned_2019` | Chỉ xuất hiện trong bản quy hoạch ghi năm 2019 | Không |
 | `unknown` | Chưa đủ bằng chứng | Không tự động đưa vào đồ thị chính thức |
+
+Từ vựng trạng thái chuẩn được định nghĩa tại [chính sách toàn vẹn dữ liệu](policies/data-integrity.md). Các tên cũ như `existing_verified`/`shown_on_current_map` không còn dùng trong tài liệu mới.
 
 Bản đồ VNU là nguồn tham chiếu ưu tiên để nhận diện địa điểm và tuyến được giới thiệu phục vụ học tập/di chuyển. OSM là nguồn hình học véc-tơ để kiểm tra vị trí và kết nối. Bản quy hoạch 2019 chỉ là lớp định hướng, không phải bằng chứng hiện trạng.
 

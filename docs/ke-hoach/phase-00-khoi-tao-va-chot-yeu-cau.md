@@ -1,10 +1,11 @@
 # Phase 0 — Khởi tạo và chốt yêu cầu
 
-> **Trạng thái:** Đang rà soát  
-> **Nhánh kế hoạch:** `plan/project-roadmap`  
+> **Trạng thái:** Đã tạo đầu ra; **chờ nhóm duyệt** — đề xuất Go có điều kiện  
+> **Nhánh thực hiện:** `plan/phase-0-requirements`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 11/12/2026
+> **Biên bản nghiệm thu:** [phase-00-review.md](../reports/phase-00-review.md)  
+> **Ngày cập nhật:** 12/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -209,6 +210,7 @@ Mỗi task agent phải có đủ:
 | Ngày | Task ID | Người làm | Trạng thái | Thay đổi | Bằng chứng/commit | Bước tiếp theo |
 |---|---|---|---|---|---|---|
 | 11/12/2026 | Khởi tạo | Trợ lý | Đã lập kế hoạch | Tách phase thành gói việc, checklist và cổng nghiệm thu | `plan/project-roadmap` | Bắt đầu theo trạng thái thật của phase |
+| 12/12/2026 | 0.1–0.5 | Agent | Đã tạo đầu ra; chờ nhóm duyệt | Tạo bộ requirements, phạm vi/use case, chính sách nguồn & bằng chứng, quy trình đóng góp và biên bản nghiệm thu | `plan/phase-0-requirements`; `python scripts/check_docs.py` đạt | Nhóm cung cấp SRC-001…004; duyệt D-10…D-15 |
 | — | — | — | — | — | — | — |
 
 **Lưu ý:** có kế hoạch không đồng nghĩa công việc đã được thực hiện hoặc nghiệm thu.

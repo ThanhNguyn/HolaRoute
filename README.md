@@ -25,7 +25,7 @@ HolaRoute hướng đến việc chuyển các khái niệm cốt lõi của lý
 - Hỗ trợ khu vực hạn chế, tuyến đường thay thế và hồ sơ giao thông theo thời điểm khi có dữ liệu đủ tin cậy.
 - Trực quan hóa các đỉnh đã được thuật toán duyệt; đánh giá tính đúng đắn, thời gian tiền xử lý, độ trễ truy vấn và khối lượng tìm kiếm.
 
-Khu vực địa lý được ưu tiên trong giai đoạn đầu là **khuôn viên VNU Hòa Lạc**. Đây là phạm vi phù hợp để kiểm tra tương tác bản đồ và quá trình xây dựng đồ thị. Tuy nhiên, dữ liệu khuôn viên không thay thế được các bộ dữ liệu Hà Nội/TP. Hồ Chí Minh và DIMACS quy mô lớn trong yêu cầu đánh giá của đề tài.
+Phạm vi nghiên cứu là **toàn khu đô thị ĐHQGHN tại Hòa Lạc**; khuôn viên VNU Hòa Lạc là khu vực trình diễn và thử nghiệm tương tác chính. Đây là phạm vi phù hợp để kiểm tra tương tác bản đồ và quá trình xây dựng đồ thị. Tuy nhiên, dữ liệu khuôn viên không thay thế được các bộ dữ liệu Hà Nội/TP. Hồ Chí Minh và DIMACS quy mô lớn trong yêu cầu đánh giá của đề tài.
 
 ## 2. Phạm vi đề tài học phần
 
@@ -313,10 +313,15 @@ Cấu trúc dưới đây là định hướng ban đầu và có thể được
 ```text
 HolaRoute/
 ├── README.md
+├── CONTRIBUTING.md
 ├── docs/
-│   ├── project-scope.md
-│   ├── dinh-tuyen-da-phuong-tien.md
+│   ├── requirements/        # yêu cầu, phạm vi, use case, ma trận nghiệm thu
 │   ├── data-sources.md
+│   ├── evidence/            # sổ trạng thái bằng chứng
+│   ├── policies/            # chính sách toàn vẹn dữ liệu
+│   ├── ke-hoach/            # kế hoạch phase
+│   ├── reports/             # biên bản nghiệm thu/báo cáo
+│   ├── dinh-tuyen-da-phuong-tien.md
 │   ├── graph-model.md
 │   ├── algorithm-proofs/
 │   └── benchmark-methodology.md

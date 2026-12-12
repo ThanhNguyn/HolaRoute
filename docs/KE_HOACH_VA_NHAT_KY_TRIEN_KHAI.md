@@ -32,7 +32,7 @@ HolaRoute là ứng dụng web tìm đường dùng lý thuyết đồ thị đ�
 
 | Phase | Tài liệu | Trạng thái | Điều kiện chuyển |
 |---:|---|---|---|
-| 0 | [Khởi tạo và chốt yêu cầu](ke-hoach/phase-00-khoi-tao-va-chot-yeu-cau.md) | Đang rà soát | Xem cổng nghiệm thu trong file phase |
+| 0 | [Khởi tạo và chốt yêu cầu](ke-hoach/phase-00-khoi-tao-va-chot-yeu-cau.md) | Đầu ra đã lập; chờ nhóm duyệt (đề xuất Go có điều kiện) | Xem cổng nghiệm thu trong file phase |
 | 1 | [Khảo sát và xác minh dữ liệu Hòa Lạc](ke-hoach/phase-01-khao-sat-va-xac-minh-du-lieu-hoa-lac.md) | Phase hoạt động; chưa có bộ dữ liệu GIS đã xác minh | Xem cổng nghiệm thu trong file phase |
 | 2 | [Xây dựng pipeline dữ liệu GIS có thể tái lập](ke-hoach/phase-02-pipeline-du-lieu-gis.md) | Chưa bắt đầu | Xem cổng nghiệm thu trong file phase |
 | 3 | [Xây dựng mô hình đồ thị đa phương tiện](ke-hoach/phase-03-mo-hinh-do-thi-da-phuong-tien.md) | Chưa bắt đầu | Xem cổng nghiệm thu trong file phase |
@@ -85,6 +85,7 @@ Không làm trực tiếp trên main. Mỗi task agent phải nêu phase/task ID
 - [ ] Tải/kiểm định ba file DIMACS FLA và ghi SHA-256; trang chính thức đã truy cập được nhưng binary chưa xác minh.
 
 - [ ] Đối chiếu rubric/đề bài chính thức theo Phase 0.
+- [ ] Nhóm cung cấp đề bài PDF/rubric (SRC-001…004) và duyệt các quyết định D-10…D-15.
 - [ ] Xác minh geometry của OSM way/923220611; đây chỉ là ứng viên boundary.
 - [ ] Tìm nguồn boundary GIS chính thức.
 - [ ] Tạo boundary GeoJSON có nguồn/CRS.
@@ -102,6 +103,7 @@ Không làm trực tiếp trên main. Mỗi task agent phải nêu phase/task ID
 | 11/12/2026 | 0–10 | Mỗi phase có một file riêng với mục tiêu, task, output và nghiệm thu. | `docs/ke-hoach/` |
 | 11/12/2026 | 0–10 | Mở rộng từng file thành hướng dẫn thực thi nhiều bước, checklist, risk và handoff agent. | Commit trên nhánh kế hoạch |
 | 12/12/2026 | Research | Thêm hồ sơ nguồn dữ liệu/tech stack; cập nhật DIMACS, OSMnx/PBF, Pyrosm, GeoParquet, runtime graph, API/map/tile policy và benchmark strategy. | `docs/NGUON_DU_LIEU_VA_TECH_STACK.md` |
+| 12/12/2026 | 0 | Tạo đầu ra Phase 0: ma trận yêu cầu, câu hỏi mở, phạm vi/use case/nghiệm thu, danh mục nguồn, sổ bằng chứng, chính sách dữ liệu, quy trình đóng góp và biên bản. | `plan/phase-0-requirements`, `docs/reports/phase-00-review.md` |
 
 ## 11. Cách cập nhật sau mỗi phiên
 

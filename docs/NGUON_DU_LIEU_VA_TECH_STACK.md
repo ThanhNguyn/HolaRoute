@@ -38,7 +38,7 @@ Không nên thay toàn bộ stack chỉ vì có thư viện mới. Nên tách **
 
 **Quy tắc ranh giới:** `way/923220611` chỉ là ứng viên cần kiểm tra, không phải boundary đã xác nhận. Cần tìm polygon chính thức có nguồn và CRS, so sánh với ranh giới khu đô thị trong tài liệu VNU, ghi rõ khu tái định cư và các khu vực giáp ranh có thuộc phạm vi nghiên cứu hay không. Không suy ra polygon từ ảnh quy hoạch nếu chưa số hóa và kiểm tra độc lập.
 
-**Quy tắc trạng thái cạnh:** tiếp tục dùng các trạng thái `existing_verified`, `shown_on_current_map`, `under_construction`, `planned_2019`, `unknown`. Chỉ cạnh đã xác minh hiện trạng và quyền tiếp cận mới được đưa vào routing profile chính thức. Ảnh/bản đồ tham chiếu không đủ để xác nhận quyền đi bộ hoặc xe máy.
+**Quy tắc trạng thái cạnh:** dùng từ vựng chuẩn `field_verified`, `independently_verified`, `vnu_current_map`, `osm_only`, `under_construction`, `planned_2019`, `unknown` tại [chính sách toàn vẹn dữ liệu](policies/data-integrity.md). Chỉ cạnh đã xác minh hiện trạng và quyền tiếp cận mới được đưa vào routing profile chính thức. Ảnh/bản đồ tham chiếu không đủ để xác nhận quyền đi bộ hoặc xe máy.
 
 ### 2.2. Xe buýt và GTFS
 

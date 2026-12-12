@@ -228,8 +228,8 @@ Truy vấn này là bước thu thập ban đầu; cần kiểm tra cú pháp v�
 - Lấy hình học véc-tơ từ OSM để kiểm tra vị trí, kết nối và thẻ của đường/POI.
 - Lưu PDF quy hoạch 2019 thành một lớp riêng; nếu hiệu chỉnh địa lý trong QGIS thì ghi rõ đây là lớp quy hoạch.
 - Không dùng đường/quỹ đất trong bản quy hoạch 2019 để bổ sung vào mạng đường hiện trạng nếu chưa có xác nhận độc lập.
-- Mỗi đối tượng cần có trường phân loại thời gian/trạng thái: `existing_verified`, `shown_on_current_map`, `planned_2019`, `under_construction`, `unknown`.
-- Chỉ các cạnh `existing_verified` hoặc được nguồn vận hành hiện hành xác nhận và kiểm tra quyền tiếp cận mới được đưa vào đồ thị định tuyến chính thức.
+- Mỗi đối tượng cần có trường phân loại thời gian/trạng thái theo từ vựng chuẩn: `field_verified`, `independently_verified`, `vnu_current_map`, `osm_only`, `under_construction`, `planned_2019`, `unknown`.
+- Chỉ các cạnh `field_verified`/`independently_verified` hoặc được nguồn vận hành hiện hành xác nhận và kiểm tra quyền tiếp cận mới được đưa vào đồ thị định tuyến chính thức.
 
 ### Bước 4 — Đối chiếu và đo mức độ bao phủ
 
