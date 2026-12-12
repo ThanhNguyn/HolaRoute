@@ -144,7 +144,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 **Đầu ra bắt buộc**
 - Benchmark harness và query set
-- Dataset manifest cho DIMACS/KONECT/SNAP và Hòa Lạc
+- Dataset manifest cho OSM city-wide, DIMACS 9th FLA, Hòa Lạc; KONECT/SNAP chỉ là dataset bổ sung
 - `docs/reports/algorithm-benchmark-initial.md`
 - Decision record
 
