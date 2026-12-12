@@ -94,6 +94,41 @@ Bản đồ có các nhóm lớp/đối tượng đọc được từ chú giả
 
 **Đánh giá nguồn:** Đây là bản đồ tham chiếu POI và tổ chức vận hành rất hữu ích, nhưng trang bản đồ tương tác ghi tên người tạo là “bui cuong”. Không coi các lớp do người dùng tạo là văn bản quy hoạch có giá trị pháp lý. Cần đối chiếu các vị trí với tài liệu chính thức và dữ liệu hiện trạng.
 
+#### 3.2.1. Bản đồ đô thị ĐHQGHN tại Hòa Lạc trên cổng thông tin VNU
+
+- **Trang chính thức:** [Bản đồ đô thị ĐHQGHN tại Hòa Lạc](https://vnu.edu.vn/co-so-hoa-lac/hoc-tap-tai-co-so-hoa-lac/ban-do-do-thi-dhqghn-tai-hoa-lac).
+- **Ảnh bản đồ được nhúng:** [Mở ảnh bản đồ gốc](https://cdnportal.vnu.edu.vn/data/0/images/2026/08/13/upload_2/hoa-lac-map-2.jpg?dpi=150&quality=100&w=1920).
+- **Bản đồ tương tác đi kèm:** [Green & Smart Campus Map – Google My Maps](https://www.google.com/maps/d/viewer?mid=1D9Eaubo9sK9_KCTOqSD4n2_5AbZkoV4).
+
+Bản đồ trên trang VNU là nguồn tham chiếu trực tiếp cho việc học tập và di chuyển tại Hòa Lạc. Bản đồ thể hiện cụm công trình, đường nội khu, các tuyến xe buýt và 12 điểm được đánh số:
+
+| Số | Tên địa điểm trên bản đồ |
+|---:|---|
+| 01 | Trung tâm Giáo dục Quốc phòng và An ninh |
+| 02 | Khu ký túc xá ĐHQGHN |
+| 03 | Trung tâm Thư viện và Tri thức số (tạm) |
+| 04 | Nhà khách ĐHQGHN |
+| 05 | Khu VNC-02 |
+| 06 | Công viên Tri thức số |
+| 07 | Nhà điều hành (tạm) |
+| 08 | Khu giảng đường HT1, 2, 3, 4 |
+| 09 | Trung tâm Thư viện và Tri thức số |
+| 10 | Nhà điều hành |
+| 11 | Trường Đại học Công nghệ |
+| 12 | Khu QG-04 |
+
+Chú giải bản đồ có thể hiện hai chiều tuyến xe buýt nội khu và tuyến xe buýt 71. Các đường và biểu tượng trên ảnh là dữ liệu tham chiếu trực quan, không phải dữ liệu GIS có tọa độ. Không được tự suy ra tọa độ chính xác, kết nối giao lộ, chiều dài đường, quyền tiếp cận hoặc lịch chạy chỉ từ ảnh.
+
+**Cách sử dụng trong HolaRoute:**
+
+1. Dùng 12 địa điểm làm danh sách POI chuẩn ban đầu để đối chiếu tên và vị trí trên OSM.
+2. Số hóa riêng các tuyến xe buýt và điểm dừng sau khi xác định được tọa độ từ bản đồ tương tác hoặc nguồn đáng tin cậy khác.
+3. Giữ ảnh gốc, URL, ngày truy cập và thông tin nguồn trong hồ sơ dữ liệu.
+4. Khảo sát riêng các lớp trên Google My Maps; nếu bản đồ cho phép xuất KML/KMZ/CSV thì lưu bản xuất gốc và ghi nhận ngày tải.
+5. Không dùng riêng ảnh này để xác định ranh giới toàn khu đô thị khoảng 1.000 ha; nó tập trung vào cụm công trình và mạng kết nối được giới thiệu.
+
+**Đánh giá:** Ưu tiên trang VNU này làm nguồn tham chiếu cho tên địa điểm, cụm công trình và cách tổ chức tuyến xe buýt được giới thiệu. Bản đồ quy hoạch 1:5000 tiếp tục là nguồn tham chiếu cho cấu trúc quy hoạch dài hạn; OSM là nguồn hình học véc-tơ cần kiểm kê và xác minh. Chưa xác minh được khả năng xuất dữ liệu KML/KMZ trực tiếp từ bản đồ tương tác trong lượt khảo sát này.
+
 ### 3.3. Thông tin giao thông nội khu
 
 Bài viết của ĐHQGHN ngày 01/06/2026 thông tin về việc vận hành thử nghiệm xe buýt điện nội khu từ 01/06 đến 05/06/2026. Nội dung công bố khi đó nêu hai lộ trình thử nghiệm, kết nối các khu vực trọng điểm như bãi đỗ xe trung tâm tại Cổng 3, Công viên trung tâm, Nhà điều hành, Trung tâm Thông tin – Thư viện, Trường Đại học Công nghệ, ký túc xá và Trung tâm Giáo dục Quốc phòng và An ninh.
