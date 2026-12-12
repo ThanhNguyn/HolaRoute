@@ -1,270 +1,274 @@
 # HolaRoute
 
-**An Intelligent Campus Routing and Optimization Engine for VNU Hoa Lac**
+**Hệ thống tìm đường và tối ưu hóa lộ trình thông minh cho khuôn viên VNU Hòa Lạc**
 
-HolaRoute is a graph-based routing project inspired by the ViRoute assignment (Topic 18) in the Discrete Mathematics course at the Vietnam Japan University, VNU. The project uses **VNU Hoa Lac campus as its primary interactive demonstration area**, while retaining city-scale and standard road-network datasets for algorithm evaluation.
+HolaRoute là dự án định tuyến dựa trên lý thuyết đồ thị, được xây dựng theo định hướng của **Đề tài 18 – ViRoute: Tìm đường đô thị trên dữ liệu OpenStreetMap** trong học phần Toán rời rạc tại Trường Đại học Việt Nhật – ĐHQGHN.
 
-> **Project status:** Initial repository and specification. Dataset coverage, routing algorithms, and benchmark results have not yet been validated or implemented.
+Dự án lấy **khuôn viên VNU Hòa Lạc làm khu vực trình diễn và thử nghiệm tương tác chính**, đồng thời sử dụng dữ liệu mạng lưới đường quy mô thành phố và các bộ dữ liệu chuẩn để đánh giá thuật toán.
+
+> **Trạng thái dự án:** Giai đoạn khởi tạo và đặc tả. Mức độ bao phủ dữ liệu, các thuật toán định tuyến và kết quả đo kiểm chưa được xác minh hoặc triển khai trong kho mã nguồn này.
 
 <p align="center">
-  <strong>Map data → Directed weighted graph → Routing algorithms → Interactive route visualization</strong>
+  <strong>Dữ liệu bản đồ → Đồ thị có hướng có trọng số → Thuật toán định tuyến → Trực quan hóa lộ trình</strong>
 </p>
 
-## 1. Project goals
+## 1. Mục tiêu dự án
 
-HolaRoute aims to turn core graph-theory concepts into a working routing engine and an explorable map interface.
+HolaRoute hướng đến việc chuyển các khái niệm cốt lõi của lý thuyết đồ thị thành một hệ thống tìm đường có thể sử dụng và quan sát trực tiếp trên bản đồ.
 
-- Model real road and footpath networks as directed, weighted graphs.
-- Find routes between map points or searched addresses.
-- Compare baseline shortest-path algorithms with preprocessing-based acceleration.
-- Support transport profiles, restricted areas, departure-time traffic profiles, alternative routes, and public-transit journeys.
-- Visualize explored vertices and benchmark correctness, preprocessing cost, query latency, and search effort.
+- Mô hình hóa mạng lưới đường bộ và đường đi bộ thực tế thành đồ thị có hướng, có trọng số.
+- Tìm đường giữa hai điểm được chọn trên bản đồ hoặc nhập qua tìm kiếm địa chỉ.
+- So sánh các thuật toán tìm đường ngắn nhất cơ bản với các thuật toán tăng tốc dựa trên tiền xử lý.
+- Hỗ trợ nhiều loại phương tiện, khu vực hạn chế, hồ sơ giao thông theo giờ khởi hành, các tuyến đường thay thế và hành trình giao thông công cộng.
+- Trực quan hóa các đỉnh đã được thuật toán duyệt; đánh giá tính đúng đắn, thời gian tiền xử lý, độ trễ truy vấn và khối lượng tìm kiếm.
 
-The initial geographic focus is **VNU Hoa Lac campus**. Campus data is a useful contained environment for validating map interactions and graph construction. It is not a substitute for the assignment's larger Hanoi/Ho Chi Minh City and DIMACS benchmarks.
+Khu vực địa lý được ưu tiên trong giai đoạn đầu là **khuôn viên VNU Hòa Lạc**. Đây là phạm vi phù hợp để kiểm tra tương tác bản đồ và quá trình xây dựng đồ thị. Tuy nhiên, dữ liệu khuôn viên không thay thế được các bộ dữ liệu Hà Nội/TP. Hồ Chí Minh và DIMACS quy mô lớn trong yêu cầu đánh giá của đề tài.
 
-## 2. Assignment scope
+## 2. Phạm vi đề tài học phần
 
-The project is based on **Topic 18 — ViRoute: Urban Routing on OpenStreetMap Data**, Group D (Graph Theory), in the course handout *DANH SÁCH BÀI TẬP LỚN.pdf*, printed pages 40–41.
+Dự án được xây dựng dựa trên **Đề tài 18 – ViRoute: Tìm đường đô thị trên dữ liệu OpenStreetMap**, Nhóm D (Lý thuyết đồ thị), trong tài liệu *DANH SÁCH BÀI TẬP LỚN.pdf*, trang in 40–41.
 
-| Item | Assignment specification |
+| Hạng mục | Yêu cầu trong đề tài |
 |---|---|
-| Product | Web map routing application |
-| Course concepts | Shortest paths; routing on maps in Vietnam; graph representations |
-| Suggested team size | 3–4 students |
-| Difficulty | ★★★★ — Very difficult |
-| Suggested core | Python or C++ |
-| Suggested data tooling | OSMnx |
-| Suggested API | FastAPI |
-| Suggested frontend | React + Leaflet |
+| Sản phẩm | Ứng dụng web bản đồ tìm đường |
+| Nội dung giáo trình | Bài toán đường đi ngắn nhất; định tuyến trên bản đồ Việt Nam; biểu diễn đồ thị |
+| Quy mô nhóm | 3–4 sinh viên |
+| Mức độ | ★★★★ – Rất khó |
+| Công nghệ lõi gợi ý | Python hoặc C++ |
+| Công cụ xử lý dữ liệu gợi ý | OSMnx |
+| API gợi ý | FastAPI |
+| Giao diện gợi ý | React + Leaflet |
 
-The assignment describes a city routing service on OpenStreetMap data, with progressively faster algorithms and support for one-way roads, transport modes, and time-dependent congestion.
+Đề tài yêu cầu phát triển dịch vụ tìm đường cho một thành phố Việt Nam từ dữ liệu OpenStreetMap, triển khai các thuật toán từ cơ bản đến tăng tốc, đồng thời xét đến đường một chiều, loại phương tiện và tình trạng ùn tắc thay đổi theo giờ.
 
-## 3. Geographic and data strategy
+## 3. Chiến lược khu vực và dữ liệu
 
-### 3.1 Primary demonstration: VNU Hoa Lac
+### 3.1. Khu vực trình diễn chính: VNU Hòa Lạc
 
-Start with a coverage audit of OpenStreetMap before implementing routing or polishing the interface.
+Trước khi triển khai thuật toán định tuyến hoặc hoàn thiện giao diện, cần kiểm tra mức độ bao phủ dữ liệu OpenStreetMap trong ranh giới khuôn viên đã chọn.
 
-The audit should establish whether the selected campus extract contains usable:
+Việc kiểm tra cần xác định dữ liệu có đầy đủ và sử dụng được cho các thành phần sau hay không:
 
-- Driveable roads and their directionality.
-- Footways, pedestrian paths, and pedestrian connections.
-- Intersections and connected graph topology.
-- Relevant buildings, entrances, and points of interest.
-- Road/access attributes needed to construct transport-specific graphs.
+- Đường dành cho ô tô và thuộc tính xác định chiều lưu thông.
+- Đường đi bộ, lối đi dành cho người đi bộ và các kết nối giữa chúng.
+- Các giao lộ và tính liên thông của cấu trúc đồ thị.
+- Tòa nhà, lối vào và các địa điểm quan tâm có liên quan.
+- Các thuộc tính đường và quyền tiếp cận cần thiết để xây dựng hồ sơ cho từng loại phương tiện.
 
-OSM is the primary source for routable geometry and attributes. VNU campus maps, master-plan materials, and available campus transport information may be used as supplementary references, but should not silently override OSM topology.
+OpenStreetMap là nguồn dữ liệu chính cho hình học và thuộc tính của mạng lưới đường. Bản đồ khuôn viên, tài liệu quy hoạch tổng thể và thông tin giao thông nội bộ của VNU có thể được dùng làm tài liệu tham khảo bổ sung, nhưng không được tự ý thay thế cấu trúc kết nối trong OSM mà không ghi nhận nguồn và lý do chỉnh sửa.
 
-**Important:** Coverage is not assumed. Missing roads, disconnected paths, entrances, or incomplete tags must be documented. Any manually added or corrected feature must be traceable to its source and clearly distinguished from raw OSM data.
+**Lưu ý:** Không mặc định dữ liệu đã bao phủ đầy đủ. Các đoạn đường còn thiếu, lối đi bị đứt kết nối, lối vào hoặc thẻ dữ liệu không đầy đủ cần được ghi lại. Mọi đối tượng được bổ sung hoặc chỉnh sửa thủ công phải truy xuất được nguồn và phân biệt rõ với dữ liệu OSM gốc.
 
-### 3.2 City-scale evaluation
+### 3.2. Dữ liệu đánh giá quy mô thành phố
 
-The assignment's scale requirements need larger graphs in addition to the campus demo:
+Ngoài phần trình diễn tại khuôn viên, yêu cầu của đề tài cần các đồ thị lớn hơn để đo hiệu năng:
 
-- A full-city OpenStreetMap graph for **Hanoi or Ho Chi Minh City**.
-- A DIMACS 9th Implementation Challenge road graph at approximately **10^6 vertices**, for example `USA-road-d.FLA`.
+- Đồ thị OpenStreetMap của toàn thành phố **Hà Nội hoặc TP. Hồ Chí Minh**.
+- Đồ thị đường bộ thuộc **DIMACS 9th Implementation Challenge**, quy mô khoảng **10^6 đỉnh**, ví dụ `USA-road-d.FLA`.
 
-These datasets are intended for performance and preprocessing evaluation. The VNU campus dataset remains the product's focused demonstration area.
+Các bộ dữ liệu này phục vụ đánh giá hiệu năng và thời gian tiền xử lý. Khuôn viên VNU Hòa Lạc vẫn là khu vực trình diễn chính của sản phẩm.
 
-### 3.3 Public transit
+### 3.3. Giao thông công cộng
 
-The target is a multimodal walking–bus journey using public GTFS data. First check whether a suitable open GTFS feed exists for a Vietnamese city. If one is not available, the assignment explicitly permits using a city with an open GTFS feed.
+Mục tiêu là hỗ trợ hành trình kết hợp đi bộ và xe buýt bằng dữ liệu GTFS công khai. Trước tiên cần kiểm tra xem có nguồn GTFS mở phù hợp cho thành phố tại Việt Nam hay không. Nếu không có, đề tài cho phép sử dụng một thành phố khác có dữ liệu GTFS mở.
 
-Campus electric-bus route diagrams or other VNU transport references can be investigated as supplementary material. A diagram is not automatically a GTFS feed: stops, coordinates, trips, stop times, and route relationships need to be digitized and validated before they can be used for timetable routing.
+Có thể nghiên cứu sơ đồ tuyến xe buýt điện nội khu VNU hoặc các tài liệu giao thông của trường làm nguồn tham khảo bổ sung. Tuy nhiên, một sơ đồ tuyến không tự động trở thành bộ dữ liệu GTFS: cần số hóa và kiểm tra tọa độ điểm dừng, chuyến xe, giờ dừng, giờ khởi hành và quan hệ giữa các tuyến trước khi sử dụng cho định tuyến theo lịch trình.
 
-### 3.4 Data provenance
+### 3.4. Truy xuất nguồn gốc dữ liệu
 
-For each dataset, record:
+Với mỗi bộ dữ liệu, cần lưu lại:
 
-- Source and download/query date.
-- Geographic coverage and extraction boundary.
-- License and attribution requirements.
-- OSM tags and filtering rules used to build each transport profile.
-- Preprocessing steps and graph statistics.
-- Known gaps, manual edits, and limitations.
+- Nguồn dữ liệu và ngày tải xuống/truy vấn.
+- Phạm vi địa lý và ranh giới trích xuất.
+- Giấy phép và yêu cầu ghi công nguồn.
+- Các thẻ OSM và quy tắc lọc dùng để xây dựng từng hồ sơ phương tiện.
+- Các bước tiền xử lý và thống kê đồ thị.
+- Những phần còn thiếu, chỉnh sửa thủ công và giới hạn của dữ liệu.
 
-Respect OpenStreetMap attribution and the applicable ODbL obligations. Do not commit large raw extracts or generated graph binaries without first deciding how they should be distributed; document reproducible download and preprocessing steps instead.
+Cần ghi công OpenStreetMap và tuân thủ các nghĩa vụ liên quan theo ODbL. Không đưa các tệp dữ liệu thô dung lượng lớn hoặc tệp đồ thị được sinh ra vào Git khi chưa xác định cách phân phối phù hợp; thay vào đó, cần mô tả quy trình tải và tiền xử lý có thể tái lập.
 
-## 4. Mathematical model
+## 4. Mô hình toán học
 
-Represent the road network as a directed weighted graph:
+Mô hình hóa mạng lưới đường thành đồ thị có hướng, có trọng số:
 
 `G = (V, E, w)`
 
-- `V`: road intersections or routing states.
-- `E`: directed road/path segments; direction encodes one-way restrictions and permitted movement.
-- `w(e)`: edge cost, such as distance or travel time.
+- `V`: tập đỉnh, biểu diễn các giao lộ hoặc trạng thái định tuyến.
+- `E`: tập cung có hướng, biểu diễn các đoạn đường hoặc lối đi; chiều cung thể hiện quy định đường một chiều và hướng di chuyển được phép.
+- `w(e)`: trọng số của cung, chẳng hạn độ dài hoặc thời gian di chuyển.
 
-For a query `(s, t)`, find a path `P` minimizing:
+Với truy vấn `(s, t)`, cần tìm đường đi `P` tối thiểu hóa:
 
 `w(P) = Σ(e ∈ P) w(e)`
 
-For time-dependent routing, edge travel time is `w_e(θ)`, where `θ` is the departure time. The FIFO condition is:
+Trong định tuyến phụ thuộc thời gian, thời gian đi trên cung là `w_e(θ)`, với `θ` là thời điểm khởi hành. Điều kiện FIFO được viết như sau:
 
 `θ₁ ≤ θ₂  ⇒  θ₁ + w_e(θ₁) ≤ θ₂ + w_e(θ₂)`
 
-For transit, a connection is represented by a departure stop, arrival stop, departure time, and arrival time belonging to a trip. The objective is the earliest-arrival journey, including walking and transfer time.
+Đối với giao thông công cộng, một kết nối được biểu diễn bởi điểm dừng đi, điểm dừng đến, giờ khởi hành và giờ đến thuộc một chuyến xe. Mục tiêu là tìm hành trình đến sớm nhất, có xét thời gian đi bộ và thời gian chuyển tuyến.
 
-## 5. Functional requirements
+## 5. Yêu cầu chức năng
 
-| ID | Requirement |
+| Mã | Yêu cầu |
 |---|---|
-| F1 | Download and preprocess OSM data for a district or city; build directed adjacency lists and store a compact binary representation. |
-| F2 | Select origin and destination on the map or search by address; display the route, distance, and estimated travel time. |
-| F3 | Offer car, motorbike, and walking profiles with different access rules and speeds; allow the user to avoid a drawn area. |
-| F4 | Visualize the vertices explored by each algorithm so their search behavior can be compared. |
-| F5 | Route according to departure time using time-of-day speed profiles for peak traffic. |
-| F6 | Generate `k` non-repeating alternative routes and filter alternatives that are nearly identical. |
-| F7 | Support multimodal walking–bus routing from public GTFS data; display the itinerary and transfers. |
+| F1 | Tải và tiền xử lý dữ liệu OSM của một quận hoặc thành phố; xây dựng danh sách kề có hướng và lưu dưới dạng nhị phân gọn. |
+| F2 | Chọn điểm đi, điểm đến trên bản đồ hoặc tìm kiếm địa chỉ; hiển thị đường đi, độ dài và thời gian dự kiến. |
+| F3 | Cho phép chọn phương tiện (ô tô, xe máy, đi bộ) với quy tắc tiếp cận và tốc độ khác nhau; hỗ trợ tránh một khu vực do người dùng khoanh vùng. |
+| F4 | Trực quan hóa vùng đỉnh đã được duyệt bởi từng thuật toán để so sánh cách thức tìm kiếm. |
+| F5 | Định tuyến theo giờ khởi hành với hồ sơ tốc độ thay đổi theo thời điểm, bao gồm giờ cao điểm. |
+| F6 | Đề xuất `k` đường đi thay thế không lặp và lọc bỏ những tuyến gần như trùng nhau. |
+| F7 | Hỗ trợ định tuyến đa phương thức đi bộ – xe buýt bằng dữ liệu GTFS công khai; hiển thị hành trình và các lần chuyển tuyến. |
 
-## 6. Algorithms and proof obligations
+## 6. Thuật toán và yêu cầu chứng minh
 
-The algorithm implementations and their correctness arguments are central coursework deliverables. Using an existing routing engine as the implementation of the core algorithms would not satisfy that goal.
+Phần cài đặt thuật toán và lập luận chứng minh tính đúng đắn là nội dung trọng tâm của bài tập lớn. Việc sử dụng một bộ định tuyến có sẵn làm phần cài đặt thay thế cho các thuật toán lõi sẽ không đáp ứng mục tiêu đó.
 
-| ID | Algorithm / task | Required reasoning |
+| Mã | Thuật toán / nhiệm vụ | Yêu cầu lập luận |
 |---|---|---|
-| T1 | Dijkstra with a priority queue | Prove the invariant that every settled vertex has its true shortest-distance label; analyze `O((|V| + |E|) log |V|)`. |
-| T2 | A* with great-circle distance divided by maximum speed | Prove heuristic consistency, that consistency implies admissibility, and that consistent A* returns a shortest path. |
-| T3 | Bidirectional Dijkstra, ALT landmarks, and Contraction Hierarchies (CH) | Prove ALT lower bounds using the triangle inequality and prove query correctness; explain the CH up-down path property in the shortcut-augmented hierarchy. |
-| T4 | Time-dependent Dijkstra | Prove correctness under FIFO and provide a counterexample when FIFO is violated. |
-| T5 | Yen's algorithm for `k` loopless shortest paths | Prove correctness and analyze `O(k|V|(|E| + |V| log |V|))`. |
-| T6 | Connection Scan Algorithm (CSA) or RAPTOR for earliest arrival | Prove correctness and compare against Dijkstra on a time-expanded graph. |
+| T1 | Dijkstra sử dụng hàng đợi ưu tiên | Chứng minh bất biến: mọi đỉnh đã được cố định đều có nhãn bằng khoảng cách ngắn nhất thực sự; phân tích độ phức tạp `O((|V| + |E|) log |V|)`. |
+| T2 | A* với khoảng cách đường tròn lớn chia cho vận tốc tối đa | Chứng minh tính nhất quán của hàm heuristic, tính nhất quán kéo theo tính chấp nhận được, và A* với heuristic nhất quán trả về đường đi ngắn nhất. |
+| T3 | Dijkstra hai chiều, ALT với các điểm mốc và Contraction Hierarchies (CH) | Chứng minh cận dưới ALT bằng bất đẳng thức tam giác; chứng minh tính đúng của truy vấn; giải thích tính chất đường đi ngắn nhất dạng đi lên rồi đi xuống trong hệ phân cấp CH có các cạnh tắt. |
+| T4 | Dijkstra phụ thuộc thời gian | Chứng minh tính đúng dưới điều kiện FIFO và đưa ra phản ví dụ khi FIFO bị vi phạm. |
+| T5 | Thuật toán Yen tìm `k` đường đi ngắn nhất không lặp | Chứng minh tính đúng và phân tích độ phức tạp `O(k|V|(|E| + |V| log |V|))`. |
+| T6 | Connection Scan Algorithm (CSA) hoặc RAPTOR cho truy vấn đến sớm nhất | Chứng minh tính đúng và đối chiếu với Dijkstra trên đồ thị mở rộng theo thời gian. |
 
-The project should keep algorithm implementations independently testable, with a common interface for route results and instrumentation.
+Các thuật toán cần có khả năng kiểm thử độc lập và dùng chung một giao diện kết quả định tuyến cùng thông tin đo đạc.
 
-## 7. Acceptance criteria and benchmarks
+## 7. Tiêu chí nghiệm thu và đánh giá hiệu năng
 
-These are the assignment's target criteria, not results already achieved by this repository.
+Đây là các mục tiêu được nêu trong đề bài, **không phải kết quả mà kho mã nguồn đã đạt được**.
 
-| ID | Acceptance target |
+| Mã | Tiêu chí |
 |---|---|
-| N1 | Across **10^4 random queries**, all algorithms return the same route length as Dijkstra. Report query time and number of visited vertices. |
-| N2 | On a full-city OSM graph (Hanoi or Ho Chi Minh City) and a DIMACS graph around **10^6 vertices**, CH preprocessing is under **15 minutes**, median query time is under **5 ms**, and query speed is at least **100×** one-way Dijkstra. The handout notes that this target calls for a C++ or Rust core. |
-| N3 | Compare with OSRM on the same OSM data: route length, query time, and preprocessing time; explain differences such as vehicle profiles and turn restrictions. |
-| N4 | Across **10^3 GTFS queries**, CSA/RAPTOR results match Dijkstra on the time-expanded graph. |
+| N1 | Trên **10^4 truy vấn ngẫu nhiên**, mọi thuật toán phải trả về cùng độ dài đường đi với Dijkstra. Báo cáo thời gian truy vấn và số đỉnh đã duyệt. |
+| N2 | Trên đồ thị OSM toàn thành phố (Hà Nội hoặc TP. Hồ Chí Minh) và đồ thị DIMACS cỡ khoảng **10^6 đỉnh**, thời gian tiền xử lý CH dưới **15 phút**, thời gian truy vấn trung vị dưới **5 ms**, và nhanh hơn Dijkstra một chiều ít nhất **100 lần**. Tài liệu đề bài lưu ý mục tiêu này cần lõi C++ hoặc Rust. |
+| N3 | So sánh với OSRM trên cùng dữ liệu OSM về độ dài đường đi, thời gian truy vấn và thời gian tiền xử lý; giải thích khác biệt, chẳng hạn hồ sơ phương tiện và quy tắc cấm rẽ. |
+| N4 | Trên **10^3 truy vấn GTFS**, kết quả CSA/RAPTOR phải trùng với Dijkstra trên đồ thị mở rộng theo thời gian. |
 
-Benchmark reports must state hardware, compiler/runtime version, dataset version, graph size, preprocessing parameters, query generation method, warm-up policy, and whether timings include API/network overhead. Do not compare numbers measured under different conditions without explaining the difference.
+Báo cáo hiệu năng cần nêu rõ phần cứng, phiên bản trình biên dịch hoặc môi trường chạy, phiên bản dữ liệu, kích thước đồ thị, tham số tiền xử lý, cách tạo truy vấn, quy trình làm nóng và việc thời gian đo có bao gồm độ trễ API/mạng hay không. Không so sánh trực tiếp các số liệu đo trong điều kiện khác nhau nếu không giải thích sự khác biệt.
 
-## 8. Proposed architecture
+## 8. Kiến trúc hệ thống đề xuất
 
-A modular architecture keeps the graph engine independent of the map UI.
+Kiến trúc theo mô-đun giúp tách phần xử lý đồ thị khỏi giao diện bản đồ.
 
 ```text
                     ┌──────────────────────────┐
-                    │    React map frontend    │
-                    │ map · search · controls  │
-                    │ route layers · explorer  │
+                    │    Giao diện React       │
+                    │ bản đồ · tìm kiếm · tùy  │
+                    │ chọn · lớp lộ trình      │
                     └────────────┬─────────────┘
                                  │ HTTP / JSON
                     ┌────────────▼─────────────┐
-                    │       FastAPI API        │
-                    │ routing · graph · data  │
+                    │        FastAPI           │
+                    │ định tuyến · đồ thị      │
+                    │ · thông tin dữ liệu      │
                     └────────────┬─────────────┘
                                  │
               ┌──────────────────┼──────────────────┐
               │                  │                  │
      ┌────────▼────────┐ ┌───────▼────────┐ ┌──────▼─────────┐
-     │ Graph builder   │ │ Routing engine │ │ Transit engine │
-     │ OSM → graph     │ │ Dijkstra, A*,  │ │ GTFS, CSA or   │
-     │ profiles/index  │ │ ALT, CH, Yen   │ │ RAPTOR         │
+     │ Xây dựng đồ thị │ │ Bộ máy định    │ │ Bộ máy giao    │
+     │ OSM → đồ thị    │ │ tuyến          │ │ thông công cộng│
+     │ hồ sơ · chỉ mục │ │ Dijkstra, A*,  │ │ GTFS, CSA hoặc │
+     │                 │ │ ALT, CH, Yen   │ │ RAPTOR         │
      └────────┬────────┘ └───────┬────────┘ └──────┬─────────┘
               │                  │                  │
      ┌────────▼──────────────────▼──────────────────▼────────┐
-     │       OSM extracts · graph files · GTFS datasets       │
+     │       Dữ liệu OSM · tệp đồ thị · bộ dữ liệu GTFS        │
      └────────────────────────────────────────────────────────┘
 ```
 
-### Candidate technology
+### Công nghệ dự kiến
 
-| Layer | Candidate | Responsibility |
+| Lớp | Công nghệ dự kiến | Vai trò |
 |---|---|---|
-| Frontend | React + TypeScript | Map interaction, route controls, comparisons, visualizations |
-| Map rendering | Leaflet (assignment suggestion) or MapLibre GL | Basemap and route layers |
-| API | FastAPI | Routing endpoints, validation, dataset metadata |
-| Initial graph tooling | OSMnx, GeoPandas, Shapely | OSM extraction, geometry processing, spatial operations |
-| Routing core | Python initially; C++ or Rust for performance-critical algorithms | Explicit implementations and benchmarkable algorithms |
-| Storage | Compact binary graph files; optionally PostgreSQL/PostGIS | Efficient graph loading and spatial metadata |
-| Testing | pytest, property-based tests, frontend tests | Correctness, edge cases, API and UI behavior |
-| CI | GitHub Actions | Linting, tests, reproducible checks |
+| Giao diện | React + TypeScript | Tương tác bản đồ, điều khiển tìm đường, so sánh và trực quan hóa |
+| Hiển thị bản đồ | Leaflet (theo gợi ý đề tài) hoặc MapLibre GL | Hiển thị bản đồ nền và các lớp đường đi |
+| API | FastAPI | Điểm cuối định tuyến, kiểm tra dữ liệu đầu vào và thông tin bộ dữ liệu |
+| Công cụ xử lý đồ thị ban đầu | OSMnx, GeoPandas, Shapely | Trích xuất OSM, xử lý hình học và các phép toán không gian |
+| Lõi định tuyến | Ban đầu có thể dùng Python; C++ hoặc Rust cho phần cần hiệu năng cao | Cài đặt thuật toán độc lập và có thể đo kiểm |
+| Lưu trữ | Tệp đồ thị nhị phân gọn; có thể bổ sung PostgreSQL/PostGIS | Nạp đồ thị hiệu quả và lưu siêu dữ liệu không gian |
+| Kiểm thử | pytest, kiểm thử dựa trên thuộc tính, kiểm thử giao diện | Kiểm tra tính đúng đắn, trường hợp biên, API và giao diện |
+| Tích hợp liên tục | GitHub Actions | Kiểm tra mã nguồn, chạy kiểm thử và xác minh khả năng tái lập |
 
-These are proposed implementation choices, not a claim that the repository already contains these components. Libraries may support data handling and baselines; the coursework's core algorithms and proofs should remain identifiable as HolaRoute work.
+Đây là các lựa chọn công nghệ dự kiến, không có nghĩa các thành phần trên đã tồn tại trong kho mã nguồn. Thư viện có thể hỗ trợ xử lý dữ liệu và xây dựng phương án đối chứng; các thuật toán lõi cùng phần chứng minh của bài tập cần được thể hiện rõ là phần HolaRoute tự triển khai.
 
-## 9. Development roadmap
+## 9. Lộ trình phát triển
 
-### Phase 0 — Data feasibility
+### Giai đoạn 0 — Đánh giá tính khả thi của dữ liệu
 
-- Define the VNU Hoa Lac study boundary.
-- Query a small OSM extract and inspect tags, connectivity, and road/path coverage.
-- Record gaps and decide what can be demonstrated reliably.
-- Identify city-scale OSM, DIMACS, and GTFS evaluation data.
+- Xác định ranh giới khu vực nghiên cứu tại VNU Hòa Lạc.
+- Truy vấn một vùng dữ liệu OSM nhỏ và kiểm tra thẻ dữ liệu, tính liên thông và mức độ bao phủ đường/lối đi.
+- Ghi lại các phần thiếu và xác định phạm vi có thể trình diễn đáng tin cậy.
+- Xác định nguồn dữ liệu OSM cấp thành phố, DIMACS và GTFS phục vụ đánh giá.
 
-**Exit condition:** documented data coverage and a reproducible data acquisition plan.
+**Điều kiện hoàn thành:** Có báo cáo mức độ bao phủ dữ liệu và kế hoạch thu thập dữ liệu có thể tái lập.
 
-### Phase 1 — Graph construction
+### Giai đoạn 1 — Xây dựng đồ thị
 
-- Parse OSM nodes and ways.
-- Build directed edges, intersection connectivity, and edge attributes.
-- Implement transport-profile filtering and compact graph serialization.
-- Add graph statistics and validation checks.
+- Phân tích các nút và tuyến đường OSM.
+- Xây dựng cung có hướng, tính liên thông tại giao lộ và thuộc tính cạnh.
+- Triển khai bộ lọc theo hồ sơ phương tiện và cơ chế lưu đồ thị nhị phân gọn.
+- Bổ sung thống kê đồ thị và các bước kiểm tra dữ liệu.
 
-**Exit condition:** a validated campus graph with documented provenance.
+**Điều kiện hoàn thành:** Có đồ thị khuôn viên đã được kiểm tra và tài liệu về nguồn gốc dữ liệu.
 
-### Phase 2 — Baseline routing and interactive map
+### Giai đoạn 2 — Định tuyến cơ bản và bản đồ tương tác
 
-- Implement Dijkstra and A*.
-- Add route distance/time calculation and path reconstruction.
-- Build origin/destination selection and route rendering.
-- Expose visited-vertex information for visualization.
+- Cài đặt Dijkstra và A*.
+- Bổ sung tính toán độ dài/thời gian lộ trình và khôi phục đường đi.
+- Xây dựng chức năng chọn điểm đi/đến và hiển thị đường đi trên bản đồ.
+- Cung cấp thông tin các đỉnh đã duyệt để trực quan hóa.
 
-**Exit condition:** reproducible campus routes and tests against a trusted baseline.
+**Điều kiện hoàn thành:** Có thể tìm đường trong khuôn viên một cách tái lập và có kiểm thử đối chiếu với phương án chuẩn.
 
-### Phase 3 — Accelerated shortest paths
+### Giai đoạn 3 — Tăng tốc tìm đường ngắn nhất
 
-- Implement bidirectional Dijkstra and ALT landmarks.
-- Build Contraction Hierarchies preprocessing and query.
-- Measure preprocessing cost, query latency, and visited vertices.
+- Cài đặt Dijkstra hai chiều và ALT với các điểm mốc.
+- Xây dựng bước tiền xử lý và truy vấn Contraction Hierarchies.
+- Đo thời gian tiền xử lý, độ trễ truy vấn và số đỉnh được duyệt.
 
-**Exit condition:** correctness agreement with Dijkstra and benchmark reports.
+**Điều kiện hoàn thành:** Kết quả đúng khớp với Dijkstra và có báo cáo đo kiểm.
 
-### Phase 4 — Dynamic costs and alternatives
+### Giai đoạn 4 — Trọng số động và các tuyến thay thế
 
-- Add departure-time profiles and FIFO validation.
-- Implement Yen's loopless (k)-shortest paths.
-- Add route similarity filtering and avoid-area behavior.
+- Bổ sung hồ sơ theo giờ khởi hành và kiểm tra điều kiện FIFO.
+- Cài đặt Yen để tìm `k` đường đi ngắn nhất không lặp.
+- Bổ sung lọc độ tương đồng giữa các tuyến và chức năng tránh khu vực.
 
-**Exit condition:** tests for time-dependent edge cases and alternative-route correctness.
+**Điều kiện hoàn thành:** Có kiểm thử cho các trường hợp biên của định tuyến phụ thuộc thời gian và tính đúng của các tuyến thay thế.
 
-### Phase 5 — Public-transit routing
+### Giai đoạn 5 — Định tuyến giao thông công cộng
 
-- Parse and validate GTFS tables.
-- Implement CSA or RAPTOR.
-- Compare earliest-arrival journeys with a time-expanded Dijkstra baseline.
+- Phân tích và kiểm tra các bảng dữ liệu GTFS.
+- Cài đặt CSA hoặc RAPTOR.
+- Đối chiếu hành trình đến sớm nhất với phương án Dijkstra trên đồ thị mở rộng theo thời gian.
 
-**Exit condition:** GTFS query agreement and itinerary/transfer visualization.
+**Điều kiện hoàn thành:** Có kết quả truy vấn GTFS khớp với phương án đối chiếu và có trực quan hóa hành trình/chuyển tuyến.
 
-### Phase 6 — Scale evaluation and final delivery
+### Giai đoạn 6 — Đánh giá quy mô và hoàn thiện sản phẩm
 
-- Run the full-city OSM and DIMACS benchmark suite.
-- Compare with OSRM on the same OSM dataset.
-- Document hardware, methodology, results, and limitations.
-- Polish the map UI and prepare the coursework demonstration.
+- Chạy bộ đo kiểm trên dữ liệu OSM toàn thành phố và DIMACS.
+- So sánh với OSRM trên cùng bộ dữ liệu OSM.
+- Tài liệu hóa phần cứng, phương pháp, kết quả và giới hạn.
+- Hoàn thiện giao diện bản đồ và chuẩn bị nội dung trình diễn bài tập lớn.
 
-**Exit condition:** assignment criteria are either demonstrated with reproducible evidence or explicitly reported as unmet, with reasons.
+**Điều kiện hoàn thành:** Các tiêu chí của đề tài được chứng minh bằng bằng chứng có thể tái lập hoặc được báo cáo rõ là chưa đạt, kèm nguyên nhân.
 
-## 10. Testing strategy
+## 10. Chiến lược kiểm thử
 
-- **Graph invariants:** valid vertex/edge references, directionality, nonnegative static weights, no accidental disconnected components caused by parsing.
-- **Algorithm correctness:** compare Dijkstra, A*, bidirectional Dijkstra, ALT, and CH route costs on shared queries.
-- **Heuristic tests:** verify A* consistency/admissibility assumptions for the selected profiles and units.
-- **Time-dependent tests:** validate FIFO profiles and include a deliberately non-FIFO counterexample.
-- **Alternative paths:** check looplessness, path validity, ordering, and similarity filtering.
-- **Transit tests:** validate GTFS references and compare CSA/RAPTOR against time-expanded Dijkstra.
-- **Integration tests:** API schemas, invalid coordinates, unreachable destinations, restricted areas, and profile-specific access.
-- **Reproducibility:** deterministic query sets and machine-readable benchmark output.
+- **Bất biến đồ thị:** Tham chiếu đỉnh/cạnh hợp lệ, đúng chiều di chuyển, trọng số tĩnh không âm, không tạo thành phần mất liên thông ngoài dự kiến do lỗi phân tích dữ liệu.
+- **Tính đúng của thuật toán:** So sánh chi phí đường đi giữa Dijkstra, A*, Dijkstra hai chiều, ALT và CH trên cùng bộ truy vấn.
+- **Kiểm thử heuristic:** Xác minh các giả định nhất quán/chấp nhận được của A* cho hồ sơ phương tiện và đơn vị đo đã chọn.
+- **Kiểm thử phụ thuộc thời gian:** Kiểm tra hồ sơ FIFO và đưa vào trường hợp phản ví dụ cố ý không thỏa FIFO.
+- **Đường đi thay thế:** Kiểm tra tính không lặp, tính hợp lệ của đường đi, thứ tự kết quả và bộ lọc độ tương đồng.
+- **Kiểm thử giao thông công cộng:** Kiểm tra các tham chiếu trong GTFS và đối chiếu CSA/RAPTOR với Dijkstra trên đồ thị mở rộng theo thời gian.
+- **Kiểm thử tích hợp:** Lược đồ API, tọa độ không hợp lệ, điểm đến không thể tới, khu vực hạn chế và quyền tiếp cận theo hồ sơ phương tiện.
+- **Khả năng tái lập:** Bộ truy vấn có tính xác định và kết quả đo kiểm ở định dạng máy có thể đọc.
 
-## 11. Suggested repository structure
+## 11. Cấu trúc thư mục dự kiến
 
-The structure below is a target layout and will evolve as implementation begins.
+Cấu trúc dưới đây là định hướng ban đầu và có thể được điều chỉnh khi bắt đầu triển khai.
 
 ```text
 HolaRoute/
@@ -276,8 +280,8 @@ HolaRoute/
 │   ├── algorithm-proofs/
 │   └── benchmark-methodology.md
 ├── data/
-│   ├── raw/                 # downloaded data; normally not committed
-│   ├── processed/           # generated graph artifacts; normally not committed
+│   ├── raw/                 # dữ liệu tải về; thông thường không commit
+│   ├── processed/           # dữ liệu đồ thị đã xử lý; thông thường không commit
 │   └── manifests/
 ├── engine/
 │   ├── graph/
@@ -292,27 +296,27 @@ HolaRoute/
 └── scripts/
 ```
 
-## 12. Responsible data use
+## 12. Sử dụng dữ liệu có trách nhiệm
 
-- Give visible attribution to OpenStreetMap contributors where OSM data is displayed.
-- Follow ODbL and source-specific licensing/redistribution requirements.
-- Keep raw and generated datasets out of Git unless their size and license make committing appropriate.
-- Do not present estimated travel times or experimental routes as authoritative navigation advice.
-- Document synthetic, manually corrected, or incomplete data rather than presenting it as source data.
+- Ghi công OpenStreetMap hiển thị rõ ràng khi sử dụng dữ liệu OSM trên bản đồ.
+- Tuân thủ ODbL và các điều khoản giấy phép/quy định phân phối của từng nguồn dữ liệu.
+- Không đưa dữ liệu thô hoặc dữ liệu đã sinh có dung lượng lớn vào Git nếu chưa phù hợp; ưu tiên tài liệu hóa quy trình tải và tạo dữ liệu.
+- Không trình bày thời gian di chuyển ước tính hoặc kết quả định tuyến thử nghiệm như chỉ dẫn dẫn đường có tính chính thức.
+- Ghi rõ dữ liệu tổng hợp, dữ liệu đã chỉnh sửa thủ công hoặc dữ liệu chưa đầy đủ; không trình bày chúng như dữ liệu nguồn nguyên bản.
 
-## 13. References
+## 13. Tài liệu tham khảo
 
-1. **Course handout:** *DANH SÁCH BÀI TẬP LỚN.pdf*, Discrete Mathematics, Vietnam Japan University — Topic 18, printed pp. 40–41.
+1. **Tài liệu học phần:** *DANH SÁCH BÀI TẬP LỚN.pdf*, học phần Toán rời rạc, Trường Đại học Việt Nhật – ĐHQGHN — Đề tài 18, trang in 40–41.
 2. **OpenStreetMap:** https://www.openstreetmap.org/
 3. **OSMnx:** https://osmnx.readthedocs.io/
 4. **DIMACS 9th Implementation Challenge:** https://www.diag.uniroma1.it/challenge9/
 5. **OSRM:** https://project-osrm.org/
-6. **GTFS reference:** https://gtfs.org/documentation/overview/
-7. Geisberger et al. (2008), *Contraction Hierarchies: Faster and Simpler Hierarchical Routing in Road Networks*.
-8. Delling, Pajor, and Werneck (2015), *Round-Based Public Transit Routing*.
-9. Dibbelt et al. (2018), *Connection Scan Algorithm*.
+6. **Tài liệu GTFS:** https://gtfs.org/documentation/overview/
+7. Geisberger và cộng sự (2008), *Contraction Hierarchies: Faster and Simpler Hierarchical Routing in Road Networks*.
+8. Delling, Pajor và Werneck (2015), *Round-Based Public Transit Routing*.
+9. Dibbelt và cộng sự (2018), *Connection Scan Algorithm*.
 10. Yen (1971), *Finding the K Shortest Loopless Paths in a Network*.
 
 ---
 
-**HolaRoute is intended to make the algorithms inspectable:** the map is the interface, but graph modeling, correctness proofs, and reproducible performance evaluation are the core of the project.
+**HolaRoute hướng đến việc làm cho thuật toán có thể quan sát và kiểm chứng:** bản đồ là giao diện tương tác, còn mô hình đồ thị, chứng minh tính đúng đắn và đánh giá hiệu năng có thể tái lập mới là trọng tâm của dự án.
