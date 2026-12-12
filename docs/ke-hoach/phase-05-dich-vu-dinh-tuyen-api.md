@@ -1,117 +1,218 @@
-# Phase 5 — Xây dựng dịch vụ định tuyến (API)
+# Phase 5 — Xây dựng dịch vụ định tuyến API
 
-### Mục tiêu
-Đưa bộ máy định tuyến thành dịch vụ có hợp đồng API ổn định để giao diện có thể gọi mà không phụ thuộc vào cấu trúc nội bộ của thuật toán.
-
-### 5.1. Thiết kế API
-- Chốt công nghệ backend phù hợp với gói thuật toán và thư viện GIS đã chọn.
-- Định nghĩa API lấy metadata dữ liệu, tìm kiếm POI và yêu cầu định tuyến.
-- Thông tin định tuyến gồm điểm đầu/cuối, phương tiện, tiêu chí tối ưu và tùy chọn cần thiết.
-- Phản hồi gồm tuyến, khoảng cách, thời gian ước tính, các chặng, cảnh báo, thuật toán và phiên bản dữ liệu.
-- Chuẩn hóa mã lỗi cho đầu vào sai, không snap được, không có tuyến, phương tiện chưa hỗ trợ và lỗi dữ liệu.
-
-### 5.2. Xử lý điểm trên bản đồ
-- Tìm nút/cạnh gần điểm người dùng chọn trong bán kính cho phép.
-- Không snap xuyên qua rào chắn hoặc sang đường khác tầng.
-- Kiểm tra điểm snap có thuộc đồ thị của phương tiện đang chọn.
-- Trả cảnh báo khi điểm người dùng nằm ngoài vùng hỗ trợ hoặc gần lối vào chưa xác minh.
-
-### 5.3. Hiệu năng và vận hành
-- Nạp đồ thị/ chỉ mục theo phiên bản; không đọc lại toàn bộ dữ liệu ở mỗi yêu cầu.
-- Có giới hạn đầu vào và xử lý truy vấn quá lâu.
-- Ghi log thời gian, trạng thái, phiên bản dữ liệu và mã lỗi; không ghi dữ liệu cá nhân không cần thiết.
-- Có endpoint kiểm tra tình trạng dịch vụ và phiên bản dữ liệu.
-- Không đưa thông tin bí mật vào log.
-
-### 5.4. Kiểm thử API
-- Unit test cho schema và xử lý đầu vào.
-- Integration test với đồ thị nhỏ và bộ dữ liệu kiểm thử.
-- Kiểm tra phản hồi lỗi và các trường hợp không có tuyến.
-- Kiểm tra API không trả về đường đi vi phạm hồ sơ phương tiện.
-
-### Đầu ra
-- `backend/` hoặc cấu trúc backend đã chọn.
-- Tài liệu OpenAPI/Swagger.
-- `tests/api/`
-- `docs/architecture/api-contract.md`
-
-### Tiêu chí hoàn thành Phase 5
-- Giao diện có thể gọi API theo hợp đồng thống nhất.
-- Phản hồi có đủ hình học và dữ liệu hiển thị.
-- Lỗi được phân biệt rõ, không trả tuyến giả khi không tìm thấy đường.
-- Có kiểm thử tự động cho luồng thành công và lỗi.
-
-### Phụ thuộc và phân công
-- Cần Phase 4 có giao diện gọi nội bộ ổn định.
-- Agent phù hợp để triển khai API và kiểm thử.
-- Có thể bắt đầu dựng khung API sớm, nhưng không khóa hợp đồng trước khi mô hình đồ thị và kết quả thuật toán ổn định.
-
----
-
-> **Mã phase:** 05  
 > **Trạng thái:** Chưa bắt đầu  
-> **Nhánh chuẩn:** `plan/project-roadmap`  
+> **Nhánh kế hoạch:** `plan/project-roadmap`  
+> **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày tách tài liệu:** 11/12/2026
+> **Ngày cập nhật:** 11/12/2026
+
+## 1. Mục tiêu và kết quả cần đạt
+
+Đóng gói engine thành API ổn định, có lỗi chuẩn hóa, snap điểm an toàn và vòng đời graph rõ.
+
+## 2. Điều kiện đầu vào và phụ thuộc
+
+Engine Phase 4 có interface ổn định; graph version và POI catalogue đã chốt.
+
+Không được coi kế hoạch của phase trước là đầu ra đã nghiệm thu. Nếu đầu vào thiếu, chuyển task sang **Chờ đầu vào** hoặc **Cần xác minh** và ghi rõ phần việc bị ảnh hưởng.
+
+## 3. Phạm vi và quyết định không được tự ý thay đổi
+
+- Phạm vi địa lý vẫn là toàn khu đô thị ĐHQGHN tại Hòa Lạc.
+- Bản đồ hiện trạng VNU và bản vẽ quy hoạch 2019 có vai trò khác nhau; quy hoạch không chứng minh đường đã tồn tại.
+- Dữ liệu OSM phải giữ raw tags và source IDs.
+- Dữ liệu access mơ hồ là `unknown`, không tự biến thành cho phép.
+- Chỉ triển khai mode có dữ liệu và quyền tiếp cận đủ tin cậy.
+- Thời gian nhanh nhất là ước tính theo mô hình tốc độ, không phải giao thông thời gian thực.
+- Thay đổi ảnh hưởng phase khác phải được ghi decision record và review.
+
+## 4. Kế hoạch thao tác theo gói việc
+
+### 5.1 — Khóa hợp đồng API
+
+**Mục đích:** Ổn định giao tiếp giữa engine và frontend.
+
+**Các bước thực hiện**
+1. Định nghĩa endpoint metadata, POI search, route, health và readiness.
+2. Request route gồm origin/destination, mode, objective và options; thống nhất thứ tự tọa độ và CRS.
+3. Response gồm request_id, status, geometry, distance_m, estimated_duration_s, steps, warnings, graph_version, algorithm và assumptions.
+4. Chuẩn hóa invalid_coordinate, outside_coverage, unsupported_mode, no_route, snap_failed, graph_unavailable và invalid_objective.
+5. Định nghĩa required/optional fields, enum, body limit, timeout và hành vi input không hợp lệ.
+6. Lưu request/response fixture và duy trì OpenAPI đồng bộ implementation.
+7. Chốt versioning và cách thay đổi tương thích.
+
+**Đầu ra bắt buộc**
+- `docs/architecture/api-contract.md`
+- OpenAPI schema
+- API fixtures
+
+**Tiêu chí đạt**
+- [ ] Mọi field có đơn vị/ý nghĩa.
+- [ ] Mọi lỗi có mã.
+- [ ] Không phơi cấu trúc nội bộ engine.
+- [ ] Frontend mock được.
+
+### 5.2 — Metadata và POI search
+
+**Mục đích:** Cung cấp điểm đến truy nguồn được.
+
+**Các bước thực hiện**
+1. Metadata trả snapshot ID, ngày dữ liệu, coverage, mode khả dụng và giới hạn.
+2. POI search hỗ trợ từ khóa, loại, limit và phân trang.
+3. Chuẩn hóa dấu tiếng Việt cho tìm kiếm nhưng giữ tên gốc để hiển thị.
+4. Trả ID ổn định, tên, tọa độ, loại, nguồn và evidence status.
+5. Xử lý POI trùng tên bằng loại/vị trí; không tự chọn kết quả đầu.
+6. Giới hạn query length và số kết quả; kiểm thử tên có dấu/không dấu và không có kết quả.
+
+**Đầu ra bắt buộc**
+- `/metadata`
+- `/pois/search`
+- `tests/api/test_poi_search.*`
+
+**Tiêu chí đạt**
+- [ ] POI truy nguồn được.
+- [ ] Không trả POI ngoài coverage như hỗ trợ.
+- [ ] Tìm kiếm có giới hạn.
+- [ ] Trùng tên không chọn mơ hồ.
+
+### 5.3 — Snap điểm vào graph
+
+**Mục đích:** Không snap xuyên rào chắn hoặc sai tầng.
+
+**Các bước thực hiện**
+1. Chọn ứng viên không gian nhưng lọc theo mode, access và evidence trước khi tìm gần nhất.
+2. Xét barrier, building, water, bridge/tunnel/layer và các access point.
+3. Nếu snap giữa edge, dùng virtual node/temporary split hoặc cách đã được kiểm thử; không sửa graph gốc.
+4. Đặt max snap distance có cấu hình; vượt ngưỡng trả snap_failed.
+5. Không snap vào edge unknown khi policy không cho phép.
+6. Response có raw coordinate, snapped coordinate, snap distance, edge/node và warning.
+7. Test điểm trong tòa nhà, sát đường song song, bên kia rào, trên cầu và ngoài vùng.
+
+**Đầu ra bắt buộc**
+- Snap service
+- `tests/api/test_snapping.*`
+- Quy tắc snap
+
+**Tiêu chí đạt**
+- [ ] Không xuyên barrier/tầng.
+- [ ] Mode filter trước candidate selection.
+- [ ] Snap distance trả về.
+- [ ] Không có candidate thì báo lỗi.
+
+### 5.4 — Adapter engine và vòng đời graph
+
+**Mục đích:** Đảm bảo graph nạp nhất quán và API vận hành ổn định.
+
+**Các bước thực hiện**
+1. Tạo adapter đổi API request sang engine input và engine output sang response.
+2. Nạp graph theo manifest/version khi startup hoặc lazy-load một lần; chỉ readiness khi checksum hợp lệ.
+3. Không đọc graph nặng ở mỗi request; cache theo version nếu cần.
+4. Cập nhật graph theo kiểu load mới → validate → đổi tham chiếu nguyên tử.
+5. Request đang chạy phải dùng một graph version nhất quán.
+6. Áp timeout/concurrency limit; log request ID, mode, objective, graph version, algorithm, status và timing.
+7. Không log secret; tách liveness khỏi readiness.
+
+**Đầu ra bắt buộc**
+- Routing service
+- Runtime config
+- `docs/operations/api-runtime.md`
+
+**Tiêu chí đạt**
+- [ ] Không nạp graph từng request.
+- [ ] Response ghi graph version.
+- [ ] Không nhận route khi chưa ready.
+- [ ] Log đủ truy vết, không lộ bí mật.
+
+### 5.5 — Kiểm thử API
+
+**Mục đích:** Chặn input sai và lỗi khiến route bị trình bày sai.
+
+**Các bước thực hiện**
+1. Test mọi mode/objective hỗ trợ, no-route, outside coverage, snap failed và source=target.
+2. Test JSON sai, enum lạ, NaN/Infinity, lat/lon đảo, body quá lớn và coordinate bất thường.
+3. Test timeout, concurrency, cancel và graph reload.
+4. Đo API latency tách snap, engine và serialization.
+5. Rà CORS, rate limit nếu cần, dependency và exception handling.
+6. Không trả stack trace/secret cho client; test không phụ thuộc OSM online.
+7. Xuất report test và danh sách giới hạn.
+
+**Đầu ra bắt buộc**
+- `tests/api/`
+- `docs/reports/api-test-report.md`
+- OpenAPI examples
+
+**Tiêu chí đạt**
+- [ ] Success và error đều có test.
+- [ ] No-route không bị thay bằng route giả.
+- [ ] Input xấu bị từ chối sớm.
+- [ ] Không lộ thông tin nội bộ.
 
 
----
+## 5. Trình tự thực hiện
 
-## Phân rã công việc và cách thực thi
+1. **Khóa hợp đồng API** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+2. **Metadata và POI search** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+3. **Snap điểm vào graph** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+4. **Adapter engine và vòng đời graph** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+5. **Kiểm thử API** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 
-### Điều kiện đầu vào
+Có thể chạy song song task chỉ khi chúng không cùng sửa một schema/file/nguồn dữ liệu chưa ổn định. Không chạy song song hai việc cùng ghi vào một đầu ra chung.
 
-Giao diện bộ định tuyến đã ổn định ở Phase 4, schema graph, danh sách POI và các lỗi miền nghiệp vụ đã xác định.
+## 6. Cổng nghiệm thu phase
 
-### Ma trận gói công việc
+Frontend gọi được API; lỗi phân biệt rõ; response có geometry/metadata; không trả route giả hoặc route vi phạm access.
 
-| Mã | Gói công việc | Cách triển khai cụ thể | Bằng chứng/đầu ra |
-|---|---|---|---|
-| 5.1 | **Thiết kế hợp đồng API** | Định nghĩa endpoint metadata, tìm POI, route; request gồm mode/objective/origin/destination; response có geometry, distance, ETA và warning. | OpenAPI; ví dụ JSON; bảng mã lỗi. |
-| 5.2 | **Xử lý điểm trên bản đồ** | Snap trong bán kính có cấu hình; chặn snap qua rào chắn/tầng khác; kiểm tra mode và cảnh báo ngoài vùng. | Snap service; test barrier/level/out-of-area. |
-| 5.3 | **Hiệu năng và vận hành** | Nạp graph một lần theo phiên bản; log thời gian và snapshot ID; giới hạn input/timeouts; health/version endpoint. | Service config; log schema; hướng dẫn chạy. |
-| 5.4 | **Kiểm thử API** | Test schema, success/error, no route, unsupported mode và route không hợp lệ; test tích hợp với graph fixture. | API tests; báo cáo coverage; hợp đồng được khóa. |
-
-### Trình tự thực hiện
-
-Thiết kế OpenAPI → API metadata/POI/route → snap và xác thực mode → nạp graph theo phiên bản → kiểm thử và đo tải.
-
-Thực hiện theo thứ tự trên. Chỉ chạy song song những việc không phụ thuộc chung một đầu ra chưa ổn định. Khi thay đổi schema, ranh giới, quy tắc access hoặc hợp đồng API, phải cập nhật tài liệu liên quan trước khi giao phần việc tiếp theo.
-
-### Rủi ro và cách xử lý
-
-1. API làm lộ cấu trúc nội bộ không ổn định của engine.
-2. Snap điểm xuyên barrier hoặc qua tầng khác.
-3. Tải graph ở mỗi request gây chậm.
-4. Trả thời gian ước tính như giao thông thời gian thực.
-
-### Hướng dẫn bàn giao cho tác nhân lập trình
-
-Agent backend nhận engine interface đã duyệt; phải bổ sung OpenAPI, test request/response, error cases và health/version endpoint. Không tự sửa thuật toán cốt lõi trong task API.
-
-Khi tạo yêu cầu cho agent, phải nêu rõ:
-- Mã phase và mã gói công việc.
-- Nhánh làm việc và đường dẫn được phép sửa.
-- Phiên bản đầu vào/snapshot/schema/commit cụ thể.
-- Tệp đầu ra cần tạo và tiêu chí kiểm thử.
-- Những quyết định agent không được tự thay đổi.
-- Yêu cầu cập nhật chính tài liệu phase này và nhật ký tổng thể trong PR.
-
-### Danh sách kiểm tra trước khi đóng phase
-
-- [ ] Tất cả gói công việc trong phase có trạng thái rõ ràng.
-- [ ] Các đầu ra được tạo và liên kết từ tài liệu tổng thể.
-- [ ] Tiêu chí nghiệm thu trong phần kế hoạch gốc đã được kiểm tra bằng bằng chứng.
-- [ ] Các lỗi còn tồn tại được phân loại, có mức độ và hướng xử lý.
+Trước khi đóng phase:
+- [ ] Các gói việc có trạng thái rõ ràng.
+- [ ] Tất cả đầu ra cần thiết tồn tại và có link.
+- [ ] Test/phương pháp kiểm tra đã chạy và có kết quả lưu lại.
+- [ ] Các lỗi còn lại được phân loại theo mức độ/ảnh hưởng.
 - [ ] Không có giả định chưa xác minh bị trình bày thành sự thật.
-- [ ] Có quyết định Go / Go có điều kiện / No-Go và người chịu trách nhiệm.
-- [ ] Cập nhật nhật ký và trạng thái phase ở tài liệu tổng thể.
+- [ ] File phase và kế hoạch tổng thể đã cập nhật.
+- [ ] Có quyết định Go / Go có điều kiện / No-Go.
 
-### Nhật ký riêng của phase
+## 7. Rủi ro trọng yếu và cách phản ứng
 
-| Ngày | Mã việc | Người thực hiện | Thay đổi | Bằng chứng/commit |
-|---|---|---|---|---|
-| 11/12/2026 | Khởi tạo tài liệu | Trợ lý | Tách nội dung phase từ roadmap tổng thể và bổ sung ma trận thực thi. | Nhánh `plan/project-roadmap` |
-| — | — | — | — | — |
+| Rủi ro | Dấu hiệu nhận biết | Cách xử lý |
+|---|---|---|
+| Thiếu đầu vào | Không có nguồn/snapshot/schema hợp lệ | Chuyển Chờ đầu vào; không tự tạo dữ liệu thay thế |
+| Bằng chứng yếu | Có kết quả nhưng không có nguồn/tái lập | Chuyển Cần xác minh; bổ sung log, nguồn và phương pháp |
+| Mâu thuẫn thiết kế | Các tài liệu hoặc module đưa ra quyết định khác nhau | Dừng task phụ thuộc; ghi decision record và cập nhật nơi liên quan |
+| Lỗi nghiệm thu | Code chạy nhưng output/test không đạt | Không đánh dấu hoàn thành; tạo issue và regression test |
+| Scope creep | Xuất hiện tính năng ngoài phạm vi phase | Đưa vào backlog/Phase 10 hoặc đề xuất điều chỉnh có review |
 
-> **Trạng thái tại lúc tạo tài liệu:** Chưa bắt đầu. Tạo kế hoạch không đồng nghĩa với đã thực thi hoặc đã nghiệm thu công việc.
+## 8. Phân công và bàn giao
+
+| Vai trò | Trách nhiệm |
+|---|---|
+| Trợ lý nghiên cứu/điều phối | Chia task, nghiên cứu nguồn, rà soát đầu ra, đối chiếu test, cập nhật file phase và kế hoạch tổng thể |
+| Người dùng/nhóm | Cung cấp rubric, trả lời câu hỏi thực địa cần thiết, duyệt demo/thiết kế và quyết định thay đổi phạm vi |
+| Agent lập trình | Code trong phạm vi được giao, thêm test, lưu log, cập nhật tài liệu và tạo PR |
+
+### Mẫu giao việc cho agent
+
+Mỗi task agent phải có đủ:
+1. **Bối cảnh:** phase, mã task và mục tiêu.
+2. **Đầu vào:** đường dẫn, commit SHA, snapshot ID, schema/API version.
+3. **Phạm vi sửa:** file/thư mục được phép thay đổi.
+4. **Đầu ra:** file/module/report phải tạo.
+5. **Kiểm thử:** command, fixture và kết quả mong đợi.
+6. **Giới hạn:** điều không được tự suy đoán hoặc thay đổi.
+7. **Bàn giao:** cập nhật file phase, nhật ký và PR; không tự merge thay đổi quan trọng.
+
+### Gói bàn giao cho phase tiếp theo
+
+- Danh sách tệp/PR/commit đã nghiệm thu.
+- Phiên bản dữ liệu/schema/API/graph liên quan.
+- Hướng dẫn tái tạo hoặc chạy test.
+- Những giới hạn còn tồn tại và người phụ trách.
+- Những giả định được phép dùng ở phase sau; ghi riêng các giả định bị cấm.
+
+## 9. Nhật ký thực thi riêng
+
+| Ngày | Task ID | Người làm | Trạng thái | Thay đổi | Bằng chứng/commit | Bước tiếp theo |
+|---|---|---|---|---|---|---|
+| 11/12/2026 | Khởi tạo | Trợ lý | Đã lập kế hoạch | Tách phase thành gói việc, checklist và cổng nghiệm thu | `plan/project-roadmap` | Bắt đầu theo trạng thái thật của phase |
+| — | — | — | — | — | — | — |
+
+**Lưu ý:** có kế hoạch không đồng nghĩa công việc đã được thực hiện hoặc nghiệm thu.

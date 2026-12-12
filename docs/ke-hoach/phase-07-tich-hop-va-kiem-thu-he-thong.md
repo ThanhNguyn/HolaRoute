@@ -1,115 +1,192 @@
 # Phase 7 — Tích hợp và kiểm thử toàn hệ thống
 
-### Mục tiêu
-Chứng minh các thành phần hoạt động cùng nhau và kết quả tuyến có ý nghĩa trong khu vực thật, không chỉ qua unit test.
-
-### 7.1. Kiểm thử tích hợp
-- Luồng chọn POI → snap điểm → chọn phương tiện → chọn tiêu chí → gọi API → hiển thị tuyến.
-- Luồng đổi điểm, đổi phương tiện và đổi tiêu chí.
-- Luồng không có tuyến, điểm ngoài vùng, điểm gần rào chắn và chế độ chưa hỗ trợ.
-- Luồng tải lại dữ liệu hoặc chuyển phiên bản snapshot.
-
-### 7.2. Kiểm tra tuyến theo tình huống
-- Xây dựng bộ cặp điểm thử từ POI/lối vào đã xác minh.
-- Kiểm tra tuyến đi bộ không đi vào đường cấm đi bộ.
-- Kiểm tra tuyến xe máy không đi qua đường đi bộ, đường cấm hoặc chiều ngược.
-- Kiểm tra tuyến không cắt qua hồ, tòa nhà, khu vực rào chắn hoặc đoạn quy hoạch chưa xác minh.
-- Kiểm tra điểm bắt đầu/kết thúc có thể tiếp cận được.
-
-### 7.3. Kiểm tra hồi quy và độ bền
-- Dùng bộ dữ liệu kiểm thử nhỏ cố định để phát hiện thay đổi ngoài ý muốn.
-- Mỗi lỗi được tái hiện phải trở thành test case.
-- Kiểm tra dữ liệu thiếu, thẻ lạ, hình học lỗi, graph rỗng và snapshot thay đổi.
-- Kiểm tra giao diện khi backend chậm hoặc mất kết nối.
-
-### 7.4. Rà soát bảo mật và chất lượng
-- Kiểm tra đầu vào API, giới hạn truy vấn và phụ thuộc phần mềm.
-- Không để token/secret hoặc dữ liệu cá nhân trong repo.
-- Kiểm tra giấy phép dữ liệu và ghi công nguồn bản đồ.
-- Kiểm tra khả năng cài đặt, chạy lại và khôi phục sau lỗi.
-
-### Đầu ra
-- `docs/reports/system-test-report.md`
-- Bộ kiểm thử unit/integration/end-to-end.
-- Danh sách lỗi, mức độ nghiêm trọng và trạng thái xử lý.
-
-### Tiêu chí hoàn thành Phase 7
-- Tất cả luồng chính có kiểm thử tự động hoặc kịch bản thủ công được ghi lại.
-- Không còn lỗi nghiêm trọng khiến tuyến đi qua đường cấm hoặc dữ liệu quy hoạch.
-- Mọi lỗi còn lại được công khai trong giới hạn sản phẩm.
-- Có thể tái hiện kết quả trên snapshot đã cố định.
-
-### Phụ thuộc và phân công
-- Cần Phase 5 và Phase 6 tích hợp được.
-- Agent có thể chạy test, sửa lỗi và bổ sung regression test.
-- Người dùng/nhóm tham gia đánh giá trải nghiệm và xác minh một số tuyến quan trọng tại thực địa.
-
----
-
-> **Mã phase:** 07  
 > **Trạng thái:** Chưa bắt đầu  
-> **Nhánh chuẩn:** `plan/project-roadmap`  
+> **Nhánh kế hoạch:** `plan/project-roadmap`  
+> **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày tách tài liệu:** 11/12/2026
+> **Ngày cập nhật:** 11/12/2026
+
+## 1. Mục tiêu và kết quả cần đạt
+
+Chứng minh các phần dữ liệu, graph, engine, API và UI hoạt động đúng cùng nhau trên snapshot cố định.
+
+## 2. Điều kiện đầu vào và phụ thuộc
+
+API và UI kết nối được; graph/snapshot/POI test set đã khóa.
+
+Không được coi kế hoạch của phase trước là đầu ra đã nghiệm thu. Nếu đầu vào thiếu, chuyển task sang **Chờ đầu vào** hoặc **Cần xác minh** và ghi rõ phần việc bị ảnh hưởng.
+
+## 3. Phạm vi và quyết định không được tự ý thay đổi
+
+- Phạm vi địa lý vẫn là toàn khu đô thị ĐHQGHN tại Hòa Lạc.
+- Bản đồ hiện trạng VNU và bản vẽ quy hoạch 2019 có vai trò khác nhau; quy hoạch không chứng minh đường đã tồn tại.
+- Dữ liệu OSM phải giữ raw tags và source IDs.
+- Dữ liệu access mơ hồ là `unknown`, không tự biến thành cho phép.
+- Chỉ triển khai mode có dữ liệu và quyền tiếp cận đủ tin cậy.
+- Thời gian nhanh nhất là ước tính theo mô hình tốc độ, không phải giao thông thời gian thực.
+- Thay đổi ảnh hưởng phase khác phải được ghi decision record và review.
+
+## 4. Kế hoạch thao tác theo gói việc
+
+### 7.1 — Lập ma trận kiểm thử
+
+**Mục đích:** Ánh xạ yêu cầu tới test có thể chạy lại.
+
+**Các bước thực hiện**
+1. Ánh xạ REQ/Use case sang test ID, priority và loại test.
+2. Khóa snapshot, graph version, mode profiles, POI IDs và query pairs.
+3. Bao phủ mode × objective cho mọi mode thực sự được bật.
+4. Bao phủ success, no-route, outside coverage, unsupported, unknown access, snap fail, timeout và graph unavailable.
+5. Phân biệt unit/integration/E2E/field verification.
+6. Chốt môi trường và cách lưu logs/screenshots.
+7. Rà soát test coverage trước khi bắt đầu chạy.
+
+**Đầu ra bắt buộc**
+- `tests/test-matrix.md`
+- Fixture/graph version manifest
+- Test run guide
+
+**Tiêu chí đạt**
+- [ ] Mọi yêu cầu bắt buộc có test/bằng chứng.
+- [ ] Test cố định version.
+- [ ] Mô phỏng không bị gọi là field verification.
+
+### 7.2 — E2E từ UI tới engine
+
+**Mục đích:** Xác nhận yêu cầu người dùng được xử lý nhất quán qua mọi lớp.
+
+**Các bước thực hiện**
+1. Khởi động UI/API/graph theo manifest và ghi commit/version.
+2. Chọn POI/điểm đã xác minh; lưu ID ổn định.
+3. Chọn mode/objective; kiểm tra request payload và response.
+4. Đối chiếu edge sequence/geometry backend với tuyến trên map.
+5. Đổi điểm, đảo nguồn/đích, mode và objective; xác nhận response cũ không còn được coi là kết quả mới.
+6. Thử no-route/outside/unsupported và xác nhận không có fallback giả.
+7. Lưu request/response/log/screenshot và bước tái hiện.
+
+**Đầu ra bắt buộc**
+- `tests/e2e/`
+- `docs/reports/e2e-test-report.md`
+- Bằng chứng log/ảnh
+
+**Tiêu chí đạt**
+- [ ] UI/API/engine thống nhất.
+- [ ] Geometry trên map khớp response.
+- [ ] Không có tuyến giả hoặc response stale.
+- [ ] Có version truy nguyên.
+
+### 7.3 — Audit từng route edge
+
+**Mục đích:** Kiểm tra ý nghĩa và tính hợp lệ thực tế của tuyến.
+
+**Các bước thực hiện**
+1. Chọn tuyến đại diện qua các loại đường, cổng, barrier và POI quan trọng.
+2. Với mỗi edge, kiểm tra mode access, oneway, evidence status, source ID và snapshot.
+3. Đối chiếu cổng/đường quan trọng với bản đồ hiện trạng VNU; loại đường chỉ có trong quy hoạch 2019.
+4. Kiểm tra snap point không nằm trong building, sai tầng hoặc bên kia rào.
+5. Phân loại bug: source data, access rule, topology, snap, serialization hay UI rendering.
+6. Không sửa raw data như thể nguồn đã đổi; mở issue cho chỉnh sửa thủ công có bằng chứng.
+7. Mỗi lỗi tái hiện phải thành regression test.
+
+**Đầu ra bắt buộc**
+- `docs/reports/route-validity-audit.md`
+- Route audit matrix
+- Regression tests
+
+**Tiêu chí đạt**
+- [ ] Không còn lỗi nghiêm trọng route qua cạnh cấm.
+- [ ] Không dùng đường quy hoạch chưa xác minh.
+- [ ] Giới hạn chưa giải quyết được công khai.
+
+### 7.4 — Regression, resilience và security review
+
+**Mục đích:** Kiểm tra hệ thống khi dữ liệu thay đổi hoặc thành phần lỗi.
+
+**Các bước thực hiện**
+1. Chạy test suite trên mỗi PR, lưu artifact kết quả.
+2. Thử snapshot mới, graph rebuild và diff route trước/sau.
+3. Inject geometry lỗi, tag lạ, POI thiếu, graph rỗng, manifest sai checksum.
+4. Thử API chậm/mất mạng; UI có timeout/retry và không treo.
+5. Thử concurrent requests ở mức tải phù hợp và ghi rõ giới hạn môi trường.
+6. Đảm bảo request đang chạy dùng một graph version nhất quán.
+7. Rà secrets, dependencies, CORS, input limits, license và OSM attribution; bug fix phải bổ sung regression test.
+
+**Đầu ra bắt buộc**
+- Regression suite
+- `docs/reports/system-test-report.md`
+- `docs/reports/security-and-licensing-review.md`
+
+**Tiêu chí đạt**
+- [ ] Không xóa test để CI xanh.
+- [ ] Dữ liệu lỗi bị chặn trước khi phục vụ.
+- [ ] Không đổi graph giữa request.
+- [ ] Không còn secret/lỗi nghiêm trọng.
 
 
----
+## 5. Trình tự thực hiện
 
-## Phân rã công việc và cách thực thi
+1. **Lập ma trận kiểm thử** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+2. **E2E từ UI tới engine** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+3. **Audit từng route edge** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+4. **Regression, resilience và security review** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 
-### Điều kiện đầu vào
+Có thể chạy song song task chỉ khi chúng không cùng sửa một schema/file/nguồn dữ liệu chưa ổn định. Không chạy song song hai việc cùng ghi vào một đầu ra chung.
 
-Backend và frontend có thể chạy cùng nhau, snapshot test cố định, tập POI và cặp điểm thử đã xác minh.
+## 6. Cổng nghiệm thu phase
 
-### Ma trận gói công việc
+Luồng chính có test; không còn lỗi nghiêm trọng làm route qua cạnh cấm/quy hoạch; kết quả tái lập.
 
-| Mã | Gói công việc | Cách triển khai cụ thể | Bằng chứng/đầu ra |
-|---|---|---|---|
-| 7.1 | **Kiểm thử tích hợp end-to-end** | Kiểm thử chọn POI → snap → mode/objective → API → route render; đổi điểm và xử lý no-route. | E2E flows; log test; video/ảnh khi cần. |
-| 7.2 | **Rà soát tuyến theo tình huống** | Kiểm tra foot/motorcycle, oneway, barrier, building/water crossing, planned_2019 và điểm đầu/cuối. | Route audit matrix; bằng chứng từng case. |
-| 7.3 | **Hồi quy và độ bền** | Khóa fixture; kiểm tra dữ liệu lỗi/thiếu, graph rỗng, snapshot mới, API chậm/mất mạng. | Regression suite; test timeout/retry; báo cáo. |
-| 7.4 | **Bảo mật và chất lượng** | Rà soát API input, secret, dependencies, giấy phép dữ liệu, attribution và khả năng cài đặt lại. | Security checklist; dependency/licensing report. |
-
-### Trình tự thực hiện
-
-E2E luồng chính → audit tình huống tuyến → regression → kiểm thử lỗi/dữ liệu biên → rà soát bảo mật và giấy phép.
-
-Thực hiện theo thứ tự trên. Chỉ chạy song song những việc không phụ thuộc chung một đầu ra chưa ổn định. Khi thay đổi schema, ranh giới, quy tắc access hoặc hợp đồng API, phải cập nhật tài liệu liên quan trước khi giao phần việc tiếp theo.
-
-### Rủi ro và cách xử lý
-
-1. Test chỉ kiểm tra API mà không xác thực ý nghĩa tuyến ngoài thực tế.
-2. Snapshot đổi khiến kết quả test không tái lập.
-3. Test fixture bỏ sót barrier, access và oneway.
-4. Lộ secret hoặc vi phạm ghi công/giấy phép dữ liệu.
-
-### Hướng dẫn bàn giao cho tác nhân lập trình
-
-Agent nhận test matrix cụ thể, snapshot/version cố định và những tuyến cần xác minh. Mỗi lỗi tái hiện phải được chuyển thành regression test; không tự xóa test để làm CI xanh.
-
-Khi tạo yêu cầu cho agent, phải nêu rõ:
-- Mã phase và mã gói công việc.
-- Nhánh làm việc và đường dẫn được phép sửa.
-- Phiên bản đầu vào/snapshot/schema/commit cụ thể.
-- Tệp đầu ra cần tạo và tiêu chí kiểm thử.
-- Những quyết định agent không được tự thay đổi.
-- Yêu cầu cập nhật chính tài liệu phase này và nhật ký tổng thể trong PR.
-
-### Danh sách kiểm tra trước khi đóng phase
-
-- [ ] Tất cả gói công việc trong phase có trạng thái rõ ràng.
-- [ ] Các đầu ra được tạo và liên kết từ tài liệu tổng thể.
-- [ ] Tiêu chí nghiệm thu trong phần kế hoạch gốc đã được kiểm tra bằng bằng chứng.
-- [ ] Các lỗi còn tồn tại được phân loại, có mức độ và hướng xử lý.
+Trước khi đóng phase:
+- [ ] Các gói việc có trạng thái rõ ràng.
+- [ ] Tất cả đầu ra cần thiết tồn tại và có link.
+- [ ] Test/phương pháp kiểm tra đã chạy và có kết quả lưu lại.
+- [ ] Các lỗi còn lại được phân loại theo mức độ/ảnh hưởng.
 - [ ] Không có giả định chưa xác minh bị trình bày thành sự thật.
-- [ ] Có quyết định Go / Go có điều kiện / No-Go và người chịu trách nhiệm.
-- [ ] Cập nhật nhật ký và trạng thái phase ở tài liệu tổng thể.
+- [ ] File phase và kế hoạch tổng thể đã cập nhật.
+- [ ] Có quyết định Go / Go có điều kiện / No-Go.
 
-### Nhật ký riêng của phase
+## 7. Rủi ro trọng yếu và cách phản ứng
 
-| Ngày | Mã việc | Người thực hiện | Thay đổi | Bằng chứng/commit |
-|---|---|---|---|---|
-| 11/12/2026 | Khởi tạo tài liệu | Trợ lý | Tách nội dung phase từ roadmap tổng thể và bổ sung ma trận thực thi. | Nhánh `plan/project-roadmap` |
-| — | — | — | — | — |
+| Rủi ro | Dấu hiệu nhận biết | Cách xử lý |
+|---|---|---|
+| Thiếu đầu vào | Không có nguồn/snapshot/schema hợp lệ | Chuyển Chờ đầu vào; không tự tạo dữ liệu thay thế |
+| Bằng chứng yếu | Có kết quả nhưng không có nguồn/tái lập | Chuyển Cần xác minh; bổ sung log, nguồn và phương pháp |
+| Mâu thuẫn thiết kế | Các tài liệu hoặc module đưa ra quyết định khác nhau | Dừng task phụ thuộc; ghi decision record và cập nhật nơi liên quan |
+| Lỗi nghiệm thu | Code chạy nhưng output/test không đạt | Không đánh dấu hoàn thành; tạo issue và regression test |
+| Scope creep | Xuất hiện tính năng ngoài phạm vi phase | Đưa vào backlog/Phase 10 hoặc đề xuất điều chỉnh có review |
 
-> **Trạng thái tại lúc tạo tài liệu:** Chưa bắt đầu. Tạo kế hoạch không đồng nghĩa với đã thực thi hoặc đã nghiệm thu công việc.
+## 8. Phân công và bàn giao
+
+| Vai trò | Trách nhiệm |
+|---|---|
+| Trợ lý nghiên cứu/điều phối | Chia task, nghiên cứu nguồn, rà soát đầu ra, đối chiếu test, cập nhật file phase và kế hoạch tổng thể |
+| Người dùng/nhóm | Cung cấp rubric, trả lời câu hỏi thực địa cần thiết, duyệt demo/thiết kế và quyết định thay đổi phạm vi |
+| Agent lập trình | Code trong phạm vi được giao, thêm test, lưu log, cập nhật tài liệu và tạo PR |
+
+### Mẫu giao việc cho agent
+
+Mỗi task agent phải có đủ:
+1. **Bối cảnh:** phase, mã task và mục tiêu.
+2. **Đầu vào:** đường dẫn, commit SHA, snapshot ID, schema/API version.
+3. **Phạm vi sửa:** file/thư mục được phép thay đổi.
+4. **Đầu ra:** file/module/report phải tạo.
+5. **Kiểm thử:** command, fixture và kết quả mong đợi.
+6. **Giới hạn:** điều không được tự suy đoán hoặc thay đổi.
+7. **Bàn giao:** cập nhật file phase, nhật ký và PR; không tự merge thay đổi quan trọng.
+
+### Gói bàn giao cho phase tiếp theo
+
+- Danh sách tệp/PR/commit đã nghiệm thu.
+- Phiên bản dữ liệu/schema/API/graph liên quan.
+- Hướng dẫn tái tạo hoặc chạy test.
+- Những giới hạn còn tồn tại và người phụ trách.
+- Những giả định được phép dùng ở phase sau; ghi riêng các giả định bị cấm.
+
+## 9. Nhật ký thực thi riêng
+
+| Ngày | Task ID | Người làm | Trạng thái | Thay đổi | Bằng chứng/commit | Bước tiếp theo |
+|---|---|---|---|---|---|---|
+| 11/12/2026 | Khởi tạo | Trợ lý | Đã lập kế hoạch | Tách phase thành gói việc, checklist và cổng nghiệm thu | `plan/project-roadmap` | Bắt đầu theo trạng thái thật của phase |
+| — | — | — | — | — | — | — |
+
+**Lưu ý:** có kế hoạch không đồng nghĩa công việc đã được thực hiện hoặc nghiệm thu.

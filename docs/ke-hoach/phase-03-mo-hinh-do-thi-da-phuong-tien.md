@@ -1,126 +1,222 @@
 # Phase 3 — Xây dựng mô hình đồ thị đa phương tiện
 
-### Mục tiêu
-Chuyển dữ liệu GIS đã chuẩn hóa thành đồ thị có hướng có trọng số; tạo hồ sơ mạng riêng cho từng phương tiện, giải thích được vì sao một cạnh hợp lệ hoặc không hợp lệ.
-
-### 3.1. Thiết kế cấu trúc đồ thị
-- Định nghĩa đỉnh là giao lộ, điểm nối và điểm tiếp cận.
-- Định nghĩa cạnh là đoạn có hướng, có hình học, độ dài, loại đường và thông tin truy nguyên.
-- Quy định cách nối các đoạn tại giao điểm và xử lý cầu vượt/hầm bằng thuộc tính tầng/kết cấu.
-- Thiết kế cách tách cạnh tại điểm giao, điểm vào và điểm cần snap.
-- Tránh nối nhầm hai đường chỉ vì chúng giao nhau trên mặt phẳng nhưng khác tầng.
-
-### 3.2. Tạo đồ thị có hướng
-- Chuyển đường hai chiều thành hai cung nếu quy tắc cho phép.
-- Chuyển đường một chiều thành cung đúng hướng cho phương tiện chịu điều kiện đó.
-- Xử lý ngoại lệ một chiều theo phương tiện nếu nguồn có khai báo.
-- Lưu quan hệ cạnh nguồn và hướng di chuyển để giải thích kết quả.
-
-### 3.3. Bộ quy tắc tiếp cận theo phương tiện
-- Xây dựng bộ phân loại riêng cho đi bộ và xe máy.
-- Xét đồng thời loại đường, `access`, thẻ phương tiện, điều kiện, chiều đường, rào chắn và trạng thái xác minh.
-- Mỗi cạnh cần có kết quả `allowed`, `prohibited`, `conditional` hoặc `unknown`, kèm mã lý do.
-- Không biến `unknown` thành `allowed` một cách âm thầm.
-- Những đoạn có quyền đi lại phụ thuộc giờ hoặc điều kiện chỉ đưa vào khi có cách biểu diễn và kiểm tra phù hợp; nếu không thì cần loại khỏi tuyến chính hoặc cảnh báo rõ.
-
-### 3.4. Hồ sơ trọng số
-- Trọng số ngắn nhất: chiều dài đoạn đường tính từ hình học trong CRS phù hợp.
-- Trọng số nhanh nhất: chiều dài chia cho tốc độ ước tính theo mô hình được công bố.
-- Ghi rõ nguồn/giả định tốc độ, giới hạn và mức độ không chắc chắn; không dùng tốc độ ước tính để tuyên bố có giao thông thời gian thực.
-- Xử lý các đoạn không có tốc độ phù hợp bằng quy tắc bảo thủ và có thể giải thích.
-- Tách dữ liệu trọng số khỏi hình học và quyền tiếp cận để có thể thay đổi mô hình mà không tải lại OSM.
-
-### 3.5. Chẩn đoán và trực quan hóa đồ thị
-- Tính số đỉnh/cạnh, thành phần liên thông và bậc đỉnh.
-- Tìm đỉnh/cạnh cô lập, đoạn quá ngắn/dài bất thường và cụm bị tách.
-- Vẽ lớp kiểm tra các cạnh được phép, bị cấm và chưa rõ theo từng phương tiện.
-- Lập danh sách lỗi cần sửa trong dữ liệu hoặc quy tắc.
-
-### Đầu ra
-- `src/graph/` hoặc gói tương đương chứa bộ dựng đồ thị.
-- `docs/architecture/graph-model.md`
-- `docs/reports/graph-diagnostics.md`
-- Các tệp đồ thị theo phương tiện hoặc định dạng lưu trữ đã chọn.
-
-### Tiêu chí hoàn thành Phase 3
-- Đồ thị giữ được chiều lưu thông và phân biệt phương tiện.
-- Mỗi cạnh truy nguyên được về dữ liệu nguồn.
-- Bộ kiểm thử bao phủ các trường hợp một chiều, đường cấm, đường đi bộ, cổng, cầu vượt và dữ liệu thiếu.
-- Có báo cáo liên thông và giải thích được các cụm không kết nối.
-- Không còn lỗi topology nghiêm trọng chưa được phân loại.
-
-### Phụ thuộc và phân công
-- Bắt buộc sau Phase 2.
-- Agent có thể triển khai bộ dựng đồ thị và unit test.
-- Trợ lý rà soát logic tiếp cận, trường hợp biên và tính nhất quán với bằng chứng Phase 1.
-
----
-
-> **Mã phase:** 03  
 > **Trạng thái:** Chưa bắt đầu  
-> **Nhánh chuẩn:** `plan/project-roadmap`  
+> **Nhánh kế hoạch:** `plan/project-roadmap`  
+> **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày tách tài liệu:** 11/12/2026
+> **Ngày cập nhật:** 11/12/2026
+
+## 1. Mục tiêu và kết quả cần đạt
+
+Chuyển dữ liệu GIS thành đồ thị có hướng, phân tách mạng theo phương tiện và giữ khả năng giải thích mỗi cạnh.
+
+## 2. Điều kiện đầu vào và phụ thuộc
+
+GIS normalized đã nghiệm thu; access rule từ Phase 1; schema và CRS từ Phase 2.
+
+Không được coi kế hoạch của phase trước là đầu ra đã nghiệm thu. Nếu đầu vào thiếu, chuyển task sang **Chờ đầu vào** hoặc **Cần xác minh** và ghi rõ phần việc bị ảnh hưởng.
+
+## 3. Phạm vi và quyết định không được tự ý thay đổi
+
+- Phạm vi địa lý vẫn là toàn khu đô thị ĐHQGHN tại Hòa Lạc.
+- Bản đồ hiện trạng VNU và bản vẽ quy hoạch 2019 có vai trò khác nhau; quy hoạch không chứng minh đường đã tồn tại.
+- Dữ liệu OSM phải giữ raw tags và source IDs.
+- Dữ liệu access mơ hồ là `unknown`, không tự biến thành cho phép.
+- Chỉ triển khai mode có dữ liệu và quyền tiếp cận đủ tin cậy.
+- Thời gian nhanh nhất là ước tính theo mô hình tốc độ, không phải giao thông thời gian thực.
+- Thay đổi ảnh hưởng phase khác phải được ghi decision record và review.
+
+## 4. Kế hoạch thao tác theo gói việc
+
+### 3.1 — Thiết kế node/edge model
+
+**Mục đích:** Định nghĩa đơn vị cấu thành mạng đường và metadata.
+
+**Các bước thực hiện**
+1. Node là giao điểm hợp lệ, endpoint, access point hoặc điểm nối; edge là đoạn di chuyển liên tục giữa hai node.
+2. Node có ID, tọa độ, loại, tầng/layer, source reference, evidence status và khả năng snap.
+3. Edge có ID, from/to node, geometry, source way IDs, direction, length, access state theo mode và reason codes.
+4. Cạnh hai chiều phải biểu diễn được hai hướng độc lập; không giấu oneway trong một thuộc tính mơ hồ.
+5. Tách node graph với POI và virtual snap node.
+6. Đặt bất biến: node tồn tại, geometry khớp node trong tolerance, weight không âm, source reference hợp lệ.
+7. Tạo fixture minh họa đường một chiều, hai chiều, foot-only, barrier, cầu vượt và hầm.
+
+**Đầu ra bắt buộc**
+- `docs/architecture/graph-model.md`
+- Node/edge schema
+- Graph fixtures
+
+**Tiêu chí đạt**
+- [ ] Mọi edge truy về nguồn.
+- [ ] Chiều biểu diễn rõ.
+- [ ] POI không nhầm node.
+- [ ] Bất biến có test.
+
+### 3.2 — Dựng topology và tách edge
+
+**Mục đích:** Tạo kết nối đúng mà không nối mọi giao cắt 2D.
+
+**Các bước thực hiện**
+1. Đọc đường đã qua Phase 2; loại planned_2019 khỏi graph hiện trạng.
+2. Chuyển geometry về CRS phân tích và chọn tolerance nhận diện giao điểm có ghi lý do.
+3. Tạo node tại endpoint và giao điểm hợp lệ; không nối chỉ vì hai line gần nhau.
+4. Xét bridge/tunnel/layer để ngăn nối cầu vượt với đường mặt đất.
+5. Tách line tại giao điểm, entrance/access point và nơi cần snap; giữ ID way nguồn và thứ tự tọa độ.
+6. Không loại cul-de-sac chỉ vì degree=1; đánh giá theo POI/lối vào.
+7. Phát hiện self-loop, node trùng, edge quá ngắn và geometry đảo chiều; xuất lớp QA.
+
+**Đầu ra bắt buộc**
+- `scripts/build_topology.py`
+- Graph node/edge outputs
+- `docs/reports/topology-audit.md`
+
+**Tiêu chí đạt**
+- [ ] Không nối nhầm khác tầng.
+- [ ] Edge có node hợp lệ.
+- [ ] Chiều dài sau tách giải thích được.
+- [ ] Các lỗi topology được liệt kê.
+
+### 3.3 — Sinh cung có hướng và access profiles
+
+**Mục đích:** Tạo graph đi bộ/xe máy độc lập và có thể giải thích.
+
+**Các bước thực hiện**
+1. Chốt bảng quyết định theo highway, access, foot, vehicle, motor_vehicle, motorcycle, conditional, oneway và barrier.
+2. Áp dụng thứ tự ưu tiên thẻ OSM đã review; không dùng whitelist highway đơn giản thay cho access logic.
+3. Đánh giá hướng thuận/ngược độc lập; xử lý oneway và ngoại lệ mode.
+4. Đánh giá foot và motorcycle riêng; không suy từ vehicle=yes nếu có thẻ cụ thể hơn.
+5. Conditional chỉ được đưa vào route nếu engine hỗ trợ thời điểm/điều kiện; nếu chưa thì loại khỏi tuyến mặc định và cảnh báo.
+6. Barrier/gate chặn qua lại nếu không có entrance hợp lệ; unknown không vào tuyến mặc định.
+7. Mỗi cạnh có decision trace, reason code và raw tag evidence.
+
+**Đầu ra bắt buộc**
+- `src/graph/access/`
+- `docs/architecture/access-policy.md`
+- Access fixtures/tests
+- Báo cáo allowed/prohibited/conditional/unknown
+
+**Tiêu chí đạt**
+- [ ] Có test thẻ mâu thuẫn.
+- [ ] Hai hướng được xét riêng.
+- [ ] Cạnh cấm rõ không lọt profile.
+- [ ] Mỗi quyết định có reason.
+
+### 3.4 — Tính trọng số và lưu đồ thị
+
+**Mục đích:** Tạo length/time cost tách biệt và graph có version.
+
+**Các bước thực hiện**
+1. Tính length trên CRS mét; ghi quy tắc làm tròn và sai số.
+2. Tạo estimated time từ length/profile tốc độ có tài liệu; không gán tốc độ không có nguồn.
+3. Tách length_weight và time_weight; objective chỉ chọn một loại chi phí.
+4. Đảm bảo trọng số hữu hạn, không âm và đơn vị thống nhất.
+5. Đóng gói graph theo snapshot, mode và weight profile; manifest ghi schema, counts, checksum.
+6. Nạp graph đã lưu trong tiến trình mới và so sánh node/edge, direction, geometry và weights.
+7. Xuất build report về cạnh được giữ/loại và lý do.
+
+**Đầu ra bắt buộc**
+- `src/graph/weights/`
+- `data/processed/graphs/`
+- Graph manifest
+- `docs/reports/graph-build-report.md`
+
+**Tiêu chí đạt**
+- [ ] Shortest và fastest có cost riêng.
+- [ ] Không có NaN/âm.
+- [ ] Graph nạp lại tương đương.
+- [ ] Có manifest truy nguyên.
+
+### 3.5 — Chẩn đoán liên thông và QA graph
+
+**Mục đích:** Xác định chất lượng graph trước khi cài thuật toán.
+
+**Các bước thực hiện**
+1. Kiểm tra ID/reference, geometry, length, adjacency và access states.
+2. Tính node/edge count, degree, isolated nodes và connected components riêng theo mode.
+3. Phân loại component rời do barrier, access cấm, dữ liệu thiếu hay topology lỗi.
+4. Chọn test pairs từ POI/lối vào đã xác minh.
+5. Vẽ layer allowed/prohibited/unknown/evidence và chú giải.
+6. Cho phép tra source OSM ID, reason trace và danh sách cạnh kề.
+7. Đóng issue topology theo severity, vị trí, mode, reproduction và quyết định.
+
+**Đầu ra bắt buộc**
+- `docs/reports/graph-diagnostics.md`
+- `docs/reports/graph-connectivity.md`
+- Bản đồ QA
+- Issue list
+
+**Tiêu chí đạt**
+- [ ] Component quan trọng được giải thích.
+- [ ] Không có lỗi topology nghiêm trọng chưa phân loại.
+- [ ] Mỗi edge truy nguồn được.
+- [ ] Nghiệm thu từng mode độc lập.
 
 
----
+## 5. Trình tự thực hiện
 
-## Phân rã công việc và cách thực thi
+1. **Thiết kế node/edge model** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+2. **Dựng topology và tách edge** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+3. **Sinh cung có hướng và access profiles** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+4. **Tính trọng số và lưu đồ thị** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+5. **Chẩn đoán liên thông và QA graph** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 
-### Điều kiện đầu vào
+Có thể chạy song song task chỉ khi chúng không cùng sửa một schema/file/nguồn dữ liệu chưa ổn định. Không chạy song song hai việc cùng ghi vào một đầu ra chung.
 
-Dữ liệu GIS đã chuẩn hóa của Phase 2, quy tắc tiếp cận đã rà soát và fixture kiểm thử nhỏ.
+## 6. Cổng nghiệm thu phase
 
-### Ma trận gói công việc
+Đồ thị từng mode có topology/chiều/access đúng, truy nguyên được nguồn và qua kiểm thử graph invariants.
 
-| Mã | Gói công việc | Cách triển khai cụ thể | Bằng chứng/đầu ra |
-|---|---|---|---|
-| 3.1 | **Thiết kế mô hình đồ thị** | Chốt node, edge, geometry, source IDs, direction, access state, reason codes và liên kết đến đối tượng nguồn. | Tài liệu graph model; schema đồ thị. |
-| 3.2 | **Dựng topology và đồ thị có hướng** | Tách cạnh tại nút giao/điểm vào; xử lý bridge/tunnel/layer; sinh cung theo oneway và ngoại lệ phương tiện. | Graph builder; kiểm thử topology và chiều đường. |
-| 3.3 | **Xây dựng hồ sơ tiếp cận theo phương tiện** | Tạo profile đi bộ và xe máy; xử lý thẻ tổng quát/thẻ cụ thể/conditional/barrier; lưu lý do giữ hoặc loại cạnh. | Access evaluator; test cases; báo cáo cạnh unknown. |
-| 3.4 | **Tách hồ sơ trọng số** | Định nghĩa length cho ngắn nhất và estimated_time cho nhanh nhất; tách khỏi hình học và quyền tiếp cận. | Weight profiles; tài liệu giả định tốc độ và đơn vị. |
-| 3.5 | **Chẩn đoán và trực quan hóa** | Tính thành phần liên thông, bậc đỉnh, cạnh cô lập và hiển thị trạng thái cạnh theo mode. | Graph diagnostics; bản đồ kiểm tra; danh sách lỗi topology. |
-
-### Trình tự thực hiện
-
-Định nghĩa node/edge → dựng topology và tách cạnh → áp dụng hướng → bộ lọc phương tiện → trọng số → chẩn đoán.
-
-Thực hiện theo thứ tự trên. Chỉ chạy song song những việc không phụ thuộc chung một đầu ra chưa ổn định. Khi thay đổi schema, ranh giới, quy tắc access hoặc hợp đồng API, phải cập nhật tài liệu liên quan trước khi giao phần việc tiếp theo.
-
-### Rủi ro và cách xử lý
-
-1. Nối nhầm hai đường giao nhau ở cầu vượt/hầm khác tầng.
-2. Tạo cạnh hai chiều cho đường một chiều.
-3. Biến unknown thành allowed hoặc áp dụng sai thứ tự thẻ.
-4. Tính trọng số trên CRS địa lý gây sai lệch.
-
-### Hướng dẫn bàn giao cho tác nhân lập trình
-
-Agent nhận schema Phase 2 và bảng access rules đã duyệt. Cần fixture nhỏ minh họa giao lộ, cầu vượt, barrier, oneway, foot-only và motor-vehicle restrictions.
-
-Khi tạo yêu cầu cho agent, phải nêu rõ:
-- Mã phase và mã gói công việc.
-- Nhánh làm việc và đường dẫn được phép sửa.
-- Phiên bản đầu vào/snapshot/schema/commit cụ thể.
-- Tệp đầu ra cần tạo và tiêu chí kiểm thử.
-- Những quyết định agent không được tự thay đổi.
-- Yêu cầu cập nhật chính tài liệu phase này và nhật ký tổng thể trong PR.
-
-### Danh sách kiểm tra trước khi đóng phase
-
-- [ ] Tất cả gói công việc trong phase có trạng thái rõ ràng.
-- [ ] Các đầu ra được tạo và liên kết từ tài liệu tổng thể.
-- [ ] Tiêu chí nghiệm thu trong phần kế hoạch gốc đã được kiểm tra bằng bằng chứng.
-- [ ] Các lỗi còn tồn tại được phân loại, có mức độ và hướng xử lý.
+Trước khi đóng phase:
+- [ ] Các gói việc có trạng thái rõ ràng.
+- [ ] Tất cả đầu ra cần thiết tồn tại và có link.
+- [ ] Test/phương pháp kiểm tra đã chạy và có kết quả lưu lại.
+- [ ] Các lỗi còn lại được phân loại theo mức độ/ảnh hưởng.
 - [ ] Không có giả định chưa xác minh bị trình bày thành sự thật.
-- [ ] Có quyết định Go / Go có điều kiện / No-Go và người chịu trách nhiệm.
-- [ ] Cập nhật nhật ký và trạng thái phase ở tài liệu tổng thể.
+- [ ] File phase và kế hoạch tổng thể đã cập nhật.
+- [ ] Có quyết định Go / Go có điều kiện / No-Go.
 
-### Nhật ký riêng của phase
+## 7. Rủi ro trọng yếu và cách phản ứng
 
-| Ngày | Mã việc | Người thực hiện | Thay đổi | Bằng chứng/commit |
-|---|---|---|---|---|
-| 11/12/2026 | Khởi tạo tài liệu | Trợ lý | Tách nội dung phase từ roadmap tổng thể và bổ sung ma trận thực thi. | Nhánh `plan/project-roadmap` |
-| — | — | — | — | — |
+| Rủi ro | Dấu hiệu nhận biết | Cách xử lý |
+|---|---|---|
+| Thiếu đầu vào | Không có nguồn/snapshot/schema hợp lệ | Chuyển Chờ đầu vào; không tự tạo dữ liệu thay thế |
+| Bằng chứng yếu | Có kết quả nhưng không có nguồn/tái lập | Chuyển Cần xác minh; bổ sung log, nguồn và phương pháp |
+| Mâu thuẫn thiết kế | Các tài liệu hoặc module đưa ra quyết định khác nhau | Dừng task phụ thuộc; ghi decision record và cập nhật nơi liên quan |
+| Lỗi nghiệm thu | Code chạy nhưng output/test không đạt | Không đánh dấu hoàn thành; tạo issue và regression test |
+| Scope creep | Xuất hiện tính năng ngoài phạm vi phase | Đưa vào backlog/Phase 10 hoặc đề xuất điều chỉnh có review |
 
-> **Trạng thái tại lúc tạo tài liệu:** Chưa bắt đầu. Tạo kế hoạch không đồng nghĩa với đã thực thi hoặc đã nghiệm thu công việc.
+## 8. Phân công và bàn giao
+
+| Vai trò | Trách nhiệm |
+|---|---|
+| Trợ lý nghiên cứu/điều phối | Chia task, nghiên cứu nguồn, rà soát đầu ra, đối chiếu test, cập nhật file phase và kế hoạch tổng thể |
+| Người dùng/nhóm | Cung cấp rubric, trả lời câu hỏi thực địa cần thiết, duyệt demo/thiết kế và quyết định thay đổi phạm vi |
+| Agent lập trình | Code trong phạm vi được giao, thêm test, lưu log, cập nhật tài liệu và tạo PR |
+
+### Mẫu giao việc cho agent
+
+Mỗi task agent phải có đủ:
+1. **Bối cảnh:** phase, mã task và mục tiêu.
+2. **Đầu vào:** đường dẫn, commit SHA, snapshot ID, schema/API version.
+3. **Phạm vi sửa:** file/thư mục được phép thay đổi.
+4. **Đầu ra:** file/module/report phải tạo.
+5. **Kiểm thử:** command, fixture và kết quả mong đợi.
+6. **Giới hạn:** điều không được tự suy đoán hoặc thay đổi.
+7. **Bàn giao:** cập nhật file phase, nhật ký và PR; không tự merge thay đổi quan trọng.
+
+### Gói bàn giao cho phase tiếp theo
+
+- Danh sách tệp/PR/commit đã nghiệm thu.
+- Phiên bản dữ liệu/schema/API/graph liên quan.
+- Hướng dẫn tái tạo hoặc chạy test.
+- Những giới hạn còn tồn tại và người phụ trách.
+- Những giả định được phép dùng ở phase sau; ghi riêng các giả định bị cấm.
+
+## 9. Nhật ký thực thi riêng
+
+| Ngày | Task ID | Người làm | Trạng thái | Thay đổi | Bằng chứng/commit | Bước tiếp theo |
+|---|---|---|---|---|---|---|
+| 11/12/2026 | Khởi tạo | Trợ lý | Đã lập kế hoạch | Tách phase thành gói việc, checklist và cổng nghiệm thu | `plan/project-roadmap` | Bắt đầu theo trạng thái thật của phase |
+| — | — | — | — | — | — | — |
+
+**Lưu ý:** có kế hoạch không đồng nghĩa công việc đã được thực hiện hoặc nghiệm thu.

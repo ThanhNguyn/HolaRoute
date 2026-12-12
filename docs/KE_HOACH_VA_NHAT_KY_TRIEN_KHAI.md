@@ -1,117 +1,108 @@
 # Kế hoạch tổng thể và nhật ký triển khai HolaRoute
 
-> **Mục đích:** Đây là bảng điều phối và nguồn trạng thái chính của dự án. Chi tiết thao tác của từng phase được lưu thành từng tệp riêng trong [bộ kế hoạch theo phase](ke-hoach/README.md).
+> **Nguồn trạng thái chính của dự án.** Chi tiết thao tác của từng phase được lưu trong [bộ kế hoạch chi tiết](ke-hoach/README.md). Sau mỗi phiên, phải cập nhật file phase đang hoạt động và đồng bộ trạng thái ở đây.
 >
-> **Ngày cập nhật:** 11/12/2026  
-> **Nhánh kế hoạch chuẩn:** `plan/project-roadmap`  
+> **Nhánh kế hoạch:** `plan/project-roadmap`  
 > **Nhánh gốc:** `main`  
-> **Phạm vi địa lý:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
-> **Trạng thái hiện tại:** Phase 0 đang rà soát; Phase 1 là công việc kế tiếp/cần thực thi. Chưa có bộ dữ liệu GIS hoàn chỉnh hoặc bộ định tuyến chạy được.
+> **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
+> **Ngày cập nhật:** 11/12/2026
 
-## 1. Tầm nhìn và kết quả cần đạt
+## 1. Tầm nhìn
 
-HolaRoute là ứng dụng web tìm đường trên bản đồ, dùng lý thuyết đồ thị để mô hình hóa mạng lưới giao thông tại khu đô thị ĐHQGHN ở Hòa Lạc. Phiên bản đầu ưu tiên đi bộ và xe máy (chỉ bật khi dữ liệu quyền tiếp cận đủ tin cậy), cho phép chọn riêng phương tiện và tiêu chí tối ưu ngắn nhất/nhanh nhất. Kết quả cần có tuyến, khoảng cách, thời gian ước tính, chỉ dẫn từng chặng và cảnh báo về dữ liệu chưa chắc chắn.
+HolaRoute là ứng dụng web tìm đường dùng lý thuyết đồ thị để mô hình hóa mạng giao thông tại khu đô thị ĐHQGHN Hòa Lạc. Bản đầu ưu tiên đi bộ và xe máy khi dữ liệu đủ tin cậy; người dùng chọn phương tiện và mục tiêu ngắn nhất/nhanh nhất độc lập. Hệ thống trả tuyến, khoảng cách, thời gian ước tính, hướng dẫn nếu backend hỗ trợ và cảnh báo dữ liệu.
 
-Giao thông thời gian thực, ô tô, xe đạp và xe buýt là phần mở rộng có điều kiện, không được coi là tính năng đã có của bản đầu.
+Ô tô, xe đạp, xe buýt và giao thông thời gian thực là phần mở rộng có điều kiện.
 
-## 2. Các quyết định đã chốt
+## 2. Quyết định đã chốt
 
 | Mã | Quyết định | Trạng thái |
 |---|---|---|
-| D-01 | Phạm vi nghiên cứu là toàn khu đô thị ĐHQGHN tại Hòa Lạc. | Đã chốt |
-| D-02 | Ranh giới chính hướng tới khu đất ĐHQGHN khoảng 1.000 ha; hình học vẫn phải xác minh. Khu tái định cư 113,7 ha không tự động gộp vào mạng nội khu. | Đã chốt về phạm vi |
-| D-03 | Bản đồ đô thị trên cổng VNU là nguồn tham chiếu hiện trạng được VNU công bố; cần ghi ngày truy cập và xác minh những đối tượng quan trọng. | Đã chốt |
-| D-04 | Bản vẽ quy hoạch ghi năm 2019 là lớp quy hoạch/định hướng, không chứng minh đường đã xây dựng hoặc được phép lưu thông. | Đã chốt |
-| D-05 | Bản đầu ưu tiên đi bộ và xe máy; mỗi chế độ chỉ bật khi dữ liệu đủ tin cậy. | Đã chốt |
-| D-06 | Phương tiện và mục tiêu tối ưu là hai lựa chọn độc lập: ngắn nhất hoặc nhanh nhất. | Đã chốt |
-| D-07 | Ô tô, xe đạp, xe buýt là phần mở rộng có điều kiện; xe buýt cần tuyến, điểm dừng và lịch trình đáng tin cậy. | Đã chốt |
-| D-08 | Giữ thẻ OSM gốc và nguồn gốc; mọi chỉnh sửa thủ công phải được đánh dấu riêng. | Đã chốt |
-| D-09 | Chưa chọn thuật toán tăng tốc/ngưỡng hiệu năng cuối cùng trước khi có số đo. | Đã chốt |
+| D-01 | Phạm vi toàn khu đô thị ĐHQGHN tại Hòa Lạc. | Đã chốt |
+| D-02 | Hình học boundary vẫn phải xác minh; khu tái định cư không tự động nhập mạng nội khu. | Đã chốt về phạm vi |
+| D-03 | Bản đồ hiện trạng VNU là tham chiếu hiện trạng VNU công bố. | Đã chốt |
+| D-04 | Bản vẽ quy hoạch 2019 là lớp định hướng, không chứng minh đường hiện hữu. | Đã chốt |
+| D-05 | Bản đầu ưu tiên đi bộ và xe máy theo điều kiện dữ liệu. | Đã chốt |
+| D-06 | Mode và objective độc lập. | Đã chốt |
+| D-07 | Ô tô/xe đạp/xe buýt là mở rộng có điều kiện. | Đã chốt |
+| D-08 | Giữ raw OSM tags và source IDs; thay đổi thủ công phải đánh dấu. | Đã chốt |
+| D-09 | Không chọn thuật toán tăng tốc/ngưỡng hiệu năng cuối cùng trước benchmark. | Đã chốt |
 
 ## 3. Lộ trình và trạng thái
 
-| Phase | Tài liệu chi tiết | Trạng thái | Việc để chuyển tiếp |
+| Phase | Tài liệu | Trạng thái | Điều kiện chuyển |
 |---:|---|---|---|
-| 0 | [Khởi tạo và chốt yêu cầu](ke-hoach/phase-00-khoi-tao-va-chot-yeu-cau.md) | Đang rà soát | Đối chiếu đề bài/rubric và chốt yêu cầu bắt buộc |
-| 1 | [Khảo sát và xác minh dữ liệu Hòa Lạc](ke-hoach/phase-01-khao-sat-va-xac-minh-du-lieu-hoa-lac.md) | Chờ thực hiện | Xác minh ranh giới, snapshot OSM, đối chiếu hiện trạng, báo cáo Go/No-Go |
-| 2 | [Pipeline dữ liệu GIS](ke-hoach/phase-02-pipeline-du-lieu-gis.md) | Chưa bắt đầu | Chỉ sau Phase 1 Go/Go có điều kiện |
-| 3 | [Mô hình đồ thị đa phương tiện](ke-hoach/phase-03-mo-hinh-do-thi-da-phuong-tien.md) | Chưa bắt đầu | Chỉ sau schema dữ liệu Phase 2 ổn định |
-| 4 | [Thuật toán tìm đường](ke-hoach/phase-04-thuat-toan-tim-duong.md) | Chưa bắt đầu | Chỉ sau khi đồ thị Phase 3 được nghiệm thu |
-| 5 | [Dịch vụ định tuyến API](ke-hoach/phase-05-dich-vu-dinh-tuyen-api.md) | Chưa bắt đầu | Cần hợp đồng engine Phase 4 ổn định |
-| 6 | [Giao diện bản đồ](ke-hoach/phase-06-giao-dien-ban-do.md) | Chưa bắt đầu | Thiết kế có thể phác thảo sớm; tích hợp thật cần API |
-| 7 | [Tích hợp và kiểm thử](ke-hoach/phase-07-tich-hop-va-kiem-thu-he-thong.md) | Chưa bắt đầu | Cần luồng backend/frontend kết nối được |
-| 8 | [Đánh giá thực nghiệm và báo cáo](ke-hoach/phase-08-danh-gia-thuc-nghiem-va-bao-cao.md) | Chưa bắt đầu | Cần thuật toán ổn định và truy vấn cố định |
-| 9 | [Đóng gói, triển khai và trình diễn](ke-hoach/phase-09-dong-goi-trien-khai-va-trinh-dien.md) | Chưa bắt đầu | Cần kiểm thử và báo cáo giới hạn |
-| 10 | [Mở rộng sau phiên bản đầu](ke-hoach/phase-10-mo-rong-sau-phien-ban-dau.md) | Để sau | Có dữ liệu/nhu cầu mới; không chặn bản đầu |
+| 0 | [Khởi tạo và chốt yêu cầu](ke-hoach/phase-00-khoi-tao-va-chot-yeu-cau.md) | Đang rà soát | Xem cổng nghiệm thu trong file phase |
+| 1 | [Khảo sát và xác minh dữ liệu Hòa Lạc](ke-hoach/phase-01-khao-sat-va-xac-minh-du-lieu-hoa-lac.md) | Phase hoạt động; chưa có bộ dữ liệu GIS đã xác minh | Xem cổng nghiệm thu trong file phase |
+| 2 | [Xây dựng pipeline dữ liệu GIS có thể tái lập](ke-hoach/phase-02-pipeline-du-lieu-gis.md) | Chưa bắt đầu | Xem cổng nghiệm thu trong file phase |
+| 3 | [Xây dựng mô hình đồ thị đa phương tiện](ke-hoach/phase-03-mo-hinh-do-thi-da-phuong-tien.md) | Chưa bắt đầu | Xem cổng nghiệm thu trong file phase |
+| 4 | [Phát triển và đánh giá thuật toán tìm đường](ke-hoach/phase-04-thuat-toan-tim-duong.md) | Chưa bắt đầu | Xem cổng nghiệm thu trong file phase |
+| 5 | [Xây dựng dịch vụ định tuyến API](ke-hoach/phase-05-dich-vu-dinh-tuyen-api.md) | Chưa bắt đầu | Xem cổng nghiệm thu trong file phase |
+| 6 | [Xây dựng giao diện bản đồ](ke-hoach/phase-06-giao-dien-ban-do.md) | Chưa bắt đầu | Xem cổng nghiệm thu trong file phase |
+| 7 | [Tích hợp và kiểm thử toàn hệ thống](ke-hoach/phase-07-tich-hop-va-kiem-thu-he-thong.md) | Chưa bắt đầu | Xem cổng nghiệm thu trong file phase |
+| 8 | [Đánh giá thực nghiệm và hoàn thiện học thuật](ke-hoach/phase-08-danh-gia-thuc-nghiem-va-bao-cao.md) | Chưa bắt đầu | Xem cổng nghiệm thu trong file phase |
+| 9 | [Đóng gói, triển khai và trình diễn](ke-hoach/phase-09-dong-goi-trien-khai-va-trinh-dien.md) | Chưa bắt đầu | Xem cổng nghiệm thu trong file phase |
+| 10 | [Mở rộng sau phiên bản đầu](ke-hoach/phase-10-mo-rong-sau-phien-ban-dau.md) | Để sau — không chặn phát hành | Xem cổng nghiệm thu trong file phase |
 
-**Đường găng:** Phase 0 → 1 → 2 → 3 → 4 → 5 và 6 → 7 → 8 → 9. Phase 5 và 6 có thể làm song song sau khi thống nhất hợp đồng API. Phase 10 không nằm trên đường găng phát hành.
+## 4. Đường găng và quan hệ phụ thuộc
 
-## 4. Nguyên tắc triển khai
+Phase 0 → 1 → 2 → 3 → 4 → 5 và 6 → 7 → 8 → 9. Phase 5 và 6 có thể làm song song sau khi API contract được chốt. Phase 10 không nằm trên đường găng phát hành.
 
-1. Không đoán dữ liệu địa lý hoặc dữ kiện thực địa.
-2. Mọi kết luận dữ liệu có nguồn, ngày truy cập, phạm vi và phương pháp.
-3. Phân biệt dữ liệu OSM, bản đồ hiện trạng VNU, nguồn độc lập và xác minh thực địa.
-4. Không dùng đường trong quy hoạch 2019 làm đường hiện hữu nếu chưa có bằng chứng độc lập.
-5. Không mặc định thiếu thẻ OSM là được phép đi; dữ liệu mơ hồ là `unknown`/`needs_review`.
-6. Giữ thẻ gốc bên cạnh kết quả chuẩn hóa và suy luận.
-7. Thời gian “nhanh nhất” là ước tính theo mô hình tốc độ, không phải traffic realtime.
-8. Tính năng phải có dữ liệu, kiểm thử và tiêu chí nghiệm thu.
-9. Agent không tự quyết định cổng đang mở, đường có cho xe máy đi hay phạm vi dự án.
-10. Không hoàn thành phase chỉ dựa trên việc code chạy; phải có bằng chứng.
+## 5. Nguyên tắc không được phá vỡ
 
-## 5. Quy tắc trạng thái
+1. Không đoán tọa độ, ranh giới, đường, cổng, POI hoặc tuyến xe buýt.
+2. Phân biệt OSM, bản đồ hiện trạng VNU, nguồn độc lập, xác minh thực địa và quy hoạch 2019.
+3. Thiếu OSM tag không đồng nghĩa được phép đi; unknown không vào route mặc định.
+4. Giữ raw tags và nguồn gốc.
+5. Thời gian nhanh nhất là estimate theo mô hình tốc độ, không phải traffic realtime.
+6. Chỉ bật mode khi data/access đủ tin cậy.
+7. Không đóng phase nếu thiếu output/test/evidence.
+8. Agent không được tự quyết định dữ kiện thực địa hoặc đổi phạm vi.
+9. Thay đổi schema/API/access/boundary phải có decision record và review.
 
-- `Chưa bắt đầu`: chưa có công việc thực chất.
-- `Đang làm`: đã bắt đầu và có người phụ trách.
-- `Chờ đầu vào`: bị chặn bởi dữ liệu/quyết định/quyền truy cập.
-- `Cần xác minh`: có kết quả sơ bộ nhưng thiếu bằng chứng.
-- `Hoàn thành`: đạt toàn bộ tiêu chí nghiệm thu và có liên kết bằng chứng.
-- `Không triển khai`: đã loại khỏi phạm vi và có lý do.
+## 6. Quy tắc trạng thái
 
-Không dùng “gần xong” thay cho nghiệm thu.
+- Chưa bắt đầu: chưa có công việc thực chất.
+- Đang làm: đã bắt đầu và có người phụ trách.
+- Chờ đầu vào: thiếu data/quyết định/quyền.
+- Cần xác minh: có kết quả sơ bộ nhưng chưa đủ evidence.
+- Hoàn thành: đạt toàn bộ tiêu chí và có link bằng chứng.
+- Không triển khai: loại khỏi phạm vi, có lý do.
 
-## 6. Phân công mặc định
+## 7. Phân công
 
-| Vai trò | Nhiệm vụ |
-|---|---|
-| Trợ lý nghiên cứu/điều phối | Tìm nguồn, phân tích, viết đặc tả/kế hoạch, rà soát bằng chứng và cập nhật nhật ký. |
-| Người dùng/nhóm | Cung cấp rubric chính thức, xác minh câu hỏi thực địa, duyệt demo và kết luận học thuật. Không phải tự làm GIS/code nếu đã giao agent. |
-| Agent lập trình | Code theo task có đầu vào/đầu ra/test, làm trên nhánh riêng, cập nhật tài liệu và tạo PR. Không tự đổi phạm vi hoặc bịa dữ liệu. |
+- Trợ lý nghiên cứu/điều phối: tìm nguồn, lập kế hoạch, rà soát bằng chứng và cập nhật nhật ký.
+- Người dùng/nhóm: cung cấp rubric, xác minh câu hỏi thực địa, duyệt demo và quyết định phạm vi.
+- Agent lập trình: code task có đầu vào/đầu ra/test trên branch riêng, cập nhật tài liệu và tạo PR.
 
-## 7. Quy tắc Git và giao việc
+## 8. Quy tắc Git và giao agent
 
-- Không làm trực tiếp trên `main`; dùng nhánh theo mục đích và PR.
-- Mỗi task agent phải có bối cảnh, phase/task ID, đầu vào/phiên bản, phạm vi tệp, đầu ra, test, giới hạn và yêu cầu bàn giao.
-- Không ghi đè thay đổi khi chưa fetch bản mới và kiểm tra lịch sử.
-- Dữ liệu thô lớn lưu ngoài Git; repo lưu script, metadata, schema, báo cáo và dữ liệu mẫu nhỏ.
+Không làm trực tiếp trên main. Mỗi task agent phải nêu phase/task ID, bối cảnh, đầu vào/version, phạm vi file, output, test, giới hạn và hướng bàn giao. Không giao kiểu “làm toàn bộ HolaRoute”. Dữ liệu raw lớn để ngoài Git.
 
-## 8. Việc đang mở
+## 9. Việc đang mở
 
-- [ ] Đối chiếu đề bài chính thức/rubric với Phase 0.
-- [ ] Xác minh hình học và thẻ của OSM `way/923220611` (đối tượng ứng viên, không mặc định là ranh giới).
-- [ ] Tìm nguồn ranh giới GIS chính thức.
-- [ ] Chốt phương pháp tạo `hoa-lac-study-area.geojson`.
-- [ ] Lấy snapshot OSM và ghi metadata.
-- [ ] Kiểm kê đường, vật cản, lối vào, POI và quyền đi bộ/xe máy.
-- [ ] Đối chiếu với bản đồ hiện trạng VNU; giữ quy hoạch 2019 thành lớp riêng.
-- [ ] Kiểm tra liên thông theo phương tiện và ra quyết định Phase 1.
+- [ ] Đối chiếu rubric/đề bài chính thức theo Phase 0.
+- [ ] Xác minh geometry của OSM way/923220611; đây chỉ là ứng viên boundary.
+- [ ] Tìm nguồn boundary GIS chính thức.
+- [ ] Tạo boundary GeoJSON có nguồn/CRS.
+- [ ] Lấy OSM snapshot kèm metadata/checksum.
+- [ ] Kiểm kê road/access/POI/barrier.
+- [ ] Đối chiếu bản đồ hiện trạng VNU, giữ quy hoạch 2019 riêng.
+- [ ] Audit connectivity và ra quyết định Phase 1.
 
-## 9. Nhật ký tổng thể
+## 10. Nhật ký tổng thể
 
-| Ngày | Phase | Thay đổi | Kết quả/bằng chứng |
+| Ngày | Phase | Thay đổi | Bằng chứng |
 |---|---|---|---|
-| 11/12/2026 | 0 | Khởi tạo repo và tài liệu nền. | Có README, đặc tả định tuyến và khảo sát sơ bộ. |
-| 11/12/2026 | 0–1 | Tạo nhánh kế hoạch Phase 1. | Có kế hoạch khảo sát ban đầu; chưa có snapshot GIS đã xác minh. |
-| 11/12/2026 | Toàn dự án | Tạo roadmap Phase 0–10 trên nhánh `plan/project-roadmap`. | Có lộ trình, đầu ra, tiêu chí nghiệm thu, phụ thuộc và phân công. |
-| 11/12/2026 | Toàn dự án | Tách chi tiết Phase 0–10 thành 11 tài liệu riêng. | Mỗi phase có ma trận công việc, thứ tự thực thi, rủi ro, hướng dẫn bàn giao và nhật ký riêng. |
+| 11/12/2026 | 0 | Khởi tạo repo, README, spec định tuyến và khảo sát sơ bộ. | Tài liệu trong main |
+| 11/12/2026 | 0–1 | Tạo nhánh kế hoạch ban đầu và roadmap tổng thể. | `plan/project-roadmap` |
+| 11/12/2026 | 0–10 | Mỗi phase có một file riêng với mục tiêu, task, output và nghiệm thu. | `docs/ke-hoach/` |
+| 11/12/2026 | 0–10 | Mở rộng từng file thành hướng dẫn thực thi nhiều bước, checklist, risk và handoff agent. | Commit trên nhánh kế hoạch |
 
-## 10. Cách cập nhật sau mỗi phiên
+## 11. Cách cập nhật sau mỗi phiên
 
-1. Đọc tài liệu tổng thể và file phase đang hoạt động.
-2. Khi bắt đầu task, cập nhật trạng thái và người phụ trách trong file phase.
-3. Khi xong, thêm link tới file, PR, commit, test log hoặc báo cáo.
-4. Nếu bị chặn, dùng `Chờ đầu vào` hoặc `Cần xác minh`; ghi nguyên nhân.
-5. Sau phiên làm việc, cập nhật cả file phase và bảng tổng thể này.
-6. Chỉ chuyển phase khi đã kiểm tra cổng nghiệm thu và ghi quyết định Go/Go có điều kiện/No-Go.
-
-**Ưu tiên hiện tại:** hoàn thành Phase 0 ở mức đối chiếu rubric, sau đó tập trung Phase 1. Không bắt đầu xây dựng bộ định tuyến trước khi có dữ liệu đủ tin cậy.
+1. Đọc file phase hiện tại và kiểm tra đầu vào.
+2. Khi bắt đầu task, cập nhật trạng thái/người phụ trách.
+3. Khi xong, thêm link output/test/log/PR/commit.
+4. Nếu bị chặn, ghi rõ lý do và bước tiếp theo.
+5. Cập nhật cả file phase và bảng tổng thể.
+6. Chỉ chuyển phase sau Go/Go có điều kiện/No-Go có bằng chứng.

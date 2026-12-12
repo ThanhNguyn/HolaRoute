@@ -1,118 +1,196 @@
 # Phase 2 — Xây dựng pipeline dữ liệu GIS có thể tái lập
 
-### Mục tiêu
-Biến dữ liệu nguồn thành bộ dữ liệu chuẩn hóa có phiên bản, có thể tải lại và xử lý lặp lại. Mọi bước xử lý phải có thể kiểm tra và không phá hủy dữ liệu gốc.
-
-### 2.1. Chốt cấu trúc dữ liệu và hệ tọa độ
-- Chọn hệ tọa độ phù hợp cho tính chiều dài/diện tích tại khu vực nghiên cứu; lưu rõ CRS của dữ liệu nguồn và dữ liệu đầu ra.
-- Xác định schema cho node, way, relation, POI, building, barrier và access point.
-- Định nghĩa cách lưu hình học, ID nguồn, thẻ gốc, nguồn đối chiếu và trạng thái xác minh.
-- Xác định khóa định danh ổn định để dữ liệu được cập nhật mà không tạo bản ghi trùng.
-
-### 2.2. Xây dựng công cụ nhập và cắt dữ liệu
-- Viết script tải dữ liệu theo ranh giới hoặc đọc bản trích xuất ngoại tuyến.
-- Cắt dữ liệu theo ranh giới chính và vùng đệm; giữ các đoạn vượt ranh giới có vai trò kết nối.
-- Xử lý đối tượng giao cắt ranh giới và giữ ID nguồn để truy vết.
-- Có chế độ chạy lại, ghi log, xử lý lỗi mạng/nguồn và kiểm tra tính toàn vẹn tệp.
-
-### 2.3. Chuẩn hóa và kiểm tra chất lượng
-- Chuẩn hóa hình học không hợp lệ, hình học rỗng và CRS sai; không tự ý thay đổi ý nghĩa thẻ nguồn.
-- Phát hiện đối tượng trùng, đoạn đường có chiều dài bất thường, tọa độ ngoài vùng và POI thiếu hình học.
-- Tách dữ liệu nguồn, dữ liệu đã chuẩn hóa và dữ liệu đã được xác minh.
-- Tạo báo cáo chất lượng: số bản ghi theo lớp, trường thiếu, loại hình học, đối tượng lỗi và sửa đổi đã thực hiện.
-
-### 2.4. Quản lý phiên bản và nguồn gốc
-- Mỗi lần thu thập tạo một snapshot có dấu thời gian và mã băm.
-- Ghi nguồn dữ liệu, truy vấn, phiên bản công cụ, CRS, vùng cắt và các bước biến đổi.
-- Có thể so sánh hai snapshot để nhận biết đường/POI mới, thay đổi thẻ hoặc đối tượng bị xóa.
-- Dữ liệu lớn lưu ngoài Git; Git chỉ giữ script, schema, metadata, báo cáo và dữ liệu mẫu nhỏ.
-
-### Đầu ra
-- `scripts/fetch_osm.py`
-- `scripts/process_osm.py`
-- `schemas/road-feature.schema.json` (hoặc định dạng schema được chọn)
-- `data/metadata/osm-snapshot.json`
-- `docs/reports/data-quality-report.md`
-- Bộ dữ liệu GIS đã chuẩn hóa và có phiên bản.
-
-### Tiêu chí hoàn thành Phase 2
-- Có thể dựng lại bộ dữ liệu từ snapshot và script đã ghi nhận.
-- Chạy lại không tạo dữ liệu trùng ngoài dự kiến.
-- Mọi đối tượng đã chuẩn hóa truy ngược được về đối tượng nguồn.
-- Có báo cáo lỗi và chất lượng dữ liệu; không che giấu các trường thiếu.
-
-### Phụ thuộc và phân công
-- Bắt buộc sau Phase 1 có quyết định Go hoặc Go có điều kiện.
-- Agent phù hợp để triển khai script, schema và kiểm thử tự động.
-- Trợ lý rà soát thiết kế, đối chiếu kết quả và cập nhật nhật ký.
-- Người dùng chỉ tham gia khi cần xác nhận đối tượng thực địa.
-
----
-
-> **Mã phase:** 02  
 > **Trạng thái:** Chưa bắt đầu  
-> **Nhánh chuẩn:** `plan/project-roadmap`  
+> **Nhánh kế hoạch:** `plan/project-roadmap`  
+> **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày tách tài liệu:** 11/12/2026
+> **Ngày cập nhật:** 11/12/2026
+
+## 1. Mục tiêu và kết quả cần đạt
+
+Chuyển snapshot đầu vào thành dữ liệu GIS chuẩn hóa, có phiên bản, có kiểm tra chất lượng và có thể tái tạo từ đầu.
+
+## 2. Điều kiện đầu vào và phụ thuộc
+
+Phase 1 đã Go/Go có điều kiện; boundary và OSM snapshot được khóa; danh mục lớp dữ liệu có nguồn.
+
+Không được coi kế hoạch của phase trước là đầu ra đã nghiệm thu. Nếu đầu vào thiếu, chuyển task sang **Chờ đầu vào** hoặc **Cần xác minh** và ghi rõ phần việc bị ảnh hưởng.
+
+## 3. Phạm vi và quyết định không được tự ý thay đổi
+
+- Phạm vi địa lý vẫn là toàn khu đô thị ĐHQGHN tại Hòa Lạc.
+- Bản đồ hiện trạng VNU và bản vẽ quy hoạch 2019 có vai trò khác nhau; quy hoạch không chứng minh đường đã tồn tại.
+- Dữ liệu OSM phải giữ raw tags và source IDs.
+- Dữ liệu access mơ hồ là `unknown`, không tự biến thành cho phép.
+- Chỉ triển khai mode có dữ liệu và quyền tiếp cận đủ tin cậy.
+- Thời gian nhanh nhất là ước tính theo mô hình tốc độ, không phải giao thông thời gian thực.
+- Thay đổi ảnh hưởng phase khác phải được ghi decision record và review.
+
+## 4. Kế hoạch thao tác theo gói việc
+
+### 2.1 — Thiết kế schema và CRS
+
+**Mục đích:** Chốt cấu trúc dữ liệu trước khi viết pipeline.
+
+**Các bước thực hiện**
+1. Liệt kê lớp thực tế: boundary, nodes, ways, relations, road segments, POIs, buildings, barriers, entrances và metadata.
+2. Chốt CRS nguồn và CRS phân tích; giữ nguồn WGS84 nhưng dùng CRS chiếu phù hợp Hòa Lạc cho đo mét/diện tích.
+3. Định nghĩa schema raw và normalized tách biệt; trường tối thiểu gồm source_type, source_id, geometry, raw_tags, snapshot_id, timestamp và evidence_status.
+4. Định nghĩa enum access/evidence/review status, kiểu ID, đơn vị, nullability và khóa ổn định.
+5. Không đổi OSM ID thành kiểu số dấu phẩy động; không dùng index dòng làm ID lâu dài.
+6. Với geometry cắt/sửa, giữ reference tới geometry gốc và quy trình biến đổi.
+7. Tạo fixture nhỏ chứa đối tượng giao cắt ranh giới, relation, tag phức tạp và geometry lỗi.
+
+**Đầu ra bắt buộc**
+- Schema JSON
+- `docs/architecture/crs-and-geometry.md`
+- Fixture schema
+
+**Tiêu chí đạt**
+- [ ] CRS/đơn vị rõ ràng.
+- [ ] Raw tags không bị ghi đè.
+- [ ] Mọi feature normalized truy nguyên về source.
+- [ ] Schema từ chối dữ liệu sai.
+
+### 2.2 — Nhập và cắt dữ liệu
+
+**Mục đích:** Tự động hóa việc đọc snapshot và giữ vùng đệm kết nối.
+
+**Các bước thực hiện**
+1. Chốt định dạng input: Overpass JSON, PBF hoặc extract đã được Phase 1 xác nhận.
+2. Thiết kế cấu hình input/boundary/buffer/output/CRS/layers và chế độ dry-run.
+3. Kiểm tra boundary valid/non-empty, CRS và hash trước khi đọc dữ liệu.
+4. Cắt riêng vùng lõi và buffer; thêm cờ inside_core/inside_buffer để giữ vai trò từng feature.
+5. Line vượt ranh được cắt cho phân tích nhưng vẫn giữ source ID và geometry gốc.
+6. Nếu tự tải qua mạng, có timeout/retry có giới hạn, log và chế độ offline từ file đã tải.
+7. Chạy hai lần cùng input vào thư mục khác nhau để so sánh tính xác định.
+
+**Đầu ra bắt buộc**
+- `scripts/fetch_osm.py`
+- `scripts/import_gis.py`
+- `scripts/clip_study_area.py`
+- Tệp cấu hình mẫu
+
+**Tiêu chí đạt**
+- [ ] Pipeline chạy lại không sinh duplicate ngoài dự kiến.
+- [ ] Không mất source ID.
+- [ ] Boundary sai làm pipeline dừng sớm.
+- [ ] Có chế độ offline.
+
+### 2.3 — Chuẩn hóa geometry và chất lượng
+
+**Mục đích:** Phát hiện, ghi lại và cách ly dữ liệu lỗi thay vì che giấu.
+
+**Các bước thực hiện**
+1. Kiểm tra geometry rỗng/invalid, sai loại, tọa độ ngoài vùng, geometry lặp và feature ngoài buffer.
+2. Phát hiện chiều dài bằng 0, quá ngắn/dài, điểm trùng liên tiếp và đường trùng hình học.
+3. Kiểm tra POI/building thiếu tọa độ, tên hoặc loại; không tự suy tên hoặc tọa độ.
+4. Chuẩn hóa kiểu chuỗi/trường truy vấn nhưng giữ nguyên raw values.
+5. Với geometry sửa được, lưu bản gốc, phương pháp, geometry sau sửa và cờ geometry_repaired.
+6. Phân biệt duplicate theo source ID với đường song song/khác tầng có vẻ gần nhau.
+7. Đưa dữ liệu lỗi nghiêm trọng vào quarantine và lập báo cáo theo lớp.
+
+**Đầu ra bắt buộc**
+- `scripts/validate_gis.py`
+- `data/processed/`
+- `data/quarantine/`
+- `docs/reports/data-quality-report.md`
+
+**Tiêu chí đạt**
+- [ ] Số lượng input/output giải thích được.
+- [ ] Mọi sửa hình học có log.
+- [ ] Không có feature bị xóa âm thầm.
+- [ ] Quarantine không được xem là dữ liệu sạch.
+
+### 2.4 — Manifest, versioning và snapshot diff
+
+**Mục đích:** Làm cho dữ liệu định tuyến có thể tái lập và cập nhật.
+
+**Các bước thực hiện**
+1. Đặt snapshot ID bất biến theo nguồn/thời gian; không dùng latest làm định danh duy nhất.
+2. Manifest ghi URL/file, query, timestamp, boundary hash, CRS, tool version, params, counts và SHA-256.
+3. Manifest normalized trỏ tới raw snapshot và version script.
+4. Viết diff theo source ID với added/removed/tags_changed/geometry_changed.
+5. Không xóa lịch sử khi đối tượng biến mất trong snapshot mới.
+6. Đưa script/schema/metadata vào Git, dữ liệu lớn vào storage/artifact phù hợp.
+7. Thử tái tạo từ môi trường/thư mục sạch và so sánh checksum, feature count, geometry.
+
+**Đầu ra bắt buộc**
+- `data/manifests/<snapshot-id>.json`
+- `scripts/compare_snapshots.py`
+- `docs/data-reproducibility.md`
+
+**Tiêu chí đạt**
+- [ ] Có thể truy nguồn từ bất kỳ feature nào.
+- [ ] Snapshot cũ được giữ.
+- [ ] Checksum/count kiểm chứng được.
+- [ ] Tái tạo không cần file ngoài không khai báo.
 
 
----
+## 5. Trình tự thực hiện
 
-## Phân rã công việc và cách thực thi
+1. **Thiết kế schema và CRS** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+2. **Nhập và cắt dữ liệu** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+3. **Chuẩn hóa geometry và chất lượng** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+4. **Manifest, versioning và snapshot diff** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 
-### Điều kiện đầu vào
+Có thể chạy song song task chỉ khi chúng không cùng sửa một schema/file/nguồn dữ liệu chưa ổn định. Không chạy song song hai việc cùng ghi vào một đầu ra chung.
 
-Quyết định Go/Go có điều kiện của Phase 1, snapshot OSM có metadata, ranh giới đã chốt và danh mục lớp dữ liệu.
+## 6. Cổng nghiệm thu phase
 
-### Ma trận gói công việc
+Từ snapshot và cấu hình đã ghi nhận có thể dựng lại kết quả tương đương; mọi feature vẫn truy nguyên được về nguồn.
 
-| Mã | Gói công việc | Cách triển khai cụ thể | Bằng chứng/đầu ra |
-|---|---|---|---|
-| 2.1 | **Thiết kế schema và hệ tọa độ** | Định nghĩa schema node/way/relation/POI/building/barrier/access point; ghi CRS nguồn/đầu ra và khóa định danh ổn định. | Schema máy đọc được; tài liệu CRS và quy tắc định danh. |
-| 2.2 | **Xây dựng nhập liệu và cắt vùng** | Viết công cụ nhận snapshot hoặc tải dữ liệu, cắt theo ranh giới/vùng đệm, giữ các kết nối vượt ranh và xử lý lỗi nguồn. | Script nhập/cắt; log; dữ liệu đã phân vùng; kiểm tra chạy lại. |
-| 2.3 | **Chuẩn hóa và kiểm tra chất lượng** | Phát hiện hình học rỗng/sai, bản ghi trùng, tọa độ ngoài vùng, độ dài bất thường và trường thiếu; giữ bản gốc bất biến. | Báo cáo chất lượng; dữ liệu chuẩn hóa; nhật ký biến đổi. |
-| 2.4 | **Quản lý phiên bản và nguồn gốc** | Ghi snapshot ID, ngày lấy, truy vấn, công cụ, CRS, mã băm; so sánh snapshot để tìm thêm/sửa/xóa. | Manifest; công cụ so sánh; hướng dẫn tái lập. |
-
-### Trình tự thực hiện
-
-Thiết kế schema/CRS → nhập dữ liệu và cắt vùng → chuẩn hóa hình học → kiểm tra chất lượng → đóng gói snapshot và so sánh phiên bản.
-
-Thực hiện theo thứ tự trên. Chỉ chạy song song những việc không phụ thuộc chung một đầu ra chưa ổn định. Khi thay đổi schema, ranh giới, quy tắc access hoặc hợp đồng API, phải cập nhật tài liệu liên quan trước khi giao phần việc tiếp theo.
-
-### Rủi ro và cách xử lý
-
-1. Chọn CRS không phù hợp làm sai độ dài/diện tích.
-2. Làm sạch hình học nhưng vô tình đổi ý nghĩa dữ liệu gốc.
-3. Chạy pipeline nhiều lần sinh trùng hoặc kết quả khác nhau.
-4. Snapshot lớn bị commit nhầm vào Git.
-
-### Hướng dẫn bàn giao cho tác nhân lập trình
-
-Agent nhận một snapshot cố định và schema đã duyệt. Phải có lệnh chạy lại, log, kiểm thử idempotency và báo cáo chất lượng; không sửa dữ liệu nguồn bằng tay.
-
-Khi tạo yêu cầu cho agent, phải nêu rõ:
-- Mã phase và mã gói công việc.
-- Nhánh làm việc và đường dẫn được phép sửa.
-- Phiên bản đầu vào/snapshot/schema/commit cụ thể.
-- Tệp đầu ra cần tạo và tiêu chí kiểm thử.
-- Những quyết định agent không được tự thay đổi.
-- Yêu cầu cập nhật chính tài liệu phase này và nhật ký tổng thể trong PR.
-
-### Danh sách kiểm tra trước khi đóng phase
-
-- [ ] Tất cả gói công việc trong phase có trạng thái rõ ràng.
-- [ ] Các đầu ra được tạo và liên kết từ tài liệu tổng thể.
-- [ ] Tiêu chí nghiệm thu trong phần kế hoạch gốc đã được kiểm tra bằng bằng chứng.
-- [ ] Các lỗi còn tồn tại được phân loại, có mức độ và hướng xử lý.
+Trước khi đóng phase:
+- [ ] Các gói việc có trạng thái rõ ràng.
+- [ ] Tất cả đầu ra cần thiết tồn tại và có link.
+- [ ] Test/phương pháp kiểm tra đã chạy và có kết quả lưu lại.
+- [ ] Các lỗi còn lại được phân loại theo mức độ/ảnh hưởng.
 - [ ] Không có giả định chưa xác minh bị trình bày thành sự thật.
-- [ ] Có quyết định Go / Go có điều kiện / No-Go và người chịu trách nhiệm.
-- [ ] Cập nhật nhật ký và trạng thái phase ở tài liệu tổng thể.
+- [ ] File phase và kế hoạch tổng thể đã cập nhật.
+- [ ] Có quyết định Go / Go có điều kiện / No-Go.
 
-### Nhật ký riêng của phase
+## 7. Rủi ro trọng yếu và cách phản ứng
 
-| Ngày | Mã việc | Người thực hiện | Thay đổi | Bằng chứng/commit |
-|---|---|---|---|---|
-| 11/12/2026 | Khởi tạo tài liệu | Trợ lý | Tách nội dung phase từ roadmap tổng thể và bổ sung ma trận thực thi. | Nhánh `plan/project-roadmap` |
-| — | — | — | — | — |
+| Rủi ro | Dấu hiệu nhận biết | Cách xử lý |
+|---|---|---|
+| Thiếu đầu vào | Không có nguồn/snapshot/schema hợp lệ | Chuyển Chờ đầu vào; không tự tạo dữ liệu thay thế |
+| Bằng chứng yếu | Có kết quả nhưng không có nguồn/tái lập | Chuyển Cần xác minh; bổ sung log, nguồn và phương pháp |
+| Mâu thuẫn thiết kế | Các tài liệu hoặc module đưa ra quyết định khác nhau | Dừng task phụ thuộc; ghi decision record và cập nhật nơi liên quan |
+| Lỗi nghiệm thu | Code chạy nhưng output/test không đạt | Không đánh dấu hoàn thành; tạo issue và regression test |
+| Scope creep | Xuất hiện tính năng ngoài phạm vi phase | Đưa vào backlog/Phase 10 hoặc đề xuất điều chỉnh có review |
 
-> **Trạng thái tại lúc tạo tài liệu:** Chưa bắt đầu. Tạo kế hoạch không đồng nghĩa với đã thực thi hoặc đã nghiệm thu công việc.
+## 8. Phân công và bàn giao
+
+| Vai trò | Trách nhiệm |
+|---|---|
+| Trợ lý nghiên cứu/điều phối | Chia task, nghiên cứu nguồn, rà soát đầu ra, đối chiếu test, cập nhật file phase và kế hoạch tổng thể |
+| Người dùng/nhóm | Cung cấp rubric, trả lời câu hỏi thực địa cần thiết, duyệt demo/thiết kế và quyết định thay đổi phạm vi |
+| Agent lập trình | Code trong phạm vi được giao, thêm test, lưu log, cập nhật tài liệu và tạo PR |
+
+### Mẫu giao việc cho agent
+
+Mỗi task agent phải có đủ:
+1. **Bối cảnh:** phase, mã task và mục tiêu.
+2. **Đầu vào:** đường dẫn, commit SHA, snapshot ID, schema/API version.
+3. **Phạm vi sửa:** file/thư mục được phép thay đổi.
+4. **Đầu ra:** file/module/report phải tạo.
+5. **Kiểm thử:** command, fixture và kết quả mong đợi.
+6. **Giới hạn:** điều không được tự suy đoán hoặc thay đổi.
+7. **Bàn giao:** cập nhật file phase, nhật ký và PR; không tự merge thay đổi quan trọng.
+
+### Gói bàn giao cho phase tiếp theo
+
+- Danh sách tệp/PR/commit đã nghiệm thu.
+- Phiên bản dữ liệu/schema/API/graph liên quan.
+- Hướng dẫn tái tạo hoặc chạy test.
+- Những giới hạn còn tồn tại và người phụ trách.
+- Những giả định được phép dùng ở phase sau; ghi riêng các giả định bị cấm.
+
+## 9. Nhật ký thực thi riêng
+
+| Ngày | Task ID | Người làm | Trạng thái | Thay đổi | Bằng chứng/commit | Bước tiếp theo |
+|---|---|---|---|---|---|---|
+| 11/12/2026 | Khởi tạo | Trợ lý | Đã lập kế hoạch | Tách phase thành gói việc, checklist và cổng nghiệm thu | `plan/project-roadmap` | Bắt đầu theo trạng thái thật của phase |
+| — | — | — | — | — | — | — |
+
+**Lưu ý:** có kế hoạch không đồng nghĩa công việc đã được thực hiện hoặc nghiệm thu.

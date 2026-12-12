@@ -1,192 +1,249 @@
 # Phase 1 — Khảo sát và xác minh dữ liệu Hòa Lạc
 
-### Mục tiêu
-Trả lời được câu hỏi: **Dữ liệu hiện có có đủ để xây dựng một bộ định tuyến đáng tin cậy cho toàn khu đô thị ĐHQGHN Hòa Lạc hay không, và còn thiếu những gì?**
+> **Trạng thái:** Phase hoạt động; chưa có bộ dữ liệu GIS đã xác minh  
+> **Nhánh kế hoạch:** `plan/project-roadmap`  
+> **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
+> **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
+> **Ngày cập nhật:** 11/12/2026
 
-Không code bộ định tuyến hoặc làm giao diện hoàn chỉnh trước khi kết thúc phase này.
+## 1. Mục tiêu và kết quả cần đạt
 
-### 1.1. Xác định ranh giới nghiên cứu
-- Kiểm tra đối tượng OSM được ghi nhận trong tài liệu khảo sát: [way/923220611](https://www.openstreetmap.org/way/923220611). Đây là đối tượng ứng viên, không mặc định là ranh giới chính thức.
-- Lấy đầy đủ hình học và thẻ; xác định đối tượng là way khép kín hay loại hình học khác.
-- Tìm nguồn ranh giới chính thức hoặc dữ liệu GIS công khai từ ĐHQGHN/cơ quan liên quan.
-- Đối chiếu đường ranh với bản đồ hiện trạng VNU và bản vẽ quy hoạch; ghi rõ độ tin cậy của từng nguồn.
-- Xác định vùng đệm bên ngoài để giữ kết nối với đường công cộng và các lối ra/vào.
-- Không dùng tọa độ tâm hoặc ảnh bản đồ không định vị làm đa giác ranh giới.
+Trả lời có bằng chứng liệu dữ liệu hiện có đủ để xây bộ định tuyến đáng tin cậy cho toàn khu đô thị ĐHQGHN Hòa Lạc hay không, và nếu chỉ đủ một phần thì phần nào có thể hỗ trợ.
 
-**Đầu ra**
+## 2. Điều kiện đầu vào và phụ thuộc
+
+Bản đồ hiện trạng VNU, bản vẽ quy hoạch 2019 (chỉ là lớp quy hoạch), dữ liệu OSM truy xuất được và các nguồn GIS chính thức nếu có.
+
+Không được coi kế hoạch của phase trước là đầu ra đã nghiệm thu. Nếu đầu vào thiếu, chuyển task sang **Chờ đầu vào** hoặc **Cần xác minh** và ghi rõ phần việc bị ảnh hưởng.
+
+## 3. Phạm vi và quyết định không được tự ý thay đổi
+
+- Phạm vi địa lý vẫn là toàn khu đô thị ĐHQGHN tại Hòa Lạc.
+- Bản đồ hiện trạng VNU và bản vẽ quy hoạch 2019 có vai trò khác nhau; quy hoạch không chứng minh đường đã tồn tại.
+- Dữ liệu OSM phải giữ raw tags và source IDs.
+- Dữ liệu access mơ hồ là `unknown`, không tự biến thành cho phép.
+- Chỉ triển khai mode có dữ liệu và quyền tiếp cận đủ tin cậy.
+- Thời gian nhanh nhất là ước tính theo mô hình tốc độ, không phải giao thông thời gian thực.
+- Thay đổi ảnh hưởng phase khác phải được ghi decision record và review.
+
+## 4. Kế hoạch thao tác theo gói việc
+
+### 1.1 — Xác minh ranh giới nghiên cứu
+
+**Mục đích:** Xác định polygon nghiên cứu bằng nguồn có thể truy nguyên; không dùng tâm hoặc bounding box thay cho boundary.
+
+**Các bước thực hiện**
+1. Truy xuất OSM way/923220611 như một đối tượng ứng viên; lưu geometry, tags, node references, relation liên quan và ngày truy cập.
+2. Kiểm tra đối tượng là polygon khép kín, đúng loại và bao phủ toàn khu hay chỉ một phần; nếu sai thì loại khỏi vai trò boundary và ghi lý do.
+3. Tìm bản đồ/GIS chính thức của ĐHQGHN hoặc cơ quan liên quan; ghi cơ quan, tỷ lệ, CRS, ngày văn bản, mục đích và điều kiện sử dụng.
+4. Đối chiếu đường ranh với bản đồ hiện trạng VNU; đánh dấu đoạn có thể xác nhận, đoạn mơ hồ và đoạn không trùng.
+5. Không dùng bản vẽ quy hoạch 2019 như ranh giới hiện trạng nếu văn bản không xác nhận; giữ thành lớp riêng.
+6. Xác định buffer bên ngoài dựa trên cổng/lối ra vào và kết nối công cộng thực sự cần thiết, không chọn khoảng đệm tùy tiện.
+7. Xuất GeoJSON, kiểm tra polygon valid/non-empty/self-intersection/CRS và lưu nguồn, phương pháp, ngày cùng độ tin cậy.
+
+**Đầu ra bắt buộc**
 - `data/boundary/hoa-lac-study-area.geojson`
 - `docs/evidence/boundary-sources.md`
-- Bản đồ thể hiện ranh giới chính và vùng đệm.
+- Bản đồ ranh giới + buffer
+- Báo cáo kiểm tra hình học
 
-**Nghiệm thu**
-- Đa giác hợp lệ, có hệ tọa độ, nguồn, ngày truy xuất và phương pháp tạo.
-- Nêu rõ phần nào chắc chắn, phần nào chỉ là ranh giới ước lượng cần xác nhận.
-- Không tự tạo tọa độ để lấp khoảng trống.
+**Tiêu chí đạt**
+- [ ] Polygon có nguồn, CRS, ngày và phương pháp.
+- [ ] Không dùng tọa độ ước lượng để lấp khoảng trống.
+- [ ] Phân biệt boundary chính và buffer.
+- [ ] Mọi bất định được ghi rõ.
 
-### 1.2. Thu thập dữ liệu OSM gốc
-- Thử truy vấn Overpass API theo đa giác nghiên cứu khi dịch vụ hoạt động ổn định.
-- Nếu Overpass quá tải, dùng bản trích xuất OSM khu vực từ nguồn phù hợp rồi cắt theo ranh giới.
-- Tải các đối tượng đường, đường đi bộ, lối mòn, cầu thang, rào chắn, cổng, lối vào, tòa nhà và POI.
-- Lưu ID OSM, loại đối tượng, hình học và toàn bộ thẻ gốc.
-- Ghi thời điểm lấy dữ liệu, truy vấn, nguồn tải, phiên bản hoặc dấu thời gian và mã băm.
-- Thử lại bằng một nguồn khác khi dữ liệu tải về có dấu hiệu thiếu hoặc lỗi.
+### 1.2 — Thu thập snapshot OSM gốc
 
-**Lớp cần thu thập**
-- Đường: `highway=*`, gồm các loại đường nội bộ và lối đi bộ.
-- Quyền tiếp cận: `access`, `foot`, `vehicle`, `motor_vehicle`, `motorcycle`, `bicycle` và thẻ điều kiện.
-- Chiều đường: `oneway` và biến thể theo phương tiện.
-- Vật cản/lối vào: `barrier`, `entrance`, cổng và chốt.
-- Điều kiện bề mặt/kết cấu: `surface`, `smoothness`, `width`, `steps`, `bridge`, `tunnel`, `ford`.
-- Tòa nhà và POI có ích cho việc chọn điểm đi/đến.
+**Mục đích:** Tạo bộ dữ liệu nền có thể tải lại và không mất raw tags.
 
-**Đầu ra**
-- Bản dữ liệu gốc lưu ngoài Git nếu dung lượng lớn.
-- `data/metadata/osm-snapshot.json`.
-- Truy vấn hoặc script có thể chạy lại.
+**Các bước thực hiện**
+1. Viết query theo boundary đã xác minh; không lấy bounding box tùy tiện làm vùng khảo sát chính thức.
+2. Thu highway=* gồm cả road, service, footway, path, pedestrian, steps và các loại liên quan.
+3. Thu node/way/relation cần cho barriers, gates, entrances, buildings, POIs và kết nối đường.
+4. Giữ ID OSM, loại đối tượng, geometry, toàn bộ tags và quan hệ nguồn.
+5. Ghi endpoint, query, timestamp, response status, thời điểm dữ liệu nếu có, số feature và SHA-256.
+6. Nếu Overpass lỗi/quá tải, thử endpoint khác hoặc extract khu vực; ghi rõ nguồn và thời điểm thay thế.
+7. Kiểm tra response bị cắt, thiếu khu vực hoặc lỗi hình học; không gọi snapshot hoàn thành nếu chưa xác nhận toàn vùng.
+8. Đưa dữ liệu thô lớn ra ngoài Git; repo chỉ lưu query/script/manifest/checksum và fixture nhỏ.
 
-**Nghiệm thu**
-- Có thể truy xuất lại đúng vùng và lớp dữ liệu.
-- Tệp siêu dữ liệu đủ thông tin truy nguyên.
-- Không commit tệp PBF lớn vào Git thông thường.
+**Đầu ra bắt buộc**
+- Snapshot OSM gốc
+- `data/metadata/osm-snapshot.json`
+- Truy vấn/script có thể chạy lại
+- Bảng số lượng đối tượng theo lớp
 
-### 1.3. Kiểm kê đường và quyền tiếp cận theo phương tiện
-- Lập danh mục tất cả loại đường và số đối tượng theo từng loại sau khi dữ liệu thực tế đã được tải.
-- Phân loại quyền đi bộ và xe máy: `allowed`, `prohibited`, `conditional`, `unknown`.
-- Phân tích độ ưu tiên của thẻ tổng quát và thẻ riêng theo phương tiện; không dùng một phép kiểm tra đơn giản trên `highway).
-- Kiểm tra chiều đi và chiều ngược lại riêng biệt.
-- Lập danh sách trường hợp có thẻ thiếu, mâu thuẫn hoặc không đủ ngữ nghĩa.
-- Rà soát các cổng/rào chắn có thể làm đứt hành trình.
-- Ghi lại căn cứ cho từng quyết định giữ, loại hoặc cần kiểm tra.
+**Tiêu chí đạt**
+- [ ] Có nguồn, thời gian, query và checksum.
+- [ ] Dữ liệu bao phủ boundary/buffer dự kiến.
+- [ ] Giữ raw tags và IDs.
+- [ ] Không commit PBF lớn vào Git.
 
-**Đầu ra**
+### 1.3 — Kiểm kê đường và quyền tiếp cận theo mode
+
+**Mục đích:** Xác định cạnh nào có thể dùng cho đi bộ/xe máy, theo từng chiều và theo bằng chứng.
+
+**Các bước thực hiện**
+1. Kiểm tra highway, surface, smoothness, width, steps, incline, bridge, tunnel, layer, ford.
+2. Kiểm tra access, foot, vehicle, motor_vehicle, motorcycle, bicycle và các tag conditional.
+3. Kiểm tra oneway và ngoại lệ oneway theo phương tiện; đánh giá chiều thuận/ngược độc lập.
+4. Kiểm tra barrier, gate, entrance và cách node/way rào chắn ảnh hưởng tới đường thông.
+5. Phân loại từng mode thành allowed/prohibited/conditional/unknown, kèm reason code và tag evidence.
+6. Không tự hiểu vehicle=yes là luôn cho xe máy khi có thẻ cụ thể hơn; không hiểu thiếu tag là được phép.
+7. Đánh dấu các đoạn ảnh hưởng lớn: cổng duy nhất, nối giữa hai cụm, lối vào POI và đoạn có restriction mâu thuẫn.
+8. Lập danh sách cần xác minh người/nguồn, không tự sửa raw OSM.
+
+**Đầu ra bắt buộc**
 - `data/derived/roads-inventory.csv`
 - `docs/reports/access-rules-review.md`
+- Danh sách unknown/needs_review
+- Bảng quy tắc access có ví dụ
 
-**Nghiệm thu**
-- Mỗi loại đường quan trọng có quy tắc diễn giải và ví dụ.
-- Các trường hợp không chắc chắn không bị tự động coi là được đi.
-- Có thể truy nguyên từng kết quả về thẻ gốc và nguồn.
+**Tiêu chí đạt**
+- [ ] Mỗi record còn raw tags và source ID.
+- [ ] Foot và motorcycle được xét riêng.
+- [ ] Hai chiều được đánh giá riêng.
+- [ ] Unknown không bị đổi thành allowed.
 
-### 1.4. Đối chiếu bản đồ VNU và bằng chứng hiện trạng
-- Dùng [bản đồ đô thị ĐHQGHN tại Hòa Lạc](https://vnu.edu.vn/co-so-hoa-lac/hoc-tap-tai-co-so-hoa-lac/ban-do-do-thi-dhqghn-tai-hoa-lac) làm nguồn tham chiếu hiện trạng được VNU công bố.
-- Ghi ngày truy cập, phiên bản/trạng thái hiển thị và các lớp thông tin quan sát được.
-- Dùng [trang giới thiệu dự án và bản đồ quy hoạch](https://vnu.edu.vn/co-so-hoa-lac/gioi-thieu-ve-du-an) cho lớp quy hoạch.
-- Bản vẽ quy hoạch ghi năm 2019 chỉ dùng để nhận diện định hướng, không tạo cạnh định tuyến hiện tại.
-- Lập bảng các đối tượng có trên VNU nhưng thiếu trên OSM, có trên OSM nhưng chưa thấy trên VNU, hoặc khác nhau về vị trí/tên/kết nối.
-- Xác định trường hợp nào cần hỏi người dùng hoặc kiểm tra tại thực địa.
+### 1.4 — Đối chiếu bản đồ hiện trạng VNU và quy hoạch
 
-**Trạng thái bằng chứng**
-- `osm_only`: có trên OSM, chưa có bằng chứng khác.
-- `vnu_current_map`: có trên bản đồ hiện trạng VNU, chưa kiểm tra ngoài thực địa.
-- `independently_verified`: có nguồn hiện trạng độc lập xác nhận.
-- `field_verified`: đã kiểm tra trực tiếp, có ngày và người kiểm tra.
-- `planned_2019`: chỉ xuất hiện trong bản vẽ quy hoạch ghi năm 2019.
-- `unknown`: chưa đủ bằng chứng.
+**Mục đích:** Tìm khác biệt nguồn và không để đường quy hoạch lọt vào graph hiện trạng.
 
-**Đầu ra**
+**Các bước thực hiện**
+1. Ghi ngày truy cập bản đồ đô thị VNU, lớp/legend hiển thị, phần nào có thể xem và giới hạn quan sát.
+2. Liệt kê đường, công trình, POI, cổng và tuyến xe buýt hiển thị; giữ tên theo nguồn.
+3. Đối sánh OSM bằng geometry/tên/ID trong tolerance giải thích được, không dựa riêng vào tên gọi.
+4. Phân loại: osm_only, vnu_current_map, independently_verified, field_verified, planned_2019 hoặc unknown.
+5. Lập bảng đối tượng VNU thiếu OSM, OSM thiếu VNU, lệch vị trí/tên, khác trạng thái hoặc chỉ có trên quy hoạch.
+6. Đường chỉ thấy trên bản vẽ 2019 nằm ở lớp planned_2019; không đưa vào network hiện trạng.
+7. Với khác biệt quyết định route, mở issue và nêu nguồn bổ sung cần tìm.
+
+**Đầu ra bắt buộc**
 - `docs/reports/vnu-osm-differences.md`
-- Bảng đối chiếu đường, cổng, POI và công trình quan trọng.
+- Bảng đối chiếu đường/cổng/POI/công trình
+- Lớp quy hoạch riêng
 
-### 1.5. Kiểm tra sơ bộ tính liên thông và độ bao phủ
-- Tạo đồ thị thử nghiệm từ hình học OSM để tìm lỗi kết nối; đây chỉ là công cụ kiểm tra dữ liệu, chưa phải bộ máy định tuyến chính thức.
-- Kiểm tra giao lộ không nối, đoạn đường cụt bất thường, đường cắt nhau nhưng không có nút nối và các đoạn bị ngắt do vật cản.
-- Tính các thành phần liên thông riêng cho đi bộ và xe máy sau khi áp dụng quy tắc tiếp cận sơ bộ.
-- Chọn các điểm thử từ POI/lối vào đã xác minh, không tự đặt điểm thử.
-- Phân biệt đứt kết nối do dữ liệu thiếu với đứt kết nối hợp lệ do hạn chế tiếp cận.
+**Tiêu chí đạt**
+- [ ] Ngày và nguồn được ghi.
+- [ ] Không coi bản đồ VNU là field verification.
+- [ ] Quy hoạch 2019 không dùng làm cạnh hiện trạng.
+- [ ] Sai khác có kết luận hoặc trạng thái unknown.
 
-**Đầu ra**
+### 1.5 — Audit topology và khả năng kết nối
+
+**Mục đích:** Phát hiện đường mất kết nối, giao cắt sai tầng và cụm không thể định tuyến.
+
+**Các bước thực hiện**
+1. Dựng graph chẩn đoán từ geometry hợp lệ, chỉ để phân tích kết nối chứ chưa phải engine chính thức.
+2. Kiểm tra endpoint gần nhau nhưng không nối, giao điểm không tạo node, line giao cắt khác tầng và đoạn bị ngắt bởi barrier.
+3. Xét bridge/tunnel/layer để tránh nối cầu vượt hoặc hầm với đường mặt đất.
+4. Tính connected components riêng cho foot và motorcycle sau khi áp dụng access sơ bộ.
+5. Chọn các cặp điểm thử từ POI/lối vào đã xác minh; không tự đặt tọa độ test.
+6. Phân loại unreachable: thiếu OSM, access cấm, entrance chưa rõ, topology lỗi, POI sai vị trí hay component rời hợp lệ.
+7. Không tự thêm đường nối để giảm component; tạo issue kèm bằng chứng và đề xuất xác minh.
+
+**Đầu ra bắt buộc**
 - `docs/reports/routing-coverage.md`
-- Danh sách điểm nghẽn dữ liệu và khu vực chưa thể định tuyến.
+- Bản đồ topology QA
+- Danh sách component và điểm nghẽn
 
-### 1.6. Báo cáo và cổng quyết định Phase 1
-**Go** khi:
-- Ranh giới và dữ liệu có nguồn gốc, thời điểm thu thập rõ.
-- POI/lối vào cốt lõi có vị trí đủ tin cậy.
-- Đã hiểu các lỗi hình học và đứt kết nối quan trọng.
-- Có quy tắc quyền đi bộ và xe máy; trường hợp mơ hồ được đánh dấu.
-- Có thể xác định ít nhất một tập hợp điểm thử hợp lệ để kiểm tra đường đi.
+**Tiêu chí đạt**
+- [ ] Component chính có giải thích.
+- [ ] Giao cắt khác tầng không bị nối nhầm.
+- [ ] Không tự tạo cạnh nối.
+- [ ] Có điểm thử từ nguồn đáng tin cậy.
 
-**Go có điều kiện** khi chỉ một phương tiện đủ dữ liệu: triển khai phương tiện đó trước và ghi rõ vùng/chế độ chưa hỗ trợ.
+### 1.6 — Tổng hợp báo cáo và ra quyết định Go/No-Go
 
-**No-Go** khi chưa có ranh giới đáng tin cậy, dữ liệu không truy nguyên được hoặc không thể phân biệt đường hiện hữu với đường quy hoạch ở các đoạn ảnh hưởng đến kết quả.
+**Mục đích:** Chốt mode/vùng nào có thể đưa sang pipeline và phần nào cần dữ liệu bổ sung.
 
-**Đầu ra cuối phase**
+**Các bước thực hiện**
+1. Rà soát boundary, snapshot, access, VNU comparison, topology và POIs cùng một phiên bản dữ liệu.
+2. Lập bảng tiêu chí Go/Go có điều kiện/No-Go; mỗi tiêu chí trỏ tới bằng chứng cụ thể.
+3. Go khi boundary/snapshot truy nguyên được, POI/lối vào cốt lõi đủ tin cậy, topology hiểu được và access không còn suy đoán ở cạnh quyết định route.
+4. Go có điều kiện khi chỉ một mode hoặc một phần vùng đủ dữ liệu; giới hạn sản phẩm theo đúng vùng/mode ấy.
+5. No-Go khi không xác định được boundary, snapshot không tái lập hoặc không thể phân biệt đường hiện trạng với quy hoạch ở các kết nối quan trọng.
+6. Không đặt phần trăm coverage tùy ý; nếu dùng chỉ số thì phải định nghĩa mẫu số và cách xác minh.
+7. Đóng gói dữ liệu, report, câu hỏi thực địa và danh sách phần còn unknown cho Phase 2.
+
+**Đầu ra bắt buộc**
 - `docs/reports/hoa-lac-data-audit.md`
-- Quyết định Go/Go có điều kiện/No-Go, kèm lý do và việc cần giải quyết.
+- Quyết định Go/Go có điều kiện/No-Go
+- Gói bàn giao dữ liệu sang Phase 2
 
-### Phân công Phase 1
-- Trợ lý: nghiên cứu nguồn, thử lấy dữ liệu, lập bảng đối chiếu và cập nhật báo cáo.
-- Người dùng: chỉ xác minh các câu hỏi thực địa mà dữ liệu trực tuyến không thể kết luận.
-- Agent: có thể viết script thu thập/kiểm tra theo yêu cầu đã định nghĩa; không tự xác nhận quyền đi lại hoặc ranh giới.
-
----
-
-> **Mã phase:** 01  
-> **Trạng thái:** Giai đoạn đang hoạt động — chưa có bộ dữ liệu GIS đã xác minh  
-> **Nhánh chuẩn:** `plan/project-roadmap`  
-> **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày tách tài liệu:** 11/12/2026
+**Tiêu chí đạt**
+- [ ] Mỗi kết luận có bằng chứng.
+- [ ] Mode/vùng được hỗ trợ ghi rõ.
+- [ ] Không coi tạo kế hoạch là khảo sát hoàn tất.
+- [ ] Unknown và giới hạn được công khai.
 
 
----
+## 5. Trình tự thực hiện
 
-## Phân rã công việc và cách thực thi
+1. **Xác minh ranh giới nghiên cứu** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+2. **Thu thập snapshot OSM gốc** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+3. **Kiểm kê đường và quyền tiếp cận theo mode** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+4. **Đối chiếu bản đồ hiện trạng VNU và quy hoạch** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+5. **Audit topology và khả năng kết nối** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
+6. **Tổng hợp báo cáo và ra quyết định Go/No-Go** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 
-### Điều kiện đầu vào
+Có thể chạy song song task chỉ khi chúng không cùng sửa một schema/file/nguồn dữ liệu chưa ổn định. Không chạy song song hai việc cùng ghi vào một đầu ra chung.
 
-Tài liệu bản đồ hiện trạng VNU, bản vẽ quy hoạch 2019 (chỉ làm lớp quy hoạch), nguồn ranh giới GIS nếu có và dữ liệu OSM có thể truy xuất.
+## 6. Cổng nghiệm thu phase
 
-### Ma trận gói công việc
+Chỉ chuyển Phase 2 khi có Go hoặc Go có điều kiện, boundary/snapshot truy nguyên được, các unknown được giữ lại và phạm vi mode được nói rõ.
 
-| Mã | Gói công việc | Cách triển khai cụ thể | Bằng chứng/đầu ra |
-|---|---|---|---|
-| 1.1 | **Xác minh ranh giới nghiên cứu** | Kiểm tra way/923220611 chỉ như đối tượng ứng viên; tìm nguồn chính thức, đối chiếu bản đồ VNU và tách ranh giới chính khỏi vùng đệm. | GeoJSON có nguồn/hệ tọa độ/ngày lấy; ghi chú độ tin cậy và vùng đệm. |
-| 1.2 | **Thu thập snapshot OSM** | Truy vấn Overpass hoặc dùng bản trích xuất khu vực; lấy đường, lối đi, vật cản, cổng, tòa nhà và POI; lưu thẻ gốc và mã băm. | Snapshot tái lập; metadata truy vấn và nguồn; dữ liệu thô ngoài Git nếu lớn. |
-| 1.3 | **Kiểm kê đường và quyền tiếp cận** | Phân loại foot/motorcycle thành allowed, prohibited, conditional, unknown; xét chiều đường, access, barrier và điều kiện. | CSV kiểm kê; tài liệu quy tắc và danh sách trường hợp cần xem xét. |
-| 1.4 | **Đối chiếu bản đồ VNU** | So sánh OSM với bản đồ hiện trạng VNU; lưu riêng lớp planned_2019; ghi khác biệt về đường, cổng, POI và công trình. | Bảng sai khác có nguồn, ngày truy cập và trạng thái bằng chứng. |
-| 1.5 | **Kiểm tra topology và độ bao phủ** | Phát hiện đường không nối, giao cắt sai tầng, điểm vào thiếu kết nối và thành phần liên thông theo phương tiện. | Báo cáo routing coverage; danh sách điểm đứt gãy có nguyên nhân. |
-| 1.6 | **Ra quyết định Go/No-Go** | Tổng hợp ranh giới, chất lượng dữ liệu, quyền tiếp cận và tuyến thử; quyết định hỗ trợ đi bộ/xe máy theo mức độ bằng chứng. | Báo cáo data audit và quyết định Go/Go có điều kiện/No-Go. |
-
-### Trình tự thực hiện
-
-Ranh giới → snapshot OSM → kiểm kê thẻ và quyền tiếp cận → đối chiếu VNU → kiểm tra liên thông → báo cáo Go/No-Go.
-
-Thực hiện theo thứ tự trên. Chỉ chạy song song những việc không phụ thuộc chung một đầu ra chưa ổn định. Khi thay đổi schema, ranh giới, quy tắc access hoặc hợp đồng API, phải cập nhật tài liệu liên quan trước khi giao phần việc tiếp theo.
-
-### Rủi ro và cách xử lý
-
-1. Đối tượng OSM ứng viên không phải ranh giới chính thức hoặc không khép kín.
-2. Overpass quá tải hoặc dữ liệu trích xuất bị thiếu.
-3. Bản đồ quy hoạch 2019 bị nhầm thành đường hiện trạng.
-4. Thẻ OSM thiếu/mâu thuẫn khiến phân loại xe máy sai.
-
-### Hướng dẫn bàn giao cho tác nhân lập trình
-
-Agent có thể viết script tải/kiểm tra theo truy vấn đã chốt. Agent không được tự xác nhận ranh giới, tình trạng cổng hoặc quyền xe máy; mọi trường hợp thiếu bằng chứng phải giữ unknown/needs_review.
-
-Khi tạo yêu cầu cho agent, phải nêu rõ:
-- Mã phase và mã gói công việc.
-- Nhánh làm việc và đường dẫn được phép sửa.
-- Phiên bản đầu vào/snapshot/schema/commit cụ thể.
-- Tệp đầu ra cần tạo và tiêu chí kiểm thử.
-- Những quyết định agent không được tự thay đổi.
-- Yêu cầu cập nhật chính tài liệu phase này và nhật ký tổng thể trong PR.
-
-### Danh sách kiểm tra trước khi đóng phase
-
-- [ ] Tất cả gói công việc trong phase có trạng thái rõ ràng.
-- [ ] Các đầu ra được tạo và liên kết từ tài liệu tổng thể.
-- [ ] Tiêu chí nghiệm thu trong phần kế hoạch gốc đã được kiểm tra bằng bằng chứng.
-- [ ] Các lỗi còn tồn tại được phân loại, có mức độ và hướng xử lý.
+Trước khi đóng phase:
+- [ ] Các gói việc có trạng thái rõ ràng.
+- [ ] Tất cả đầu ra cần thiết tồn tại và có link.
+- [ ] Test/phương pháp kiểm tra đã chạy và có kết quả lưu lại.
+- [ ] Các lỗi còn lại được phân loại theo mức độ/ảnh hưởng.
 - [ ] Không có giả định chưa xác minh bị trình bày thành sự thật.
-- [ ] Có quyết định Go / Go có điều kiện / No-Go và người chịu trách nhiệm.
-- [ ] Cập nhật nhật ký và trạng thái phase ở tài liệu tổng thể.
+- [ ] File phase và kế hoạch tổng thể đã cập nhật.
+- [ ] Có quyết định Go / Go có điều kiện / No-Go.
 
-### Nhật ký riêng của phase
+## 7. Rủi ro trọng yếu và cách phản ứng
 
-| Ngày | Mã việc | Người thực hiện | Thay đổi | Bằng chứng/commit |
-|---|---|---|---|---|
-| 11/12/2026 | Khởi tạo tài liệu | Trợ lý | Tách nội dung phase từ roadmap tổng thể và bổ sung ma trận thực thi. | Nhánh `plan/project-roadmap` |
-| — | — | — | — | — |
+| Rủi ro | Dấu hiệu nhận biết | Cách xử lý |
+|---|---|---|
+| Thiếu đầu vào | Không có nguồn/snapshot/schema hợp lệ | Chuyển Chờ đầu vào; không tự tạo dữ liệu thay thế |
+| Bằng chứng yếu | Có kết quả nhưng không có nguồn/tái lập | Chuyển Cần xác minh; bổ sung log, nguồn và phương pháp |
+| Mâu thuẫn thiết kế | Các tài liệu hoặc module đưa ra quyết định khác nhau | Dừng task phụ thuộc; ghi decision record và cập nhật nơi liên quan |
+| Lỗi nghiệm thu | Code chạy nhưng output/test không đạt | Không đánh dấu hoàn thành; tạo issue và regression test |
+| Scope creep | Xuất hiện tính năng ngoài phạm vi phase | Đưa vào backlog/Phase 10 hoặc đề xuất điều chỉnh có review |
 
-> **Trạng thái tại lúc tạo tài liệu:** Giai đoạn đang hoạt động — chưa có bộ dữ liệu GIS đã xác minh. Tạo kế hoạch không đồng nghĩa với đã thực thi hoặc đã nghiệm thu công việc.
+## 8. Phân công và bàn giao
+
+| Vai trò | Trách nhiệm |
+|---|---|
+| Trợ lý nghiên cứu/điều phối | Chia task, nghiên cứu nguồn, rà soát đầu ra, đối chiếu test, cập nhật file phase và kế hoạch tổng thể |
+| Người dùng/nhóm | Cung cấp rubric, trả lời câu hỏi thực địa cần thiết, duyệt demo/thiết kế và quyết định thay đổi phạm vi |
+| Agent lập trình | Code trong phạm vi được giao, thêm test, lưu log, cập nhật tài liệu và tạo PR |
+
+### Mẫu giao việc cho agent
+
+Mỗi task agent phải có đủ:
+1. **Bối cảnh:** phase, mã task và mục tiêu.
+2. **Đầu vào:** đường dẫn, commit SHA, snapshot ID, schema/API version.
+3. **Phạm vi sửa:** file/thư mục được phép thay đổi.
+4. **Đầu ra:** file/module/report phải tạo.
+5. **Kiểm thử:** command, fixture và kết quả mong đợi.
+6. **Giới hạn:** điều không được tự suy đoán hoặc thay đổi.
+7. **Bàn giao:** cập nhật file phase, nhật ký và PR; không tự merge thay đổi quan trọng.
+
+### Gói bàn giao cho phase tiếp theo
+
+- Danh sách tệp/PR/commit đã nghiệm thu.
+- Phiên bản dữ liệu/schema/API/graph liên quan.
+- Hướng dẫn tái tạo hoặc chạy test.
+- Những giới hạn còn tồn tại và người phụ trách.
+- Những giả định được phép dùng ở phase sau; ghi riêng các giả định bị cấm.
+
+## 9. Nhật ký thực thi riêng
+
+| Ngày | Task ID | Người làm | Trạng thái | Thay đổi | Bằng chứng/commit | Bước tiếp theo |
+|---|---|---|---|---|---|---|
+| 11/12/2026 | Khởi tạo | Trợ lý | Đã lập kế hoạch | Tách phase thành gói việc, checklist và cổng nghiệm thu | `plan/project-roadmap` | Bắt đầu theo trạng thái thật của phase |
+| — | — | — | — | — | — | — |
+
+**Lưu ý:** có kế hoạch không đồng nghĩa công việc đã được thực hiện hoặc nghiệm thu.
