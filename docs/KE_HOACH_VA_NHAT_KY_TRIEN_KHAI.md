@@ -86,17 +86,26 @@ Không làm trực tiếp trên main. Mỗi task agent phải nêu phase/task ID
 
 ## 9. Việc đang mở
 
-- [ ] Review và chốt các đề xuất kỹ thuật trong [hồ sơ nguồn và tech stack](NGUON_DU_LIEU_VA_TECH_STACK.md).
-- [ ] Tải/kiểm định ba file DIMACS FLA và ghi SHA-256; trang chính thức đã truy cập được nhưng binary chưa xác minh.
+### Phase 0 — Chốt đề cương và tổ chức nhóm
 
-- [ ] Đối chiếu rubric/đề bài chính thức theo Phase 0.
-- [ ] Xác minh geometry của OSM way/923220611; đây chỉ là ứng viên boundary.
-- [ ] Tìm nguồn boundary GIS chính thức.
-- [ ] Tạo boundary GeoJSON có nguồn/CRS.
-- [ ] Lấy OSM snapshot kèm metadata/checksum.
-- [ ] Kiểm kê road/access/POI/barrier.
-- [ ] Đối chiếu bản đồ hiện trạng VNU, giữ quy hoạch 2019 riêng.
-- [ ] Audit connectivity và ra quyết định Phase 1.
+- [ ] Tạo đề cương GĐ1 dài 2–3 trang theo yêu cầu học phần, dựa trên ma trận và phạm vi đã chốt trong [Phase 0](ke-hoach/phase-00-khoi-tao-va-chot-yeu-cau.md).
+- [ ] Chốt tên ba thành viên, vai trò, owner/reviewer cho từng nhóm yêu cầu; không chỉ dừng ở vai trò chung.
+- [ ] Xử lý các câu hỏi Q1–Q8 trong Phase 0: xác nhận với giảng viên các điểm cần duyệt; chốt OSM city-wide, GTFS, định lý Lean 4, benchmark runtime và nguồn xác minh access.
+- [ ] Review và chốt các đề xuất kỹ thuật trong [hồ sơ nguồn dữ liệu và tech stack](NGUON_DU_LIEU_VA_TECH_STACK.md).
+- [ ] Lập decision log Go/Go có điều kiện/No-Go và handoff sang Phase 1.
+
+### Phase 1 — Dữ liệu và khảo sát thực tế (chưa nghiệm thu)
+
+- [ ] Xác minh geometry/boundary Hòa Lạc và tìm nguồn GIS chính thức; `way/923220611` vẫn chỉ là ứng viên, chưa được coi là boundary đã xác minh.
+- [ ] Tạo boundary GeoJSON có nguồn, CRS và checksum.
+- [ ] Chốt và tải OSM snapshot Hòa Lạc + OSM city-wide Hà Nội/TP.HCM; lưu metadata/checksum.
+- [ ] Tải/kiểm định DIMACS 9th weighted FLA files; xác minh đúng biến thể, license, ngày tải và SHA-256.
+- [ ] Chọn GTFS công khai phù hợp F7/N4; validate service calendar, timezone, stops, trips và stop_times.
+- [ ] Kiểm kê road/access/POI/barrier và restriction riêng cho ô tô, xe máy, đi bộ; giữ raw tags và unknown.
+- [ ] Đối chiếu bản đồ hiện trạng VNU; giữ quy hoạch 2019 như lớp định hướng riêng.
+- [ ] Audit connectivity, các cổng/lối nối và tuyến test; lưu bằng chứng và ra quyết định Phase 1.
+
+Không tick các mục chỉ vì đã có mô tả trong plan. Chỉ tick khi có tài liệu đầu ra, quyết định hoặc dữ liệu/test evidence tương ứng.
 
 ## 10. Nhật ký tổng thể
 
