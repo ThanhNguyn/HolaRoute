@@ -178,7 +178,7 @@ Không được hạ các ngưỡng trên hoặc ghi “đạt” nếu số đo
 | 1 | Boundary Hòa Lạc, access evidence ba mode, OSM city-wide, DIMACS, GTFS readiness | F1/F3/F5/F7, N2/N4 inputs, R5 |
 | 2 | GIS pipeline, normalized data, compact directed adjacency, manifests | F1, R4/R5 |
 | 3 | Node/edge model, ba road profiles, weights theo thời gian, transit model | M1, F3/F5/F7, R2 |
-| 4 | Dijkstra, A*, bidirectional, ALT, CH, time-dependent Dijkstra, Yen, CSA/RAPTOR, proofs, Lean | T1–T6, M2/M3/M6/M7, R1 |
+| 4 | Dijkstra, A*, bidirectional, ALT, CH, time-dependent Dijkstra, Yen, CSA, proofs, Lean | T1–T6, M2/M3/M6/M7, R1 |
 | 5 | Routing REST API cho road/transit, departure time, avoid-area và alternatives | F2/F3/F5/F6/F7, R2 |
 | 6 | UI bản đồ, ba mode, giờ khởi hành, k routes, transit itinerary và search visualization | F2–F7, R6 |
 | 7 | Integration/E2E, coverage, property/mutation, CI và Lean check | R3/R9, N1/N4 correctness |
@@ -197,7 +197,7 @@ Không được hạ các ngưỡng trên hoặc ghi “đạt” nếu số đo
 | Q3 | F5 sẽ dùng mô hình tốc độ theo giờ khởi hành như thế nào? | Chọn peak-hour speed profiles theo từng đoạn đường và từng mode; không bắt buộc traffic realtime. Khung giờ và tốc độ cụ thể phải được nghiên cứu/ghi nguồn ở Phase 1, không coi giả định là số liệu đo. | Nhóm trưởng — đã chọn phương án; chuyển xác minh dữ liệu sang Phase 1 |
 | Q4 | Xác minh access bằng nhiều nguồn: OSM tags/IDs, quy định/biển báo, xác nhận VNU và khảo sát được phép. | Ghi kết luận riêng theo segment, direction, mode và điều kiện; thiếu/mâu thuẫn evidence thì unknown/fail-closed. | Nguyễn Quang Thịnh |
 | Q5 | Chọn định lý nào để hình thức hóa theo M6/Lean 4? | Chọn T2 — A* với heuristic khoảng cách đường tròn lớn chia vận tốc tối đa, đúng ứng viên đề gợi ý; không chọn định lý ngoài đề nên không cần xin phép riêng. Nhóm trưởng phối hợp phụ trách thuật toán chốt phát biểu và phạm vi chứng minh. | Nhóm trưởng + phụ trách thuật toán — chọn T2 |
-| Q6 | Ưu tiên C++20 cho lõi native của benchmark N2; Python giữ pipeline/reference, Rust là phương án thay thế nếu có bằng chứng phù hợp. | Cần Trí xác nhận hướng công nghệ; phần tải dữ liệu và benchmark thực tế thuộc Phase 1/8. | Bùi Minh Trí — đề xuất, chờ nhóm review |
+| Q6 | Chốt C++20 cho native engine N2; Python giữ vai trò pipeline OSM, API và bản tham chiếu/kiểm chứng. | C++20 là lựa chọn công nghệ của nhóm; khóa hardware, tải/kiểm định dữ liệu và benchmark thực tế thuộc Phase 1/8. | Nhóm trưởng chốt lựa chọn; Bùi Minh Trí phụ trách review thiết kế benchmark và thuật toán |
 | Q7 | Các cổng/điểm test nào trong khu đô thị ĐHQGHN Hòa Lạc có thể xác minh thực địa? | Tạo acceptance fixtures có căn cứ cho sản phẩm. | Cả nhóm |
 | Q8 | F1 ghi “OSM của một quận hoặc thành phố”: có nên chạy pipeline F1 trên OSM Hà Nội city-wide, đồng thời giữ Hòa Lạc làm dữ liệu sản phẩm? | Chọn OSM Hà Nội city-wide cho pipeline F1; đề xuất đồng bộ Q1/N2 để tái sử dụng cùng snapshot. Giữ dữ liệu, manifest và kết quả F1/N2 tách biệt; không đổi phạm vi sản phẩm Hòa Lạc. | Nhóm trưởng — chọn Hà Nội cho F1; phối hợp Thịnh đồng bộ Q1/N2 |
 
@@ -238,14 +238,14 @@ Không được hạ các ngưỡng trên hoặc ghi “đạt” nếu số đo
 
 #### Q6 — N2: chọn C++20 cho lõi benchmark, Python giữ vai trò pipeline/reference
 
-- **Hướng đề xuất của nhóm trưởng dựa trên hồ sơ tech stack hiện có:** dùng Python cho pipeline OSM, API và bản cài đặt tham chiếu/kiểm chứng; dùng C++20 cho phần lõi hiệu năng phục vụ N2, tập trung vào Dijkstra một chiều làm baseline, ALT và CH. Không cần viết lại toàn bộ T1–T6 bằng C++ ngay từ Phase 0.
-- **Lý do chọn C++20 trước Rust:** hồ sơ công nghệ hiện tại đã chọn C++20 làm hướng native đầu tiên và giữ Rust làm phương án thay thế khi có năng lực hoặc số đo chứng minh phù hợp hơn. Đề cho phép C++ hoặc Rust; không có căn cứ để khẳng định Rust chậm hơn. Trí cần xác nhận nhóm có thể duy trì/review C++20; chỉ đề xuất đổi sang Rust khi có lý do cụ thể.
+- **Quyết định của nhóm:** dùng Python cho pipeline OSM, API và bản cài đặt tham chiếu/kiểm chứng; chốt C++20 cho native engine N2, tập trung vào Dijkstra một chiều làm baseline, ALT và CH. Không cần viết lại toàn bộ T1–T6 bằng C++20; giữ Python implementations làm reference/verification layer.
+- **Lý do chọn C++20:** đây là ngôn ngữ native được chọn cho N2 theo hướng tech stack của nhóm và nằm trong lựa chọn công nghệ mà đề bài cho phép. Đây là quyết định kiến trúc, không phải kết luận rằng C++ luôn nhanh hơn Rust. Rust không thuộc baseline hiện tại; chỉ xem xét lại nếu xuất hiện blocker kỹ thuật/khả năng duy trì nghiêm trọng và nhóm có bằng chứng cho một quyết định mới.
 - **Tích hợp:** C++20 + CMake; dùng pybind11 khi cần gọi native engine từ Python. Benchmark N2 chạy bằng harness native để không cộng thời gian HTTP/API hoặc overhead không thuộc thuật toán vào query latency.
 - **Cách so sánh công bằng:** Dijkstra một chiều và CH phải chạy cùng ngôn ngữ, compiler, build mode, máy, graph snapshot, query set và số luồng. Cùng kiểm tra route cost; đo preprocessing tách khỏi query. Ghi số lần chạy, warm-up, median, IQR và p95; đồng thời ghi memory, index size và số đỉnh/cạnh đã duyệt.
 - **Cấu hình máy:** không điền placeholder hoặc tự giả định CPU/RAM/OS ở Phase 0. Phase 1/8 ghi chính xác máy chạy, số nhân, RAM, OS, compiler/version và build flags trước khi benchmark.
 - **Dataset và ngưỡng:** kiểm tra riêng OSM Hà Nội city-wide và DIMACS 9th weighted FLA cho N2; Hòa Lạc vẫn là graph sản phẩm, không thay thế benchmark. Ngưỡng của đề là CH preprocessing dưới 15 phút, median query dưới 5 ms và nhanh hơn Dijkstra một chiều ít nhất 100 lần. Đây là target cần đo, không phải kết quả đã đạt.
 
-**Trạng thái Q6:** đã có phương án ưu tiên để nhóm review; Trí cần xác nhận hướng C++20 và hoàn thiện kế hoạch benchmark ở mức thiết kế. Việc khóa hardware, tải dữ liệu, đo thử CH và báo cáo kết quả thuộc Phase 1/8, không phải việc phải hoàn thành trong Phase 0.
+**Trạng thái Q6:** đã chốt C++20 cho native engine N2. Phase 0 chốt kiến trúc và phương pháp benchmark; việc khóa hardware, tải/kiểm định dataset, chạy benchmark và báo cáo số đo thuộc Phase 1/8. Trí phụ trách review kỹ thuật và triển khai các đầu việc thuật toán được phân công; không cần mở lại lựa chọn ngôn ngữ nếu chưa có blocker kèm bằng chứng.
 
 #### Rà soát T1–T6 — cách hiểu và điểm kiểm chứng
 
@@ -256,9 +256,9 @@ Không được hạ các ngưỡng trên hoặc ghi “đạt” nếu số đo
 | **T3 — Bidirectional Dijkstra, ALT, CH** | Bidirectional Dijkstra tìm từ hai đầu; ALT dùng khoảng cách tới landmark để tạo cận dưới; CH rút gọn graph trước bằng shortcut để query nhanh hơn. | Đồ thị có hướng phải xử lý reverse edges đúng; ALT cần khoảng cách landmark theo cả chiều đi/đến; CH phải chứng minh shortcut bảo toàn shortest path và query dạng đi lên rồi đi xuống. |
 | **T4 — Time-dependent Dijkstra** | Chi phí đi qua cạnh thay đổi theo thời điểm tới cạnh đó; thuật toán tính thời gian đến kế tiếp thay vì cộng một trọng số cố định. | Kiểm tra FIFO: rời một cạnh muộn hơn không được đến đầu kia sớm hơn. Nếu vi phạm FIFO, không được tuyên bố Dijkstra label-setting vẫn đúng. |
 | **T5 — Yen k shortest loopless paths** | Tìm lần lượt k tuyến ngắn nhất không lặp đỉnh; mỗi tuyến mới được tạo từ phần đường chung và một nhánh thay thế. | Chứng minh loopless và thứ tự chi phí; lọc tuyến gần trùng là bước F6 riêng sau khi sinh k tuyến, không đồng nhất với điều kiện loopless. |
-| **T6 — CSA hoặc RAPTOR** | Thuật toán tìm hành trình xe buýt đến sớm nhất dựa trên lịch chuyến và thời gian chuyển tuyến. | **Khuyến nghị chọn CSA** cho bản đầu: sắp các connection theo giờ khởi hành rồi quét để cập nhật khả năng đến sớm nhất; đối chiếu với Dijkstra trên time-expanded graph. Chỉ cần tự cài CSA hoặc RAPTOR theo đề, không cần cài cả hai. |
+| **T6 — CSA** | Thuật toán tìm hành trình xe buýt đến sớm nhất dựa trên lịch chuyến và thời gian chuyển tuyến. | **Nhóm chọn CSA** cho bản đầu: sắp các connection theo giờ khởi hành rồi quét để cập nhật khả năng đến sớm nhất; đối chiếu với Dijkstra trên time-expanded graph. Chỉ tự cài CSA; không triển khai RAPTOR song song trong baseline.
 
-**Kết luận review:** T1–T6 đều là yêu cầu bắt buộc của đề. Bảng này chỉ thống nhất cách hiểu và các điểm cần chứng minh/test; không đánh dấu thuật toán nào đã được cài xong. Đề xuất của nhóm là giữ T2 cho M6, ưu tiên C++20 cho native N2 và chọn CSA cho T6; các lựa chọn này cần được Trí và nhóm review nội bộ, không cần hỏi giảng viên trừ câu hỏi về phạm vi Lean 4 ở trên.
+**Kết luận review:** T1–T6 đều là yêu cầu bắt buộc của đề. Bảng này thống nhất cách hiểu và các điểm cần chứng minh/test; không đánh dấu thuật toán nào đã được cài xong. Quyết định thiết kế hiện tại của nhóm là giữ T2 cho M6, dùng C++20 cho native engine N2 và dùng CSA cho T6. Trí review giả thiết T2, kế hoạch benchmark và các điểm kiểm chứng T1–T6; không cần hỏi giảng viên để chọn lại thuật toán. Câu hỏi dành cho giảng viên chỉ còn là độ sâu Lean 4 cần hình thức hóa cho M6.
 
 ### Quyết định của nhóm trưởng cho Q3, Q5 và Q8
 
