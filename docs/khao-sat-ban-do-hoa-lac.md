@@ -291,11 +291,11 @@ Phần này ghi lại quyết định thiết kế sản phẩm sau khảo sát;
 
 | Phương tiện | Phiên bản đầu | Dữ liệu phải xác minh |
 |---|---|---|
-| Đi bộ | Ưu tiên triển khai | Lối đi bộ, đường nội bộ cho phép người đi bộ, cầu thang, lối vào, cổng và hạn chế tiếp cận |
-| Xe máy | Ưu tiên triển khai khi đủ dữ liệu | Quyền lưu thông xe máy, chiều đường, đường nội bộ, cổng và các đoạn cấm/hạn chế |
-| Ô tô | Mở rộng sau | Đường cho ô tô, hạn chế phương tiện, cổng, khu vực đón trả và bãi đỗ |
-| Xe đạp | Mở rộng sau | Đường cho xe đạp, chiều lưu thông và các lối không thể đi xe |
-| Xe buýt | Giai đoạn nâng cao | Tuyến, tọa độ điểm dừng, lịch chạy, chuyến xe và điểm chuyển tuyến |
+| Đi bộ | Bắt buộc trong bản đầu | Lối đi bộ, đường nội bộ cho phép người đi bộ, cầu thang, lối vào, cổng và hạn chế tiếp cận |
+| Xe máy | Bắt buộc trong bản đầu | Quyền lưu thông xe máy, chiều đường, đường nội bộ, cổng và các đoạn cấm/hạn chế |
+| Ô tô | Bắt buộc trong bản đầu | Đường cho ô tô, hạn chế phương tiện, cổng, khu vực đón trả và bãi đỗ |
+| Xe đạp | Mở rộng sau (Phase 10) | Đường cho xe đạp, chiều lưu thông và các lối không thể đi xe |
+| Xe buýt | Bắt buộc theo F7 (GTFS công khai) | Tuyến, tọa độ điểm dừng, lịch chạy, chuyến xe và điểm chuyển tuyến từ feed GTFS hợp lệ |
 
 ### Nguyên tắc xây dựng mạng định tuyến
 

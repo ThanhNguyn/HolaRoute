@@ -13,7 +13,7 @@
 
 | Phase | Nội dung | Trạng thái |
 |---:|---|---|
-| 0 | [Phase 0 — Khởi tạo và chốt yêu cầu](phase-00-khoi-tao-va-chot-yeu-cau.md) | Đang rà soát |
+| 0 | [Phase 0 — Khởi tạo và chốt yêu cầu](phase-00-khoi-tao-va-chot-yeu-cau.md) | Hoàn thành (Go có điều kiện) |
 | 1 | [Phase 1 — Khảo sát và xác minh dữ liệu Hòa Lạc](phase-01-khao-sat-va-xac-minh-du-lieu-hoa-lac.md) | Phase hoạt động; chưa có bộ dữ liệu GIS đã xác minh |
 | 2 | [Phase 2 — Xây dựng pipeline dữ liệu GIS có thể tái lập](phase-02-pipeline-du-lieu-gis.md) | Chưa bắt đầu |
 | 3 | [Phase 3 — Xây dựng mô hình đồ thị đa phương tiện](phase-03-mo-hinh-do-thi-da-phuong-tien.md) | Chưa bắt đầu |
@@ -25,14 +25,12 @@
 | 9 | [Phase 9 — Đóng gói, triển khai và trình diễn](phase-09-dong-goi-trien-khai-va-trinh-dien.md) | Chưa bắt đầu |
 | 10 | [Phase 10 — Mở rộng sau phiên bản đầu](phase-10-mo-rong-sau-phien-ban-dau.md) | Để sau — không chặn phát hành |
 
-## Cách vận hành
+## Quy tắc chung (áp dụng mọi phase)
 
-1. Đọc kế hoạch tổng thể và file của phase đang hoạt động.
-2. Chỉ làm task khi các điều kiện đầu vào của nó đã có.
-3. Khi bắt đầu, ghi trạng thái/người phụ trách; khi xong, thêm bằng chứng và commit/PR.
-4. Nếu thiếu dữ liệu hoặc có xung đột, chuyển Chờ đầu vào/Cần xác minh; không tự suy đoán.
-5. Chỉ chuyển phase khi đạt cổng nghiệm thu hoặc có quyết định Go có điều kiện.
-6. Sau mỗi phiên, cập nhật cả file phase và kế hoạch tổng thể.
+- **Phạm vi cố định:** Sản phẩm tại ĐHQGHN Hòa Lạc; OSM Hà Nội và DIMACS 9th FLA dùng cho `F1/N2`.
+- **Dữ liệu & access:** Giữ raw OSM tags/IDs; tách riêng quy hoạch 2019 khỏi hiện trạng; `unknown` access thì fail-closed (không tự động cho đi).
+- **Ba mode + F5/F6/F7 bắt buộc ở bản đầu:** Ô tô, xe máy, đi bộ, time-dependent (FIFO), Yen `k` tuyến và GTFS walk–bus không được đẩy sang Phase 10.
+- **Quy trình `R9`:** Làm việc trên branch, mọi thay đổi vào `main` qua PR có ≥ 1 thành viên khác duyệt (Thành review Thịnh/Trí; Thịnh/Trí review Thành). Chỉ đánh dấu hoàn thành khi có output/test/evidence thật.
 
 ## Đường găng
 

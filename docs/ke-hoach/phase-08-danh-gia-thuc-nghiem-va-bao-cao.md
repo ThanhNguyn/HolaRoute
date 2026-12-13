@@ -15,17 +15,7 @@ Thuật toán ổn định, hệ thống qua test chính, rubric và snapshot/qu
 
 Không được coi kế hoạch của phase trước là đầu ra đã nghiệm thu. Nếu đầu vào thiếu, chuyển task sang **Chờ đầu vào** hoặc **Cần xác minh** và ghi rõ phần việc bị ảnh hưởng.
 
-## 3. Phạm vi và quyết định không được tự ý thay đổi
-
-- Phạm vi địa lý vẫn là toàn khu đô thị ĐHQGHN tại Hòa Lạc.
-- Bản đồ hiện trạng VNU và bản vẽ quy hoạch 2019 có vai trò khác nhau; quy hoạch không chứng minh đường đã tồn tại.
-- Dữ liệu OSM phải giữ raw tags và source IDs.
-- Dữ liệu access mơ hồ là `unknown`, không tự biến thành cho phép.
-- Phải triển khai và kiểm thử cả ba mode ô tô, xe máy, đi bộ trong cùng bản đầu; chỉ đưa từng cạnh vào route khi access có evidence, unknown luôn bị loại khỏi routing mặc định và coverage gap phải được báo rõ.
-- Thời gian nhanh nhất là ước tính theo mô hình tốc độ, không phải giao thông thời gian thực.
-- Thay đổi ảnh hưởng phase khác phải được ghi decision record và review.
-
-## 4. Kế hoạch thao tác theo gói việc
+## 3. Kế hoạch thao tác theo gói việc
 
 ### 8.1 — Ánh xạ rubric và thiết kế thí nghiệm
 
@@ -129,7 +119,6 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - [ ] Không phóng đại realtime/coverage.
 - [ ] Nhóm giải thích được đóng góp/giới hạn.
 
-
 ### 8.5 — Chạy đủ bộ nghiệm thu N1–N4 và R8
 
 **Các bước**
@@ -146,17 +135,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - [ ] Không thay đổi ngưỡng hoặc bỏ dataset khi kết quả không đạt.
 - [ ] R8 có profiler và before/after optimization report.
 
-## 5. Trình tự thực hiện
-
-1. **Ánh xạ rubric và thiết kế thí nghiệm** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-2. **Xây benchmark harness và xác minh correctness** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-3. **Chạy N1/N2/N3/N4 và các phép đo R8** — 10^4 routing queries, city-wide OSM + DIMACS, OSRM comparison và 10^3 GTFS queries.
-4. **So sánh và phân tích thống kê** — tổng hợp median/IQR, profiler, before/after và các giới hạn.
-5. **Báo cáo và bảo vệ** — chỉ chốt sau khi mọi số liệu đã đối chiếu với raw output.
-
-Có thể chạy song song task chỉ khi chúng không cùng sửa một schema/file/nguồn dữ liệu chưa ổn định. Không chạy song song hai việc cùng ghi vào một đầu ra chung.
-
-## 6. Cổng nghiệm thu phase
+## 4. Cổng nghiệm thu phase
 
 Không được đóng Phase 8 nếu N1–N4 chưa được chạy và báo cáo đúng ngưỡng đề, trừ khi có ngoại lệ được giảng viên chấp thuận và ghi rõ. Không biến kết quả không đạt thành đã đạt.
 
@@ -170,50 +149,3 @@ Trước khi đóng phase:
 - [ ] Không có giả định chưa xác minh bị trình bày thành sự thật.
 - [ ] File phase và kế hoạch tổng thể đã cập nhật.
 - [ ] Có quyết định Go / Go có điều kiện / No-Go.
-
-## 7. Rủi ro trọng yếu và cách phản ứng
-
-| Rủi ro | Dấu hiệu nhận biết | Cách xử lý |
-|---|---|---|
-| Thiếu đầu vào | Không có nguồn/snapshot/schema hợp lệ | Chuyển Chờ đầu vào; không tự tạo dữ liệu thay thế |
-| Bằng chứng yếu | Có kết quả nhưng không có nguồn/tái lập | Chuyển Cần xác minh; bổ sung log, nguồn và phương pháp |
-| Mâu thuẫn thiết kế | Các tài liệu hoặc module đưa ra quyết định khác nhau | Dừng task phụ thuộc; ghi decision record và cập nhật nơi liên quan |
-| Lỗi nghiệm thu | Code chạy nhưng output/test không đạt | Không đánh dấu hoàn thành; tạo issue và regression test |
-| Scope creep | Xuất hiện tính năng ngoài phạm vi phase | Đưa vào backlog/Phase 10 hoặc đề xuất điều chỉnh có review |
-
-## 8. Phân công và bàn giao
-
-| Vai trò | Trách nhiệm |
-|---|---|
-| Trợ lý nghiên cứu/điều phối | Chia task, nghiên cứu nguồn, rà soát đầu ra, đối chiếu test, cập nhật file phase và kế hoạch tổng thể |
-| Người dùng/nhóm | Cung cấp rubric, trả lời câu hỏi thực địa cần thiết, duyệt demo/thiết kế và quyết định thay đổi phạm vi |
-| Agent lập trình | Code trong phạm vi được giao, thêm test, lưu log, cập nhật tài liệu và tạo PR |
-
-### Mẫu giao việc cho agent
-
-Mỗi task agent phải có đủ:
-1. **Bối cảnh:** phase, mã task và mục tiêu.
-2. **Đầu vào:** đường dẫn, commit SHA, snapshot ID, schema/API version.
-3. **Phạm vi sửa:** file/thư mục được phép thay đổi.
-4. **Đầu ra:** file/module/report phải tạo.
-5. **Kiểm thử:** command, fixture và kết quả mong đợi.
-6. **Giới hạn:** điều không được tự suy đoán hoặc thay đổi.
-7. **Bàn giao:** cập nhật file phase, nhật ký và PR; không tự merge thay đổi quan trọng.
-
-### Gói bàn giao cho phase tiếp theo
-
-- Danh sách tệp/PR/commit đã nghiệm thu.
-- Phiên bản dữ liệu/schema/API/graph liên quan.
-- Hướng dẫn tái tạo hoặc chạy test.
-- Những giới hạn còn tồn tại và người phụ trách.
-- Những giả định được phép dùng ở phase sau; ghi riêng các giả định bị cấm.
-
-
-## 9. Nhật ký thực thi riêng
-
-| Ngày | Task ID | Người làm | Trạng thái | Thay đổi | Bằng chứng/commit | Bước tiếp theo |
-|---|---|---|---|---|---|---|
-| 12/12/2026 | Đồng bộ đề tài 18 | Trợ lý | Đã cập nhật kế hoạch; phase chưa được nghiệm thu | Đồng bộ yêu cầu M/R/F/T/N và cổng nghiệm thu | PR #7 | Tiếp tục theo checklist và trạng thái dữ liệu thực tế |
-| — | — | — | — | — | — | — |
-
-**Lưu ý:** có kế hoạch không đồng nghĩa công việc đã được thực hiện hoặc nghiệm thu.

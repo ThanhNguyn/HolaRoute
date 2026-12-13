@@ -24,15 +24,7 @@ Xe đạp và các cải tiến sản phẩm khác là phần bổ sung của nh
 
 Không bắt đầu Phase 10 để bù cho bất kỳ yêu cầu bắt buộc nào còn thiếu.
 
-## 3. Phạm vi và quyết định không được tự ý thay đổi
-
-- Không chuyển ô tô, xe máy, đi bộ, F5, F6, F7 hoặc T1–T6 sang Phase 10.
-- Không giảm ngưỡng N1–N4 để lấy thời gian làm hướng mở rộng.
-- Không coi traffic realtime là điều kiện thay thế cho F5 speed profile theo giờ.
-- Giữ dataset, query set, hardware và baseline cố định khi so sánh cải tiến.
-- Mọi cải tiến phải có decision record, số đo trước/sau và mô tả chi phí vận hành.
-
-## 4. Kế hoạch thao tác theo gói việc
+## 3. Kế hoạch thao tác theo gói việc
 
 ### 10.1 — Mở rộng xe đạp (tùy chọn của nhóm)
 
@@ -125,16 +117,7 @@ Không bắt đầu Phase 10 để bù cho bất kỳ yêu cầu bắt buộc n�
 - [ ] Có stale-data fallback.
 - [ ] Lợi ích được đo.
 
-## 5. Trình tự thực hiện
-
-1. Mở rộng xe đạp nếu nhóm chọn làm.
-2. Hub labeling.
-3. Customizable Route Planning.
-4. Giao thông realtime/cải tiến khác nếu nguồn và thời gian cho phép.
-
-Các mục có thể được bỏ qua mà không ảnh hưởng việc hoàn thành bài tập lớn.
-
-## 6. Cổng nghiệm thu phase
+## 4. Cổng nghiệm thu phase
 
 Chỉ đóng Phase 10 khi từng hướng mở rộng đã có implementation/test/report và không làm suy giảm kết quả của baseline bắt buộc.
 
@@ -143,22 +126,3 @@ Trước khi kết thúc:
 - [ ] Benchmark dùng điều kiện so sánh công bằng.
 - [ ] Không thay đổi hoặc làm sai lệch kết quả N1–N4.
 - [ ] Hồ sơ chính của bài tập lớn vẫn tái lập được.
-
-## 7. Rủi ro trọng yếu và cách phản ứng
-
-| Rủi ro | Dấu hiệu | Cách xử lý |
-|---|---|---|
-| Lấn át yêu cầu bắt buộc | Phase 10 bắt đầu khi N/M/F/T còn thiếu | Dừng mở rộng, quay lại phase còn thiếu. |
-| Dữ liệu realtime không có license/freshness | Feed không rõ nguồn hoặc cũ | Không tích hợp; giữ profile estimate. |
-| Benchmark không công bằng | Khác snapshot/query/hardware | Chạy lại cùng điều kiện và ghi manifest. |
-| Chi phí bộ nhớ quá cao | Hub labels vượt giới hạn | Báo trade-off; không thay baseline. |
-
-## 8. Phân công và bàn giao
-
-Vai trò owner/reviewer do nhóm phân công theo năng lực. Mỗi hướng mở rộng phải có owner, reviewer, test, benchmark và evidence; không ảnh hưởng lịch sử đóng góp của các thành viên.
-
-## 9. Nhật ký thực thi riêng
-
-| Ngày | Task | Người làm | Trạng thái | Evidence |
-|---|---|---|---|---|
-| — | — | — | Chưa bắt đầu | — |

@@ -33,7 +33,7 @@ Xe đạp, hub labeling và CRP là hướng mở rộng; không đẩy ô tô, 
 
 | Phase | Tài liệu | Trạng thái | Điều kiện chuyển |
 |---:|---|---|---|
-| 0 | [Khởi tạo và chốt yêu cầu](ke-hoach/phase-00-khoi-tao-va-chot-yeu-cau.md) | Đang rà soát | Xem cổng nghiệm thu trong file phase |
+| 0 | [Khởi tạo và chốt yêu cầu](ke-hoach/phase-00-khoi-tao-va-chot-yeu-cau.md) | Hoàn thành (Go có điều kiện) | Xem cổng nghiệm thu trong file phase |
 | 1 | [Khảo sát và xác minh dữ liệu Hòa Lạc](ke-hoach/phase-01-khao-sat-va-xac-minh-du-lieu-hoa-lac.md) | Phase hoạt động; chưa có bộ dữ liệu GIS đã xác minh | Xem cổng nghiệm thu trong file phase |
 | 2 | [Xây dựng pipeline dữ liệu GIS có thể tái lập](ke-hoach/phase-02-pipeline-du-lieu-gis.md) | Chưa bắt đầu | Xem cổng nghiệm thu trong file phase |
 | 3 | [Xây dựng mô hình đồ thị đa phương tiện](ke-hoach/phase-03-mo-hinh-do-thi-da-phuong-tien.md) | Chưa bắt đầu | Xem cổng nghiệm thu trong file phase |
@@ -76,23 +76,18 @@ Phase 0 → 1 → 2 → 3 → 4 → 5 và 6 → 7 → 8 → 9. Phase 5 và 6 có
 - Người dùng/nhóm: cung cấp rubric, xác minh câu hỏi thực địa, duyệt demo và quyết định phạm vi.
 - Agent lập trình: code task có đầu vào/đầu ra/test trên branch riêng, cập nhật tài liệu và tạo PR.
 
-## 8. Quy trình làm việc nội bộ
+## 8. Quy trình làm việc và quy tắc Git
 
-Git/PR/CI chỉ phục vụ yêu cầu R9 và quản lý đóng góp của ba thành viên; không xây dựng quy trình contributor/open-source. Mỗi yêu cầu có owner/reviewer; main nhận thay đổi qua PR có ít nhất một thành viên khác review. Quy trình này chỉ áp dụng nội bộ ba thành viên và được mô tả tại Phase 0.
-
-## 8. Quy tắc Git và giao agent
-
-Không làm trực tiếp trên main. Mỗi task agent phải nêu phase/task ID, bối cảnh, đầu vào/version, phạm vi file, output, test, giới hạn và hướng bàn giao. Không giao kiểu “làm toàn bộ HolaRoute”. Dữ liệu raw lớn để ngoài Git.
+Git/PR/CI chỉ phục vụ yêu cầu `R9` và quản lý đóng góp của ba thành viên; không xây dựng quy trình contributor/open-source. Mọi thay đổi vào `main` đi qua PR có ít nhất một thành viên khác duyệt (Thành là reviewer chính cho phần của Thịnh và Trí; Thịnh hoặc Trí duyệt PR của Thành). Không làm trực tiếp trên `main`; dữ liệu raw lớn để ngoài Git.
 
 ## 9. Việc đang mở
 
-### Phase 0 — Chốt đề cương và tổ chức nhóm
+### Phase 0 — Đã hoàn thành (Go có điều kiện)
 
-- [ ] Tạo đề cương GĐ1 dài 2–3 trang theo yêu cầu học phần, dựa trên ma trận và phạm vi đã chốt trong [Phase 0](ke-hoach/phase-00-khoi-tao-va-chot-yeu-cau.md).
-- [ ] Chốt tên ba thành viên, vai trò, owner/reviewer cho từng nhóm yêu cầu; không chỉ dừng ở vai trò chung.
-- [ ] Xử lý các câu hỏi Q1–Q8 trong Phase 0: chốt OSM city-wide benchmark riêng cho N2, GTFS, speed profile F5, nguồn xác minh access tại Hòa Lạc, định lý Lean 4 và benchmark runtime. Phạm vi Hòa Lạc đã chốt, không cần xin xác nhận lại.
-- [ ] Review và chốt các đề xuất kỹ thuật trong [hồ sơ nguồn dữ liệu và tech stack](NGUON_DU_LIEU_VA_TECH_STACK.md).
-- [ ] Lập decision log Go/Go có điều kiện/No-Go và handoff sang Phase 1.
+- [x] Tạo đề cương GĐ1 dài 2–3 trang ([de-cuong-giai-doan-1.md](de-cuong-giai-doan-1.md)).
+- [x] Chốt tên ba thành viên, bảng owner/reviewer và quy trình `R9` (Thành review Thịnh/Trí; Thịnh/Trí review Thành).
+- [x] Chốt Q1–Q8, phương án chuẩn Lean 4 (`M6/T2`) và các quyết định kỹ thuật trong [NGUON_DU_LIEU_VA_TECH_STACK.md](NGUON_DU_LIEU_VA_TECH_STACK.md).
+- [x] Đồng bộ toàn bộ tài liệu và lập biên bản Go có điều kiện sang Phase 1.
 
 ### Phase 1 — Dữ liệu và khảo sát thực tế (chưa nghiệm thu)
 
