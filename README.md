@@ -4,7 +4,7 @@
 
 HolaRoute là sản phẩm bài tập lớn học phần **Toán rời rạc** (Trường Đại học Việt Nhật – ĐHQGHN), thực hiện **Đề tài 18 – ViRoute: Tìm đường đô thị trên dữ liệu OpenStreetMap** (mức độ ★★★★).
 
-> **Trạng thái:** Đã hoàn tất **Phase 0** (Go có điều kiện sang Phase 1). Chưa có mã nguồn lõi, dữ liệu OSM/GTFS/DIMACS đã kiểm định hoặc kết quả benchmark.
+> **Trạng thái:** Đã hoàn tất **Phase 0** (Go có điều kiện sang Phase 1). Phase 1 đang khảo sát: đã đo ranh giới sơ bộ từ KML Google My Maps được trang VNU nhúng (1.000,18 ha), đối chiếu OSM `way/923220611` (932,76 ha) và lưu manifest nguồn. Chưa có mã nguồn lõi, snapshot OSM/GTFS/DIMACS đầy đủ hoặc kết quả benchmark.
 
 ---
 
@@ -58,6 +58,7 @@ GIS Pipeline   Lõi định tuyến  GTFS Transit
 | [Bộ kế hoạch chi tiết](docs/ke-hoach/README.md) | Checklist `Phase 0` → `Phase 10` |
 | [Đặc tả định tuyến đa phương tiện](docs/dinh-tuyen-da-phuong-tien.md) | Quy tắc access 3 mode, trọng số, API contract dự kiến |
 | [Khảo sát bản đồ Hòa Lạc](docs/khao-sat-ban-do-hoa-lac.md) | Đối chiếu OSM, bản đồ hiện trạng VNU và quy hoạch 2019 |
+| [Hồ sơ ranh giới](docs/evidence/boundary-sources.md) | Nguồn, số đo, quy trình tái lập và phân biệt ranh giới |
 | [Nguồn dữ liệu & Tech stack](docs/NGUON_DU_LIEU_VA_TECH_STACK.md) | Đánh giá OSMnx, DIMACS, GTFS, ODbL và chính sách tile |
 
 ---
