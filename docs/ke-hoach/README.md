@@ -25,14 +25,12 @@
 | 9 | [Phase 9 — Đóng gói, triển khai và trình diễn](phase-09-dong-goi-trien-khai-va-trinh-dien.md) | Chưa bắt đầu |
 | 10 | [Phase 10 — Mở rộng sau phiên bản đầu](phase-10-mo-rong-sau-phien-ban-dau.md) | Để sau — không chặn phát hành |
 
-## Cách vận hành
+## Quy tắc chung (áp dụng mọi phase)
 
-1. Đọc kế hoạch tổng thể và file của phase đang hoạt động.
-2. Chỉ làm task khi các điều kiện đầu vào của nó đã có.
-3. Khi bắt đầu, ghi trạng thái/người phụ trách; khi xong, thêm bằng chứng và commit/PR.
-4. Nếu thiếu dữ liệu hoặc có xung đột, chuyển Chờ đầu vào/Cần xác minh; không tự suy đoán.
-5. Chỉ chuyển phase khi đạt cổng nghiệm thu hoặc có quyết định Go có điều kiện.
-6. Sau mỗi phiên, cập nhật cả file phase và kế hoạch tổng thể.
+- **Phạm vi cố định:** Sản phẩm tại ĐHQGHN Hòa Lạc; OSM Hà Nội và DIMACS 9th FLA dùng cho `F1/N2`.
+- **Dữ liệu & access:** Giữ raw OSM tags/IDs; tách riêng quy hoạch 2019 khỏi hiện trạng; `unknown` access thì fail-closed (không tự động cho đi).
+- **Ba mode + F5/F6/F7 bắt buộc ở bản đầu:** Ô tô, xe máy, đi bộ, time-dependent (FIFO), Yen `k` tuyến và GTFS walk–bus không được đẩy sang Phase 10.
+- **Quy trình `R9`:** Làm việc trên branch, mọi thay đổi vào `main` qua PR có ≥ 1 thành viên khác duyệt (Thành review Thịnh/Trí; Thịnh/Trí review Thành). Chỉ đánh dấu hoàn thành khi có output/test/evidence thật.
 
 ## Đường găng
 

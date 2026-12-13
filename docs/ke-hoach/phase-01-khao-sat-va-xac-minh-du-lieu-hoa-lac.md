@@ -16,19 +16,7 @@ Bản đồ hiện trạng VNU, bản vẽ quy hoạch 2019 (chỉ là lớp quy
 
 Không được coi kế hoạch của phase trước là đầu ra đã nghiệm thu. Nếu đầu vào thiếu, chuyển task sang **Chờ đầu vào** hoặc **Cần xác minh** và ghi rõ phần việc bị ảnh hưởng.
 
-## 3. Phạm vi và quyết định không được tự ý thay đổi
-
-- Phạm vi địa lý vẫn là toàn khu đô thị ĐHQGHN tại Hòa Lạc.
-- Bản đồ hiện trạng VNU và bản vẽ quy hoạch 2019 có vai trò khác nhau; quy hoạch không chứng minh đường đã tồn tại.
-- Dữ liệu OSM phải giữ raw tags và source IDs.
-- Dữ liệu access mơ hồ là `unknown`, không tự biến thành cho phép.
-- Phải xây hồ sơ cho đủ ba mode ô tô, xe máy, đi bộ trong cùng bản đầu bằng dữ liệu online. Mode/đoạn nào thiếu evidence phải được ghi `unknown`/blocker hoặc giới hạn coverage có quyết định; không âm thầm loại mode khỏi phạm vi.
-- Không tổ chức/ghi kế hoạch khảo sát thực địa. Không yêu cầu thành viên chụp ảnh tại chỗ, kiểm tra biển báo trực tiếp hoặc đến cổng.
-- Phân loại bằng chứng: (A) văn bản/quy định chính thức truy cập online; (B) bản đồ/dữ liệu chính thức của VNU; (C) OSM tags/IDs; (D) ảnh vệ tinh/Street View có ngày; (E) nguồn cộng đồng/thứ cấp. Chỉ A hoặc xác nhận online rõ ràng từ đơn vị quản lý mới có thể hỗ trợ kết luận pháp lý về access; B/C/D/E chỉ bổ trợ, không tự chứng minh quyền lưu thông.
-- Thời gian nhanh nhất là ước tính theo mô hình tốc độ, không phải giao thông thời gian thực.
-- Thay đổi ảnh hưởng phase khác phải được ghi decision record và review.
-
-## 4. Kế hoạch thao tác theo gói việc
+## 3. Kế hoạch thao tác theo gói việc
 
 ### 1.1 — Xác minh ranh giới nghiên cứu
 
@@ -181,7 +169,6 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - [ ] Không coi tạo kế hoạch là khảo sát hoàn tất.
 - [ ] Unknown và giới hạn được công khai.
 
-
 ### 1.7 — Xác minh bộ dữ liệu city-wide, DIMACS và GTFS
 
 **Mục đích:** Xác minh OSM Hòa Lạc cho sản phẩm. Sử dụng thêm OSM Hà Nội city-wide làm dataset benchmark N2 và chạy pipeline F1 bổ sung để đáp ứng yêu cầu dữ liệu cấp thành phố. Hai dataset có manifest và kết quả riêng; không thay đổi phạm vi sản phẩm Hòa Lạc.
@@ -212,19 +199,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - [ ] Có quyết định Go/Blocked riêng cho N2 và N4.
 - [ ] Không dùng sơ đồ tuyến thay GTFS hoặc KONECT unweighted thay DIMACS weighted.
 
-## 5. Trình tự thực hiện
-
-1. **Xác minh ranh giới nghiên cứu** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-2. **Thu thập snapshot OSM gốc** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-3. **Kiểm kê đường và quyền tiếp cận theo ba mode** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-4. **Đối chiếu bản đồ hiện trạng VNU và quy hoạch** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-5. **Audit topology và khả năng kết nối** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-6. **Xác minh bộ dữ liệu benchmark và transit** — khóa OSM city-wide/DIMACS riêng cho N2 và GTFS cho F7/N4; tiếp tục dùng OSM Hòa Lạc làm dữ liệu sản phẩm.
-7. **Tổng hợp báo cáo và ra quyết định Go/No-Go** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
-
-Có thể chạy song song task chỉ khi chúng không cùng sửa một schema/file/nguồn dữ liệu chưa ổn định. Không chạy song song hai việc cùng ghi vào một đầu ra chung.
-
-## 6. Cổng nghiệm thu phase
+## 4. Cổng nghiệm thu phase
 
 Chỉ chuyển Phase 2 khi boundary và OSM snapshot Hòa Lạc truy nguyên được; ba road profiles đã được khảo sát và có access evidence riêng; OSM Hòa Lạc có evidence đủ cho Phase 1; OSM city-wide/DIMACS có trạng thái benchmark N2 rõ; GTFS có trạng thái F7/N4 rõ. Mỗi dataset có owner và blocker riêng. Không bỏ qua N2/N4 chỉ vì dataset local đã đạt.
 
@@ -237,50 +212,3 @@ Trước khi đóng phase:
 - [ ] Không có task/tiêu chí nào yêu cầu đi thực địa; mọi điểm không thể xác minh online được giữ `unknown` và ghi tác động.
 - [ ] File phase và kế hoạch tổng thể đã cập nhật.
 - [ ] Có quyết định Go / Go có điều kiện / No-Go.
-
-## 7. Rủi ro trọng yếu và cách phản ứng
-
-| Rủi ro | Dấu hiệu nhận biết | Cách xử lý |
-|---|---|---|
-| Thiếu đầu vào | Không có nguồn/snapshot/schema hợp lệ | Chuyển Chờ đầu vào; không tự tạo dữ liệu thay thế |
-| Bằng chứng yếu | Có kết quả nhưng không có nguồn/tái lập | Chuyển Cần xác minh; bổ sung log, nguồn và phương pháp |
-| Mâu thuẫn thiết kế | Các tài liệu hoặc module đưa ra quyết định khác nhau | Dừng task phụ thuộc; ghi decision record và cập nhật nơi liên quan |
-| Lỗi nghiệm thu | Code chạy nhưng output/test không đạt | Không đánh dấu hoàn thành; tạo issue và regression test |
-| Scope creep | Xuất hiện tính năng ngoài phạm vi phase | Đưa vào backlog/Phase 10 hoặc đề xuất điều chỉnh có review |
-
-## 8. Phân công và bàn giao
-
-| Vai trò | Trách nhiệm |
-|---|---|
-| Trợ lý nghiên cứu/điều phối | Chia task, nghiên cứu nguồn, rà soát đầu ra, đối chiếu test, cập nhật file phase và kế hoạch tổng thể |
-| Người dùng/nhóm | Cung cấp rubric, gửi yêu cầu xác nhận trực tuyến nếu cần, duyệt demo/thiết kế và quyết định thay đổi phạm vi |
-| Agent lập trình | Code trong phạm vi được giao, thêm test, lưu log, cập nhật tài liệu và tạo PR |
-
-### Mẫu giao việc cho agent
-
-Mỗi task agent phải có đủ:
-1. **Bối cảnh:** phase, mã task và mục tiêu.
-2. **Đầu vào:** đường dẫn, commit SHA, snapshot ID, schema/API version.
-3. **Phạm vi sửa:** file/thư mục được phép thay đổi.
-4. **Đầu ra:** file/module/report phải tạo.
-5. **Kiểm thử:** command, fixture và kết quả mong đợi.
-6. **Giới hạn:** điều không được tự suy đoán hoặc thay đổi.
-7. **Bàn giao:** cập nhật file phase, nhật ký và PR; không tự merge thay đổi quan trọng.
-
-### Gói bàn giao cho phase tiếp theo
-
-- Danh sách tệp/PR/commit đã nghiệm thu.
-- Phiên bản dữ liệu/schema/API/graph liên quan.
-- Hướng dẫn tái tạo hoặc chạy test.
-- Những giới hạn còn tồn tại và người phụ trách.
-- Những giả định được phép dùng ở phase sau; ghi riêng các giả định bị cấm.
-
-
-## 9. Nhật ký thực thi riêng
-
-| Ngày | Task ID | Người làm | Trạng thái | Thay đổi | Bằng chứng/commit | Bước tiếp theo |
-|---|---|---|---|---|---|---|
-| 12/12/2026 | Đồng bộ đề tài 18 | Trợ lý | Đã cập nhật kế hoạch; phase chưa được nghiệm thu | Đồng bộ yêu cầu M/R/F/T/N và cổng nghiệm thu | PR #7 | Tiếp tục theo checklist và trạng thái dữ liệu thực tế |
-| — | — | — | — | — | — | — |
-
-**Lưu ý:** có kế hoạch không đồng nghĩa công việc đã được thực hiện hoặc nghiệm thu.
