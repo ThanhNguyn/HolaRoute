@@ -14,7 +14,7 @@ Không nên thay toàn bộ stack chỉ vì có thư viện mới. Nên tách **
 | Thu thập OSM | Geofabrik Vietnam PBF cho snapshot; Overpass cho truy vấn nhỏ, có kiểm soát | Dữ liệu nguồn | Lưu ngày, URL, checksum, phạm vi và license; không dùng public Overpass như bulk-download service |
 | GIS / tiền xử lý | Python ≥3.12; OSMnx 2.2.0; GeoPandas; Shapely; PyProj; Pyogrio | Trích xuất PBF, kiểm tra, chuẩn hóa và phân tích mạng | OSMnx 2.2.0 có `graph_from_pbf`; benchmark Pyrosm 0.23.0 out-of-core như phương án thay thế, chưa mặc định dùng |
 | Lưu trữ dữ liệu | GeoParquet cho bảng lớn; GeoPackage cho QA/QGIS; GraphML cho trao đổi/debug; CSR/edge arrays cho runtime | Trao đổi, kiểm tra và chạy thuật toán | Không lấy GraphML làm định dạng runtime cho graph lớn; chưa cần PostGIS ở bản đầu |
-| Lõi thuật toán | Nhóm tự cài Dijkstra, A*, bidirectional Dijkstra, ALT, CH, time-dependent Dijkstra, Yen và CSA hoặc RAPTOR; Python làm baseline, C++20 là native path cho N2 nếu cần | T1–T6 và benchmark | NetworkX/OSRM chỉ làm oracle/đối chứng; không thay implementation cần chứng minh |
+| Lõi thuật toán | Nhóm tự cài Dijkstra, A*, bidirectional Dijkstra, ALT, CH, time-dependent Dijkstra, Yen và CSA; Python làm reference/verification, C++20 là native engine được chọn cho N2 | T1–T6 và benchmark | NetworkX/OSRM chỉ làm oracle/đối chứng; không thay implementation cần chứng minh |
 | API | FastAPI + Pydantic; graph nạp một lần theo lifespan | API truy vấn và metadata | Không chạy CPU-bound routing dài trong event loop; dùng worker/process hoặc native core khi cần |
 | Web | React + TypeScript + MapLibre GL JS | Bản đồ, lớp đường, route overlay, trạng thái dữ liệu | Chọn MapLibre nếu cần vector tiles/đồ thị nhiều lớp; Leaflet vẫn hợp lý nếu prototype nhỏ và đơn giản |
 | Tile/data delivery | PMTiles tự host hoặc vector tiles từ nguồn có điều khoản rõ | Hiển thị nền/lớp dữ liệu | Không phụ thuộc tile server công cộng của OSM cho production; phải cấu hình attribution |
@@ -106,11 +106,11 @@ Tài liệu: [OSMnx 2.2.0 stable reference](https://osmnx.readthedocs.io/en/stab
 
 **Kiến trúc hai tầng được khuyến nghị:**
 
-- Tầng kiểm chứng: tự cài toàn bộ T1–T6 bằng Python trên adjacency representation của dự án: Dijkstra, A*, bidirectional Dijkstra, ALT, CH, time-dependent Dijkstra, Yen và một trong CSA/RAPTOR. Dùng NetworkX/time-expanded Dijkstra làm oracle độc lập; không gọi hàm thư viện là implementation của nhóm.
-- Tầng hiệu năng: chỉ sau khi profile chứng minh Python là nút thắt, chuyển hot path sang C++20 trước (phù hợp hướng Python/C++ của đề bài); Rust là lựa chọn thay thế khi nhóm có năng lực và có benchmark chứng minh. Giữ graph schema/test vectors dùng chung.
+- Tầng kiểm chứng: tự cài toàn bộ T1–T6 bằng Python trên adjacency representation của dự án: Dijkstra, A*, bidirectional Dijkstra, ALT, CH, time-dependent Dijkstra, Yen và CSA. Dùng NetworkX/time-expanded Dijkstra làm oracle độc lập; không gọi hàm thư viện là implementation của nhóm.
+- Tầng hiệu năng: Q6 chốt C++20 cho native engine N2, gồm Dijkstra một chiều làm baseline, ALT và CH. Python giữ vai trò pipeline, API và reference/verification. Không chuyển toàn bộ T1–T6 sang C++20 chỉ vì Q6; giữ graph schema và test vectors dùng chung.
 - Runtime graph lớn nên cân nhắc compact adjacency/CSR hoặc edge arrays; NetworkX MultiDiGraph tiện phân tích nhưng tốn bộ nhớ đối với graph lớn.
 - T3–T6 là yêu cầu bắt buộc, không phải các tối ưu tùy chọn: cài sau khi graph/access/weights ổn định nhưng phải hoàn thành trong baseline bài tập lớn. Đo preprocessing, memory, query latency, settled nodes, route cost và artifact size riêng.
-- Dùng native C++20 (hoặc Rust nếu nhóm chọn và chứng minh phù hợp) cho hot path khi cần đạt N2; giữ Python làm pipeline/oracle/reference nếu phù hợp.
+- Native engine phục vụ N2 dùng C++20 + CMake; có thể dùng pybind11 nếu Python cần gọi engine, nhưng benchmark chạy qua native harness để loại overhead HTTP/API khỏi query latency. Rust không thuộc baseline đã chọn.
 
 **Không dùng OSRM/Valhalla/GraphHopper làm lõi thay thế cho phần thuật toán cần chứng minh.** Có thể dùng làm đối chứng ngoài:
 
@@ -161,7 +161,7 @@ Tài liệu: [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/), [PMTil
 | TS-02 | OSMnx 2.2.0 làm pipeline mặc định; benchmark Pyrosm 0.23.0 out-of-core như phương án thay thế | Đề xuất; Pyrosm chưa là default |
 | TS-03 | GeoParquet cho bảng lớn; GeoPackage cho QA; GraphML cho interchange; CSR/edge arrays cho runtime | Đề xuất; chưa thêm PostGIS |
 | TS-04 | Tự cài toàn bộ T1–T6; NetworkX/time-expanded Dijkstra chỉ làm oracle/đối chiếu độc lập | Đề xuất |
-| TS-05 | C++20 là hướng native đầu tiên sau benchmark; Rust là phương án nếu nhóm đủ năng lực | Chưa triển khai |
+| TS-05 | C++20 cho native engine N2; Python cho pipeline/API/reference; Rust không thuộc baseline hiện tại | Đã chốt kiến trúc ở Phase 0; triển khai ở Phase 4, benchmark ở Phase 8 |
 | TS-06 | FastAPI + Pydantic cho API | Đề xuất |
 | TS-07 | React + TypeScript + MapLibre GL JS; Leaflet là phương án prototype tối giản | Đề xuất, cần demo UI |
 | TS-08 | PMTiles/vector tiles khi GeoJSON/renderer bắt đầu quá tải | Có điều kiện |
@@ -197,10 +197,10 @@ Tài liệu: [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/), [PMTil
 
 - [ ] Tách access evaluator khỏi OSMnx query filter.
 - [ ] Tạo test cases cho `access`, `foot`, `vehicle`, `motor_vehicle`, `motorcar`, `motorcycle`, `oneway`, `oneway:motor_vehicle`, `oneway:motorcar`, `barrier` và conditional restrictions khi có.
-- [ ] Tự cài đầy đủ T1–T6: Dijkstra, A*, bidirectional Dijkstra, ALT, CH, time-dependent Dijkstra, Yen và CSA hoặc RAPTOR.
+- [ ] Tự cài đầy đủ T1–T6: Dijkstra, A*, bidirectional Dijkstra, ALT, CH, time-dependent Dijkstra, Yen và CSA.
 - [ ] Có proof/correctness tests; chọn theorem Lean 4 theo M6.
 - [ ] Lưu compact CSR/edge arrays và mapping về OSM IDs.
-- [ ] Benchmark Python baseline, dùng C++20/Rust nếu cần đạt N2.
+- [ ] Benchmark native N2 bằng C++20; dùng Python reference để kiểm tra tính đúng, không dùng thời gian Python làm đối chứng hiệu năng native.
 - [ ] So sánh mọi thuật toán với Dijkstra/time-expanded oracle.
 
 ### Phase 5-6 - API và giao diện
