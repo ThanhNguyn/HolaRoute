@@ -271,6 +271,25 @@ Không được hạ các ngưỡng trên hoặc ghi “đạt” nếu số đo
 - **Trạng thái:** Q3 đã có phương án thiết kế; Q5 đã chọn T2, review kỹ thuật Phase 0 hoàn tất, chỉ còn hỏi giảng viên về độ sâu Lean; Q6 đã chốt C++20; Q8 đã chọn hướng Hà Nội và cần đồng bộ Q1 với Thịnh. Nhóm làm việc online-only, không có bước khảo sát thực địa; dữ liệu không đủ bằng chứng từ xa phải giữ `unknown`. Các quyết định này không có nghĩa dữ liệu đã được tải/kiểm định hoặc thuật toán đã được triển khai.
 
 
+## 6.1. Chốt owner và phần việc còn lại sau review
+
+> Cập nhật sau khi PR #14 được merge. Phần review thiết kế T1–T6 đã hoàn tất; không mở thêm task review trùng lặp.
+
+| Người | Trạng thái Phase 0 | Việc còn lại |
+|---|---|---|
+| **Trí** | Không còn task review Phase 0 đang chờ. Review kỹ thuật T1–T6 đã được hoàn tất thay cho review độc lập. | Không cần làm thêm review T1–T6. Chỉ nhận task triển khai ở phase sau nếu được phân công. |
+| **Thịnh** | Đã nghiên cứu và đề xuất baseline Q1 (OSM Hà Nội), Q2 (World Bank Hanoi GTFS lịch sử) và Q4 (phương pháp xác minh access online-only). | Phase 1: tải/kiểm định snapshot OSM, kiểm tra GTFS và xác minh dữ liệu/access bằng nguồn online; kết quả chưa được tính là hoàn tất ở Phase 0. |
+| **Thành — nhóm trưởng** | Đã chốt Q3, Q5/T2, Q6/C++20 và Q8/OSM Hà Nội; đã hoàn tất review thiết kế T1–T6. | Hoàn thiện đề cương GĐ1 2–3 trang; hỏi giảng viên đúng một câu về độ sâu Lean 4 của M6; chốt bảng owner/reviewer và workflow R9; rà soát đồng bộ tài liệu; lập quyết định Go/Go có điều kiện/No-Go và handoff Phase 1. |
+
+**Thứ tự làm tối thiểu của Thành**
+1. Chốt với Thịnh rằng Q1 và Q8 cùng dùng baseline OSM Hà Nội; giữ manifest/bằng chứng F1 và N2 tách riêng.
+2. Hoàn thiện đề cương GĐ1 và bảng phân công ba người (mỗi yêu cầu có owner và reviewer khác).
+3. Kiểm tra README, kế hoạch tổng thể, nguồn dữ liệu/tech stack, routing spec và các phase; chỉ sửa mâu thuẫn thực tế.
+4. Ghi câu trả lời giảng viên về M6 khi nhận được; nếu chưa nhận được, để **Chờ xác nhận**, không tự đánh dấu đạt.
+5. Chốt Go/Go có điều kiện/No-Go và danh sách đầu vào cần lấy ở Phase 1.
+
+**Không thuộc phần còn lại của Phase 0:** tải/validate dữ liệu OSM, GTFS, DIMACS; audit access thực tế; code thuật toán; Lean implementation; CI thực thi và benchmark. Các việc này thuộc phase tương ứng.
+
 ## 7. Cổng nghiệm thu Phase 0
 
 Phase 0 chỉ hoàn thành khi:
