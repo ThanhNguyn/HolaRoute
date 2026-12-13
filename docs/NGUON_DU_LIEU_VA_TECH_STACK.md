@@ -20,7 +20,7 @@ Không nên thay toàn bộ stack chỉ vì có thư viện mới. Nên tách **
 | Tile/data delivery | PMTiles tự host hoặc vector tiles từ nguồn có điều khoản rõ | Hiển thị nền/lớp dữ liệu | Không phụ thuộc tile server công cộng của OSM cho production; phải cấu hình attribution |
 | Kiểm thử | pytest; kiểm thử oracle Dijkstra; property-based/randomized tests; benchmark cố định | Đúng đắn và hiệu năng | Đo riêng preprocessing, query, serialization và network latency |
 
-**Phiên bản đã kiểm tra tại 12/12/2026:** OSMnx 2.2.0 được phát hành 18/11/2026 và PyPI công bố yêu cầu Python ≥3.12. Đây là căn cứ để chọn Python 3.12+ cho pipeline hiện tại, nhưng vẫn phải xác nhận môi trường nhóm trước khi pin lockfile. Không chốt patch versions của toàn bộ dependency hoặc benchmark targets khi chưa thử cài đặt/tích hợp trên máy nhóm. Context7 đã đối chiếu OSMnx 2.2.0, FastAPI và MapLibre GL JS; Exa/web bổ sung release và nguồn cộng đồng/maintainer.
+**Phiên bản đã kiểm tra tại 12/12/2026:** OSMnx 2.2.0 được phát hành 18/11/2026 và PyPI công bố yêu cầu Python ≥3.12. Đây là căn cứ để chọn Python 3.12+ cho pipeline hiện tại, nhưng vẫn phải xác nhận môi trường nhóm trước khi pin lockfile. Không chốt patch versions của toàn bộ dependency hoặc benchmark targets khi chưa thử cài đặt/tích hợp trên máy nhóm.
 
 ## 2. Phân loại nguồn dữ liệu
 
@@ -179,14 +179,11 @@ Mỗi lần cập nhật dữ liệu/công nghệ cần ghi:
 5. Tác động đến quyết định hiện tại và migration cost.
 6. Người duyệt và commit/PR cập nhật.
 
-Không dùng bài tổng hợp SEO làm căn cứ duy nhất cho version/API/benchmark. Dùng last30days để tìm tín hiệu cộng đồng gần đây, nhưng xác minh kết luận kỹ thuật bằng docs/release notes của maintainer và kiểm thử thực tế.
+Không dùng bài tổng hợp SEO làm căn cứ duy nhất cho version/API/benchmark; luôn xác minh kết luận kỹ thuật bằng docs/release notes của maintainer và kiểm thử thực tế.
 
-## 7. Nhật ký công cụ và giới hạn lần rà soát
+## 7. Giới hạn lần rà soát
 
-- **Last30Days skill:** đọc được root skill v4.10.0 và changelog ngày 10/12/2026. Chưa chạy Python engine vì phiên làm việc này không có thư mục cài đặt skill/runtime Python 3.12+ và preflight của skill. Không ghi nhận đây là một lần chạy `/last30days`.
-- **Context7:** đã tra OSMnx 2.2.0, FastAPI và MapLibre GL JS; đồng thời rà Pyrosm docs. OSMnx 2.2.0 có PBF import; Pyrosm có out-of-core engine. Context7 dùng cho API docs, không dùng để kết luận về độ phủ dữ liệu Hòa Lạc.
-- **Exa/web research:** xác minh OSM/VNU/GTFS/DIMACS/KONECT/SNAP, release metadata và OSM tile policy. Trang DIMACS gốc đã mở được và hiển thị links FLA; binary download chưa kiểm chứng thành công trong môi trường này.
-- **Giới hạn:** chưa tải/kiểm định OSM PBF, chưa xác minh boundary GIS, chưa mở/validate file GTFS đính kèm, chưa chạy benchmark trên máy nhóm; chưa có checksum cho ba file DIMACS.
+- **Giới hạn:** chưa tải/kiểm định OSM PBF, chưa xác minh boundary GIS, chưa mở/validate file GTFS, chưa chạy benchmark trên máy nhóm và chưa kiểm tra checksum cho ba file DIMACS FLA.
 
 ## 8. Tài liệu tham khảo kỹ thuật
 
