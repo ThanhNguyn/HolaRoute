@@ -178,7 +178,7 @@ Không được hạ các ngưỡng trên hoặc ghi “đạt” nếu số đo
 | 1 | Boundary Hòa Lạc, access evidence ba mode, OSM city-wide, DIMACS, GTFS readiness | F1/F3/F5/F7, N2/N4 inputs, R5 |
 | 2 | GIS pipeline, normalized data, compact directed adjacency, manifests | F1, R4/R5 |
 | 3 | Node/edge model, ba road profiles, weights theo thời gian, transit model | M1, F3/F5/F7, R2 |
-| 4 | Dijkstra, A*, bidirectional, ALT, CH, time-dependent Dijkstra, Yen, CSA/RAPTOR, proofs, Lean | T1–T6, M2/M3/M6/M7, R1 |
+| 4 | Dijkstra, A*, bidirectional, ALT, CH, time-dependent Dijkstra, Yen, CSA, proofs, Lean | T1–T6, M2/M3/M6/M7, R1 |
 | 5 | Routing REST API cho road/transit, departure time, avoid-area và alternatives | F2/F3/F5/F6/F7, R2 |
 | 6 | UI bản đồ, ba mode, giờ khởi hành, k routes, transit itinerary và search visualization | F2–F7, R6 |
 | 7 | Integration/E2E, coverage, property/mutation, CI và Lean check | R3/R9, N1/N4 correctness |
@@ -195,10 +195,10 @@ Không được hạ các ngưỡng trên hoặc ghi “đạt” nếu số đo
 | Q1 | Chọn Hà Nội làm OSM city-wide baseline cho N2; TP.HCM là phương án dự phòng. | Khóa snapshot, xác minh boundary hành chính Hà Nội, cắt PBF và lưu manifest/checksum trong Phase 1. | Nguyễn Quang Thịnh |
 | Q2 | Chọn World Bank Hanoi GTFS làm baseline lịch sử cho F7/N4; không coi là lịch hiện hành. | Kiểm tra license, service calendar, timezone, trips/stop_times và validator trong Phase 1; nếu không đạt thì tìm feed mở khác. | Nguyễn Quang Thịnh |
 | Q3 | F5 sẽ dùng mô hình tốc độ theo giờ khởi hành như thế nào? | Chọn peak-hour speed profiles theo từng đoạn đường và từng mode; không bắt buộc traffic realtime. Khung giờ và tốc độ cụ thể phải được nghiên cứu/ghi nguồn ở Phase 1, không coi giả định là số liệu đo. | Nhóm trưởng — đã chọn phương án; chuyển xác minh dữ liệu sang Phase 1 |
-| Q4 | Xác minh access bằng nhiều nguồn: OSM tags/IDs, quy định/biển báo, xác nhận VNU và khảo sát được phép. | Ghi kết luận riêng theo segment, direction, mode và điều kiện; thiếu/mâu thuẫn evidence thì unknown/fail-closed. | Nguyễn Quang Thịnh |
-| Q5 | Chọn định lý nào để hình thức hóa theo M6/Lean 4? | Chọn T2 — A* với heuristic khoảng cách đường tròn lớn chia vận tốc tối đa, đúng ứng viên đề gợi ý; không chọn định lý ngoài đề nên không cần xin phép riêng. Nhóm trưởng phối hợp phụ trách thuật toán chốt phát biểu và phạm vi chứng minh. | Nhóm trưởng + phụ trách thuật toán — chọn T2 |
-| Q6 | Cấu hình benchmark và khả năng dùng C++/Rust cho N2? | Ảnh hưởng runtime và khả năng đạt ngưỡng CH. | Phụ trách thuật toán |
-| Q7 | Các cổng/điểm test nào trong khu đô thị ĐHQGHN Hòa Lạc có thể xác minh thực địa? | Tạo acceptance fixtures có căn cứ cho sản phẩm. | Cả nhóm |
+| Q4 | Xác minh access hoàn toàn từ xa bằng OSM tags/IDs, văn bản công khai và xác nhận trực tuyến từ VNU/đơn vị quản lý nếu nhận được. | Không đi thực địa, không suy access từ ảnh/bản đồ; thiếu hoặc mâu thuẫn bằng chứng chính thức thì unknown/fail-closed. | Nguyễn Quang Thịnh |
+| Q5 | Chọn định lý nào để hình thức hóa theo M6/Lean 4? | Giữ T2 — A*. Chốt giả thiết consistency, admissibility và heuristic riêng theo objective; fastest chỉ dùng khoảng cách/vận tốc tối đa khi có cận trên hợp lệ, nếu không dùng h=0. Chỉ hỏi giảng viên về độ sâu Lean cần thiết. | Nhóm trưởng — đã review thiết kế; chờ xác nhận rubric Lean |
+| Q6 | Chốt C++20 cho native engine N2; Python giữ vai trò pipeline OSM, API và bản tham chiếu/kiểm chứng. | C++20 là lựa chọn công nghệ của nhóm; khóa hardware, tải/kiểm định dữ liệu và benchmark thực tế thuộc Phase 1/8. | Nhóm trưởng — đã chốt và hoàn tất review thiết kế |
+| Q7 | Có thể xác định những cổng/POI/cặp điểm test nào từ bản đồ VNU, OSM và nguồn công khai trực tuyến? | Tạo acceptance fixtures có nguồn và tọa độ truy nguyên được; không yêu cầu đi thực địa. | Cả nhóm |
 | Q8 | F1 ghi “OSM của một quận hoặc thành phố”: có nên chạy pipeline F1 trên OSM Hà Nội city-wide, đồng thời giữ Hòa Lạc làm dữ liệu sản phẩm? | Chọn OSM Hà Nội city-wide cho pipeline F1; đề xuất đồng bộ Q1/N2 để tái sử dụng cùng snapshot. Giữ dữ liệu, manifest và kết quả F1/N2 tách biệt; không đổi phạm vi sản phẩm Hòa Lạc. | Nhóm trưởng — chọn Hà Nội cho F1; phối hợp Thịnh đồng bộ Q1/N2 |
 
 
@@ -213,15 +213,62 @@ Không được hạ các ngưỡng trên hoặc ghi “đạt” nếu số đo
 
 - **Q4 — access tại Hòa Lạc:** trang VNU về QG-HN02 (https://vnu.edu.vn/co-so-hoa-lac/cac-du-an-thanh-phan/2-ha-tang-ky-thuat-chung-qg-hn02) mô tả hạ tầng/dự án và trạng thái thi công lịch sử, không xác nhận quyền đi tại từng đoạn hiện nay. Tin VNU ngày 01/04/2026 (https://vnu.edu.vn/dhqghn-day-nhanh-hoan-thien-ha-tang-giao-thong-co-so-vat-chat-tai-hoa-lac-phuc-vu-gan-20000-sinh-vien-nam-hoc-2026-2027-post39628.html) ghi nhận chương trình khoảng 500 xe đạp điện và dùng thử nội khu 01–15/04/2026; điều đó không xác nhận quyền xe máy/ô tô hoặc quyền đi trên toàn bộ đường. OSM access wiki (https://wiki.openstreetmap.org/wiki/Key:access) dùng để diễn giải tags, không phải căn cứ pháp lý hay ground truth. Phase 1 cần đối chiếu quy định pháp luật hiện hành trên CSDL văn bản Chính phủ (https://vanban.chinhphu.vn/) với biển báo tại chỗ và xin xác nhận bằng văn bản từ VNU/đơn vị quản lý; quy định chung không thay thế nội quy nội khu.
 
-**Phương pháp Q4:** lập hồ sơ theo segment × direction × mode (foot, motorcycle, motorcar) × time/condition; giữ raw OSM tags/IDs và phân loại allowed/prohibited/conditional/unknown kèm nguồn, ngày và evidence được phép lưu. Ưu tiên văn bản/quy định của đơn vị quản lý và biển báo; kiểm tra cổng/barrier, thời gian mở, ngoại lệ và lối đi riêng. Quan sát thấy phương tiện đi qua không đủ chứng minh quyền lưu thông của công chúng. Thiếu hoặc mâu thuẫn bằng chứng thì giữ unknown, không tự sửa raw OSM và không đưa cạnh vào profile được phép.
+**Phương pháp Q4 — online-only:** lập hồ sơ theo segment × direction × mode (foot, motorcycle, motorcar) × time/condition; giữ raw OSM tags/IDs và phân loại allowed/prohibited/conditional/unknown kèm URL, cơ quan phát hành, ngày văn bản/ngày truy cập và phạm vi áp dụng. Ưu tiên văn bản pháp luật/công khai của VNU hoặc đơn vị quản lý; dùng OSM tags để xác định trạng thái dữ liệu, không coi wiki OSM là căn cứ pháp lý. Ảnh vệ tinh/Street View/bản đồ chỉ hỗ trợ nhận diện hình học, công trình, cổng hoặc dấu hiệu nhìn thấy được; không chứng minh quyền lưu thông, biển báo hiện hành hay giờ mở cổng. Không đi thực địa, không yêu cầu ảnh/biên bản tại chỗ. Nếu không có văn bản công khai đủ rõ hoặc xác nhận trực tuyến từ đơn vị quản lý, giữ `unknown`, không tự sửa raw OSM và không đưa cạnh vào profile được phép.
+
+### Review kỹ thuật T1–T6, Q5 và Q6
+
+> **Trạng thái review:** đã review thiết kế và tài liệu Phase 0 bằng nguồn thuật toán công khai. Đây là review thiết kế, không phải nghiệm thu code, proof Lean, dữ liệu hay benchmark. Không cần chờ review riêng của Trí để đóng Phase 0; các đầu việc triển khai vẫn thuộc Phase 4/8.
+
+#### Q5 — M6/Lean 4: giữ T2 (A*)
+
+- **Quyết định:** giữ T2 — tính nhất quán của heuristic A*. Đây là ứng viên được đề gốc gợi ý; câu hỏi với giảng viên chỉ còn là độ sâu Lean 4 mà rubric yêu cầu, không phải xin đổi định lý.
+- **Giả thiết theorem:** đồ thị hữu hạn, có hướng; edge cost không âm; h(goal)=0; với mọi cạnh có hướng u→v, h(u) ≤ w(u,v)+h(v). Cộng dồn bất đẳng thức dọc theo bất kỳ đường u→goal cho thấy h(u) không vượt quá cost của đường đó, do đó h là lower bound của shortest-path cost (admissible).
+- **Shortest-distance objective:** dùng khoảng cách địa lý đường chim bay làm heuristic theo mét, chỉ khi mỗi edge length trong graph không nhỏ hơn khoảng cách địa lý giữa hai endpoint tương ứng. Với edge length lấy từ hình học đường, kiểm tra invariant này trên graph đã build; nếu không đảm bảo, dùng h=0 hoặc lower bound khác đã chứng minh.
+- **Fastest-time objective:** dùng khoảng cách địa lý / v_max theo đúng đơn vị thời gian, chỉ khi v_max là cận trên của mọi tốc độ cạnh và mọi khung giờ trong model của mode đó, đồng thời edge travel time ≥ edge geometric length / v_max. Nếu không xác lập được cận trên có căn cứ, dùng h=0; không tự đặt tốc độ.
+- **Time-dependent profiles:** heuristic cho fastest phải là lower bound hợp lệ trên mọi thời điểm khởi hành; không lấy một tốc độ trung bình/giờ cao điểm làm v_max. FIFO của edge arrival function vẫn phải được kiểm tra riêng ở T4.
+- **Lean 4 scope đề xuất:** formalize lemma consistency ⇒ admissibility trên finite directed graph, sau đó dùng lemma trong proof A* optimality theo giả thiết của implementation. Không bắt Lean formalize Haversine/trigonometry; kiểm tra tính hợp lệ của heuristic triển khai bằng property tests trên graph snapshots. Nếu giảng viên yêu cầu full A* theorem trong Lean, mở rộng ở Phase 4.
+- **Review verdict:** lựa chọn T2 hợp lý; heuristic distance/time cần giữ các điều kiện trên, không được ghi công thức như đúng vô điều kiện.
+
+**Câu hỏi duy nhất cần giảng viên xác nhận về M6:**
+
+> Lean 4 formalize lemma “consistent heuristic ⇒ admissible” và dùng lemma này trong proof A* optimality có đáp ứng M6 không, hay rubric yêu cầu formalize toàn bộ theorem A* trả về shortest path?
+
+#### Q6 — N2: C++20 native engine, Python reference/pipeline
+
+- **Quyết định:** Python cho OSM/GIS pipeline, API và reference/verification; C++20 + CMake cho native N2 engine. Native engine tối thiểu gồm one-way Dijkstra baseline, ALT và CH; không port toàn bộ T1–T6 sang C++ chỉ vì Q6. pybind11 chỉ thêm nếu cần gọi native engine từ Python.
+- **Benchmark fairness:** Dijkstra/ALT/CH native phải dùng cùng compiler/version, build flags, máy, graph snapshot, objective/weights, query set, thread count và stopping semantics. So sánh route cost để xác nhận đúng; tách CH preprocessing khỏi query; ghi warm-up, số lần lặp, median/IQR/p95, memory, index size, settled nodes và relaxed edges. Chạy native harness, không tính HTTP/API overhead.
+- **Dataset DIMACS:** dùng đúng weighted FLA từ trang DIMACS Challenge chính thức: 1,070,376 nodes, 2,712,798 arcs, có physical-distance graph, travel-time graph và coordinates. DIMACS cảnh báo dữ liệu có gaps/lỗi ở highway và bridge; chỉ dùng benchmark thuật toán, không dùng làm ground truth hiện trạng đường. Giữ OSM Hà Nội city-wide và OSM Hòa Lạc thành dataset riêng, có manifest/checksum riêng.
+- **Ngưỡng:** CH preprocessing <15 phút, median query <5 ms và nhanh hơn one-way Dijkstra ít nhất 100 lần là target của đề cần đo, không phải kết quả đã đạt. Không cam kết đạt trước khi có hardware và query distribution.
+- **Review verdict:** C++20 là quyết định kiến trúc khả thi; Phase 0 chỉ chốt thiết kế. Tải/kiểm định dataset ở Phase 1, triển khai và benchmark ở Phase 4/8.
+
+#### Review T1–T6 — kết luận kỹ thuật và tiêu chí bàn giao
+
+| Mã | Review verdict | Điều kiện bắt buộc khi triển khai ở Phase 4 |
+|---|---|---|
+| **T1 — Dijkstra** | **Đạt thiết kế.** Phù hợp làm baseline/oracle cho graph trọng số không âm. | Min-heap; stale-entry check; relax chỉ với weight ≥0; predecessor edge; dừng khi target được pop/finalize; test source=target, disconnected/no-path, zero-weight, parallel edges và tie. |
+| **T2 — A\*** | **Đạt có điều kiện.** Consistency là điều kiện mạnh đủ để suy ra admissibility; heuristic phải có lower-bound proof theo từng objective. | Kiểm tra h(goal)=0 và h(u)≤w(u,v)+h(v) trên mọi directed edge trong fixtures/snapshot; goal chỉ kết thúc khi được pop theo f-score; so cost với Dijkstra. |
+| **T3 — Bidirectional Dijkstra, ALT, CH** | **Đạt thiết kế, cần mô tả rõ chiều ngược.** Directed graph không được dùng công thức đối xứng như graph vô hướng. | Bidirectional Dijkstra chạy forward từ source và backward từ target trên reversed edges, dùng stopping condition chuẩn chứ không dừng ở lần gặp đầu. ALT lưu khoảng cách landmark→node và node→landmark; lower bound dùng cả hai bất đẳng thức tam giác có hướng. CH thêm shortcut khi witness path không tồn tại; query forward upward từ source và backward upward trên reversed graph từ target; unpack shortcut về original edges. |
+| **T4 — Time-dependent Dijkstra** | **Đạt có điều kiện quan trọng.** FIFO phải được định nghĩa trên arrival-time function, không chỉ kiểm tra tốc độ trung bình. | Với edge e, A_e(t)=t+travel_time_e(t) phải không giảm theo t. Profile theo giờ và nội suy phải giữ FIFO; test sát ranh giới khung giờ và có phản ví dụ non-FIFO. Nếu profile không FIFO, không dùng label-setting Dijkstra để tuyên bố tối ưu. |
+| **T5 — Yen k shortest loopless** | **Đạt thiết kế.** Loopless nghĩa là không lặp vertex trong từng path; khác với diversity/near-duplicate filtering của F6. | Tạo root/spur paths; loại root-prefix vertices khỏi spur search; loại cạnh tạo ra path đã accepted có cùng root; candidate min-heap có dedup và deterministic tie-break; kiểm tra thứ tự cost không giảm. |
+| **T6 — CSA** | **Đạt lựa chọn thuật toán.** CSA phù hợp với timetable/earliest-arrival; không cần cài RAPTOR song song. | Sort connections theo departure time; xử lý service date/calendar exceptions, timezone và GTFS times vượt 24:00; transfer time và footpath closure phải được tính khi cập nhật labels; đối chiếu time-expanded Dijkstra với cùng semantics và fixtures. |
+
+**Kết luận review:** không phát hiện blocker khiến phải đổi T1–T6, C++20 hoặc CSA. Các điều kiện có nêu ở cột cuối là acceptance criteria cho Phase 4, không phải việc phải code trong Phase 0. T4/FIFO và T2/heuristic là hai điểm dễ sai nhất, cần giữ đúng điều kiện trước khi triển khai.
+
+**Nguồn kỹ thuật đã đối chiếu:**
+- A*/ALT và landmark lower bounds trên directed graph: https://www.microsoft.com/en-us/research/publication/computing-the-shortest-path-a-search-meets-graph-theory/
+- FIFO time-dependent shortest paths: https://people.csail.mit.edu/bdean/tdsp.pdf
+- Yen k shortest loopless paths: https://doi.org/10.1287/mnsc.17.11.712
+- CSA: https://arxiv.org/abs/1703.05997
+- Contraction Hierarchies: https://doi.org/10.1287/trsc.1110.0401
+- DIMACS 9th official weighted FLA datasets and known data limitations: https://diag.uniroma1.it/~challenge9/download.shtml
 
 ### Quyết định của nhóm trưởng cho Q3, Q5 và Q8
 
-- **Q3 — F5: chọn peak-hour speed profiles, không bắt buộc realtime.** Mỗi đoạn đường có hồ sơ tốc độ phụ thuộc giờ khởi hành và tách theo ô tô, xe máy, đi bộ. Khung giờ nghiên cứu ban đầu là 06:30–09:00, 09:00–15:30 và 15:30–18:30; đây là các khoảng giả thuyết để nghiên cứu, không phải số liệu lưu lượng/tốc độ đã đo. Ưu tiên tìm nguồn công khai hoặc dữ liệu lịch sử từ xa; nếu thiếu dữ liệu, mọi hệ số mô phỏng phải được ghi rõ là giả định, không tự nhận là dữ liệu thực tế. Không dùng tốc độ ô tô cho xe máy/đi bộ; không áp hệ số giảm tốc tùy tiện cho đi bộ khi chưa có bằng chứng. Kiểm tra FIFO theo yêu cầu T4.
-- **Q5 — M6/T2: chọn T2 — A*.** Hình thức hóa heuristic `h(v) = d_haversine(v, goal) / v_max` cho objective thời gian; chứng minh tính nhất quán, tính chấp nhận được và tính tối ưu của A* theo giả thiết của đề. Không mặc định dùng nguyên heuristic này cho objective ngắn nhất theo khoảng cách; objective đó cần heuristic/chi phí phù hợp riêng. Chọn T2 vì đây là ứng viên đề gợi ý, tránh phát sinh yêu cầu xin phép khi chọn định lý khác. Phát triển chứng minh và Lean 4 thuộc Phase 4.
+- **Q3 — F5: chọn peak-hour speed profiles, không bắt buộc realtime.** Mỗi đoạn đường có hồ sơ tốc độ tách theo ô tô, xe máy, đi bộ; khung 06:30–09:00, 09:00–15:30 và 15:30–18:30 chỉ là giả thuyết nghiên cứu, không phải số liệu đo. Ưu tiên nguồn công khai/dữ liệu lịch sử online; hệ số mô phỏng thiếu nguồn phải gắn nhãn giả định. Không dùng tốc độ ô tô cho xe máy/xe đạp/đi bộ. Quan trọng: profile phải được chuyển thành edge arrival-time function A_e(t)=t+τ_e(t) không giảm (FIFO). Không dùng bảng tốc độ hằng theo từng khung một cách máy móc nếu tạo ra việc khởi hành muộn hơn nhưng đến sớm hơn; phải thiết kế transition có kiểm chứng hoặc giữ profile ở trạng thái giả định chưa dùng cho time-dependent Dijkstra. Không có dữ liệu thì báo ETA là ước tính mô phỏng, không phải giao thông thực.
+- **Q5 — M6/T2: chọn T2 — A*.** Giữ heuristic theo objective: shortest dùng khoảng cách địa lý làm lower bound khi edge-length invariant được bảo đảm; fastest có thể dùng khoảng cách địa lý / v_max chỉ khi v_max là cận trên có căn cứ cho mọi cạnh và khung giờ. Nếu không chứng minh được, dùng h=0. Formalize consistency ⇒ admissibility và proof A* theo phạm vi giảng viên xác nhận; thực hiện ở Phase 4.
 - **Q8 — F1: chọn OSM Hà Nội city-wide.** Giữ OSM Hòa Lạc làm dữ liệu sản phẩm/khảo sát; chạy pipeline F1 thêm trên snapshot Hà Nội city-wide. Đề xuất dùng cùng snapshot cho N2 để tránh thu thập hai bộ city-wide trùng vai trò; Thịnh xác minh và đồng bộ lựa chọn này với Q1. Manifest và bằng chứng F1/N2 vẫn tách riêng, không trộn graph Hòa Lạc với graph benchmark.
 - **Ranh giới Phase:** Phase 0 chỉ ghi quyết định và tiêu chí. Việc truy xuất/kiểm tra dữ liệu OSM, tìm dữ liệu tốc độ, xác minh license/coverage thuộc Phase 1; triển khai A* và chứng minh Lean thuộc Phase 4.
-- **Trạng thái:** Q3 đã có phương án thiết kế; Q5 đã chọn T2 và cần thống nhất chi tiết với Trí; Q8 đã chọn hướng Hà Nội và cần đồng bộ Q1 với Thịnh. Các quyết định này không có nghĩa dữ liệu đã được tải/kiểm định hoặc thuật toán đã được triển khai.
+- **Trạng thái:** Q3 đã có phương án thiết kế; Q5 đã chọn T2, review kỹ thuật Phase 0 hoàn tất, chỉ còn hỏi giảng viên về độ sâu Lean; Q6 đã chốt C++20; Q8 đã chọn hướng Hà Nội và cần đồng bộ Q1 với Thịnh. Nhóm làm việc online-only, không có bước khảo sát thực địa; dữ liệu không đủ bằng chứng từ xa phải giữ `unknown`. Các quyết định này không có nghĩa dữ liệu đã được tải/kiểm định hoặc thuật toán đã được triển khai.
 
 
 ## 7. Cổng nghiệm thu Phase 0

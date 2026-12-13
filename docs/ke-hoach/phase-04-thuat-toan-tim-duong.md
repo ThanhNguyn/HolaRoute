@@ -207,17 +207,17 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - [ ] Mỗi path loopless và khác biệt theo định nghĩa.
 - [ ] F6 filtering deterministic, có giải thích ngưỡng.
 
-### 4.9 — Transit routing bằng CSA hoặc RAPTOR (T6)
+### 4.9 — Transit routing bằng CSA (T6)
 
 **Các bước**
-1. Chọn một thuật toán CSA hoặc RAPTOR cho feed GTFS đã kiểm định; ghi quyết định và lý do.
-2. Cài timetable scan/round-based query theo đúng service calendar, timezone, departure time và transfers.
+1. Dùng CSA cho feed GTFS đã kiểm định; lựa chọn này đã được chốt ở Phase 0.
+2. Sắp xếp connections theo giờ khởi hành và cài Connection Scan Algorithm; xử lý đúng service calendar, timezone, departure time, footpaths và transfers.
 3. Chứng minh tính đúng của earliest-arrival theo giả thiết feed.
 4. Dựng time-expanded graph trên dataset nhỏ làm oracle; đối chiếu kết quả itinerary.
 5. Test walking access/egress, waiting, transfer, chuyến cuối ngày và ngày không có service.
 
 **Tiêu chí đạt**
-- [ ] Một thuật toán CSA/RAPTOR được tự cài đặt.
+- [ ] CSA được tự cài đặt.
 - [ ] T6 proof và time-expanded oracle tests đạt.
 - [ ] Output giữ chặng đi bộ, xe buýt và transfers.
 
@@ -243,7 +243,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 1. Xác định chính xác bài toán/biến thể được phân tích (single-source shortest path, point-to-point query, preprocessing hay transit query), cách biểu diễn đầu vào và mô hình tính toán.
 2. Tìm kết quả cận dưới/độ khó đã công bố phù hợp với chính biến thể và mô hình đó; ghi nguồn gốc, giả thiết và phạm vi áp dụng.
 3. Chứng minh ít nhất một kết quả phù hợp, hoặc giải thích vì sao thuật toán mà nhóm cài đặt là tối ưu tiệm cận trong mô hình đã nêu. Không suy rộng lower bound trong một mô hình sang mô hình khác.
-4. Phân biệt cận dưới lý thuyết với giới hạn thực nghiệm, và giải thích ảnh hưởng tới việc chọn Dijkstra, A*, ALT, CH, Yen hoặc CSA/RAPTOR.
+4. Phân biệt cận dưới lý thuyết với giới hạn thực nghiệm, và giải thích ảnh hưởng tới việc chọn Dijkstra, A*, ALT, CH, Yen hoặc CSA.
 5. Nếu chưa tìm được kết quả có thể bảo vệ, đưa câu hỏi tới giảng viên và ghi rõ phần nào chưa chứng minh; không tự đặt cận dưới.
 
 **Đầu ra**
@@ -267,7 +267,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 6. **Tách ngắn nhất và nhanh nhất** — chỉ chuyển bước khi đầu ra và checklist của bước trước đã được kiểm tra.
 7. **Time-dependent Dijkstra/FIFO**.
 8. **Yen k shortest loopless paths**.
-9. **CSA hoặc RAPTOR**.
+9. **CSA**.
 10. **Lean 4 formalization**.
 11. **Cận dưới và độ khó của bài toán trung tâm (M7)**.
 
@@ -275,7 +275,7 @@ Có thể chạy song song task chỉ khi chúng không cùng sửa một schema
 
 ## 6. Cổng nghiệm thu phase
 
-T1–T6 đều có implementation và proof/test tương ứng; Dijkstra là oracle; mọi road algorithm khớp cost; T4 thỏa FIFO; Yen sinh loopless alternatives; CSA/RAPTOR khớp time-expanded oracle; Lean 4 có ít nhất một theorem không có sorry; M7 có kết quả cận dưới/độ khó hoặc lập luận tối ưu tiệm cận được bảo vệ với giả thiết và nguồn đầy đủ.
+T1–T6 đều có implementation và proof/test tương ứng; Dijkstra là oracle; mọi road algorithm khớp cost; T4 thỏa FIFO; Yen sinh loopless alternatives; CSA khớp time-expanded oracle; Lean 4 có ít nhất một theorem không có sorry; M7 có kết quả cận dưới/độ khó hoặc lập luận tối ưu tiệm cận được bảo vệ với giả thiết và nguồn đầy đủ.
 
 Trước khi đóng phase:
 - [ ] Các gói việc có trạng thái rõ ràng.
