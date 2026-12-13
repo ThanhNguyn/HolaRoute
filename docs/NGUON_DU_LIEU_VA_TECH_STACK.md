@@ -20,7 +20,7 @@ Không nên thay toàn bộ stack chỉ vì có thư viện mới. Nên tách **
 | Tile/data delivery | PMTiles tự host hoặc vector tiles từ nguồn có điều khoản rõ | Hiển thị nền/lớp dữ liệu | Không phụ thuộc tile server công cộng của OSM cho production; phải cấu hình attribution |
 | Kiểm thử | pytest; kiểm thử oracle Dijkstra; property-based/randomized tests; benchmark cố định | Đúng đắn và hiệu năng | Đo riêng preprocessing, query, serialization và network latency |
 
-**Phiên bản đã kiểm tra tại 12/12/2026:** OSMnx 2.2.0 được phát hành 18/11/2026 và PyPI công bố yêu cầu Python ≥3.12. Đây là căn cứ để chọn Python 3.12+ cho pipeline hiện tại, nhưng vẫn phải xác nhận môi trường nhóm trước khi pin lockfile. Không chốt patch versions của toàn bộ dependency hoặc benchmark targets khi chưa thử cài đặt/tích hợp trên máy nhóm. Context7 đã đối chiếu OSMnx 2.2.0, FastAPI và MapLibre GL JS; Exa/web bổ sung release và nguồn cộng đồng/maintainer.
+**Phiên bản đã kiểm tra tại 12/12/2026:** OSMnx 2.2.0 được phát hành 18/11/2026 và PyPI công bố yêu cầu Python ≥3.12. Đây là căn cứ để chọn Python 3.12+ cho pipeline hiện tại, nhưng vẫn phải xác nhận môi trường nhóm trước khi pin lockfile. Không chốt patch versions của toàn bộ dependency hoặc benchmark targets khi chưa thử cài đặt/tích hợp trên máy nhóm.
 
 ## 2. Phân loại nguồn dữ liệu
 
@@ -168,49 +168,7 @@ Tài liệu: [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/), [PMTil
 | TS-09 | F7/N4 walk–bus routing bằng GTFS công khai là bắt buộc; ưu tiên feed Việt Nam, nếu không có feed phù hợp thì chọn thành phố khác theo đề | Chưa chốt feed; phải khảo sát ở Phase 1 |
 | TS-10 | OSRM/Valhalla/GraphHopper chỉ làm baseline đối chiếu ngoài | Đề xuất |
 
-## 6. Các việc phải cập nhật vào phase
-
-### Phase 1 - Khảo sát dữ liệu
-
-- [ ] Xác minh boundary chính thức; không chốt `way/923220611` khi chưa có evidence.
-- [ ] Tải snapshot OSM có ngày, endpoint/URL và checksum.
-- [ ] Đối chiếu từng cụm đường/cổng với nguồn VNU và kiểm tra hiện trường hoặc ảnh có ngày.
-- [ ] Kiểm kê access tags và tỷ lệ unknown riêng cho foot/motorcycle/motorcar.
-- [ ] Chọn OSM city-wide Hà Nội hoặc TP.HCM làm benchmark N2 riêng; OSM Hòa Lạc là dữ liệu sản phẩm/F1.
-- [ ] Kiểm định đủ bộ DIMACS 9th FLA weighted cho N2.
-- [ ] Chọn và validate một feed GTFS công khai cho F7/N4; ưu tiên Việt Nam, nếu không có thì dùng thành phố khác theo đề.
-- [ ] Kiểm tra bộ dữ liệu mở xe buýt của Sở Xây dựng; không giả định file là GTFS.
-- [ ] Nếu không có feed GTFS Việt Nam đạt điều kiện, chọn feed công khai của thành phố khác đúng theo F7.
-- [ ] Lưu manifest nguồn và license.
-
-### Phase 2 - Pipeline GIS
-
-- [ ] Pin Python ≥3.12, OSMnx 2.2.0 và bộ thư viện GIS bằng lockfile; ghi rõ phiên bản pyproj/GDAL/GEOS nếu có.
-- [ ] Đọc PBF bằng `graph_from_pbf` hoặc benchmark Pyrosm 0.23.0 out-of-core; giữ raw PBF bất biến.
-- [ ] Xuất GeoParquet cho bảng lớn, GeoPackage cho QA; GraphML chỉ là interchange/debug, không mặc định dùng làm runtime graph.
-- [ ] Kiểm tra CRS, geometry validity, duplicate edges, disconnected components và edge direction.
-- [ ] Chuẩn bị compact directed adjacency theo F1; pipeline GTFS giữ timetable riêng; parser DIMACS giữ weighted arcs.
-- [ ] Giữ các component để audit trước khi tạo graph phục vụ routing.
-- [ ] Có báo cáo coverage/access unknown cho cả ba profile foot/motorcycle/motorcar.
-
-### Phase 3-4 - Graph và thuật toán
-
-- [ ] Tách access evaluator khỏi OSMnx query filter.
-- [ ] Tạo test cases cho `access`, `foot`, `vehicle`, `motor_vehicle`, `motorcar`, `motorcycle`, `oneway`, `oneway:motor_vehicle`, `oneway:motorcar`, `barrier` và conditional restrictions khi có.
-- [ ] Tự cài đầy đủ T1–T6: Dijkstra, A*, bidirectional Dijkstra, ALT, CH, time-dependent Dijkstra, Yen và CSA.
-- [ ] Có proof/correctness tests; chọn theorem Lean 4 theo M6.
-- [ ] Lưu compact CSR/edge arrays và mapping về OSM IDs.
-- [ ] Benchmark native N2 bằng C++20; dùng Python reference để kiểm tra tính đúng, không dùng thời gian Python làm đối chứng hiệu năng native.
-- [ ] So sánh mọi thuật toán với Dijkstra/time-expanded oracle.
-
-### Phase 5-6 - API và giao diện
-
-- [ ] FastAPI API trả ba road modes, objective, departure time, avoid-area, k routes và transit itinerary.
-- [ ] API trả dataset/profile version và provenance; không chạy CPU-bound search trong event loop.
-- [ ] Demo MapLibre thể hiện F4 exploration, ba mode, departure time, alternatives và walk–bus transfers.
-- [ ] Chỉ chuyển sang vector tiles/PMTiles khi có số liệu cho thấy GeoJSON không phù hợp.
-
-## 7. Quy trình đánh giá nguồn và cập nhật định kỳ
+## 6. Quy trình đánh giá nguồn và cập nhật định kỳ
 
 Mỗi lần cập nhật dữ liệu/công nghệ cần ghi:
 
@@ -221,16 +179,13 @@ Mỗi lần cập nhật dữ liệu/công nghệ cần ghi:
 5. Tác động đến quyết định hiện tại và migration cost.
 6. Người duyệt và commit/PR cập nhật.
 
-Không dùng bài tổng hợp SEO làm căn cứ duy nhất cho version/API/benchmark. Dùng last30days để tìm tín hiệu cộng đồng gần đây, nhưng xác minh kết luận kỹ thuật bằng docs/release notes của maintainer và kiểm thử thực tế.
+Không dùng bài tổng hợp SEO làm căn cứ duy nhất cho version/API/benchmark; luôn xác minh kết luận kỹ thuật bằng docs/release notes của maintainer và kiểm thử thực tế.
 
-## 8. Nhật ký công cụ và giới hạn lần rà soát
+## 7. Giới hạn lần rà soát
 
-- **Last30Days skill:** đọc được root skill v4.10.0 và changelog ngày 10/12/2026. Chưa chạy Python engine vì phiên làm việc này không có thư mục cài đặt skill/runtime Python 3.12+ và preflight của skill. Không ghi nhận đây là một lần chạy `/last30days`.
-- **Context7:** đã tra OSMnx 2.2.0, FastAPI và MapLibre GL JS; đồng thời rà Pyrosm docs. OSMnx 2.2.0 có PBF import; Pyrosm có out-of-core engine. Context7 dùng cho API docs, không dùng để kết luận về độ phủ dữ liệu Hòa Lạc.
-- **Exa/web research:** xác minh OSM/VNU/GTFS/DIMACS/KONECT/SNAP, release metadata và OSM tile policy. Trang DIMACS gốc đã mở được và hiển thị links FLA; binary download chưa kiểm chứng thành công trong môi trường này.
-- **Giới hạn:** chưa tải/kiểm định OSM PBF, chưa xác minh boundary GIS, chưa mở/validate file GTFS đính kèm, chưa chạy benchmark trên máy nhóm; chưa có checksum cho ba file DIMACS.
+- **Giới hạn:** chưa tải/kiểm định OSM PBF, chưa xác minh boundary GIS, chưa mở/validate file GTFS, chưa chạy benchmark trên máy nhóm và chưa kiểm tra checksum cho ba file DIMACS FLA.
 
-## 9. Tài liệu tham khảo kỹ thuật
+## 8. Tài liệu tham khảo kỹ thuật
 
 ### OSM và GIS
 - [OpenStreetMap Copyright / ODbL](https://www.openstreetmap.org/copyright)

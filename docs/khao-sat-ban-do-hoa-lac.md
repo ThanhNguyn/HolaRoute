@@ -283,33 +283,7 @@ Từ kết quả sơ bộ, nên xây dựng bộ dữ liệu theo các lớp đ�
 
 Nên lưu riêng dữ liệu OSM gốc, dữ liệu quy hoạch đã số hóa và lớp hiệu chỉnh có xác minh. Không ghi đè dữ liệu nguồn bằng các điều chỉnh thủ công không có lịch sử.
 
-## 8.1. Định hướng định tuyến đa phương tiện của HolaRoute
-
-Phần này ghi lại quyết định thiết kế sản phẩm sau khảo sát; đây **không phải kết luận rằng dữ liệu OSM tại Hòa Lạc đã đủ để bật mọi phương tiện**.
-
-### Phạm vi triển khai theo giai đoạn
-
-| Phương tiện | Phiên bản đầu | Dữ liệu phải xác minh |
-|---|---|---|
-| Đi bộ | Bắt buộc trong bản đầu | Lối đi bộ, đường nội bộ cho phép người đi bộ, cầu thang, lối vào, cổng và hạn chế tiếp cận |
-| Xe máy | Bắt buộc trong bản đầu | Quyền lưu thông xe máy, chiều đường, đường nội bộ, cổng và các đoạn cấm/hạn chế |
-| Ô tô | Bắt buộc trong bản đầu | Đường cho ô tô, hạn chế phương tiện, cổng, khu vực đón trả và bãi đỗ |
-| Xe đạp | Mở rộng sau (Phase 10) | Đường cho xe đạp, chiều lưu thông và các lối không thể đi xe |
-| Xe buýt | Bắt buộc theo F7 (GTFS công khai) | Tuyến, tọa độ điểm dừng, lịch chạy, chuyến xe và điểm chuyển tuyến từ feed GTFS hợp lệ |
-
-### Nguyên tắc xây dựng mạng định tuyến
-
-- Dùng chung tập nút nền khi phù hợp, nhưng tạo tập cạnh hợp lệ riêng cho từng phương tiện.
-- Không suy luận quyền đi xe máy/ô tô chỉ từ việc một đường có thẻ `highway=*`; cần xét các thẻ quyền tiếp cận và quy định một chiều.
-- Không coi lối đi bộ là đường xe cơ giới. Đường xe cơ giới cũng không tự động trở thành lối đi bộ hợp lệ.
-- Tách lựa chọn phương tiện khỏi tiêu chí tối ưu. Người dùng chọn phương tiện trước, rồi chọn ngắn nhất hoặc nhanh nhất.
-- Thời gian nhanh nhất phải dựa trên tốc độ/chi phí có nguồn hoặc giả định được công bố; khi chưa có dữ liệu giao thông trực tiếp, phải gọi là thời gian ước tính.
-- Đường thuộc bản quy hoạch năm 2019 nhưng chưa xác minh đã xây dựng và mở lưu thông không được đưa vào đồ thị định tuyến hiện trạng.
-- Cạnh OSM có quyền tiếp cận chưa rõ phải mang trạng thái cần xác minh, không âm thầm cho phép.
-
-### Tác động tới khảo sát dữ liệu tiếp theo
-
-Bảng kiểm kê OSM cần thu thập tối thiểu các thẻ `highway`, `access`, `foot`, `vehicle`, `motor_vehicle`, `motorcycle`, `bicycle`, `oneway`, `oneway:foot`, `oneway:bicycle`, `oneway:motorcycle`, `surface`, `smoothness`, `steps`, `barrier` và `construction` khi có. Phải giữ cả thẻ gốc và kết quả phân loại do HolaRoute suy ra để có thể kiểm tra lại quy tắc.
+> Quy tắc định tuyến đa phương tiện (ô tô, xe máy, đi bộ, xe buýt F7, tiêu chí tối ưu và xử lý `unknown`) xem tại [Đặc tả định tuyến đa phương tiện](dinh-tuyen-da-phuong-tien.md).
 
 ## 9. Nguồn tham khảo
 
