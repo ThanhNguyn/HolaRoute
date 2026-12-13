@@ -1,19 +1,19 @@
 # Khảo sát dữ liệu bản đồ ĐHQGHN Hòa Lạc
 
-> **Trạng thái:** Khảo sát sơ bộ, chưa phải kết quả kiểm kê GIS hoàn chỉnh.  
-> **Ngày lập:** 11/12/2026  
-> **Phạm vi đã chọn:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc, tập trung vào khu đất của ĐHQGHN khoảng 1.000 ha.  
+> **Trạng thái:** Đã đo và đối chiếu ranh giới sơ bộ; chưa phải kết quả kiểm kê GIS hoàn chỉnh.  
+> **Ngày lập:** 11/12/2026 — **cập nhật:** 13/12/2026  
+> **Phạm vi đã chọn:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc, khoảng 1.000 ha.  
 > **Mục tiêu:** Xác định nguồn dữ liệu, ranh giới nghiên cứu, các lớp đối tượng cần đối chiếu và những phần chưa thể xác minh trước khi xây dựng đồ thị định tuyến của HolaRoute.
 
 ## 1. Kết luận sơ bộ
 
-1. Đã xác định được **đối tượng khuôn viên ĐHQGHN Hòa Lạc trên OpenStreetMap**: `way/923220611`, thẻ được công bố là `amenity=university`, tâm xấp xỉ 21.0057°N, 105.5035°E. Đây là mốc để truy xuất hình học ranh giới, chưa phải bằng chứng rằng toàn bộ đường nội bộ, lối đi bộ và POI đã được lập bản đồ đầy đủ.
-2. Đã tìm được **bản đồ đô thị ĐHQGHN tại Hòa Lạc trên cổng thông tin VNU** và bản đồ tương tác đi kèm. Trong phạm vi khảo sát này, đây là **nguồn tham chiếu chính cho hiện trạng đang được ĐHQGHN giới thiệu để học tập và di chuyển**: các công trình/điểm đến, đường nội khu và các tuyến xe buýt được thể hiện trên bản đồ. Các trạng thái vẫn cần kiểm tra tại thời điểm thu thập dữ liệu.
-3. Đã tìm được **bản đồ quy hoạch tổng mặt bằng sử dụng đất tỷ lệ 1:5000**, bản vẽ ghi năm 2019 và được VNU đăng tải lại vào tháng 7/2025. Đây là **lớp quy hoạch/định hướng phát triển**, có thể chứa đường, lô đất và công trình dự kiến; không được mặc định là hiện trạng đang tồn tại hoặc được phép lưu thông.
-4. **Chưa thể thống kê số đường, chiều dài mạng đường, số tòa nhà, số POI hoặc tỷ lệ bao phủ OSM** trong lượt khảo sát này. Truy vấn trực tiếp Overpass gặp lỗi quá tải/lỗi máy chủ và giao diện API OSM không trả về hình học. Vì thế, không đưa ra các con số đếm chưa được kiểm chứng.
-5. Chưa thực hiện chồng xếp không gian thực sự giữa hình học OSM và bản đồ quy hoạch. Bản đồ PDF hiện là bản vẽ quy hoạch, chưa có dữ liệu GIS có tọa độ để so sánh trực tiếp. Việc đối chiếu hình học phải thực hiện sau khi lấy được ranh giới OSM và hiệu chỉnh địa lý bản đồ quy hoạch.
+1. Đã tải đầy đủ hình học **`way/923220611` trên OpenStreetMap** (`amenity=university`, version 19, 61 đỉnh duy nhất; 62 vị trí tọa độ gồm điểm đóng vòng). Polygon hợp lệ, diện tích geodesic **932,76 ha**, chu vi **12,67 km**. Đây là polygon campus do OSM vẽ, **không phủ đủ** study area khoảng 1.000 ha.
+2. Đã xuất KML của **bản đồ đô thị ĐHQGHN tại Hòa Lạc** (Google My Maps được trang VNU nhúng). Lớp “Phạm vi khu đô thị, đường xanh, trạm kiểm soát” có vòng **“RG 1000 ha”**: 130 đỉnh duy nhất, khép kín, diện tích **1.000,18 ha**, chu vi **13,621 km**. Đây là **ranh giới nghiên cứu tạm thời**; chưa phải dữ liệu GIS chính thức/pháp lý.
+3. Đã đọc **bản đồ quy hoạch tổng mặt bằng sử dụng đất QH-02A, tỷ lệ 1/5000, ghi năm 2019**; tổng diện tích quy hoạch **999,92 ha**. Bản vẽ không kèm CRS, là **lớp quy hoạch/định hướng**, không phải hiện trạng và chưa thể chồng lớp trực tiếp.
+4. Đã tải OSM XML qua một bbox nhỏ bao quanh study area ngày 13/12/2026 (`data/raw/osm-hoa-lac-osm-api-map.xml`; manifest/SHA-256 tại `data/manifests/osm-hoa-lac-snapshot.json`) và tạo `data/derived/roads-inventory.csv` với **899 highway ways**. CSV giữ raw tags, OSM IDs, node IDs và hình học WGS84; **mọi access_status vẫn là unknown**. Lọc đường theo node nằm trong polygon nên có thể bỏ sót way băng qua ranh giới mà không có node bên trong; chưa xác minh quyền lưu thông hoặc độ phủ đầy đủ.
+5. Đã chồng lớp hình học OSM với ranh giới 1000 ha: OSM có diện tích geodesic nhỏ hơn **67,42 ha**. Overlay UTM 48N cho thấy **72,75 ha chỉ thuộc VNU**, **5,38 ha chỉ thuộc OSM** và **926,70 ha giao nhau**; vì vậy chênh lệch diện tích không đồng nghĩa phần thiếu. Chênh lệch tập trung chủ yếu ở **dải phía bắc** theo hình học chồng lớp, nhưng chưa tính riêng diện tích dải này. Khoảng cách lớn nhất từ đỉnh VNU tới polygon OSM là **249,3 m**. Chưa chồng lớp trực tiếp với PDF 2019 vì PDF không có tọa độ địa lý.
 
-**Kết luận:** Khi lập dữ liệu hiện trạng, ưu tiên bản đồ đô thị trên cổng VNU và các nguồn vận hành/cập nhật gần thời điểm khảo sát; dùng OSM làm lớp hình học véc-tơ cần kiểm tra. Bản quy hoạch ghi năm 2019 chỉ là lớp quy hoạch tương lai/định hướng, tuyệt đối không dùng một mình để khẳng định một con đường hay công trình đang tồn tại hoặc đang mở.
+**Kết luận:** Dùng vòng **“RG 1000 ha”** từ bản đồ hiện trạng VNU làm ranh giới nghiên cứu chính; giữ **OSM `way/923220611`** làm lớp ứng viên/đối chiếu riêng. Bản quy hoạch 2019 chỉ là lớp định hướng, tuyệt đối không dùng một mình để khẳng định một con đường hay công trình đang tồn tại hoặc đang mở.
 
 ## 2. Chốt ranh giới nghiên cứu
 
@@ -27,23 +27,32 @@ Cần phân biệt ba phạm vi thường bị gọi lẫn là “Hòa Lạc”:
 
 Tài liệu tổng quan dự án của ĐHQGHN nêu quy mô sử dụng đất 1.113,7 ha, gồm 1.000 ha khu vực dự án ĐHQGHN và 113,7 ha khu tái định cư. Trong phần cơ cấu thành phần, 1.000 ha khu ĐHQGHN được tách thành 887,9 ha các dự án thành phần thuộc ĐHQGHN và 112,1 ha các cơ sở nghiên cứu cao cấp.
 
-Bản đồ quy hoạch tổng mặt bằng tỷ lệ 1:5000 có tổng diện tích quy hoạch **999,92 ha**, phù hợp để làm mốc diện tích gần đúng cho khu đất ĐHQGHN. Hai con số 999,92 ha và 1.000 ha không nên bị coi là hai ranh giới khác nhau nếu chưa kiểm tra sai số đo, ranh giới và cách làm tròn.
+Bản đồ quy hoạch tổng mặt bằng tỷ lệ 1:5000 có tổng diện tích quy hoạch **999,92 ha**. Vòng “RG 1000 ha” trên bản đồ hiện trạng VNU đo được **1.000,18 ha** (geodesic), khớp với số liệu quy hoạch trong sai số **0,26 ha (0,026%)**. Đây là bằng chứng diện tích, chưa phải bằng chứng hình học từng đoạn; vẫn phải kiểm tra tại cổng và đường biên.
 
-### 2.1. Đối tượng OSM tìm thấy
+### 2.1. Ranh giới chính và polygon OSM
 
-- Đối tượng: [OpenStreetMap way/923220611](https://www.openstreetmap.org/way/923220611)
-- Tên được ghi nhận: Vietnam National University – Hoa Lac Campus.
-- Thẻ chính được hiển thị: `amenity=university`.
-- Tọa độ tâm tham khảo: khoảng `21.0057, 105.5035`.
-- Nguồn tra cứu phụ: [Mapcarta – Vietnam National University, Hoa Lac Campus](https://mapcarta.com/W923220611), trang này dẫn về đối tượng OSM nói trên.
+**Ranh giới chính — “RG 1000 ha” (bản đồ hiện trạng VNU):**
 
-**Việc còn thiếu:** tải hình học đầy đủ của way, kiểm tra nó có phải đa giác khép kín, đo diện tích bằng hệ tọa độ phù hợp và so ranh giới với đường chấm tím trên bản đồ quy hoạch. Tọa độ tâm không được dùng thay cho ranh giới.
+- Nguồn: lớp “Phạm vi khu đô thị, đường xanh, trạm kiểm soát” trong [Green & Smart Campus Map](https://www.google.com/maps/d/viewer?mid=1D9Eaubo9sK9_KCTOqSD4n2_5AbZkoV4).
+- Hình học: vòng khép kín 130 đỉnh duy nhất; diện tích geodesic **1.000,18 ha**; chu vi **13,621 km**; CRS EPSG:4326.
+- Đầu ra: `data/boundary/hoa-lac-study-area.geojson`.
+- Giới hạn: Google My Maps do người dùng tạo, không phải dữ liệu GIS pháp lý; không có metadata chính thức về ngày số hóa/CRS.
+
+**Polygon OSM — `way/923220611`:**
+
+- Đối tượng: [OpenStreetMap way/923220611](https://www.openstreetmap.org/way/923220611), version 19, changeset 192282873, timestamp `2026-11-21T19:48:14Z`.
+- Tên: Vietnam National University – Hoa Lac Campus; thẻ chính `amenity=university`.
+- Hình học: 61 đỉnh duy nhất, polygon hợp lệ; diện tích geodesic **932,76 ha**; chu vi **12,67 km**; CRS EPSG:4326.
+- Đầu ra: `data/boundary/hoa-lac-campus-osm-way-923220611.geojson`.
+- Khoảng cách từ các đỉnh VNU tới polygon OSM: trung bình **45,2 m**, lớn nhất **249,3 m**. Đây là khoảng cách từ các đỉnh lấy mẫu tới phần diện tích polygon, không phải khoảng cách biên-đến-biên.
+
+**Kết luận:** OSM không phải ranh giới đầy đủ của khu 1000 ha và không được dùng làm boundary duy nhất. Số đo chi tiết và cách tái lập tại [hồ sơ ranh giới](evidence/boundary-sources.md).
 
 ### 2.2. Ranh giới ngoài khuôn viên
 
 Tài liệu tổng quan quy hoạch mô tả khu đất tại huyện Thạch Thất, Hà Nội, với các phía giáp hoặc hướng tới Quốc lộ 21, núi Thằn Lằn, đường Láng – Hòa Lạc kéo dài và khu vực đường băng sân bay Hòa Lạc. Đây là mô tả định hướng theo tài liệu quy hoạch, không phải tọa độ ranh giới GIS đủ để cắt dữ liệu.
 
-Đối với định tuyến, nên lấy ranh giới khu ĐHQGHN làm vùng chính và bổ sung một dải đệm bên ngoài để giữ các nút kết nối với đường công cộng. Độ rộng dải đệm sẽ được quyết định sau khi có đa giác chính xác và kiểm tra các lối ra/vào; chưa cố định con số ở giai đoạn này.
+Đối với định tuyến, lấy vòng “RG 1000 ha” làm vùng chính và bổ sung một dải đệm bên ngoài để giữ các nút kết nối với đường công cộng. Độ rộng dải đệm sẽ được quyết định sau khi kiểm tra các lối ra/vào; chưa cố định con số ở giai đoạn này. Khu tái định cư 113,7 ha vẫn tách riêng, không tự động nhập mạng nội khu.
 
 ## 3. Nguồn quy hoạch và bản đồ vận hành
 
@@ -57,10 +66,12 @@ Thông tin cần lưu ý:
 
 - Trang VNU mô tả đây là bản đồ quy hoạch tổng mặt bằng sử dụng đất được điều chỉnh cục bộ quy hoạch phân khu xây dựng ĐHQGHN tại Hòa Lạc.
 - VNU đăng liên kết PDF vào ngày 08/07/2025; ngày đăng liên kết không phải năm lập bản vẽ.
-- Khung tên bản vẽ ghi tỷ lệ 1:5000 và năm 2019.
-- **Vai trò trong HolaRoute:** chỉ dùng để tham khảo định hướng phát triển, cấu trúc phân khu và nhận diện những hạng mục quy hoạch. Đường/công trình xuất hiện trên bản này phải mang trạng thái `planned` hoặc `unknown` cho tới khi có nguồn hiện trạng độc lập xác nhận.
+- Khung tên bản vẽ: **QH-02A**, tỷ lệ **1:5000**, năm **2019**, cơ quan phê duyệt Bộ Xây dựng; tổng diện tích quy hoạch **999,92 ha**.
+- PDF có 1 trang, tạo bởi AutoCAD 2022 (ngày tạo 07/07/2025), **không kèm CRS hoặc tọa độ địa lý**. Không thể chồng lớp trực tiếp với OSM nếu chưa georeference.
+- **Vai trò trong HolaRoute:** chỉ dùng để tham khảo định hướng phát triển, cấu trúc phân khu và nhận diện những hạng mục quy hoạch. Đường/công trình xuất hiện trên bản này phải mang trạng thái `planned_2019` hoặc `unknown` cho tới khi có nguồn hiện trạng độc lập xác nhận.
 - Không dùng riêng bản vẽ năm 2019 để tạo cạnh đồ thị có thể đi qua, để gán lối vào, để xác định quyền tiếp cận hoặc để kết luận công trình đang hoạt động.
-- Bản vẽ thể hiện ranh giới quy hoạch, mạng đường/quỹ đất giao thông dự kiến, các khu chức năng, hồ/mặt nước, cây xanh, công viên và kết nối dự kiến với các tuyến đường bên ngoài.
+- Bản vẽ thể hiện ranh giới lập quy hoạch, mạng đường/quỹ đất giao thông dự kiến, các khu chức năng, hồ/mặt nước, cây xanh, công viên và kết nối dự kiến với các tuyến đường bên ngoài.
+- Diện tích 999,92 ha khớp với vòng “RG 1000 ha” của bản đồ hiện trạng VNU trong sai số 0,26 ha; đây là bằng chứng diện tích, không phải xác nhận từng đoạn ranh giới.
 
 #### 3.1.1. Bảng diện tích theo bản vẽ
 
@@ -84,6 +95,9 @@ Các nhóm đất này là phân loại quy hoạch, không phải số liệu v
 - Trang chính thức: [Bản đồ đô thị ĐHQGHN tại Hòa Lạc](https://vnu.edu.vn/co-so-hoa-lac/hoc-tap-tai-co-so-hoa-lac/ban-do-do-thi-dhqghn-tai-hoa-lac).
 - Trang đăng lại có ghi nguồn “Đại học Quốc gia Hà Nội” và ngày 13/08/2026: [Bản đồ Khu đô thị ĐHQGHN tại Hòa Lạc](https://education.vnu.edu.vn/tin-tuc/tin-tuc-dai-hoc-quoc-gia-ha-noi/ban-do-khu-do-thi-dhqghn-tai-hoa-lac/).
 - Bản đồ hiển thị/nhúng: [Green & Smart Campus Map – Google My Maps](https://www.google.com/maps/d/viewer?mid=1D9Eaubo9sK9_KCTOqSD4n2_5AbZkoV4).
+- Đã xuất KML gốc ngày 13/12/2026: `data/raw/vnu-green-smart-campus-map.kml`, SHA-256 `53038e01…f1d3ae`; manifest `data/manifests/vnu-campus-map-kml.json`.
+
+KML có 7 lớp: ranh giới/đường xanh/trạm kiểm soát (29), bus nội khu/điểm đón/bãi đỗ (25), công trình & khu chức năng (12), quy hoạch sử dụng đất theo QĐ 878 (662), dịch vụ tiện ích (35), thể chất/thể thao (6), vị trí đón tiếp sinh viên (39).
 
 **Thứ tự ưu tiên dữ liệu:** đây là lớp tham chiếu chính cho những gì ĐHQGHN đang giới thiệu để học tập và di chuyển tại Hòa Lạc. Khi có mâu thuẫn, không lấy bản quy hoạch 2019 để ghi đè trạng thái trên bản đồ vận hành mới hơn. Tuy nhiên, các nhãn và tuyến trên bản đồ vẫn cần được kiểm tra ngày cập nhật, tọa độ và khả năng tiếp cận thực tế; bản đồ trực tuyến không tự động bảo đảm mọi thông tin đều còn đúng tại thời điểm sử dụng.
 
@@ -100,9 +114,9 @@ Bản đồ có các nhóm lớp/đối tượng đọc được từ chú giả
 | Tuyến xe buýt nội khu, điểm đón, bãi đỗ xe | Các nhãn “BUS: 71, nội khu”, “BUS: nội khu”; bãi đỗ xe QPAN, Nhà điều hành tạm, Zone 3, Zone 4 và các điểm khác |
 | Công trình và khu chức năng | HT1, HT2/HT2A, HT3/HT3A, HT4, Nhà điều hành ĐHQGHN, Trạm an ninh, Trạm Y tế, VNC2 |
 | Cổng/khu kiểm soát | Cổng số 3, Cổng số 4, Cổng số 5 |
-| Quy hoạch sử dụng đất | Lớp được ghi “Theo QĐ 878” |
+| Quy hoạch sử dụng đất | Lớp được ghi “Theo QĐ 878” — tách khỏi QH-02A 2019 |
 
-**Đánh giá nguồn:** Đây là bản đồ tham chiếu POI và tổ chức vận hành rất hữu ích, nhưng trang bản đồ tương tác ghi tên người tạo là “bui cuong”. Không coi các lớp do người dùng tạo là văn bản quy hoạch có giá trị pháp lý. Cần đối chiếu các vị trí với tài liệu chính thức và dữ liệu hiện trạng.
+**Đánh giá nguồn:** Đây là bản đồ tham chiếu POI và tổ chức vận hành rất hữu ích, nhưng trang bản đồ tương tác ghi tên người tạo là “bui cuong”. Không coi các lớp do người dùng tạo là văn bản quy hoạch có giá trị pháp lý. KML đã được xuất và lưu ngoài Git; tuy nhiên lớp “Quy hoạch sử dụng đất (Theo QĐ 878)” là lớp riêng, **không đồng nhất** với bản quy hoạch QH-02A năm 2019. Cần đối chiếu các vị trí với tài liệu chính thức và dữ liệu hiện trạng.
 
 #### 3.2.1. Bản đồ đô thị ĐHQGHN tại Hòa Lạc trên cổng thông tin VNU
 
@@ -129,15 +143,17 @@ Bản đồ trên trang VNU là nguồn tham chiếu trực tiếp cho việc h�
 
 Chú giải bản đồ có thể hiện hai chiều tuyến xe buýt nội khu và tuyến xe buýt 71. Các đường và biểu tượng trên ảnh là dữ liệu tham chiếu trực quan, không phải dữ liệu GIS có tọa độ. Không được tự suy ra tọa độ chính xác, kết nối giao lộ, chiều dài đường, quyền tiếp cận hoặc lịch chạy chỉ từ ảnh.
 
+Lưu ý: **12 điểm đánh số trên ảnh** và **12 placemark trong lớp “Công trình & Khu chức năng” của KML** là hai danh sách khác nhau, không đồng nhất. Lớp KML gồm: HT2/HT2A, HT1, HT3/HT3A, HT4, Nhà điều hành ĐHQGHN, Trạm an ninh, Cổng số 3, Cổng số 4, Cổng số 5, Trung tâm quản lý đô thị đại học, Trạm Y tế, VNC2. Toạ độ và đối chiếu OSM từng điểm nằm trong [báo cáo đối chiếu](reports/vnu-osm-differences.md).
+
 **Cách sử dụng trong HolaRoute:**
 
 1. Dùng 12 địa điểm làm danh sách POI chuẩn ban đầu để đối chiếu tên và vị trí trên OSM.
 2. Số hóa riêng các tuyến xe buýt và điểm dừng sau khi xác định được tọa độ từ bản đồ tương tác hoặc nguồn đáng tin cậy khác.
 3. Giữ ảnh gốc, URL, ngày truy cập và thông tin nguồn trong hồ sơ dữ liệu.
-4. Khảo sát riêng các lớp trên Google My Maps; nếu bản đồ cho phép xuất KML/KMZ/CSV thì lưu bản xuất gốc và ghi nhận ngày tải.
-5. Không dùng riêng ảnh này để xác định ranh giới toàn khu đô thị khoảng 1.000 ha; nó tập trung vào cụm công trình và mạng kết nối được giới thiệu.
+4. Đã xuất KML gốc của Google My Maps ngày 13/12/2026; lưu `data/raw/vnu-green-smart-campus-map.kml` và manifest SHA-256. Dùng KML để tách ranh giới, POI, tuyến bus thay vì suy đoán từ ảnh.
+5. Không dùng riêng ảnh này để xác định ranh giới toàn khu đô thị khoảng 1.000 ha; ranh giới chính lấy từ lớp “RG 1000 ha” trong KML.
 
-**Đánh giá:** Ưu tiên trang VNU này làm nguồn tham chiếu cho tên địa điểm, cụm công trình và cách tổ chức tuyến xe buýt được giới thiệu. Bản đồ quy hoạch 1:5000 tiếp tục là nguồn tham chiếu cho cấu trúc quy hoạch dài hạn; OSM là nguồn hình học véc-tơ cần kiểm kê và xác minh. Chưa xác minh được khả năng xuất dữ liệu KML/KMZ trực tiếp từ bản đồ tương tác trong lượt khảo sát này.
+**Đánh giá:** Ưu tiên trang VNU này làm nguồn tham chiếu cho tên địa điểm, cụm công trình và cách tổ chức tuyến xe buýt được giới thiệu. Bản đồ quy hoạch 1:5000 tiếp tục là nguồn tham chiếu cho cấu trúc quy hoạch dài hạn; OSM là nguồn hình học véc-tơ cần kiểm kê và xác minh. KML đã xuất được; giới hạn còn lại là lớp do người dùng tạo, không có CRS/ngày số hóa chính thức.
 
 ### 3.4. Thông tin giao thông nội khu
 
@@ -149,9 +165,9 @@ Bài viết của ĐHQGHN ngày 01/06/2026 thông tin về việc vận hành th
 
 | Lớp cần kiểm tra | Bản đồ VNU (tham chiếu hiện trạng) | OpenStreetMap (hình học véc-tơ) | Quy hoạch 2019 (định hướng) | Kết luận hiện tại |
 |---|---|---|---|---|
-| Ranh giới khu đô thị | Có thể nhận diện phạm vi được giới thiệu trên bản đồ trực tuyến; cần xác định lớp/ranh giới cụ thể | Đã tìm thấy way 923220611 gắn với campus, chưa kiểm tra hình học | Có ranh giới quy hoạch, diện tích ghi 999,92 ha | Không lấy diện tích quy hoạch làm phép đo hiện trạng |
-| Đường ô tô/nội khu | Ưu tiên đối chiếu các tuyến được vẽ trên bản đồ VNU và thông tin phân luồng mới | Chưa truy xuất danh sách `highway=*` | Có mạng đường/quỹ đất giao thông theo quy hoạch | Chỉ đưa đường đã xác minh hiện hữu và được phép đi vào đồ thị |
-| Đường đi bộ | Dùng bản đồ VNU và kiểm tra hiện trường để nhận diện lối đang sử dụng | Chưa kiểm kê `footway`, `path`, `pedestrian`, `steps` | Có thể thể hiện các kết nối/quỹ đất theo định hướng | Không giả định mọi đường quy hoạch đều có lối đi bộ hiện tại |
+| Ranh giới khu đô thị | Lớp “RG 1000 ha”: 130 đỉnh duy nhất, 1.000,18 ha, chu vi 13,621 km | `way/923220611`: 61 đỉnh duy nhất (62 tọa độ gồm điểm đóng vòng), 932,76 ha, chu vi 12,67 km; nhỏ hơn VNU 67,42 ha về diện tích geodesic | Ranh giới quy hoạch QH-02A, diện tích ghi 999,92 ha; không có CRS | Dùng “RG 1000 ha” làm `study_area_primary`; OSM chỉ là `osm_campus_candidate` |
+| Đường ô tô/nội khu | Ưu tiên đối chiếu các tuyến được vẽ trên bản đồ VNU và thông tin phân luồng mới | Inventory có 899 highway ways, gồm `residential`, `tertiary`, `service`, `cycleway`, `footway`, `construction`, `proposed`…; lọc theo node nằm trong polygon. Chưa matching từng way với VNU | Có mạng đường/quỹ đất giao thông theo quy hoạch | OSM chỉ là ứng viên hình học; chỉ đưa đường đã xác minh hiện hữu và được phép đi vào đồ thị |
+| Đường đi bộ | Dùng bản đồ VNU và kiểm tra hiện trạng trực tuyến để nhận diện lối | Inventory có 349 `footway`, 12 `path`; access còn `unknown`. Lọc theo node có thể bỏ sót đường cắt ranh giới không có node bên trong | Có thể thể hiện các kết nối/quỹ đất theo định hướng | Không giả định mọi đường quy hoạch đều có lối đi bộ hiện tại |
 | Tòa nhà | Ưu tiên tên và điểm đến được thể hiện trên bản đồ VNU | Chưa đếm `building=*` hoặc kiểm tra tên/cửa vào | Có thể thể hiện các lô/công trình dự kiến | Tách công trình đang sử dụng với công trình chỉ nằm trong quy hoạch |
 | Cổng và kiểm soát | Dùng bản đồ và thông báo vận hành mới để xác định cổng | Chưa kiểm tra `barrier=gate`, `entrance=*`, `access=*` | Không dùng làm bằng chứng về trạng thái mở cổng | Trạng thái cổng phải có nguồn hiện trạng |
 | Bến/tuyến xe buýt | Nguồn tham chiếu ban đầu cho tuyến và điểm được giới thiệu | Chưa kiểm tra `public_transport=*`, `highway=bus_stop` | Không dùng quy hoạch đất để suy ra tuyến xe | Cần tọa độ, lịch chạy và xác nhận vận hành |
@@ -181,15 +197,19 @@ Các thông tin dưới đây không được suy diễn từ bản đồ quy ho
 - Tình trạng đường đang thi công hoặc đường chỉ dành cho nhân viên/dịch vụ.
 - Lộ trình, giờ chạy và tần suất xe buýt nội khu hiện tại.
 - Có hay không bộ dữ liệu GTFS chính thức, công khai và cập nhật.
-- Diện tích chính xác của đa giác OSM và sai số so với bản đồ quy hoạch.
+- Hình học từng đoạn ranh giới có khớp với PDF QH-02A hay không (PDF chưa georeference).
+- Tên/vị trí POI VNU khớp với đối tượng OSM nào; khoảng cách và loại đối tượng.
 
-Trong quá trình truy xuất, máy chủ Overpass công khai trả về lỗi quá tải/lỗi nội bộ; API đối tượng OSM cũng không trả về hình học qua công cụ truy cập được. Do đó, báo cáo này không đưa ra thống kê đối tượng OSM giả định. Cần chạy lại truy vấn từ môi trường có kết nối OSM ổn định hoặc dùng bản trích xuất dữ liệu có ngày phát hành rõ ràng.
+Đã hoàn tất trong lượt cập nhật này: tải OSM API map bbox cho khu vực Hòa Lạc, tạo roads inventory gồm 899 highway ways (SHA-256 ở manifest), kiểm tra polygon ranh giới, đo diện tích OSM/VNU, xuất KML và chồng lớp hai ranh giới. Inventory là ứng viên hình học từ OSM; access và mức xác minh hiện trạng vẫn `unknown`.
 
 ## 6. Quy trình hoàn thiện đối chiếu GIS
 
-### Bước 1 — Lấy hình học ranh giới OSM
+### Bước 1 — Lấy hình học ranh giới — **đã hoàn tất một phần**
 
-Truy xuất đầy đủ way 923220611, xác minh đa giác khép kín và đo diện tích trong hệ tọa độ phù hợp. Nếu đối tượng không bao phủ đúng khu đất ĐHQGHN hoặc không còn phù hợp, phải tìm/định nghĩa ranh giới bằng dữ liệu OSM và nguồn quy hoạch; không tự sửa ranh giới để ép khớp diện tích.
+- Đã tải đầy đủ `way/923220611`, xác minh polygon khép kín/hợp lệ và đo diện tích geodesic: 932,76 ha.
+- Đã tách ranh giới “RG 1000 ha” từ KML bản đồ hiện trạng VNU: 1.000,18 ha.
+- Phát hiện khác biệt hình học giữa OSM và study area VNU: chênh diện tích geodesic 67,42 ha; overlay UTM 48N có 72,75 ha chỉ thuộc VNU và 5,38 ha chỉ thuộc OSM. **Không tự sửa polygon OSM để ép khớp diện tích.**
+- Việc còn lại: đối chiếu từng đoạn với PDF QH-02A sau khi georeference có kiểm soát, và xác định buffer/cổng.
 
 ### Bước 2 — Lấy dữ liệu OSM hiện hành
 
@@ -224,7 +244,7 @@ Truy vấn này là bước thu thập ban đầu; cần kiểm tra cú pháp v�
 
 ### Bước 3 — Chuẩn hóa riêng lớp hiện trạng và lớp quy hoạch
 
-- Lưu bản đồ VNU, ảnh/bản đồ tương tác và thông tin ngày truy cập; số hóa riêng các tuyến và điểm đang được giới thiệu để học tập/di chuyển.
+- Đã lưu KML bản đồ VNU (`data/raw/`) và manifest; tách lớp ranh giới/POI/tuyến bus. Tiếp tục số hóa/kiểm tra các tuyến và điểm đang được giới thiệu để học tập/di chuyển.
 - Lấy hình học véc-tơ từ OSM để kiểm tra vị trí, kết nối và thẻ của đường/POI.
 - Lưu PDF quy hoạch 2019 thành một lớp riêng; nếu hiệu chỉnh địa lý trong QGIS thì ghi rõ đây là lớp quy hoạch.
 - Không dùng đường/quỹ đất trong bản quy hoạch 2019 để bổ sung vào mạng đường hiện trạng nếu chưa có xác nhận độc lập.
@@ -291,12 +311,12 @@ Nên lưu riêng dữ liệu OSM gốc, dữ liệu quy hoạch đã số hóa v
 2. ĐHQGHN, [Bản đồ quy hoạch tổng mặt bằng sử dụng đất](https://vnu.edu.vn/co-so-hoa-lac/gioi-thieu-ve-du-an) và [PDF bản đồ tỷ lệ 1:5000](https://cdnportal.vnu.edu.vn/data/0/documents/2025/07/08/upload_2/qh02a-qh-tmb-sdd-dhqghn-1-5000-1a0-vnumedia-july2025.pdf), bản vẽ ghi năm 2019; chỉ dùng làm lớp quy hoạch/định hướng.
 3. ĐHQGHN, [Giới thiệu chung về dự án đầu tư xây dựng ĐHQGHN tại Hòa Lạc](https://dip.vnu.edu.vn/du-an-khu-do-thi-dhqghn/gioi-thieu-chung-ve-du-an-dau-tu-xay-dung-dhqghn-tai-hoa-lac.html).
 4. Trường Đại học Giáo dục – ĐHQGHN, [Bản đồ Khu đô thị ĐHQGHN tại Hòa Lạc](https://education.vnu.edu.vn/tin-tuc/tin-tuc-dai-hoc-quoc-gia-ha-noi/ban-do-khu-do-thi-dhqghn-tai-hoa-lac/).
-5. [Green & Smart Campus Map – ĐHQGHN Hòa Lạc (Google My Maps)](https://www.google.com/maps/d/viewer?mid=1D9Eaubo9sK9_KCTOqSD4n2_5AbZkoV4).
-6. OpenStreetMap, [Vietnam National University – Hoa Lac Campus, way 923220611](https://www.openstreetmap.org/way/923220611).
+5. [Green & Smart Campus Map – ĐHQGHN Hòa Lạc (Google My Maps)](https://www.google.com/maps/d/viewer?mid=1D9Eaubo9sK9_KCTOqSD4n2_5AbZkoV4); KML xuất ngày 13/12/2026, lưu `data/raw/vnu-green-smart-campus-map.kml`.
+6. OpenStreetMap, [Vietnam National University – Hoa Lac Campus, way 923220611](https://www.openstreetmap.org/way/923220611); hình học đầy đủ lưu `data/raw/osm-way-923220611-full.xml`.
 7. ĐHQGHN, [Vận hành thử nghiệm tuyến xe buýt điện nội khu tại Hòa Lạc từ ngày 01/06/2026](https://vnu.edu.vn/dhqghn-van-hanh-thu-nghiem-tuyen-xe-buyt-dien-noi-khu-tai-hoa-lac-tu-ngay-01-6-2026-post40032.html).
 8. Trung tâm Quản lý đô thị đại học, [Sẵn sàng vận hành hệ thống xe buýt điện nội khu](https://cmc.vnu.edu.vn/trung-tam-quan-ly-do-thi-dai-hoc-san-sang-van-hanh-he-thong-xe-buyt-dien-noi-khu-phuc-vu-sinh-vien-tai-hoa-lac.html), đăng ngày 31/05/2026.
 9. Trường Đại học Ngoại ngữ – ĐHQGHN, [Hội nghị triển khai chủ trương đưa sinh viên QH.2027 lên học tập tại Hòa Lạc](https://ulis.vnu.edu.vn/hoi-nghi-trien-khai-chu-truong-dua-sinh-vien-qh-2027-len-hoc-tap-tai-hoa-lac/), đăng ngày 08/12/2026.
 
 ---
 
-**Thứ tự nguồn đã chốt:** (1) bản đồ đô thị trên cổng VNU và thông tin vận hành mới nhất để mô hình hóa hiện trạng; (2) OSM làm nguồn hình học véc-tơ, cần kiểm kê và xác minh; (3) bản quy hoạch điều chỉnh ghi năm 2019 chỉ làm lớp tương lai/định hướng để so sánh, không dùng làm hiện trạng. Việc kiểm kê số lượng và đối chiếu hình học OSM vẫn đang chờ truy xuất dữ liệu thô; báo cáo này chưa phải kết quả đo độ đầy đủ của OpenStreetMap.
+**Thứ tự nguồn đã chốt:** (1) bản đồ đô thị trên cổng VNU và thông tin vận hành mới nhất để mô hình hóa hiện trạng — ranh giới chính là vòng “RG 1000 ha”, 1.000,18 ha; (2) OSM làm nguồn hình học véc-tơ cần kiểm kê và xác minh — `way/923220611` chỉ 932,76 ha, nhỏ hơn VNU 67,42 ha về diện tích geodesic; (3) bản quy hoạch QH-02A ghi năm 2019 (999,92 ha, không CRS) chỉ làm lớp định hướng để so sánh, không dùng làm hiện trạng. Báo cáo này đã đo ranh giới nhưng chưa phải kết quả kiểm kê đường/POI đầy đủ của OpenStreetMap.
