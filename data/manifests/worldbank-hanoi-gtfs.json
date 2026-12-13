@@ -1,0 +1,85 @@
+{
+  "source_id": "worldbank-hanoi-gtfs",
+  "status": "downloaded_validated_with_warnings",
+  "source_url": "https://datacatalog.worldbank.org/search/dataset/0038236/hanoi-vietnam-general-transit-feed-specification-gtfs",
+  "retrieved_at_utc": "2026-12-13T14:29:03Z",
+  "data_timestamp": "Catalog reports file updates on 2020-06-12; Canonical Validator detects service window 2018-01-01 through 2018-12-31.",
+  "license": "CC BY 4.0",
+  "attribution": "World Bank Data Catalog; Hanoi Bus GTFS",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "files": [
+    {
+      "period": "AM",
+      "source_url": "https://datacatalogfiles.worldbank.org/ddh-published/0038236/1/DR0046582/hanoi_gtfs_am.zip",
+      "local_file": "data/raw/gtfs/hanoi_gtfs_am.zip",
+      "bytes": 769151,
+      "sha256": "94830C2E6B9E1C02A3F6F5BF425FECE776DD654B3483609EF3F492FDB64C46B8",
+      "validator_report_json": "data/reports/gtfs-validator/am/report.json",
+      "validator_report_html": "data/reports/gtfs-validator/am/report.html",
+      "validation": {
+        "validator_version": "9.0.1",
+        "exit_code": 0,
+        "errors": 0,
+        "warning_types": 10,
+        "warning_occurrences": 19782,
+        "counts": {"stops": 7670, "routes": 224, "trips": 3024, "agencies": 1},
+        "calendar_services": 1,
+        "shapes": 0
+      }
+    },
+    {
+      "period": "MD",
+      "source_url": "https://datacatalogfiles.worldbank.org/ddh-published/0038236/1/DR0046583/hanoi_gtfs_md.zip",
+      "local_file": "data/raw/gtfs/hanoi_gtfs_md.zip",
+      "bytes": 1580517,
+      "sha256": "540375BC909A708D4D1428A8F3F1AE1EBD0A1BDC8C77CF069B4AE3CF68510785",
+      "validator_report_json": "data/reports/gtfs-validator/md/report.json",
+      "validator_report_html": "data/reports/gtfs-validator/md/report.html",
+      "validation": {
+        "validator_version": "9.0.1",
+        "exit_code": 0,
+        "errors": 0,
+        "warning_types": 8,
+        "warning_occurrences": 22206,
+        "counts": {"stops": 7670, "routes": 224, "trips": 6713, "agencies": 1},
+        "calendar_services": 1,
+        "shapes": 0
+      }
+    },
+    {
+      "period": "PM",
+      "source_url": "https://datacatalogfiles.worldbank.org/ddh-published/0038236/1/DR0046584/hanoi_gtfs_pm.zip",
+      "local_file": "data/raw/gtfs/hanoi_gtfs_pm.zip",
+      "bytes": 863814,
+      "sha256": "B71A8ADA4EDDF39BEE3B36E0CD657BCB12564A2C0D4D047D6A992D7231E11249",
+      "validator_report_json": "data/reports/gtfs-validator/pm/report.json",
+      "validator_report_html": "data/reports/gtfs-validator/pm/report.html",
+      "validation": {
+        "validator_version": "9.0.1",
+        "exit_code": 0,
+        "errors": 0,
+        "warning_types": 8,
+        "warning_occurrences": 18651,
+        "counts": {"stops": 7670, "routes": 224, "trips": 3301, "agencies": 1},
+        "calendar_services": 1,
+        "shapes": 0
+      }
+    }
+  ],
+  "validator": {
+    "name": "MobilityData Canonical GTFS Schedule Validator",
+    "version": "9.0.1",
+    "command": "java -jar data/raw/tools/gtfs-validator-9.0.1-cli.jar -i <feed.zip> -o data/reports/gtfs-validator/<period>",
+    "tool_file": "data/raw/tools/gtfs-validator-9.0.1-cli.jar",
+    "tool_sha256": "59616EFA88EA0ABE83FEB00BC961F925E7AC6EA5629BF5E0CA8A1CC6CC4E2CCB",
+    "reports_include": ["report.json", "report.html", "system_errors.json"]
+  },
+  "tool_versions": {"java": "OpenJDK 21.0.12"},
+  "known_gaps": [
+    "All three separate AM/MD/PM timetable archives were retained; they are not duplicate files.",
+    "The feed is historical, with 2018 service dates; it must not be presented as current Hanoi transit service.",
+    "Each archive passed validator execution with zero ERROR/FATAL notices but emitted warnings; see the per-period report JSON/HTML.",
+    "Each archive includes agency.txt, routes.txt, trips.txt, stop_times.txt, stops.txt and calendar.txt; calendar_dates.txt and shapes.txt are absent.",
+    "Validation does not establish that the feed covers Hòa Lạc or is suitable as current operational data."
+  ]
+}

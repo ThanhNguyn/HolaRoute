@@ -1,0 +1,41 @@
+{
+  "source_id": "dimacs9-usa-road-d-fla",
+  "status": "blocked_source_not_found",
+  "source_url": "https://www.diag.uniroma1.it/~challenge9/download.shtml",
+  "retrieved_at_utc": "2026-12-13T14:31:58Z",
+  "data_timestamp": "Historical DIMACS 9th Challenge dataset; original data date was not re-verified because the source page is unavailable.",
+  "license": "not_verified_from_reachable_source",
+  "attribution": "DIMACS 9th Challenge (intended source)",
+  "files": [
+    {
+      "role": "weighted distance graph",
+      "filename": "USA-road-d.FLA.gr.gz",
+      "download_url_tested": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-d.FLA.gr.gz",
+      "http_status": 404,
+      "local_file": null,
+      "sha256": null
+    },
+    {
+      "role": "travel-time weights (companion file)",
+      "filename": "USA-road-t.FLA.gr.gz",
+      "download_url_tested": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-t.FLA.gr.gz",
+      "http_status": 404,
+      "local_file": null,
+      "sha256": null
+    },
+    {
+      "role": "coordinates (companion file)",
+      "filename": "USA-road-d.FLA.co.gz",
+      "download_url_tested": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-d.FLA.co.gz",
+      "http_status": 404,
+      "local_file": null,
+      "sha256": null
+    }
+  ],
+  "transform_steps": [],
+  "blocker": "The official download page and all three documented direct file URLs returned HTTP 404. Following the instruction to skip broken pages, no substitute was downloaded and no checksum is fabricated.",
+  "known_gaps": [
+    "KONECT dimacs9-FLA is unweighted and is not an equivalent substitute for this weighted N2 benchmark.",
+    "Do not mark DIMACS N2 ready until an authorized weighted source is reachable and the files are validated."
+  ]
+}

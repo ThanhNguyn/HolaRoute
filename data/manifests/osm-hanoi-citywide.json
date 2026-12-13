@@ -1,0 +1,26 @@
+{
+  "source_id": "osm-hanoi-citywide-f1-n2",
+  "status": "blocked_no_city_extract",
+  "purposes": ["F1 city-scale pipeline", "N2 city-scale benchmark"],
+  "snapshot_policy": "One Hanoi city-wide snapshot and one manifest shared by F1 and N2; do not duplicate identical raw PBFs or manifests.",
+  "source_url": "https://download.geofabrik.de/asia/vietnam.html",
+  "candidate_download_url": "https://download.geofabrik.de/asia/vietnam/vietnam-latest.osm.pbf",
+  "candidate_source_status": "HTTP 200; Geofabrik page exposes a Vietnam-wide PBF, not a Hanoi-only PBF.",
+  "candidate_source_bytes": 335602969,
+  "retrieved_at_utc": "2026-12-13T14:31:58Z",
+  "bbox_or_boundary_id": null,
+  "query_or_extract": "Required output is an OSM PBF clipped to a verified Hanoi administrative boundary. The available Geofabrik source is the entire Vietnam extract and has not been downloaded or clipped.",
+  "license": "ODbL 1.0 (Geofabrik Vietnam extract metadata)",
+  "attribution": "© OpenStreetMap contributors",
+  "local_file": null,
+  "bytes": null,
+  "sha256": null,
+  "tool_versions": {},
+  "transform_steps": [],
+  "blocker": "No Hanoi-only extract URL was found on the listed Geofabrik page; the candidate is country-wide and requires a pinned source snapshot, a verified city boundary, and a polygon extraction step. None of those city-output artifacts exists yet, so no Hanoi SHA-256 is claimed.",
+  "known_gaps": [
+    "The Geofabrik Vietnam PBF must not be mislabeled as OSM Hanoi.",
+    "Use the same clipped snapshot for F1 and N2, with separate benchmark/pipeline results but a single raw artifact and manifest.",
+    "Hanoi boundary provenance and snapshot date must be pinned before extraction."
+  ]
+}
