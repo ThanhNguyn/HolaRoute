@@ -10,7 +10,7 @@
     "study_boundary": "data/boundary/hoa-lac-study-area.geojson",
     "boundary_sha256": "68C4A83722287928A91530DF930AAF7D7BFB906FF641FDB8E89291BD24187F1C"
   },
-  "query_or_extract": "OpenStreetMap API 0.6 GET /map for the boundary bounding box; derived inventory retains highway ways having at least one referenced node inside/on the study polygon.",
+  "query_or_extract": "OpenStreetMap API 0.6 GET /map for the boundary bounding box; derived inventory retains highway ways whose complete LineString intersects the study polygon.",
   "license": "ODbL 1.0",
   "attribution": "© OpenStreetMap contributors",
   "format": "OSM XML map response",
@@ -22,13 +22,16 @@
     "ways": 4253,
     "relations": 61,
     "highway_ways_in_bbox": 1060,
-    "highway_ways_in_inventory": 899
+    "highway_ways_intersecting_study_polygon": 899,
+    "highway_ways_with_missing_or_empty_geometry": 0,
+    "duplicate_node_or_way_ids": 0
   },
   "derived_artifacts": [
     {
       "file": "data/derived/roads-inventory.csv",
       "rows": 899,
-      "sha256": "B85BB67907CBDDC840B2513F07E1E2AAE9E93EDE4AAB5494D7C238791479F94A",
+      "sha256": "066BD9C732B86E739D107BE4765FC6D9307E6C98454351DEDC95D1C67EDF2952",
+      "schema_fields": 38,
       "geometry_incomplete_rows": 0,
       "access_status": "unknown for every row"
     }
@@ -37,16 +40,22 @@
     "transform": "Python standard library; scripts/build_roads_inventory.py"
   },
   "transform_steps": [
-    "Read OSM API map XML and the study polygon GeoJSON.",
-    "Select highway-tagged ways with at least one referenced node inside/on the study polygon.",
-    "Write one CSV row per selected OSM way, including way/node IDs, source timestamps, OSM tags, and complete WGS84 LineString geometry when available.",
+    "Validate the single GeoJSON Polygon: non-empty, closed, finite WGS84 coordinates, non-zero area, no self-intersection or overlapping adjacent edges.",
+    "Read OSM API map XML; reject duplicate IDs and fail if any highway way has missing/empty node geometry.",
+    "Select highway-tagged ways by LineString–Polygon intersection, including crossings with no way vertex inside the polygon.",
+    "Write one CSV row per selected OSM way, including way/node IDs, source timestamps, all OSM tags, and complete WGS84 LineString geometry.",
     "Set provenance_status=osm_only and access_status=unknown; do not infer legal access from OSM tags."
   ],
+  "snapshot_reproducibility": {
+    "exact_snapshot_reproducible_from_url": false,
+    "reason": "The raw XML is excluded from Git by data/raw/ and the OSM API URL returns live map data, not a pinned historical snapshot. The manifest checksum verifies an obtained file but cannot recreate it.",
+    "recommendation": "Store the raw snapshot in immutable/versioned object storage or a repository release keyed by its SHA-256; keep the raw file out of Git and retain the manifest and checksum in Git."
+  },
   "known_gaps": [
-    "The API download uses the boundary bounding box; inventory inclusion is vertex-in-polygon based. A way crossing the polygon without any referenced node inside can be omitted.",
+    "The API download uses the boundary bounding box; a way crossing the study polygon with no node inside the requested bbox may not be returned by the API map endpoint.",
     "The API map response has per-object edit timestamps, not one atomic snapshot timestamp.",
     "The boundary comes from a user-created Google My Maps/VNU reference, not an official or open administrative boundary.",
-    "OSM geometry/tags do not verify road existence, current access rights, or access for foot, motorcycle, and motorcar; all inventory access statuses remain unknown.",
+    "OSM geometry/tags do not verify road existence or current access rights for foot, motorcycle, and motorcar; all inventory access statuses remain unknown.",
     "The CSV includes highway=construction/proposed ways as tagged; those values are not treated as currently open roads."
   ]
 }

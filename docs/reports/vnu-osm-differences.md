@@ -13,7 +13,7 @@
 | OSM `way/923220611` | OpenStreetMap, version 19 | 932,76 ha | Ứng viên đối chiếu |
 | QH-02A 2019 | PDF bản vẽ 1/5000 | 999,92 ha (số liệu bản vẽ) | Quy hoạch/định hướng |
 
-**Kết luận:** Diện tích geodesic của OSM nhỏ hơn study area VNU **67,42 ha**; đây là chênh lệch diện tích hai polygon, không phải diện tích phần bị thiếu. Overlay UTM 48N cho thấy **72,75 ha chỉ thuộc VNU**, **5,38 ha chỉ thuộc OSM** và **926,70 ha giao nhau**. Chênh lệch tập trung chủ yếu ở dải phía bắc theo hình học chồng lớp, nhưng chưa tính riêng diện tích dải này. Khoảng cách lớn nhất từ đỉnh VNU tới polygon OSM là **249,3 m**.
+**Kết luận:** Diện tích geodesic của OSM nhỏ hơn study area VNU **67,42 ha**; đây là chênh lệch diện tích hai polygon, không phải diện tích phần bị thiếu. Overlay UTM 48N cho thấy **72,75 ha chỉ thuộc VNU**, **5,38 ha chỉ thuộc OSM** và **926,70 ha giao nhau**. Geodesic đo trên ellipsoid/cạnh geodesic, còn overlay đo diện tích phẳng của các đỉnh đã chiếu EPSG:32648; phép tính lại cho chênh lệch `geodesic difference` và `primary_only - secondary_only` khoảng **0,0493 ha**, phù hợp với khác biệt phương pháp đo (biến dạng tỷ lệ và cách biểu diễn cạnh), không phải lỗi buộc phải cân bằng. Số liệu gốc không bị chỉnh; chi tiết phép tính ở [evidence](../evidence/boundary-sources.md). Chênh lệch hình học tập trung chủ yếu ở dải phía bắc theo hình học chồng lớp, nhưng chưa tính riêng diện tích dải này. Khoảng cách lớn nhất từ đỉnh VNU tới polygon OSM là **249,3 m**.
 
 Chi tiết phương pháp và số đo: [Nguồn và xác minh ranh giới](../evidence/boundary-sources.md).
 

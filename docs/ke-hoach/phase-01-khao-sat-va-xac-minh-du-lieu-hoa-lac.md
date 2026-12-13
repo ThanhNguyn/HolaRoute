@@ -93,6 +93,8 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - Danh sách unknown/needs_review
 - Bảng quy tắc access có ví dụ
 
+**Trạng thái hiện tại:** CSV inventory đã được sinh, nhưng chưa có `docs/reports/access-rules-review.md`, hồ sơ evidence theo segment × direction × mode, hoặc kết quả xác minh quyền đi từ VNU/đơn vị quản lý. Vì vậy toàn bộ access vẫn `unknown` và Task 1.3 chưa hoàn thành.
+
 **Tiêu chí đạt**
 - [ ] Mỗi record còn raw tags và source ID.
 - [ ] Foot, motorcycle và motorcar được xét riêng.

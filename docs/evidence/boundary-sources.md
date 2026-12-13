@@ -52,6 +52,17 @@ Chồng lớp UTM 48N:
 | Chỉ thuộc ranh giới VNU | 72,75 |
 | Chỉ thuộc OSM | 5,38 |
 
+### Vì sao diện tích geodesic và overlay UTM không khớp tuyệt đối?
+
+Đây là hai phép đo trên hai mặt biểu diễn khác nhau, không phải mâu thuẫn hình học. Tính lại từ hai GeoJSON cho thấy:
+
+| Phép đo | VNU (ha) | OSM (ha) |
+|---|---:|---:|
+| WGS84 geodesic trên ellipsoid | 1.000,183466 | 932,764317 |
+| Diện tích phẳng sau chiếu EPSG:32648 | 999,451304 | 932,081490 |
+
+Phép overlay UTM cho `primary_only=72,753107`, `secondary_only=5,383293`, `intersection=926,698197` ha; tổng mỗi polygon lần lượt là **999,451304** và **932,081490** ha, khớp với diện tích phẳng sau chiếu. Chênh lệch hai diện tích geodesic là **67,419149 ha**, còn `primary_only - secondary_only` trên mặt phẳng UTM là **67,369815 ha**; khác nhau **0,049334 ha**. Phép đo geodesic dùng ellipsoid và cạnh geodesic giữa các đỉnh; overlay dùng diện tích phẳng của các đỉnh đã chiếu sang UTM. Khác biệt gồm biến dạng tỷ lệ của phép chiếu và cách biểu diễn cạnh/diện tích; vì vậy không so trực tiếp hai tổng diện tích này như thể chúng cùng hệ đo. Số liệu trong manifest/bảng vẫn giữ nguyên, không ép cho khớp. Kiểm tra lại cho phần giải thích này dùng Shapely 2.2.0 và pyproj 3.8.0 / PROJ 9.8.1.
+
 Khoảng cách đỉnh:
 
 - Đỉnh ranh giới VNU tới polygon OSM: trung bình **45,2 m**, lớn nhất **249,3 m**.
@@ -70,6 +81,8 @@ Phần chênh lệch hình học tập trung chủ yếu ở **dải phía bắc
 | `buffer` | Dải đệm kết nối ngoài ranh giới | Chưa xác định; phụ thuộc cổng/lối ra vào |
 
 ## 5. Quy trình tái lập
+
+**Giới hạn trong branch `phase-1-thinh`:** các lệnh bên dưới tham chiếu `scripts/kml_placemark_to_geojson.py`, `scripts/osm_way_to_geojson.py` và `scripts/compare_boundaries.py`, nhưng các script này hiện không có trong checkout. Các số đo đã được kiểm tra lại từ hai GeoJSON hiện có; chưa thể tái tạo toàn bộ bước lấy nguồn → GeoJSON từ checkout sạch.
 
 ```powershell
 # 1. Tải KML hiện trạng (đã lưu trong data/raw, ngoài Git)
