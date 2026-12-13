@@ -215,60 +215,60 @@ Không được hạ các ngưỡng trên hoặc ghi “đạt” nếu số đo
 
 **Phương pháp Q4 — online-only:** lập hồ sơ theo segment × direction × mode (foot, motorcycle, motorcar) × time/condition; giữ raw OSM tags/IDs và phân loại allowed/prohibited/conditional/unknown kèm URL, cơ quan phát hành, ngày văn bản/ngày truy cập và phạm vi áp dụng. Ưu tiên văn bản pháp luật/công khai của VNU hoặc đơn vị quản lý; dùng OSM tags để xác định trạng thái dữ liệu, không coi wiki OSM là căn cứ pháp lý. Ảnh vệ tinh/Street View/bản đồ chỉ hỗ trợ nhận diện hình học, công trình, cổng hoặc dấu hiệu nhìn thấy được; không chứng minh quyền lưu thông, biển báo hiện hành hay giờ mở cổng. Không đi thực địa, không yêu cầu ảnh/biên bản tại chỗ. Nếu không có văn bản công khai đủ rõ hoặc xác nhận trực tuyến từ đơn vị quản lý, giữ `unknown`, không tự sửa raw OSM và không đưa cạnh vào profile được phép.
 
-### Ghi nhận phần thuật toán của Bùi Minh Trí — Q5, Q6 và rà soát T1–T6
+### Review kỹ thuật T1–T6, Q5 và Q6
 
-> **Trạng thái:** đây là quyết định/đề xuất thiết kế ở Phase 0. Chưa có benchmark thực tế, code thuật toán hay Lean proof được nghiệm thu. Các định nghĩa bên dưới là cách diễn giải ngắn để nhóm thống nhất cách hiểu, không thay thế phát biểu toán học và chứng minh ở Phase 4.
+> **Trạng thái review:** đã review thiết kế và tài liệu Phase 0 bằng nguồn thuật toán công khai. Đây là review thiết kế, không phải nghiệm thu code, proof Lean, dữ liệu hay benchmark. Không cần chờ review riêng của Trí để đóng Phase 0; các đầu việc triển khai vẫn thuộc Phase 4/8.
 
-#### Q5 — M6/Lean 4: giữ T2, không đổi sang định lý khác
+#### Q5 — M6/Lean 4: giữ T2 (A*)
 
-- **Lựa chọn của nhóm trưởng:** giữ T2 — tính nhất quán của heuristic A*. Đây là định lý được đề gốc gợi ý, nên nhóm không cần xin phép chỉ để chọn T2.
-- **Trí cần phối hợp với Thành:** chốt phát biểu theorem, giả thiết và ranh giới phần sẽ hình thức hóa. Phải nói rõ graph có hướng/hữu hạn, trọng số không âm, heuristic tại đích bằng 0 và điều kiện nhất quán trên mọi cạnh hợp lệ.
-- **Heuristic theo objective:**
-  - Ngắn nhất: dùng khoảng cách đường chim bay từ đỉnh hiện tại tới đích làm cận dưới theo đơn vị mét.
-  - Nhanh nhất: dùng khoảng cách đường chim bay chia cho vận tốc tối đa hợp lệ của mode đang xét; kết quả phải cùng đơn vị thời gian với trọng số cạnh.
-  - Vận tốc tối đa phải là cận trên có căn cứ của mô hình tốc độ, không được lấy một con số thấp hơn tốc độ cạnh thực tế. Nếu Phase 1 chưa tìm được cận trên bảo vệ được, dùng heuristic 0 (tức Dijkstra) cho objective thời gian thay vì bịa tốc độ.
-- **Điều kiện consistency cần kiểm tra:** với mọi cạnh có hướng u → v, phải có h(u) ≤ w(u,v) + h(v), và h(goal) = 0. Không dùng nguyên công thức chia vận tốc cho objective ngắn nhất.
-- **Phạm vi chứng minh Lean được khuyến nghị:** hình thức hóa bổ đề tổng quát trên đồ thị hữu hạn: nếu h(goal)=0 và với mọi cạnh u→v có h(u)≤w(u,v)+h(v), thì h là lower bound của chi phí mọi đường từ u tới goal (cộng dồn bất đẳng thức theo đường đi). Dùng bổ đề đó trong lập luận A* tối ưu dưới các giả thiết đã nêu. Không cần biến việc tính Haversine/trigonometry thành mục tiêu Lean riêng; phần triển khai số học được kiểm tra bằng property tests và ràng buộc edge-cost.
-- **Cách hiểu nhanh:** heuristic là “ước lượng phần chi phí còn lại”. Admissible nghĩa là không bao giờ đoán cao hơn chi phí tối ưu thật; consistent nghĩa là đi qua một cạnh không làm ước lượng giảm nhiều hơn chi phí cạnh đó. Consistency cùng h(goal)=0 giúp bảo đảm admissibility và cho phép A* dùng quy tắc dừng đúng.
+- **Quyết định:** giữ T2 — tính nhất quán của heuristic A*. Đây là ứng viên được đề gốc gợi ý; câu hỏi với giảng viên chỉ còn là độ sâu Lean 4 mà rubric yêu cầu, không phải xin đổi định lý.
+- **Giả thiết theorem:** đồ thị hữu hạn, có hướng; edge cost không âm; h(goal)=0; với mọi cạnh có hướng u→v, h(u) ≤ w(u,v)+h(v). Cộng dồn bất đẳng thức dọc theo bất kỳ đường u→goal cho thấy h(u) không vượt quá cost của đường đó, do đó h là lower bound của shortest-path cost (admissible).
+- **Shortest-distance objective:** dùng khoảng cách địa lý đường chim bay làm heuristic theo mét, chỉ khi mỗi edge length trong graph không nhỏ hơn khoảng cách địa lý giữa hai endpoint tương ứng. Với edge length lấy từ hình học đường, kiểm tra invariant này trên graph đã build; nếu không đảm bảo, dùng h=0 hoặc lower bound khác đã chứng minh.
+- **Fastest-time objective:** dùng khoảng cách địa lý / v_max theo đúng đơn vị thời gian, chỉ khi v_max là cận trên của mọi tốc độ cạnh và mọi khung giờ trong model của mode đó, đồng thời edge travel time ≥ edge geometric length / v_max. Nếu không xác lập được cận trên có căn cứ, dùng h=0; không tự đặt tốc độ.
+- **Time-dependent profiles:** heuristic cho fastest phải là lower bound hợp lệ trên mọi thời điểm khởi hành; không lấy một tốc độ trung bình/giờ cao điểm làm v_max. FIFO của edge arrival function vẫn phải được kiểm tra riêng ở T4.
+- **Lean 4 scope đề xuất:** formalize lemma consistency ⇒ admissibility trên finite directed graph, sau đó dùng lemma trong proof A* optimality theo giả thiết của implementation. Không bắt Lean formalize Haversine/trigonometry; kiểm tra tính hợp lệ của heuristic triển khai bằng property tests trên graph snapshots. Nếu giảng viên yêu cầu full A* theorem trong Lean, mở rộng ở Phase 4.
+- **Review verdict:** lựa chọn T2 hợp lý; heuristic distance/time cần giữ các điều kiện trên, không được ghi công thức như đúng vô điều kiện.
 
-**Câu hỏi cần giảng viên xác nhận về M6 (chưa hỏi):**
+**Câu hỏi duy nhất cần giảng viên xác nhận về M6:**
 
-> Nếu nhóm giữ T2, việc dùng Lean 4 để hình thức hóa bổ đề “heuristic nhất quán ⇒ heuristic chấp nhận được” và dùng bổ đề đó trong chứng minh A* tối ưu có đáp ứng M6 không, hay giảng viên yêu cầu hình thức hóa toàn bộ định lý A* trả về đường đi tối ưu?
+> Lean 4 formalize lemma “consistent heuristic ⇒ admissible” và dùng lemma này trong proof A* optimality có đáp ứng M6 không, hay rubric yêu cầu formalize toàn bộ theorem A* trả về shortest path?
 
-**Trả lời của giảng viên:** [để nhóm trưởng cập nhật sau khi hỏi]. Không hỏi xin đổi định lý; chỉ hỏi độ sâu Lean 4 mà rubric mong đợi.
+#### Q6 — N2: C++20 native engine, Python reference/pipeline
 
-#### Q6 — N2: chọn C++20 cho lõi benchmark, Python giữ vai trò pipeline/reference
+- **Quyết định:** Python cho OSM/GIS pipeline, API và reference/verification; C++20 + CMake cho native N2 engine. Native engine tối thiểu gồm one-way Dijkstra baseline, ALT và CH; không port toàn bộ T1–T6 sang C++ chỉ vì Q6. pybind11 chỉ thêm nếu cần gọi native engine từ Python.
+- **Benchmark fairness:** Dijkstra/ALT/CH native phải dùng cùng compiler/version, build flags, máy, graph snapshot, objective/weights, query set, thread count và stopping semantics. So sánh route cost để xác nhận đúng; tách CH preprocessing khỏi query; ghi warm-up, số lần lặp, median/IQR/p95, memory, index size, settled nodes và relaxed edges. Chạy native harness, không tính HTTP/API overhead.
+- **Dataset DIMACS:** dùng đúng weighted FLA từ trang DIMACS Challenge chính thức: 1,070,376 nodes, 2,712,798 arcs, có physical-distance graph, travel-time graph và coordinates. DIMACS cảnh báo dữ liệu có gaps/lỗi ở highway và bridge; chỉ dùng benchmark thuật toán, không dùng làm ground truth hiện trạng đường. Giữ OSM Hà Nội city-wide và OSM Hòa Lạc thành dataset riêng, có manifest/checksum riêng.
+- **Ngưỡng:** CH preprocessing <15 phút, median query <5 ms và nhanh hơn one-way Dijkstra ít nhất 100 lần là target của đề cần đo, không phải kết quả đã đạt. Không cam kết đạt trước khi có hardware và query distribution.
+- **Review verdict:** C++20 là quyết định kiến trúc khả thi; Phase 0 chỉ chốt thiết kế. Tải/kiểm định dataset ở Phase 1, triển khai và benchmark ở Phase 4/8.
 
-- **Quyết định của nhóm:** dùng Python cho pipeline OSM, API và bản cài đặt tham chiếu/kiểm chứng; chốt C++20 cho native engine N2, tập trung vào Dijkstra một chiều làm baseline, ALT và CH. Không cần viết lại toàn bộ T1–T6 bằng C++20; giữ Python implementations làm reference/verification layer.
-- **Lý do chọn C++20:** đây là ngôn ngữ native được chọn cho N2 theo hướng tech stack của nhóm và nằm trong lựa chọn công nghệ mà đề bài cho phép. Đây là quyết định kiến trúc, không phải kết luận rằng C++ luôn nhanh hơn Rust. Rust không thuộc baseline hiện tại; chỉ xem xét lại nếu xuất hiện blocker kỹ thuật/khả năng duy trì nghiêm trọng và nhóm có bằng chứng cho một quyết định mới.
-- **Tích hợp:** C++20 + CMake; dùng pybind11 khi cần gọi native engine từ Python. Benchmark N2 chạy bằng harness native để không cộng thời gian HTTP/API hoặc overhead không thuộc thuật toán vào query latency.
-- **Cách so sánh công bằng:** Dijkstra một chiều và CH phải chạy cùng ngôn ngữ, compiler, build mode, máy, graph snapshot, query set và số luồng. Cùng kiểm tra route cost; đo preprocessing tách khỏi query. Ghi số lần chạy, warm-up, median, IQR và p95; đồng thời ghi memory, index size và số đỉnh/cạnh đã duyệt.
-- **Căn cứ dataset:** trang tải chính thức DIMACS 9th liệt kê FLA với 1,070,376 nodes và 2,712,798 arcs, có graph trọng số theo physical distance và travel time cùng file tọa độ; đây là cơ sở phù hợp với quy mô N2 khoảng 10^6 đỉnh. Trang DIMACS cũng cảnh báo dữ liệu có lỗi/gap ở highway và bridge, vì vậy FLA chỉ dùng benchmark thuật toán, không dùng làm ground truth bản đồ. Không thay bằng KONECT `dimacs9-FLA` vì mirror ghi số cạnh khác (2,687,902) và metadata unweighted; phải lấy đúng bộ weighted từ nguồn DIMACS chính thức.
-- **Cấu hình máy:** không điền placeholder hoặc tự giả định CPU/RAM/OS ở Phase 0. Phase 1/8 ghi chính xác máy chạy, số nhân, RAM, OS, compiler/version và build flags trước khi benchmark.
-- **Dataset và ngưỡng:** kiểm tra riêng OSM Hà Nội city-wide và DIMACS 9th weighted FLA cho N2; Hòa Lạc vẫn là graph sản phẩm, không thay thế benchmark. Ngưỡng của đề là CH preprocessing dưới 15 phút, median query dưới 5 ms và nhanh hơn Dijkstra một chiều ít nhất 100 lần. Đây là target cần đo, không phải kết quả đã đạt.
+#### Review T1–T6 — kết luận kỹ thuật và tiêu chí bàn giao
 
-**Trạng thái Q6:** đã chốt C++20 cho native engine N2. Phase 0 chốt kiến trúc và phương pháp benchmark; việc khóa hardware, tải/kiểm định dataset, chạy benchmark và báo cáo số đo thuộc Phase 1/8. Trí phụ trách review kỹ thuật và triển khai các đầu việc thuật toán được phân công; không cần mở lại lựa chọn ngôn ngữ nếu chưa có blocker kèm bằng chứng.
-
-#### Rà soát T1–T6 — cách hiểu và điểm kiểm chứng
-
-| Mã | Cách hiểu nhanh của nhóm | Điểm Trí phải bảo đảm khi review/triển khai |
+| Mã | Review verdict | Điều kiện bắt buộc khi triển khai ở Phase 4 |
 |---|---|---|
-| **T1 — Dijkstra** | Tìm đường bằng cách luôn mở rộng đỉnh đang có tổng chi phí tạm thời nhỏ nhất; đây là chuẩn đối chiếu cho thuật toán đường bộ. | Trọng số không âm; dùng priority queue; chứng minh khi một đỉnh được cố định thì nhãn của nó là tối ưu; xử lý stale heap entries và no-path. |
-| **T2 — A\*** | Giống Dijkstra nhưng ưu tiên đỉnh có g-score cộng ước lượng chi phí còn lại h-score. | Chứng minh heuristic đúng đơn vị, admissible/consistent theo objective; so sánh cost với Dijkstra. |
-| **T3 — Bidirectional Dijkstra, ALT, CH** | Bidirectional Dijkstra tìm từ hai đầu; ALT dùng khoảng cách tới landmark để tạo cận dưới; CH rút gọn graph trước bằng shortcut để query nhanh hơn. | Đồ thị có hướng phải xử lý reverse edges đúng; ALT cần khoảng cách landmark theo cả chiều đi/đến; CH phải chứng minh shortcut bảo toàn shortest path và query dạng đi lên rồi đi xuống. |
-| **T4 — Time-dependent Dijkstra** | Chi phí đi qua cạnh thay đổi theo thời điểm tới cạnh đó; thuật toán tính thời gian đến kế tiếp thay vì cộng một trọng số cố định. | Kiểm tra FIFO: rời một cạnh muộn hơn không được đến đầu kia sớm hơn. Nếu vi phạm FIFO, không được tuyên bố Dijkstra label-setting vẫn đúng. |
-| **T5 — Yen k shortest loopless paths** | Tìm lần lượt k tuyến ngắn nhất không lặp đỉnh; mỗi tuyến mới được tạo từ phần đường chung và một nhánh thay thế. | Chứng minh loopless và thứ tự chi phí; lọc tuyến gần trùng là bước F6 riêng sau khi sinh k tuyến, không đồng nhất với điều kiện loopless. |
-| **T6 — CSA** | Thuật toán tìm hành trình xe buýt đến sớm nhất dựa trên lịch chuyến và thời gian chuyển tuyến. | **Nhóm chọn CSA** cho bản đầu: sắp các connection theo giờ khởi hành rồi quét để cập nhật khả năng đến sớm nhất; đối chiếu với Dijkstra trên time-expanded graph. Chỉ tự cài CSA; không triển khai RAPTOR song song trong baseline.
+| **T1 — Dijkstra** | **Đạt thiết kế.** Phù hợp làm baseline/oracle cho graph trọng số không âm. | Min-heap; stale-entry check; relax chỉ với weight ≥0; predecessor edge; dừng khi target được pop/finalize; test source=target, disconnected/no-path, zero-weight, parallel edges và tie. |
+| **T2 — A\*** | **Đạt có điều kiện.** Consistency là điều kiện mạnh đủ để suy ra admissibility; heuristic phải có lower-bound proof theo từng objective. | Kiểm tra h(goal)=0 và h(u)≤w(u,v)+h(v) trên mọi directed edge trong fixtures/snapshot; goal chỉ kết thúc khi được pop theo f-score; so cost với Dijkstra. |
+| **T3 — Bidirectional Dijkstra, ALT, CH** | **Đạt thiết kế, cần mô tả rõ chiều ngược.** Directed graph không được dùng công thức đối xứng như graph vô hướng. | Bidirectional Dijkstra chạy forward từ source và backward từ target trên reversed edges, dùng stopping condition chuẩn chứ không dừng ở lần gặp đầu. ALT lưu khoảng cách landmark→node và node→landmark; lower bound dùng cả hai bất đẳng thức tam giác có hướng. CH thêm shortcut khi witness path không tồn tại; query forward upward từ source và backward upward trên reversed graph từ target; unpack shortcut về original edges. |
+| **T4 — Time-dependent Dijkstra** | **Đạt có điều kiện quan trọng.** FIFO phải được định nghĩa trên arrival-time function, không chỉ kiểm tra tốc độ trung bình. | Với edge e, A_e(t)=t+travel_time_e(t) phải không giảm theo t. Profile theo giờ và nội suy phải giữ FIFO; test sát ranh giới khung giờ và có phản ví dụ non-FIFO. Nếu profile không FIFO, không dùng label-setting Dijkstra để tuyên bố tối ưu. |
+| **T5 — Yen k shortest loopless** | **Đạt thiết kế.** Loopless nghĩa là không lặp vertex trong từng path; khác với diversity/near-duplicate filtering của F6. | Tạo root/spur paths; loại root-prefix vertices khỏi spur search; loại cạnh tạo ra path đã accepted có cùng root; candidate min-heap có dedup và deterministic tie-break; kiểm tra thứ tự cost không giảm. |
+| **T6 — CSA** | **Đạt lựa chọn thuật toán.** CSA phù hợp với timetable/earliest-arrival; không cần cài RAPTOR song song. | Sort connections theo departure time; xử lý service date/calendar exceptions, timezone và GTFS times vượt 24:00; transfer time và footpath closure phải được tính khi cập nhật labels; đối chiếu time-expanded Dijkstra với cùng semantics và fixtures. |
 
-**Kết luận review:** T1–T6 đều là yêu cầu bắt buộc của đề. Bảng này thống nhất cách hiểu và các điểm cần chứng minh/test; không đánh dấu thuật toán nào đã được cài xong. Quyết định thiết kế hiện tại của nhóm là giữ T2 cho M6, dùng C++20 cho native engine N2 và dùng CSA cho T6. Trí review giả thiết T2, kế hoạch benchmark và các điểm kiểm chứng T1–T6; không cần hỏi giảng viên để chọn lại thuật toán. Câu hỏi dành cho giảng viên chỉ còn là độ sâu Lean 4 cần hình thức hóa cho M6.
+**Kết luận review:** không phát hiện blocker khiến phải đổi T1–T6, C++20 hoặc CSA. Các điều kiện có nêu ở cột cuối là acceptance criteria cho Phase 4, không phải việc phải code trong Phase 0. T4/FIFO và T2/heuristic là hai điểm dễ sai nhất, cần giữ đúng điều kiện trước khi triển khai.
+
+**Nguồn kỹ thuật đã đối chiếu:**
+- A*/ALT và landmark lower bounds trên directed graph: https://www.microsoft.com/en-us/research/publication/computing-the-shortest-path-a-search-meets-graph-theory/
+- FIFO time-dependent shortest paths: https://people.csail.mit.edu/bdean/tdsp.pdf
+- Yen k shortest loopless paths: https://doi.org/10.1287/mnsc.17.11.712
+- CSA: https://arxiv.org/abs/1703.05997
+- Contraction Hierarchies: https://doi.org/10.1287/trsc.1110.0401
+- DIMACS 9th official weighted FLA datasets and known data limitations: https://diag.uniroma1.it/~challenge9/download.shtml
 
 ### Quyết định của nhóm trưởng cho Q3, Q5 và Q8
 
 - **Q3 — F5: chọn peak-hour speed profiles, không bắt buộc realtime.** Mỗi đoạn đường có hồ sơ tốc độ phụ thuộc giờ khởi hành và tách theo ô tô, xe máy, đi bộ. Khung giờ nghiên cứu ban đầu là 06:30–09:00, 09:00–15:30 và 15:30–18:30; đây là các khoảng giả thuyết để nghiên cứu, không phải số liệu lưu lượng/tốc độ đã đo. Ưu tiên tìm nguồn công khai hoặc dữ liệu lịch sử từ xa; nếu thiếu dữ liệu, mọi hệ số mô phỏng phải được ghi rõ là giả định, không tự nhận là dữ liệu thực tế. Không dùng tốc độ ô tô cho xe máy/đi bộ; không áp hệ số giảm tốc tùy tiện cho đi bộ khi chưa có bằng chứng. Kiểm tra FIFO theo yêu cầu T4.
-- **Q5 — M6/T2: chọn T2 — A*.** Hình thức hóa heuristic `h(v) = d_haversine(v, goal) / v_max` cho objective thời gian; chứng minh tính nhất quán, tính chấp nhận được và tính tối ưu của A* theo giả thiết của đề. Không mặc định dùng nguyên heuristic này cho objective ngắn nhất theo khoảng cách; objective đó cần heuristic/chi phí phù hợp riêng. Chọn T2 vì đây là ứng viên đề gợi ý, tránh phát sinh yêu cầu xin phép khi chọn định lý khác. Phát triển chứng minh và Lean 4 thuộc Phase 4.
+- **Q5 — M6/T2: chọn T2 — A*.** Giữ heuristic theo objective: shortest dùng khoảng cách địa lý làm lower bound khi edge-length invariant được bảo đảm; fastest có thể dùng khoảng cách địa lý / v_max chỉ khi v_max là cận trên có căn cứ cho mọi cạnh và khung giờ. Nếu không chứng minh được, dùng h=0. Formalize consistency ⇒ admissibility và proof A* theo phạm vi giảng viên xác nhận; thực hiện ở Phase 4.
 - **Q8 — F1: chọn OSM Hà Nội city-wide.** Giữ OSM Hòa Lạc làm dữ liệu sản phẩm/khảo sát; chạy pipeline F1 thêm trên snapshot Hà Nội city-wide. Đề xuất dùng cùng snapshot cho N2 để tránh thu thập hai bộ city-wide trùng vai trò; Thịnh xác minh và đồng bộ lựa chọn này với Q1. Manifest và bằng chứng F1/N2 vẫn tách riêng, không trộn graph Hòa Lạc với graph benchmark.
 - **Ranh giới Phase:** Phase 0 chỉ ghi quyết định và tiêu chí. Việc truy xuất/kiểm tra dữ liệu OSM, tìm dữ liệu tốc độ, xác minh license/coverage thuộc Phase 1; triển khai A* và chứng minh Lean thuộc Phase 4.
-- **Trạng thái:** Q3 đã có phương án thiết kế; Q5 đã chọn T2 và cần thống nhất chi tiết với Trí; Q8 đã chọn hướng Hà Nội và cần đồng bộ Q1 với Thịnh. Nhóm làm việc online-only, không có bước khảo sát thực địa; dữ liệu không đủ bằng chứng từ xa phải giữ `unknown`. Các quyết định này không có nghĩa dữ liệu đã được tải/kiểm định hoặc thuật toán đã được triển khai.
+- **Trạng thái:** Q3 đã có phương án thiết kế; Q5 đã chọn T2, review kỹ thuật Phase 0 hoàn tất, chỉ còn hỏi giảng viên về độ sâu Lean; Q6 đã chốt C++20; Q8 đã chọn hướng Hà Nội và cần đồng bộ Q1 với Thịnh. Nhóm làm việc online-only, không có bước khảo sát thực địa; dữ liệu không đủ bằng chứng từ xa phải giữ `unknown`. Các quyết định này không có nghĩa dữ liệu đã được tải/kiểm định hoặc thuật toán đã được triển khai.
 
 
 ## 7. Cổng nghiệm thu Phase 0
