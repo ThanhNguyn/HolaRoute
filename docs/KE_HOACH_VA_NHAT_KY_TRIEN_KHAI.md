@@ -31,19 +31,10 @@ Xe đạp, hub labeling và CRP là hướng mở rộng; không đẩy ô tô, 
 
 ## 3. Lộ trình và trạng thái
 
-| Phase | Tài liệu | Trạng thái | Điều kiện chuyển |
-|---:|---|---|---|
-| 0 | [Khởi tạo và chốt yêu cầu](ke-hoach/phase-00-khoi-tao-va-chot-yeu-cau.md) | Hoàn thành (Go có điều kiện) | Xem cổng nghiệm thu trong file phase |
-| 1 | [Khảo sát và xác minh dữ liệu Hòa Lạc](ke-hoach/phase-01-khao-sat-va-xac-minh-du-lieu-hoa-lac.md) | Phase hoạt động; chưa có bộ dữ liệu GIS đã xác minh | Xem cổng nghiệm thu trong file phase |
-| 2 | [Xây dựng pipeline dữ liệu GIS có thể tái lập](ke-hoach/phase-02-pipeline-du-lieu-gis.md) | Chưa bắt đầu | Xem cổng nghiệm thu trong file phase |
-| 3 | [Xây dựng mô hình đồ thị đa phương tiện](ke-hoach/phase-03-mo-hinh-do-thi-da-phuong-tien.md) | Chưa bắt đầu | Xem cổng nghiệm thu trong file phase |
-| 4 | [Phát triển và đánh giá thuật toán tìm đường](ke-hoach/phase-04-thuat-toan-tim-duong.md) | Chưa bắt đầu | Xem cổng nghiệm thu trong file phase |
-| 5 | [Xây dựng dịch vụ định tuyến API](ke-hoach/phase-05-dich-vu-dinh-tuyen-api.md) | Chưa bắt đầu | Xem cổng nghiệm thu trong file phase |
-| 6 | [Xây dựng giao diện bản đồ](ke-hoach/phase-06-giao-dien-ban-do.md) | Chưa bắt đầu | Xem cổng nghiệm thu trong file phase |
-| 7 | [Tích hợp và kiểm thử toàn hệ thống](ke-hoach/phase-07-tich-hop-va-kiem-thu-he-thong.md) | Chưa bắt đầu | Xem cổng nghiệm thu trong file phase |
-| 8 | [Đánh giá thực nghiệm và hoàn thiện học thuật](ke-hoach/phase-08-danh-gia-thuc-nghiem-va-bao-cao.md) | Chưa bắt đầu | Xem cổng nghiệm thu trong file phase |
-| 9 | [Đóng gói, triển khai và trình diễn](ke-hoach/phase-09-dong-goi-trien-khai-va-trinh-dien.md) | Chưa bắt đầu | Xem cổng nghiệm thu trong file phase |
-| 10 | [Mở rộng sau phiên bản đầu](ke-hoach/phase-10-mo-rong-sau-phien-ban-dau.md) | Để sau — không chặn phát hành | Xem cổng nghiệm thu trong file phase |
+Xem bảng trạng thái chi tiết và checklist từng phase tại [Bộ kế hoạch triển khai chi tiết](ke-hoach/README.md).
+- **Phase 0:** Hoàn thành (Go có điều kiện).
+- **Phase 1:** Phase hoạt động (chưa có bộ dữ liệu GIS/GTFS/DIMACS đã xác minh).
+- **Phase 2–9:** Chưa bắt đầu. **Phase 10:** Mở rộng tùy chọn.
 
 ## 4. Đường găng và quan hệ phụ thuộc
 
@@ -80,29 +71,7 @@ Phase 0 → 1 → 2 → 3 → 4 → 5 và 6 → 7 → 8 → 9. Phase 5 và 6 có
 
 Git/PR/CI chỉ phục vụ yêu cầu `R9` và quản lý đóng góp của ba thành viên; không xây dựng quy trình contributor/open-source. Mọi thay đổi vào `main` đi qua PR có ít nhất một thành viên khác duyệt (Thành là reviewer chính cho phần của Thịnh và Trí; Thịnh hoặc Trí duyệt PR của Thành). Không làm trực tiếp trên `main`; dữ liệu raw lớn để ngoài Git.
 
-## 9. Việc đang mở
-
-### Phase 0 — Đã hoàn thành (Go có điều kiện)
-
-- [x] Tạo đề cương GĐ1 dài 2–3 trang ([de-cuong-giai-doan-1.md](de-cuong-giai-doan-1.md)).
-- [x] Chốt tên ba thành viên, bảng owner/reviewer và quy trình `R9` (Thành review Thịnh/Trí; Thịnh/Trí review Thành).
-- [x] Chốt Q1–Q8, phương án chuẩn Lean 4 (`M6/T2`) và các quyết định kỹ thuật trong [NGUON_DU_LIEU_VA_TECH_STACK.md](NGUON_DU_LIEU_VA_TECH_STACK.md).
-- [x] Đồng bộ toàn bộ tài liệu và lập biên bản Go có điều kiện sang Phase 1.
-
-### Phase 1 — Dữ liệu và khảo sát thực tế (chưa nghiệm thu)
-
-- [ ] Xác minh geometry/boundary Hòa Lạc và tìm nguồn GIS chính thức; `way/923220611` vẫn chỉ là ứng viên, chưa được coi là boundary đã xác minh.
-- [ ] Tạo boundary GeoJSON có nguồn, CRS và checksum.
-- [ ] Chốt và tải OSM snapshot cho toàn khu đô thị ĐHQGHN tại Hòa Lạc; tải thêm OSM city-wide Hà Nội/TP.HCM riêng làm benchmark N2; lưu metadata/checksum từng bộ.
-- [ ] Tải/kiểm định DIMACS 9th weighted FLA files; xác minh đúng biến thể, license, ngày tải và SHA-256.
-- [ ] Chọn GTFS công khai phù hợp F7/N4; validate service calendar, timezone, stops, trips và stop_times.
-- [ ] Kiểm kê road/access/POI/barrier và restriction riêng cho ô tô, xe máy, đi bộ; giữ raw tags và unknown.
-- [ ] Đối chiếu bản đồ hiện trạng VNU; giữ quy hoạch 2019 như lớp định hướng riêng.
-- [ ] Audit connectivity, các cổng/lối nối và tuyến test; lưu bằng chứng và ra quyết định Phase 1.
-
-Không tick các mục chỉ vì đã có mô tả trong plan. Chỉ tick khi có tài liệu đầu ra, quyết định hoặc dữ liệu/test evidence tương ứng.
-
-## 10. Nhật ký tổng thể
+## 9. Nhật ký tổng thể
 
 | Ngày | Phase | Thay đổi | Bằng chứng |
 |---|---|---|---|
@@ -112,7 +81,7 @@ Không tick các mục chỉ vì đã có mô tả trong plan. Chỉ tick khi c�
 | 11/12/2026 | 0–10 | Mở rộng từng file thành hướng dẫn thực thi nhiều bước, checklist, risk và handoff agent. | Commit trên nhánh kế hoạch |
 | 12/12/2026 | Research | Thêm hồ sơ nguồn dữ liệu/tech stack; cập nhật DIMACS, OSMnx/PBF, Pyrosm, GeoParquet, runtime graph, API/map/tile policy và benchmark strategy. | `docs/NGUON_DU_LIEU_VA_TECH_STACK.md` |
 
-## 11. Cách cập nhật sau mỗi phiên
+## 10. Cách cập nhật sau mỗi phiên
 
 1. Đọc file phase hiện tại và kiểm tra đầu vào.
 2. Khi bắt đầu task, cập nhật trạng thái/người phụ trách.
