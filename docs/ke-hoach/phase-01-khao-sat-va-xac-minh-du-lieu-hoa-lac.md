@@ -1,6 +1,7 @@
 # Phase 1 — Khảo sát và xác minh dữ liệu Hòa Lạc
 
 > **Trạng thái:** Phase hoạt động; chưa có bộ dữ liệu GIS đã xác minh  
+> **Phương pháp bắt buộc:** online-only. Nhóm không đi thực địa; mọi kết luận phải dựa trên nguồn có thể truy cập trực tuyến và ghi rõ giới hạn. Không dùng `field_verified`, ảnh vệ tinh hay Street View để khẳng định quyền access/biển báo hiện hành.
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
 > **Ngày cập nhật:** 12/12/2026
@@ -21,7 +22,9 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - Bản đồ hiện trạng VNU và bản vẽ quy hoạch 2019 có vai trò khác nhau; quy hoạch không chứng minh đường đã tồn tại.
 - Dữ liệu OSM phải giữ raw tags và source IDs.
 - Dữ liệu access mơ hồ là `unknown`, không tự biến thành cho phép.
-- Phải khảo sát và xây hồ sơ cho đủ ba mode ô tô, xe máy, đi bộ trong cùng bản đầu. Mode/đoạn nào thiếu evidence phải được ghi là blocker hoặc giới hạn coverage có quyết định; không âm thầm loại mode khỏi phạm vi.
+- Phải xây hồ sơ cho đủ ba mode ô tô, xe máy, đi bộ trong cùng bản đầu bằng dữ liệu online. Mode/đoạn nào thiếu evidence phải được ghi `unknown`/blocker hoặc giới hạn coverage có quyết định; không âm thầm loại mode khỏi phạm vi.
+- Không tổ chức/ghi kế hoạch khảo sát thực địa. Không yêu cầu thành viên chụp ảnh tại chỗ, kiểm tra biển báo trực tiếp hoặc đến cổng.
+- Phân loại bằng chứng: (A) văn bản/quy định chính thức truy cập online; (B) bản đồ/dữ liệu chính thức của VNU; (C) OSM tags/IDs; (D) ảnh vệ tinh/Street View có ngày; (E) nguồn cộng đồng/thứ cấp. Chỉ A hoặc xác nhận online rõ ràng từ đơn vị quản lý mới có thể hỗ trợ kết luận pháp lý về access; B/C/D/E chỉ bổ trợ, không tự chứng minh quyền lưu thông.
 - Thời gian nhanh nhất là ước tính theo mô hình tốc độ, không phải giao thông thời gian thực.
 - Thay đổi ảnh hưởng phase khác phải được ghi decision record và review.
 
@@ -91,7 +94,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 6. Không tự hiểu vehicle=yes là luôn cho xe máy khi có thẻ cụ thể hơn; không hiểu thiếu tag là được phép.
 7. Đánh dấu các đoạn ảnh hưởng lớn: cổng duy nhất, nối giữa hai cụm, lối vào POI và đoạn có restriction mâu thuẫn cho cả ba mode.
 8. Lập danh sách cần xác minh người/nguồn, không tự sửa raw OSM.
-9. Với access/restriction chưa rõ, đối chiếu OSM tags với biển báo tại chỗ, quy định pháp luật hiện hành và xác nhận của VNU/đơn vị quản lý (ưu tiên văn bản, kèm ngày và phạm vi áp dụng). Lập kết luận riêng cho từng segment, direction, foot/motorcycle/motorcar và điều kiện thời gian; lưu reference/ảnh/biên bản nếu được phép.
+9. Với access/restriction chưa rõ, tìm văn bản/quy định công khai và yêu cầu xác nhận từ xa qua kênh liên hệ chính thức của VNU/đơn vị quản lý. Lập kết luận riêng cho từng segment, direction, foot/motorcycle/motorcar và điều kiện thời gian; lưu URL, cơ quan, ngày văn bản, ngày truy cập và phạm vi áp dụng. Nếu không có câu trả lời trực tuyến hoặc văn bản không đủ cụ thể, giữ `unknown`.
 10. Không dùng bản đồ hiện trạng/quy hoạch làm bằng chứng quyền lưu thông; cũng không coi việc nhìn thấy một loại phương tiện đi qua là quyền access công khai. Mâu thuẫn hoặc không tiếp cận được bằng chứng thì `unknown`.
 
 **Đầu ra bắt buộc**
@@ -114,7 +117,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 1. Ghi ngày truy cập bản đồ đô thị VNU, lớp/legend hiển thị, phần nào có thể xem và giới hạn quan sát.
 2. Liệt kê đường, công trình, POI, cổng và tuyến xe buýt hiển thị; giữ tên theo nguồn.
 3. Đối sánh OSM bằng geometry/tên/ID trong tolerance giải thích được, không dựa riêng vào tên gọi.
-4. Phân loại: osm_only, vnu_current_map, independently_verified, field_verified, planned_2019 hoặc unknown.
+4. Phân loại: `osm_only`, `vnu_current_map`, `independently_verified_online`, `planned_2019` hoặc `unknown`. Không sử dụng `field_verified` trong dự án online-only.
 5. Lập bảng đối tượng VNU thiếu OSM, OSM thiếu VNU, lệch vị trí/tên, khác trạng thái hoặc chỉ có trên quy hoạch.
 6. Đường chỉ thấy trên bản vẽ 2019 nằm ở lớp planned_2019; không đưa vào network hiện trạng.
 7. Với khác biệt quyết định route, mở issue và nêu nguồn bổ sung cần tìm.
@@ -126,7 +129,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 **Tiêu chí đạt**
 - [ ] Ngày và nguồn được ghi.
-- [ ] Không coi bản đồ VNU là field verification.
+- [ ] Không coi bản đồ VNU là bằng chứng xác minh thực địa hoặc bằng chứng quyền access.
 - [ ] Quy hoạch 2019 không dùng làm cạnh hiện trạng.
 - [ ] Sai khác có kết luận hoặc trạng thái unknown.
 
@@ -165,7 +168,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 4. Go có điều kiện khi đã hoàn tất access audit và coverage assessment riêng cho cả ba mode. Nếu một mode/khu vực thiếu evidence, phải ghi blocker, nguồn cần bổ sung, owner và kế hoạch xử lý hoặc xin chấp thuận rõ của giảng viên; Phase 1 không yêu cầu viết phần mềm routing trước Phase 3–4 và không được đổi phạm vi phát hành thành chỉ có một/hai mode.
 5. No-Go khi không xác định được boundary, snapshot không tái lập hoặc không thể phân biệt đường hiện trạng với quy hoạch ở các kết nối quan trọng.
 6. Không đặt phần trăm coverage tùy ý; nếu dùng chỉ số thì phải định nghĩa mẫu số và cách xác minh.
-7. Đóng gói dữ liệu, report, câu hỏi thực địa và danh sách phần còn unknown cho Phase 2.
+7. Đóng gói dữ liệu, report, câu hỏi cần gửi online cho đơn vị quản lý và danh sách phần còn unknown cho Phase 2.
 
 **Đầu ra bắt buộc**
 - `docs/reports/hoa-lac-data-audit.md`
@@ -231,6 +234,7 @@ Trước khi đóng phase:
 - [ ] Test/phương pháp kiểm tra đã chạy và có kết quả lưu lại.
 - [ ] Các lỗi còn lại được phân loại theo mức độ/ảnh hưởng.
 - [ ] Không có giả định chưa xác minh bị trình bày thành sự thật.
+- [ ] Không có task/tiêu chí nào yêu cầu đi thực địa; mọi điểm không thể xác minh online được giữ `unknown` và ghi tác động.
 - [ ] File phase và kế hoạch tổng thể đã cập nhật.
 - [ ] Có quyết định Go / Go có điều kiện / No-Go.
 
@@ -249,7 +253,7 @@ Trước khi đóng phase:
 | Vai trò | Trách nhiệm |
 |---|---|
 | Trợ lý nghiên cứu/điều phối | Chia task, nghiên cứu nguồn, rà soát đầu ra, đối chiếu test, cập nhật file phase và kế hoạch tổng thể |
-| Người dùng/nhóm | Cung cấp rubric, trả lời câu hỏi thực địa cần thiết, duyệt demo/thiết kế và quyết định thay đổi phạm vi |
+| Người dùng/nhóm | Cung cấp rubric, gửi yêu cầu xác nhận trực tuyến nếu cần, duyệt demo/thiết kế và quyết định thay đổi phạm vi |
 | Agent lập trình | Code trong phạm vi được giao, thêm test, lưu log, cập nhật tài liệu và tạo PR |
 
 ### Mẫu giao việc cho agent
