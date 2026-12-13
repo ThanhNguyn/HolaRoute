@@ -14,7 +14,7 @@
 | Phase | Nội dung | Trạng thái |
 |---:|---|---|
 | 0 | [Phase 0 — Khởi tạo và chốt yêu cầu](phase-00-khoi-tao-va-chot-yeu-cau.md) | Hoàn thành (Go có điều kiện) |
-| 1 | [Phase 1 – Khảo sát và xác minh dữ liệu Hòa Lạc](phase-01-khao-sat-va-xac-minh-du-lieu-hoa-lac.md) | Phase hoạt động; đã có ranh giới sơ bộ và đối chiếu VNU–OSM, chưa có dữ liệu GIS chính thức |
+| 1 | [Phase 1 – Khảo sát và xác minh dữ liệu Hòa Lạc](phase-01-khao-sat-va-xac-minh-du-lieu-hoa-lac.md) | Phase hoạt động; boundary/road inventory sơ bộ đã QA; snapshot còn thiếu phạm vi kết nối và immutable storage; access unknown; OSM Hà Nội/DIMACS blocked, GTFS chỉ lịch sử |
 | 2 | [Phase 2 — Xây dựng pipeline dữ liệu GIS có thể tái lập](phase-02-pipeline-du-lieu-gis.md) | Chưa bắt đầu |
 | 3 | [Phase 3 — Xây dựng mô hình đồ thị đa phương tiện](phase-03-mo-hinh-do-thi-da-phuong-tien.md) | Chưa bắt đầu |
 | 4 | [Phase 4 — Phát triển và đánh giá thuật toán tìm đường](phase-04-thuat-toan-tim-duong.md) | Chưa bắt đầu |

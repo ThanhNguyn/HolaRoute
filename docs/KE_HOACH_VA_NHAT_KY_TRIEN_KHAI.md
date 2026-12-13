@@ -81,7 +81,7 @@ Git/PR/CI chỉ phục vụ yêu cầu `R9` và quản lý đóng góp của ba 
 | 11/12/2026 | 0–10 | Mỗi phase có một file riêng với mục tiêu, task, output và nghiệm thu. | `docs/ke-hoach/` |
 | 11/12/2026 | 0–10 | Mở rộng từng file thành hướng dẫn thực thi nhiều bước, checklist, risk và handoff agent. | Commit trên nhánh kế hoạch |
 | 12/12/2026 | Research | Thêm hồ sơ nguồn dữ liệu/tech stack; cập nhật DIMACS, OSMnx/PBF, Pyrosm, GeoParquet, runtime graph, API/map/tile policy và benchmark strategy. | `docs/NGUON_DU_LIEU_VA_TECH_STACK.md` |
-| 13/12/2026 | 1 | Đo ranh giới từ KML bản đồ VNU 1.000,18 ha và OSM 932,76 ha; so sánh diện tích geodesic cùng phần giao/không giao trong UTM 48N; tách lớp boundary, lưu manifest và cập nhật báo cáo khảo sát. | `data/boundary/`, `data/manifests/`, `docs/evidence/boundary-sources.md`, `docs/reports/vnu-osm-differences.md` |
+| 13/12/2026 | 1 | Đo/QA boundary sơ bộ; sửa và test road inventory 899 ways; rà soát snapshot bbox, access, GTFS và readiness N1–N4. Ghi rõ relation/bbox gaps, access unknown, GTFS 2018, OSM Hà Nội/DIMACS blockers; chưa đóng Phase 1. | `docs/reports/hoa-lac-data-audit.md`, `docs/reports/access-rules-review.md`, `data/manifests/osm-hoa-lac-snapshot.json`, tests và report đã lưu |
 
 ## 10. Cách cập nhật sau mỗi phiên
 

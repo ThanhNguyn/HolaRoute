@@ -2,7 +2,7 @@
 
 > **Loại tài liệu:** Hồ sơ nghiên cứu và quyết định kỹ thuật (living document)  
  > **Phạm vi sản phẩm:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc; dữ liệu benchmark quy mô thành phố/quốc gia  
-> **Ngày rà soát:** 12/12/2026  
+> **Ngày rà soát:** 13/12/2026
 > **Trạng thái:** Đề xuất có căn cứ; các mục cần xác minh được giữ mở, chưa tự động trở thành dữ kiện hiện trạng.
 
 ## 1. Kết luận điều hành
@@ -52,8 +52,11 @@ GTFS là yêu cầu bắt buộc F7/N4. Đề xuất ưu tiên feed Việt Nam k
 | Feed | URL/trạng thái URL | Ngày dữ liệu/cập nhật được công bố | License | Đánh giá |
 |---|---|---|---|---|
 | World Bank — Hanoi GTFS | [Data Catalog](https://datacatalog.worldbank.org/search/dataset/0038236/hanoi-vietnam-general-transit-feed-specification-gtfs) và ba file AM/MD/PM truy cập được; đã tải, có manifest và SHA-256 tại `data/manifests/worldbank-hanoi-gtfs.json` | Catalog ghi Last Updated **12/06/2020**; Canonical Validator phát hiện service window **01/01/2018–31/12/2018** | **CC BY 4.0** được ghi trong catalog | Đã chạy Canonical GTFS Schedule Validator 9.0.1 cho cả ba archive; mỗi archive chạy xong, không có ERROR/FATAL nhưng có warnings. Xem `data/reports/gtfs-validator/{am,md,pm}/`; dữ liệu lịch sử, không trình bày như lịch đang vận hành. |
-| TUMI Datahub — Hanoi | [Trang dataset](https://hub.tumidata.org/dataset/gtfs-hanoi); lần fetch trực tiếp ngày rà soát lỗi transport, URL chưa xác minh hoạt động | Tài liệu nguồn hiện có ghi cập nhật **04/06/2024**; chưa xác nhận lại ở trang gốc | Cảnh báo license cũ/không rõ; chưa đủ căn cứ tái sử dụng | Có thể mới hơn World Bank nhưng không chọn làm primary cho đến khi license, freshness và tệp được kiểm tra trực tiếp. |
-| Sở Xây dựng Hà Nội — dữ liệu mở | [Liên kết danh mục](https://soxaydung.hanoi.gov.vn/vi-vn/tin/du-lieu-mo/681729-712696-314575) trả **404** khi kiểm tra | Chưa xác minh | Chưa xác minh | Không coi mô tả tuyến/biểu đồ xe là GTFS; chỉ xét lại khi lấy được file, metadata và license. |
+| TUMI Datahub — Hanoi | [Trang dataset](https://hub.tumidata.org/dataset/gtfs-hanoi); lần fetch trực tiếp trước đó lỗi transport, URL chưa xác minh hoạt động | Tài liệu nguồn hiện có ghi cập nhật **04/06/2024**; chưa xác nhận lại ở trang gốc | License chưa rõ; chưa đủ căn cứ tái sử dụng | Chưa chọn; cần truy cập trang/file và license trực tiếp. |
+| MBTA | [Trang GTFS chính thức](https://www.mbta.com/developers/gtfs) công bố ZIP public và feed cập nhật nhiều lần/tháng | Lịch hiện hành theo trang publisher; chưa tải/validate ZIP trong lượt audit | MassDOT Developers License Agreement cấp quyền giới hạn, không độc quyền, có thể thu hồi; không xác minh được open license tương đương CC BY | Candidate để người phụ trách xem xét điều khoản; chưa thay World Bank/không đưa vào manifest. |
+| TransLink | [Trang GTFS Static chính thức](https://www.translink.ca/about-us/doing-business-with-translink/app-developer-resources/gtfs/gtfs-data) nói publish hàng tuần; ngày publish khác ngày effective | Tần suất hàng tuần, chưa tải/validate feed | Terms yêu cầu cung cấp thông tin người dùng và có thể áp điều kiện; quyền giới hạn/có thể thu hồi | Chưa chọn do điều khoản cần xem xét/chấp thuận, không mặc định là open license. |
+| TTC Toronto | [Danh mục Open Data](https://open.toronto.ca/dataset/ttc-routes-and-schedules/) | Trang dataset hiển thị **Retired** | Toronto Open Government Licence tồn tại ở cấp city, nhưng trang dataset retired không chứng minh feed hiện hành | Không dùng làm feed thay thế hiện hành. |
+| Sở Xây dựng Hà Nội — dữ liệu mở | [Liên kết danh mục](https://soxaydung.hanoi.gov.vn/vi-vn/tin/du-lieu-mo/681729-712696-314575) trả **404** khi kiểm tra trước đó | Chưa xác minh | Chưa xác minh | Không coi mô tả tuyến/biểu đồ xe là GTFS; chỉ xét lại khi lấy được file, metadata và license. |
 
 **Kết quả tải/validator (13/12/2026):** đã tải đủ ba gói AM/MD/PM; manifest/checksum ở `data/manifests/worldbank-hanoi-gtfs.json`, report JSON/HTML ở `data/reports/gtfs-validator/{am,md,pm}/`. MobilityData Canonical GTFS Schedule Validator **9.0.1** chạy thành công cho cả ba gói, không có ERROR/FATAL nhưng phát ra warnings. Từng gói có `agency/routes/trips/stop_times/stops/calendar`, thiếu `calendar_dates.txt` và `shapes.txt`; service window được validator nhận diện là **2018**, dù catalog ghi file cập nhật 2020. Do lịch đã cũ, đây chỉ là snapshot benchmark lịch sử; không tuyên bố lịch hiện hành hoặc N4/F7 đã sẵn sàng cho vận hành. Nếu cần service hiện tại hoặc feed không đạt mục đích sản phẩm, tìm feed công khai khác có license rõ và chạy validator; không hạ F7/N4 và không giả định GTFS bao phủ Hòa Lạc.
 
@@ -183,7 +186,7 @@ Không dùng bài tổng hợp SEO làm căn cứ duy nhất cho version/API/ben
 
 ## 7. Giới hạn lần rà soát
 
-- **Cập nhật 13/12/2026:** đã lưu OSM API map bbox cho Hòa Lạc và tạo `data/derived/roads-inventory.csv` (899 highway ways); raw-file và CSV SHA-256 ở `data/manifests/osm-hoa-lac-snapshot.json`. Timestamp từng OSM object trải từ 2012 đến 11/12/2026; API không cung cấp một timestamp snapshot nguyên tử. Inventory chỉ là ứng viên hình học, access chưa xác minh và giữ `unknown`.
+- **Cập nhật 13/12/2026:** đã lưu OSM API map bbox cho Hòa Lạc và tạo `data/derived/roads-inventory.csv` (899 highway ways); raw-file và CSV SHA-256 ở `data/manifests/osm-hoa-lac-snapshot.json`. Bbox trùng envelope boundary, không có buffer; timestamp từng OSM object trải từ 2012 đến 11/12/2026, API không cung cấp timestamp snapshot nguyên tử. Theo mô tả OSM API v0.6 map, way cắt bbox mà không có node bên trong có thể không được trả và relation members không đầy đủ đệ quy; audit payload thấy 7.281 member refs vắng trong response. Snapshot này chưa bảo đảm phạm vi kết nối/relation; inventory chỉ là ứng viên hình học, access vẫn unknown.
 - Đã tải ba gói World Bank GTFS AM/MD/PM, lập manifest/SHA-256 và chạy Canonical Validator 9.0.1; kết quả không có ERROR/FATAL nhưng có warnings và service chỉ trong năm 2018. Không đại diện lịch hiện hành.
 - **Blocked:** chưa có PBF Hà Nội city-wide đã cắt (Geofabrik chỉ có PBF Việt Nam trong nguồn kiểm tra); trang tải DIMACS và ba URL FLA trả HTTP 404 nên chưa có file/checksum. Manifest trạng thái ở `data/manifests/osm-hanoi-citywide.json` và `data/manifests/dimacs-usa-road-d-fla.json`.
 - Ranh giới VNU vẫn **chưa phải dữ liệu GIS chính thức**; PDF QH-02A 2019 chưa georeference; chưa chạy benchmark trên máy nhóm.

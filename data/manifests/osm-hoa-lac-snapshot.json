@@ -26,6 +26,18 @@
     "highway_ways_with_missing_or_empty_geometry": 0,
     "duplicate_node_or_way_ids": 0
   },
+  "coverage_audit": {
+    "retrieved_bbox_equals_primary_boundary_envelope": true,
+    "buffer_included": false,
+    "highway_ways_missing_node_references": 0,
+    "relation_member_references_not_in_payload": 7281,
+    "highway_steps_ways_in_payload": 0,
+    "barrier_nodes_in_payload": 11,
+    "barrier_tagged_ways_in_payload": 1656,
+    "entrance_tagged_elements_in_payload": 0,
+    "building_tagged_ways_in_payload": 508,
+    "access_review": "899 inventory ways remain unknown for foot, motorcycle and motorcar in both directions; see docs/reports/access-rules-review.md"
+  },
   "derived_artifacts": [
     {
       "file": "data/derived/roads-inventory.csv",
@@ -52,10 +64,12 @@
     "recommendation": "Store the raw snapshot in immutable/versioned object storage or a repository release keyed by its SHA-256; keep the raw file out of Git and retain the manifest and checksum in Git."
   },
   "known_gaps": [
-    "The API download uses the boundary bounding box; a way crossing the study polygon with no node inside the requested bbox may not be returned by the API map endpoint.",
+    "The API download bbox equals the primary boundary envelope and contains no buffer. Per OSM API v0.6 map behavior, a way intersecting the bbox but with no node inside it is not returned; therefore crossing roads and external connection routes may be missing.",
+    "The API map response includes relations that reference included objects but does not recursively guarantee all relation members. Audit found 7,281 member references to elements absent from this payload; relations cannot be treated as complete.",
     "The API map response has per-object edit timestamps, not one atomic snapshot timestamp.",
     "The boundary comes from a user-created Google My Maps/VNU reference, not an official or open administrative boundary.",
     "OSM geometry/tags do not verify road existence or current access rights for foot, motorcycle, and motorcar; all inventory access statuses remain unknown.",
+    "Payload has no highway=steps ways or entrance-tagged elements; absence in this bbox response is not evidence that none exist in the study area.",
     "The CSV includes highway=construction/proposed ways as tagged; those values are not treated as currently open roads."
   ]
 }
