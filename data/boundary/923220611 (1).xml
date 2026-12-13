@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="openstreetmap-cgimap 2.1.1 (3042804 spike-06.openstreetmap.org)" copyright="OpenStreetMap and contributors" attribution="http://www.openstreetmap.org/copyright" license="http://opendatacommons.org/licenses/odbl/1-0/">
+ <way id="923220611" visible="true" version="19" changeset="192282873" timestamp="2026-11-21T19:48:14Z" user="xuanhuong39" uid="24092123">
+  <nd ref="8570260363"/>
+  <nd ref="8570260362"/>
+  <nd ref="8570260361"/>
+  <nd ref="8570260360"/>
+  <nd ref="8570260359"/>
+  <nd ref="9840864513"/>
+  <nd ref="8570260358"/>
+  <nd ref="8570260357"/>
+  <nd ref="9840864490"/>
+  <nd ref="8570260356"/>
+  <nd ref="8570260355"/>
+  <nd ref="8570260354"/>
+  <nd ref="8570260353"/>
+  <nd ref="8570260352"/>
+  <nd ref="8570260351"/>
+  <nd ref="11082972027"/>
+  <nd ref="11082972026"/>
+  <nd ref="8570260350"/>
+  <nd ref="8570260349"/>
+  <nd ref="8570260348"/>
+  <nd ref="8570260344"/>
+  <nd ref="8570260343"/>
+  <nd ref="8570260342"/>
+  <nd ref="13271821095"/>
+  <nd ref="8570260341"/>
+  <nd ref="14292744813"/>
+  <nd ref="8570260340"/>
+  <nd ref="14305399244"/>
+  <nd ref="14305399243"/>
+  <nd ref="14305399242"/>
+  <nd ref="8570260339"/>
+  <nd ref="13271821096"/>
+  <nd ref="13271821101"/>
+  <nd ref="13271821100"/>
+  <nd ref="8570260338"/>
+  <nd ref="13271821102"/>
+  <nd ref="13271821103"/>
+  <nd ref="13271821104"/>
+  <nd ref="13271821105"/>
+  <nd ref="8570260337"/>
+  <nd ref="8570260336"/>
+  <nd ref="14302101881"/>
+  <nd ref="8570260335"/>
+  <nd ref="11287631710"/>
+  <nd ref="13271821049"/>
+  <nd ref="13271821050"/>
+  <nd ref="13271821051"/>
+  <nd ref="9840864516"/>
+  <nd ref="13271767368"/>
+  <nd ref="13271767369"/>
+  <nd ref="8570260334"/>
+  <nd ref="13271767370"/>
+  <nd ref="13271767371"/>
+  <nd ref="13271767372"/>
+  <nd ref="13271767373"/>
+  <nd ref="8570260333"/>
+  <nd ref="8570260332"/>
+  <nd ref="14392691382"/>
+  <nd ref="14392691627"/>
+  <nd ref="9840864515"/>
+  <nd ref="9840864514"/>
+  <nd ref="8570260363"/>
+  <tag k="amenity" v="university"/>
+  <tag k="check_date" v="2025-01-06"/>
+  <tag k="education" v="university"/>
+  <tag k="name" v="Đại học Quốc gia Hà Nội tại Hòa Lạc"/>
+  <tag k="name:en" v="Vietnam National University – Hoa Lac Campus"/>
+ </way>
+</osm>
