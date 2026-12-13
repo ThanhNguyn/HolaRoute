@@ -35,7 +35,7 @@ Không nên thay toàn bộ stack chỉ vì có thư viện mới. Nên tách **
 | [VNU - cập nhật hạ tầng Hòa Lạc năm học 2026-2027](https://vnu.edu.vn/dhqghn-day-nhanh-hoan-thien-ha-tang-giao-thong-co-so-vat-chat-tai-hoa-lac-phuc-vu-gan-20000-sinh-vien-nam-hoc-2026-2027-post39628.html) | Tín hiệu hiện trạng/cập nhật triển khai hạ tầng | Bài chính thức VNU, ghi cuộc họp ngày 01/04/2026 và chương trình xe đạp điện nội khu dùng thử 01–15/04/2026 | Không thay thế GIS geometry hoặc xác minh quyền access ô tô/xe máy/đi bộ theo từng đoạn |
 | [Bản đồ quy hoạch VNU Hòa Lạc](https://vnu.edu.vn/ban-do-quy-hoach-tong-mat-bang-su-dung-dat-duoc-dieu-chinh-cuc-bo-quy-hoach-phan-khu-xay-dung-dhqghn-tai-hoa-lac-truoc-day-la-quy-hoach-chi-tiet-xay-dung-ti-le-1-2000-dhqghn-tai-hoa-lac-ban-do-do-trung-tam-quy-hoach-va-thiet-ke-do-thi-thuoc-vien-kien-truc-quoc-gia-bo-xay-dung-lap-post38452.html) | Lớp tham chiếu quy hoạch | Tài liệu quy hoạch được VNU công bố | Không chứng minh đường đã xây dựng, mở cổng hoặc cho phép lưu thông |
 
-**Quy tắc ranh giới:** `way/923220611` chỉ là ứng viên cần kiểm tra, không phải boundary đã xác nhận. Cần tìm polygon chính thức có nguồn và CRS, so sánh với ranh giới khu đô thị trong tài liệu VNU, ghi rõ khu tái định cư và các khu vực giáp ranh có thuộc phạm vi nghiên cứu hay không. Không suy ra polygon từ ảnh quy hoạch nếu chưa số hóa và kiểm tra độc lập.
+**Quy tắc ranh giới (cập nhật 13/12/2026):** ranh giới nghiên cứu tạm thời là vòng **“RG 1000 ha”** trên bản đồ hiện trạng được trang VNU nhúng, đo được **1.000,18 ha** (130 đỉnh duy nhất; 131 tọa độ gồm điểm đóng vòng; EPSG:4326; `data/boundary/hoa-lac-study-area.geojson`). Hình học đến từ Google My Maps do người dùng tạo, **không phải dữ liệu GIS pháp lý hay dữ liệu mở**; không có CRS/ngày số hóa chính thức. `way/923220611` trên OSM có **932,76 ha**, nhỏ hơn VNU **67,42 ha** về diện tích geodesic. Overlay UTM 48N có **72,75 ha chỉ thuộc VNU**, **5,38 ha chỉ thuộc OSM** và **926,70 ha giao nhau**; OSM chỉ là **`osm_campus_candidate`**, không dùng làm boundary duy nhất. Bản quy hoạch QH-02A năm 2019 ghi **999,92 ha** nhưng không có CRS, chỉ là lớp `planned_2019`. Khu tái định cư 113,7 ha tách riêng. Chi tiết và số đo: [docs/evidence/boundary-sources.md](evidence/boundary-sources.md).
 
 **Quy tắc provenance/access:** tách `provenance_status` (nguồn và mức xác minh) khỏi `access_status` (quyền lưu thông). `osm_only` chỉ là ứng viên hình học/raw tags; `vnu_current_map` chỉ hỗ trợ đối chiếu vị trí/hình học. Hai trạng thái này không tự chứng minh quyền lưu thông. Lưu `access_status` theo segment × direction × mode × time/condition với `allowed`, `prohibited`, `conditional`, `unknown`. Chỉ đưa cạnh vào routing profile khi có evidence hiện hành và `access_status=allowed` cho đúng mode/chiều/điều kiện; `conditional` chỉ dùng khi đánh giá được điều kiện. Thiếu hoặc mâu thuẫn evidence thì `unknown` và fail-closed.
 
@@ -183,7 +183,7 @@ Không dùng bài tổng hợp SEO làm căn cứ duy nhất cho version/API/ben
 
 ## 7. Giới hạn lần rà soát
 
-- **Giới hạn:** chưa tải/kiểm định OSM PBF, chưa xác minh boundary GIS, chưa mở/validate file GTFS, chưa chạy benchmark trên máy nhóm và chưa kiểm tra checksum cho ba file DIMACS FLA.
+- **Giới hạn:** chưa tải/kiểm định OSM PBF; đã đo và đối chiếu boundary sơ bộ từ bản đồ hiện trạng VNU nhưng **chưa có dữ liệu GIS chính thức** và chưa georeference PDF QH-02A 2019; chưa mở/validate file GTFS, chưa chạy benchmark trên máy nhóm và chưa kiểm tra checksum cho ba file DIMACS FLA.
 
 ## 8. Tài liệu tham khảo kỹ thuật
 

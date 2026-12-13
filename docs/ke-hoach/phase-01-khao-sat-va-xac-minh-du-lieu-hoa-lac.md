@@ -1,6 +1,6 @@
 # Phase 1 — Khảo sát và xác minh dữ liệu Hòa Lạc
 
-> **Trạng thái:** Phase hoạt động; chưa có bộ dữ liệu GIS đã xác minh  
+> **Trạng thái:** Phase hoạt động; đã có ranh giới sơ bộ và đối chiếu VNU–OSM, chưa có bộ dữ liệu GIS chính thức  
 > **Phương pháp bắt buộc:** online-only. Nhóm không đi thực địa; mọi kết luận phải dựa trên nguồn có thể truy cập trực tuyến và ghi rõ giới hạn. Không dùng `field_verified`, ảnh vệ tinh hay Street View để khẳng định quyền access/biển báo hiện hành.
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
@@ -37,11 +37,13 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - Bản đồ ranh giới + buffer
 - Báo cáo kiểm tra hình học
 
+**Trạng thái 13/12/2026:** đã tách ranh giới nghiên cứu tạm thời **“RG 1000 ha”** (1.000,18 ha) từ KML bản đồ được trang VNU nhúng; đo OSM `way/923220611` (932,76 ha; nhỏ hơn VNU 67,42 ha theo diện tích geodesic). Overlay UTM 48N ghi riêng phần chỉ thuộc từng polygon và phần giao nhau trong manifest. Buffer và đối chiếu từng đoạn với QH-02A vẫn chờ dữ liệu/georeference.
+
 **Tiêu chí đạt**
-- [ ] Polygon có nguồn, CRS, ngày và phương pháp.
-- [ ] Không dùng tọa độ ước lượng để lấp khoảng trống.
-- [ ] Phân biệt boundary chính và buffer.
-- [ ] Mọi bất định được ghi rõ.
+- [x] Polygon có nguồn, CRS, ngày và phương pháp (ranh giới chính + OSM).
+- [x] Không dùng tọa độ ước lượng để lấp khoảng trống.
+- [ ] Phân biệt boundary chính và buffer (đã tách boundary chính/OSM; **buffer chưa chốt**).
+- [x] Mọi bất định được ghi rõ.
 
 ### 1.2 — Thu thập snapshot OSM gốc
 
@@ -114,6 +116,8 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - `docs/reports/vnu-osm-differences.md`
 - Bảng đối chiếu đường/cổng/POI/công trình
 - Lớp quy hoạch riêng
+
+**Trạng thái 13/12/2026:** đã có bản nháp đối chiếu ranh giới và 12 POI VNU; matching từng POI với OSM, kiểm tra cổng và đối chiếu đường còn tiếp tục.
 
 **Tiêu chí đạt**
 - [ ] Ngày và nguồn được ghi.

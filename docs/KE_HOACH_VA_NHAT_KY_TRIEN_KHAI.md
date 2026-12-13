@@ -5,7 +5,7 @@
 > **Hồ sơ nguồn và công nghệ:** [Nguồn dữ liệu và tech stack](NGUON_DU_LIEU_VA_TECH_STACK.md). Các đề xuất stack chỉ thành quyết định sau review và thử nghiệm.  
 > **Nhánh gốc:** `main`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
-> **Ngày cập nhật:** 12/12/2026
+> **Ngày cập nhật:** 13/12/2026
 
 ## 1. Tầm nhìn
 
@@ -20,7 +20,7 @@ Xe đạp, hub labeling và CRP là hướng mở rộng; không đẩy ô tô, 
 | Mã | Quyết định | Trạng thái |
 |---|---|---|
 | D-01 | Phạm vi toàn khu đô thị ĐHQGHN tại Hòa Lạc. | Đã chốt |
-| D-02 | Hình học boundary vẫn phải xác minh; khu tái định cư không tự động nhập mạng nội khu. | Đã chốt về phạm vi |
+| D-02 | Hình học boundary vẫn phải xác minh; khu tái định cư không tự động nhập mạng nội khu. | Đã có ranh giới sơ bộ (D-10); chờ dữ liệu GIS chính thức |
 | D-03 | Bản đồ hiện trạng VNU là tham chiếu hiện trạng VNU công bố. | Đã chốt |
 | D-04 | Bản vẽ quy hoạch 2019 là lớp định hướng, không chứng minh đường hiện hữu. | Đã chốt |
 | D-05 | Bản đầu gồm đồng thời ô tô, xe máy và đi bộ theo F3; access profile được kiểm định riêng. | Đã chốt theo đề |
@@ -28,12 +28,13 @@ Xe đạp, hub labeling và CRP là hướng mở rộng; không đẩy ô tô, 
 | D-07 | F5/F6/F7 và T1–T6 là bắt buộc; xe đạp/hub labeling/CRP mới là mở rộng. | Đã chốt theo đề |
 | D-08 | Giữ raw OSM tags và source IDs; thay đổi thủ công phải đánh dấu. | Đã chốt |
 | D-09 | T3 và các ngưỡng N2 là bắt buộc theo đề; benchmark dùng để đánh giá kết quả thực tế, chọn cấu hình/tối ưu và xác định khả năng đạt ngưỡng, không phải để quyết định bỏ thuật toán hoặc bỏ ngưỡng. | Đã chốt theo đề |
+| D-10 | Ranh giới nghiên cứu chính là vòng “RG 1000 ha” từ bản đồ hiện trạng VNU (1.000,18 ha). OSM `way/923220611` (932,76 ha) chỉ là lớp ứng viên/đối chiếu; QH-02A 2019 (999,92 ha, không CRS) chỉ là lớp quy hoạch. | Chốt kỹ thuật 13/12/2026; chờ review PR |
 
 ## 3. Lộ trình và trạng thái
 
 Xem bảng trạng thái chi tiết và checklist từng phase tại [Bộ kế hoạch triển khai chi tiết](ke-hoach/README.md).
 - **Phase 0:** Hoàn thành (Go có điều kiện).
-- **Phase 1:** Phase hoạt động (chưa có bộ dữ liệu GIS/GTFS/DIMACS đã xác minh).
+- **Phase 1:** Phase hoạt động; đã có ranh giới sơ bộ và đối chiếu VNU–OSM, nhưng chưa có snapshot OSM/GTFS/DIMACS đã xác minh đầy đủ.
 - **Phase 2–9:** Chưa bắt đầu. **Phase 10:** Mở rộng tùy chọn.
 
 ## 4. Đường găng và quan hệ phụ thuộc
@@ -80,6 +81,7 @@ Git/PR/CI chỉ phục vụ yêu cầu `R9` và quản lý đóng góp của ba 
 | 11/12/2026 | 0–10 | Mỗi phase có một file riêng với mục tiêu, task, output và nghiệm thu. | `docs/ke-hoach/` |
 | 11/12/2026 | 0–10 | Mở rộng từng file thành hướng dẫn thực thi nhiều bước, checklist, risk và handoff agent. | Commit trên nhánh kế hoạch |
 | 12/12/2026 | Research | Thêm hồ sơ nguồn dữ liệu/tech stack; cập nhật DIMACS, OSMnx/PBF, Pyrosm, GeoParquet, runtime graph, API/map/tile policy và benchmark strategy. | `docs/NGUON_DU_LIEU_VA_TECH_STACK.md` |
+| 13/12/2026 | 1 | Đo ranh giới từ KML bản đồ VNU 1.000,18 ha và OSM 932,76 ha; so sánh diện tích geodesic cùng phần giao/không giao trong UTM 48N; tách lớp boundary, lưu manifest và cập nhật báo cáo khảo sát. | `data/boundary/`, `data/manifests/`, `docs/evidence/boundary-sources.md`, `docs/reports/vnu-osm-differences.md` |
 
 ## 10. Cách cập nhật sau mỗi phiên
 

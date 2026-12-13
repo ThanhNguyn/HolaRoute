@@ -1,0 +1,41 @@
+{
+  "source_id": "vnu-green-smart-campus-map-2026",
+  "source_url": "https://education.vnu.edu.vn/tin-tuc/tin-tuc-dai-hoc-quoc-gia-ha-noi/ban-do-khu-do-thi-dhqghn-tai-hoa-lac/",
+  "map_viewer_url": "https://www.google.com/maps/d/viewer?mid=1D9Eaubo9sK9_KCTOqSD4n2_5AbZkoV4",
+  "download_url": "https://www.google.com/maps/d/kml?mid=1D9Eaubo9sK9_KCTOqSD4n2_5AbZkoV4&forcekml=1",
+  "retrieved_at_utc": "2026-12-13T13:52:50+00:00",
+  "data_timestamp": "unknown; Google viewer metadata shows a 2026-10-14 timestamp, not independently verified",
+  "format": "KML",
+  "local_file": "data/raw/vnu-green-smart-campus-map.kml",
+  "bytes": 4699267,
+  "sha256": "53038e01d528aaed90214b20f174f0b20e9be7475d8959ca6cd32cb796f1d3ae",
+  "title": "Green & Smart Campus Map - ĐHQGHN Hòa Lạc",
+  "creator_label": "bui cuong (Google My Maps); page republished by Trường Đại học Giáo dục – ĐHQGHN",
+  "license": "Google Maps/My Maps Terms; not an open GIS dataset",
+  "attribution": "ĐHQGHN – Green & Smart Campus Map",
+  "purpose": "Reference layer for the VNU-published current campus map, boundary and POIs; not legal evidence and not a substitute for an official GIS boundary.",
+  "layers": {
+    "Phạm vi khu đô thị, đường xanh, trạm kiểm soát": 29,
+    "Tuyến Bus nội khu, điểm đón, bãi đỗ xe": 25,
+    "Công trình & Khu chức năng": 12,
+    "Quy hoạch sử dụng đất (Theo QĐ 878)": 662,
+    "Dịch vụ tiện ích": 35,
+    "Thể chất, Thể thao": 6,
+    "Các vị trí đón tiếp sinh viên nhập học": 39
+  },
+  "boundary_extract": {
+    "folder": "Phạm vi khu đô thị, đường xanh, trạm kiểm soát",
+    "placemark_name": "Polygon_001",
+    "placemark_description": "RG 1000 ha",
+    "area_ha_geodesic": 1000.18,
+    "perimeter_km_geodesic": 13.621,
+    "vertices": 130,
+    "output": "data/boundary/hoa-lac-study-area.geojson"
+  },
+  "known_gaps": [
+    "KML do người dùng tạo trên Google My Maps, không phải dữ liệu GIS pháp lý của ĐHQGHN.",
+    "Không có metadata chính thức về CRS, ngày số hóa hoặc phương pháp số hóa ranh giới.",
+    "Đường ranh giới 'RG 1000 ha' khớp diện tích bản quy hoạch 2019 nhưng chưa được đối chiếu từng đoạn với PDF.",
+    "Lớp 'Quy hoạch sử dụng đất (Theo QĐ 878)' là lớp riêng, không đồng nhất với bản quy hoạch QH-02A năm 2019."
+  ]
+}
