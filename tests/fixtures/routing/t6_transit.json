@@ -1,0 +1,49 @@
+{
+  "fixture": "T6",
+  "title": "CSA/RAPTOR earliest-arrival trên GTFS",
+  "description": "Mô hình trip/stop_times rút gọn. Kiểm tra thời gian tăng dần trong trip, transfer không âm, và earliest arrival khớp đường đi tham chiếu.",
+  "stops": ["S0", "S1", "S2", "S3"],
+  "trips": [
+    {
+      "id": "T1",
+      "stop_times": [
+        {"stop": "S0", "arr": 0, "dep": 0},
+        {"stop": "S1", "arr": 10, "dep": 10},
+        {"stop": "S2", "arr": 25, "dep": 25}
+      ]
+    },
+    {
+      "id": "T2",
+      "stop_times": [
+        {"stop": "S0", "arr": 20, "dep": 20},
+        {"stop": "S2", "arr": 40, "dep": 40}
+      ]
+    },
+    {
+      "id": "T3",
+      "stop_times": [
+        {"stop": "S1", "arr": 30, "dep": 30},
+        {"stop": "S3", "arr": 50, "dep": 50}
+      ]
+    },
+    {
+      "id": "T4",
+      "stop_times": [
+        {"stop": "S0", "arr": 60, "dep": 60},
+        {"stop": "S3", "arr": 90, "dep": 90}
+      ]
+    }
+  ],
+  "queries": [
+    {"source": "S0", "target": "S3", "depart": 0, "expected_arrival": 50},
+    {"source": "S0", "target": "S3", "depart": 10, "expected_arrival": 90},
+    {"source": "S0", "target": "S3", "depart": 25, "expected_arrival": 90},
+    {"source": "S0", "target": "S2", "depart": 0, "expected_arrival": 25}
+  ],
+  "input_conditions": [
+    "Trong mỗi trip: arr/dep không giảm theo thứ tự stop",
+    "dep >= arr tại cùng stop",
+    "Thời gian tính bằng giây, không âm",
+    "Chờ và chuyển tuyến được phép; transfer time >= 0"
+  ]
+}

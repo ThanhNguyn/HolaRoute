@@ -1,0 +1,33 @@
+{
+  "fixture": "T5",
+  "title": "Yen k đường đi ngắn nhất không lặp",
+  "description": "Graph nhỏ, các tuyến có chi phí phân biệt để tránh mơ hồ thứ tự. Kiểm tra k đường đi không lặp, không trùng, chi phí không giảm.",
+  "k": 3,
+  "nodes": ["s", "a", "b", "c", "t"],
+  "edges": [
+    {"from": "s", "to": "a", "weight": 1},
+    {"from": "a", "to": "t", "weight": 2},
+    {"from": "s", "to": "b", "weight": 2},
+    {"from": "b", "to": "t", "weight": 2},
+    {"from": "s", "to": "c", "weight": 3},
+    {"from": "c", "to": "t", "weight": 3},
+    {"from": "s", "to": "t", "weight": 10}
+  ],
+  "queries": [
+    {
+      "source": "s",
+      "target": "t",
+      "expected_paths": [
+        {"path": ["s", "a", "t"], "cost": 3},
+        {"path": ["s", "b", "t"], "cost": 4},
+        {"path": ["s", "c", "t"], "cost": 6}
+      ]
+    }
+  ],
+  "input_conditions": [
+    "k >= 1",
+    "Trọng số > 0 để bảo đảm không lặp",
+    "Đường đi không lặp đỉnh",
+    "Danh sách trả về sắp xếp theo chi phí không giảm"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "fixture": "T4",
+  "title": "Time-dependent Dijkstra dưới giả thiết FIFO",
+  "description": "Hàm travel_time dạng bậc thang. Kiểm tra FIFO (arrival không giảm khi depart tăng), arrival(t) >= t, và earliest arrival cho từng giờ khởi hành.",
+  "nodes": ["A", "B", "C"],
+  "edges": [
+    {"from": "A", "to": "B", "travel_time": [[0, 10]]},
+    {"from": "B", "to": "C", "travel_time": [[0, 10], [100, 30]]},
+    {"from": "A", "to": "C", "travel_time": [[0, 25]]}
+  ],
+  "queries": [
+    {"source": "A", "target": "C", "depart": 0, "expected_arrival": 20, "expected_path": ["A", "B", "C"]},
+    {"source": "A", "target": "C", "depart": 95, "expected_arrival": 120, "expected_path": ["A", "C"]},
+    {"source": "A", "target": "C", "depart": 200, "expected_arrival": 225, "expected_path": ["A", "C"]}
+  ],
+  "fifo_violation_edges": [
+    {
+      "from": "X",
+      "to": "Y",
+      "travel_time": [[0, 10], [100, 5]],
+      "expected_violation": true,
+      "note": "arrival(99)=109 > arrival(100)=105: depart muộn hơn nhưng đến sớm hơn"
+    }
+  ],
+  "input_conditions": [
+    "Travel time >= 0",
+    "arrival(t) = t + travel_time(t) >= t",
+    "FIFO: t1 <= t2 => arrival(t1) <= arrival(t2)",
+    "Cần phản ví dụ khi FIFO bị vi phạm"
+  ]
+}

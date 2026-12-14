@@ -1,0 +1,755 @@
+{
+  "metadata": {
+    "source": "data/derived/roads-inventory.csv (PR #22 Thịnh, chưa merge vào phase-1)",
+    "source_sha256": "066BD9C732B86E739D107BE4765FC6D9307E6C98454351DEDC95D1C67EDF2952",
+    "source_bytes": 550605,
+    "snapshot_date": "2026-12-13 (OSM API live; per-element timestamps)",
+    "generated_by": "scripts/topology/audit_topology.py",
+    "tolerance_m": 1.0,
+    "modes": [
+      "foot",
+      "motorcycle",
+      "motorcar"
+    ],
+    "input_format": "roads-inventory-csv",
+    "skipped_rows": 0,
+    "note": "Kết quả tự động chỉ là ứng viên cần xác minh. Không sửa OSM, không thêm cạnh nối, không coi OSM là ground truth access. Access mặc định theo tag OSM chỉ là giả định QA, không phải access đã xác minh tại Hòa Lạc.",
+    "limitations": [
+      "Đầu vào là roads-inventory.csv: không chứa node barrier, nên kiểm tra barrier phải chạy lại trên .osm gốc.",
+      "CSV không có toàn bộ node của mọi way ngoài vùng study; near-miss/crossing chỉ phản ánh các way có trong inventory."
+    ],
+    "raw_counts": {
+      "nodes": 5024,
+      "ways": 899,
+      "routable_ways": 883
+    }
+  },
+  "near_miss_endpoints": {
+    "total": 0,
+    "items": []
+  },
+  "crossings": {
+    "same_level_total": 24,
+    "proper_crossing_same_level_total": 0,
+    "endpoint_on_segment_total": 24,
+    "different_level_total": 0,
+    "items": [
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 954125540,
+        "way_b": 1570330311,
+        "endpoint_node": 12638457627,
+        "distance_m": 0.92,
+        "layer": 0,
+        "lat": 21.0082291,
+        "lon": 105.4967641,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 954296316,
+        "way_b": 954304507,
+        "endpoint_node": 8832461754,
+        "distance_m": 1.0,
+        "layer": 0,
+        "lat": 21.0188545,
+        "lon": 105.4934354,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1216158211,
+        "way_b": 1569959249,
+        "endpoint_node": 11268441604,
+        "distance_m": 0.47,
+        "layer": 0,
+        "lat": 20.9988401,
+        "lon": 105.5175619,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1318794040,
+        "way_b": 1364735073,
+        "endpoint_node": 12205071351,
+        "distance_m": 0.57,
+        "layer": 0,
+        "lat": 21.0211065,
+        "lon": 105.5079552,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1364735072,
+        "way_b": 1364735073,
+        "endpoint_node": 12638457619,
+        "distance_m": 0.8,
+        "layer": 0,
+        "lat": 21.0211365,
+        "lon": 105.5077013,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1364735085,
+        "way_b": 1570303320,
+        "endpoint_node": 14305593108,
+        "distance_m": 0.64,
+        "layer": 0,
+        "lat": 20.9997363,
+        "lon": 105.5045269,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1564583398,
+        "way_b": 1569608048,
+        "endpoint_node": 5677458805,
+        "distance_m": 0.51,
+        "layer": 0,
+        "lat": 20.9933579,
+        "lon": 105.5060801,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1564583399,
+        "way_b": 1569608050,
+        "endpoint_node": 5677458792,
+        "distance_m": 0.79,
+        "layer": 0,
+        "lat": 20.9932103,
+        "lon": 105.5054996,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1565093174,
+        "way_b": 1570548379,
+        "endpoint_node": 14251160715,
+        "distance_m": 0.68,
+        "layer": 0,
+        "lat": 21.0124811,
+        "lon": 105.5154037,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1569592404,
+        "way_b": 1569621069,
+        "endpoint_node": 14298705465,
+        "distance_m": 0.97,
+        "layer": 0,
+        "lat": 20.9990432,
+        "lon": 105.4989513,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1569621073,
+        "way_b": 1569899988,
+        "endpoint_node": 14301409097,
+        "distance_m": 0.87,
+        "layer": 0,
+        "lat": 20.9982478,
+        "lon": 105.4983409,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1569621073,
+        "way_b": 1569899993,
+        "endpoint_node": 14301409097,
+        "distance_m": 0.87,
+        "layer": 0,
+        "lat": 20.9982447,
+        "lon": 105.4983418,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1569622859,
+        "way_b": 1569622861,
+        "endpoint_node": 14298700990,
+        "distance_m": 0.62,
+        "layer": 0,
+        "lat": 20.9977966,
+        "lon": 105.514959,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1569638348,
+        "way_b": 1569638359,
+        "endpoint_node": 14298788780,
+        "distance_m": 0.97,
+        "layer": 0,
+        "lat": 20.9937681,
+        "lon": 105.5021543,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1569652007,
+        "way_b": 1569905609,
+        "endpoint_node": 14298936063,
+        "distance_m": 0.53,
+        "layer": 0,
+        "lat": 20.994834,
+        "lon": 105.5010383,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1569655972,
+        "way_b": 1569905617,
+        "endpoint_node": 14299049802,
+        "distance_m": 0.34,
+        "layer": 0,
+        "lat": 20.9947658,
+        "lon": 105.5006506,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1569655972,
+        "way_b": 1569909239,
+        "endpoint_node": 14299049805,
+        "distance_m": 0.3,
+        "layer": 0,
+        "lat": 20.9950643,
+        "lon": 105.4994496,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1569903252,
+        "way_b": 1570284294,
+        "endpoint_node": 10116232848,
+        "distance_m": 0.37,
+        "layer": 0,
+        "lat": 21.0039791,
+        "lon": 105.5128602,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1569903252,
+        "way_b": 1570284295,
+        "endpoint_node": 10116232848,
+        "distance_m": 0.67,
+        "layer": 0,
+        "lat": 21.0039791,
+        "lon": 105.5128602,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1570242507,
+        "way_b": 1570303184,
+        "endpoint_node": 14305098200,
+        "distance_m": 0.97,
+        "layer": 0,
+        "lat": 21.0010712,
+        "lon": 105.5123753,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1570245400,
+        "way_b": 1570303186,
+        "endpoint_node": 14305083411,
+        "distance_m": 0.37,
+        "layer": 0,
+        "lat": 21.0009706,
+        "lon": 105.5126678,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1570245897,
+        "way_b": 1570248610,
+        "endpoint_node": 14305163452,
+        "distance_m": 0.93,
+        "layer": 0,
+        "lat": 20.9942547,
+        "lon": 105.5093742,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1570280088,
+        "way_b": 1570286847,
+        "endpoint_node": 14305400682,
+        "distance_m": 0.44,
+        "layer": 0,
+        "lat": 21.0117484,
+        "lon": 105.4927639,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      },
+      {
+        "kind": "endpoint_on_segment",
+        "way_a": 1570312260,
+        "way_b": 1570318602,
+        "endpoint_node": 14305724481,
+        "distance_m": 0.81,
+        "layer": 0,
+        "lat": 21.0085291,
+        "lon": 105.4965078,
+        "status": "needs_review",
+        "note": "Endpoint nằm trên đoạn khác nhưng không tạo node (T-junction thiếu node); kiểm tra trước khi nối."
+      }
+    ]
+  },
+  "barriers": [],
+  "components": {
+    "foot": {
+      "nodes": 4115,
+      "edges": 8736,
+      "components": 12,
+      "largest_component": 3956,
+      "largest_share": 0.9614,
+      "isolated_nodes": 0,
+      "top_component_sizes": [
+        3956,
+        36,
+        31,
+        28,
+        19,
+        10,
+        10,
+        10,
+        6,
+        4
+      ],
+      "details": [
+        {
+          "rank": 0,
+          "size": 3956,
+          "is_main": true,
+          "centroid": [
+            21.0052314,
+            105.5046402
+          ],
+          "bbox": [
+            20.9895449,
+            105.4818942,
+            21.0266141,
+            105.5223264
+          ],
+          "sample_way_names": [
+            "Cầu Số 11 - Tuyến 7",
+            "Tuyến Số 10",
+            "Tuyến Số 12",
+            "Tuyến Số 2",
+            "Vòng Xuyến Tuyến Số 12"
+          ]
+        },
+        {
+          "rank": 1,
+          "size": 36,
+          "is_main": false,
+          "centroid": [
+            21.0210882,
+            105.5184739
+          ],
+          "bbox": [
+            21.0189604,
+            105.5174026,
+            21.0226133,
+            105.5204508
+          ],
+          "sample_way_names": [
+            "Ngõ 198 Quốc Lộ 21A",
+            "way/952579890",
+            "way/956686189",
+            "way/956688689"
+          ]
+        },
+        {
+          "rank": 2,
+          "size": 31,
+          "is_main": false,
+          "centroid": [
+            21.010815,
+            105.5166742
+          ],
+          "bbox": [
+            21.0082627,
+            105.5139613,
+            21.0118523,
+            105.5186384
+          ],
+          "sample_way_names": [
+            "way/1072584016",
+            "way/1193924642",
+            "way/1527496082",
+            "way/896500030"
+          ]
+        },
+        {
+          "rank": 3,
+          "size": 28,
+          "is_main": false,
+          "centroid": [
+            20.9911566,
+            105.5057546
+          ],
+          "bbox": [
+            20.9901482,
+            105.5047426,
+            20.9920114,
+            105.5063331
+          ],
+          "sample_way_names": [
+            "way/1299902913",
+            "way/954246262"
+          ]
+        },
+        {
+          "rank": 4,
+          "size": 19,
+          "is_main": false,
+          "centroid": [
+            20.9951961,
+            105.522126
+          ],
+          "bbox": [
+            20.9937994,
+            105.5217572,
+            20.9962877,
+            105.5232075
+          ],
+          "sample_way_names": [
+            "Ngõ 1 Cụm 1 Thôn 2 Thạch Hoà"
+          ]
+        },
+        {
+          "rank": 5,
+          "size": 10,
+          "is_main": false,
+          "centroid": [
+            21.0225871,
+            105.5140278
+          ],
+          "bbox": [
+            21.0219548,
+            105.5127356,
+            21.0239339,
+            105.5148196
+          ],
+          "sample_way_names": [
+            "way/952586031"
+          ]
+        }
+      ]
+    },
+    "motorcycle": {
+      "nodes": 2436,
+      "edges": 4089,
+      "components": 13,
+      "largest_component": 2291,
+      "largest_share": 0.9405,
+      "isolated_nodes": 1,
+      "top_component_sizes": [
+        2291,
+        36,
+        28,
+        23,
+        19,
+        10,
+        10,
+        6,
+        4,
+        3
+      ],
+      "details": [
+        {
+          "rank": 0,
+          "size": 2291,
+          "is_main": true,
+          "centroid": [
+            21.0068591,
+            105.5030551
+          ],
+          "bbox": [
+            20.9895449,
+            105.4818942,
+            21.0266141,
+            105.5216888
+          ],
+          "sample_way_names": [
+            "Cầu Số 10",
+            "Cầu Số 11 - Tuyến 7",
+            "Cầu Số 9",
+            "Tuyến Số 09",
+            "Tuyến Số 10"
+          ]
+        },
+        {
+          "rank": 1,
+          "size": 36,
+          "is_main": false,
+          "centroid": [
+            21.0210882,
+            105.5184739
+          ],
+          "bbox": [
+            21.0189604,
+            105.5174026,
+            21.0226133,
+            105.5204508
+          ],
+          "sample_way_names": [
+            "Ngõ 198 Quốc Lộ 21A",
+            "way/952579890",
+            "way/956686189",
+            "way/956688689"
+          ]
+        },
+        {
+          "rank": 2,
+          "size": 28,
+          "is_main": false,
+          "centroid": [
+            20.9911566,
+            105.5057546
+          ],
+          "bbox": [
+            20.9901482,
+            105.5047426,
+            20.9920114,
+            105.5063331
+          ],
+          "sample_way_names": [
+            "way/1299902913",
+            "way/954246262"
+          ]
+        },
+        {
+          "rank": 3,
+          "size": 23,
+          "is_main": false,
+          "centroid": [
+            21.0111726,
+            105.5172477
+          ],
+          "bbox": [
+            21.0101269,
+            105.5166154,
+            21.0118523,
+            105.5186384
+          ],
+          "sample_way_names": [
+            "way/1072584016",
+            "way/1193924642",
+            "way/1527496082",
+            "way/896500030"
+          ]
+        },
+        {
+          "rank": 4,
+          "size": 19,
+          "is_main": false,
+          "centroid": [
+            20.9951961,
+            105.522126
+          ],
+          "bbox": [
+            20.9937994,
+            105.5217572,
+            20.9962877,
+            105.5232075
+          ],
+          "sample_way_names": [
+            "Ngõ 1 Cụm 1 Thôn 2 Thạch Hoà"
+          ]
+        },
+        {
+          "rank": 5,
+          "size": 10,
+          "is_main": false,
+          "centroid": [
+            21.0225871,
+            105.5140278
+          ],
+          "bbox": [
+            21.0219548,
+            105.5127356,
+            21.0239339,
+            105.5148196
+          ],
+          "sample_way_names": [
+            "way/952586031"
+          ]
+        }
+      ]
+    },
+    "motorcar": {
+      "nodes": 2350,
+      "edges": 3915,
+      "components": 13,
+      "largest_component": 2205,
+      "largest_share": 0.9383,
+      "isolated_nodes": 1,
+      "top_component_sizes": [
+        2205,
+        36,
+        28,
+        23,
+        19,
+        10,
+        10,
+        6,
+        4,
+        3
+      ],
+      "details": [
+        {
+          "rank": 0,
+          "size": 2205,
+          "is_main": true,
+          "centroid": [
+            21.0063884,
+            105.5032994
+          ],
+          "bbox": [
+            20.9895449,
+            105.4818942,
+            21.0266141,
+            105.5216888
+          ],
+          "sample_way_names": [
+            "Cầu Số 10",
+            "Cầu Số 11 - Tuyến 7",
+            "Cầu Số 9",
+            "Tuyến Số 09",
+            "Tuyến Số 10"
+          ]
+        },
+        {
+          "rank": 1,
+          "size": 36,
+          "is_main": false,
+          "centroid": [
+            21.0210882,
+            105.5184739
+          ],
+          "bbox": [
+            21.0189604,
+            105.5174026,
+            21.0226133,
+            105.5204508
+          ],
+          "sample_way_names": [
+            "Ngõ 198 Quốc Lộ 21A",
+            "way/952579890",
+            "way/956686189",
+            "way/956688689"
+          ]
+        },
+        {
+          "rank": 2,
+          "size": 28,
+          "is_main": false,
+          "centroid": [
+            20.9911566,
+            105.5057546
+          ],
+          "bbox": [
+            20.9901482,
+            105.5047426,
+            20.9920114,
+            105.5063331
+          ],
+          "sample_way_names": [
+            "way/1299902913",
+            "way/954246262"
+          ]
+        },
+        {
+          "rank": 3,
+          "size": 23,
+          "is_main": false,
+          "centroid": [
+            21.0111726,
+            105.5172477
+          ],
+          "bbox": [
+            21.0101269,
+            105.5166154,
+            21.0118523,
+            105.5186384
+          ],
+          "sample_way_names": [
+            "way/1072584016",
+            "way/1193924642",
+            "way/1527496082",
+            "way/896500030"
+          ]
+        },
+        {
+          "rank": 4,
+          "size": 19,
+          "is_main": false,
+          "centroid": [
+            20.9951961,
+            105.522126
+          ],
+          "bbox": [
+            20.9937994,
+            105.5217572,
+            20.9962877,
+            105.5232075
+          ],
+          "sample_way_names": [
+            "Ngõ 1 Cụm 1 Thôn 2 Thạch Hoà"
+          ]
+        },
+        {
+          "rank": 5,
+          "size": 10,
+          "is_main": false,
+          "centroid": [
+            21.0225871,
+            105.5140278
+          ],
+          "bbox": [
+            21.0219548,
+            105.5127356,
+            21.0239339,
+            105.5148196
+          ],
+          "sample_way_names": [
+            "way/952586031"
+          ]
+        }
+      ]
+    }
+  },
+  "poi_candidates": [],
+  "fixture_candidate_pairs": []
+}

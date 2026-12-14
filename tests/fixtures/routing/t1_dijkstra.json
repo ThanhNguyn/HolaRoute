@@ -1,0 +1,25 @@
+{
+  "fixture": "T1",
+  "title": "Dijkstra một chiều với priority queue",
+  "description": "Graph có hướng, trọng số dương. Kiểm tra khoảng cách ngắn nhất và đường đi tối ưu.",
+  "nodes": ["A", "B", "C", "D", "E"],
+  "edges": [
+    {"from": "A", "to": "B", "weight": 4},
+    {"from": "A", "to": "C", "weight": 1},
+    {"from": "C", "to": "B", "weight": 2},
+    {"from": "B", "to": "D", "weight": 5},
+    {"from": "C", "to": "D", "weight": 8},
+    {"from": "D", "to": "E", "weight": 3},
+    {"from": "B", "to": "E", "weight": 20}
+  ],
+  "queries": [
+    {"source": "A", "target": "E", "expected_distance": 11, "expected_path": ["A", "C", "B", "D", "E"]},
+    {"source": "A", "target": "D", "expected_distance": 8, "expected_path": ["A", "C", "B", "D"]},
+    {"source": "B", "target": "E", "expected_distance": 8, "expected_path": ["B", "D", "E"]}
+  ],
+  "input_conditions": [
+    "Mọi trọng số >= 0",
+    "Source/target thuộc graph",
+    "Có hướng; không giả định đối xứng"
+  ]
+}
