@@ -2,7 +2,7 @@
 
 > **Ngày tổng hợp:** 14/12/2026  
 > **Nhánh tổng hợp:** `phase-1` (tổng hợp đóng góp của Thành, Thịnh, Trí)  
-> **Trạng thái:** **Chưa đủ điều kiện Go đầy đủ** — đã xong khảo sát ranh giới sơ bộ, đối chiếu VNU–OSM (1.4), inventory 899 ways (1.2/1.3) và audit topology (1.5); còn blocker về access pháp lý (`unknown`), dữ liệu city-wide Hà Nội (`blocked_no_city_extract`), DIMACS FLA (`blocked_source_not_found`) và GTFS lịch hiện hành.
+> **Trạng thái:** **Go có điều kiện sang Phase 2** — đã hoàn tất ranh giới sơ bộ (1.1), inventory 899 ways (1.2/1.3), đối chiếu VNU–OSM (1.4), audit topology (1.5) và kiểm định GTFS lịch sử (1.7). Các đầu vào cần xử lý tiếp khi dựng pipeline/benchmark được chuyển thành điều kiện theo dõi ở Phase 2 và Phase 8.
 
 ## Tóm tắt quyết định
 
@@ -108,11 +108,11 @@
 | 1.3 Access 3 mode | **PARTIAL** | Có báo cáo rule/needs_review; toàn bộ 899 × 2 hướng × 3 mode unknown, chưa có xác nhận VNU/nguồn pháp lý. |
 | 1.4 VNU–OSM differences | **DONE (sơ bộ từ nguồn online)** | Thành đã đối chiếu KML Google My Maps với 307 đối tượng Overpass API (`vnu-osm-differences.md`); ghi nhận HT3 đang gắn `construction`, thiếu Cổng 3/4/5 & một số POI trên OSM. |
 | 1.5 Topology | **DONE trên inventory (thiếu barrier/POI)** | Trí đã chạy `scripts/topology/audit_topology.py` trên 899 ways / 5.024 nodes (`routing-coverage.md`): 0 near-miss ≤ 1 m, 24 T-junction thiếu node, 12/13/13 components; 6/6 fixtures `T1–T6` PASS (`check_algorithm_inputs.py`). Còn thiếu audit barrier trên raw `.osm`. |
-| 1.6 Phase 1 synthesis | **DONE (ghi nhận blocker)** | Báo cáo tổng hợp cả 3 thành viên trên `phase-1`; chưa đủ điều kiện Go đầy đủ do thiếu access evidence và dữ liệu benchmark N2. |
-| 1.7 OSM city-wide/DIMACS/GTFS | **PARTIAL** | Hà Nội city extract và DIMACS blocked; GTFS lịch sử đã validate nhưng không hiện hành; feed thay thế chưa chốt. |
+| 1.6 Phase 1 synthesis | **DONE (`Go có điều kiện`)** | Tổng hợp đủ đóng góp 3 thành viên trên `phase-1`; mở đường sang Phase 2 với 4 điều kiện theo dõi bên dưới. |
+| 1.7 OSM city-wide/DIMACS/GTFS | **PARTIAL (`Go có điều kiện`)** | Geofabrik Vietnam PBF đã xác nhận `HTTP 200` (tải & cắt Hà Nội ở Phase 2.2); GTFS World Bank 2018 đạt `0 ERROR` Validator 9.0.1 (đủ cho N4 và F7 lịch sử, ghi rõ giới hạn trên UI); DIMACS `diag.uniroma1.it` timeout/404 (thử lại ở Phase 8 hoặc xin giảng viên nguồn weighted thay thế). |
 | Road inventory regression | **DONE** | 4/4 tests, 899 IDs ổn định, 38 cột, checksum và geometry kiểm chứng được; chỉ xác nhận dataset bbox thu được, không xác nhận completeness vùng. |
 | GTFS historical archive | **DONE cho việc lưu/validate snapshot lịch sử** | 3 ZIP có checksum và Validator 9.0.1 report; **không đồng nghĩa** F7 current hoặc N4 benchmark đã đạt. |
-| F7 current data readiness | **BLOCKED** | Chưa có feed phù hợp service window và license đã được nhóm chấp thuận/xác minh. |
+| F7 / N4 GTFS readiness | **READY (snapshot lịch sử 2018)** | 3 ZIP CC BY 4.0 đạt `0 ERROR` Validator 9.0.1; đủ cho CSA vs Dijkstra (`N4`) và demo `F7` (ghi rõ không phải lịch 2026). |
 | N1 | **NOT STARTED** | Benchmark thuộc Phase 8. |
 | N2 | **BLOCKED** | Thiếu city-wide OSM và DIMACS weighted; benchmark thuộc Phase 8. |
 | N3 | **NOT STARTED** | Chưa có OSRM comparison trên cùng snapshot/query set; Phase 8. |

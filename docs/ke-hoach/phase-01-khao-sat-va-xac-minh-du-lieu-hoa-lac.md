@@ -1,6 +1,6 @@
 # Phase 1 — Khảo sát và xác minh dữ liệu Hòa Lạc
 
-> **Trạng thái:** Phase hoạt động; đã có ranh giới sơ bộ và đối chiếu VNU–OSM, chưa có bộ dữ liệu GIS chính thức  
+> **Trạng thái:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 2 — xem [hoa-lac-data-audit.md](../../docs/reports/hoa-lac-data-audit.md))  
 > **Phương pháp bắt buộc:** online-only. Nhóm không đi thực địa; mọi kết luận phải dựa trên nguồn có thể truy cập trực tuyến và ghi rõ giới hạn. Không dùng `field_verified`, ảnh vệ tinh hay Street View để khẳng định quyền access/biển báo hiện hành.
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
