@@ -35,7 +35,7 @@ Xe đạp, hub labeling và CRP là hướng mở rộng; không đẩy ô tô, 
 Xem bảng trạng thái chi tiết và checklist từng phase tại [Bộ kế hoạch triển khai chi tiết](ke-hoach/README.md).
 - **Phase 0:** Hoàn thành (Go có điều kiện).
 - **Phase 1:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 2 — xem `docs/reports/hoa-lac-data-audit.md`).
-- **Phase 2:** Sẵn sàng bắt đầu (chờ merge PR #18 vào `main`).
+- **Phase 2:** Phase hoạt động (đang thực hiện).
 - **Phase 3–9:** Chưa bắt đầu. **Phase 10:** Mở rộng tùy chọn.
 
 ## 4. Đường găng và quan hệ phụ thuộc

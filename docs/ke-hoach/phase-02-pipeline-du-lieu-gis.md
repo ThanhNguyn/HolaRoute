@@ -1,9 +1,9 @@
 # Phase 2 — Xây dựng pipeline dữ liệu GIS có thể tái lập
 
-> **Trạng thái:** Chưa bắt đầu  
+> **Trạng thái:** Phase hoạt động (đang thực hiện)  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 12/12/2026
+> **Ngày cập nhật:** 14/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
