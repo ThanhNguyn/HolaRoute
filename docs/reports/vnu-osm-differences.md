@@ -9,7 +9,9 @@
 
 ---
 
-## 1. Nguồn hiện trạng 2026 đã đối chiếu
+## 1. Nguồn & Ranh giới 2026 đã đối chiếu
+
+- **So sánh ranh giới ([boundary-sources.md](../evidence/boundary-sources.md)):** Vòng `RG 1000 ha` từ Google My Maps có diện tích geodesic **1.000,18 ha**, còn OSM `way/923220611` (v19) là **932,76 ha** (nhỏ hơn 67,42 ha; overlay UTM 48N: 926,70 ha giao nhau, 72,75 ha chỉ thuộc VNU, 5,38 ha chỉ thuộc OSM; khoảng cách lớn nhất 249,3 m).
 
 | Nguồn | Thời điểm | Vai trò | Trạng thái |
 |---|---|---|---|

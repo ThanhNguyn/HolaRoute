@@ -1,8 +1,8 @@
-# Báo cáo readiness dữ liệu Phase 1 — GIS/OSM, access, GTFS và benchmark
+# Báo cáo tổng hợp & readiness dữ liệu Phase 1 — ĐHQGHN Hòa Lạc
 
-> **Ngày rà soát:** 13/12/2026  
-> **Branch được kiểm tra:** `phase-1-thinh`  
-> **PR:** [#20 — Phase 1 thinh](https://github.com/ThanhNguyn/HolaRoute/pull/20), base `phase-1`, head `c2668cce60ce8e948c528b0ff822eb3055a91f18` tại thời điểm kiểm tra. PR đang mở, GitHub trả `mergeable_state=clean`; chưa có review/check run. Các thay đổi audit của phiên này chưa commit/push nên chưa nằm trong PR.
+> **Ngày tổng hợp:** 14/12/2026  
+> **Nhánh tổng hợp:** `phase-1` (tổng hợp đóng góp của Thành, Thịnh, Trí)  
+> **Trạng thái:** **Chưa đủ điều kiện Go đầy đủ** — đã xong khảo sát ranh giới sơ bộ, đối chiếu VNU–OSM (1.4), inventory 899 ways (1.2/1.3) và audit topology (1.5); còn blocker về access pháp lý (`unknown`), dữ liệu city-wide Hà Nội (`blocked_no_city_extract`), DIMACS FLA (`blocked_source_not_found`) và GTFS lịch hiện hành.
 
 ## Tóm tắt quyết định
 
@@ -22,7 +22,7 @@
 
 ### OSM và road inventory
 
-- Script `scripts/build_roads_inventory.py` kiểm tra Polygon, chọn way theo LineString–Polygon intersection và dừng nếu highway geometry thiếu/rỗng. Kiểm thử fixture ở `tests/test_build_roads_inventory.py`.
+- Inventory `data/derived/roads-inventory.csv`: **899 highway ways**, 38 cột, không có geometry thiếu, SHA-256 (LF) `066BD9C732B86E739D107BE4765FC6D9307E6C98454351DEDC95D1C67EDF2952` khớp manifest. *(Lưu ý: script `scripts/build_roads_inventory.py` và `tests/test_build_roads_inventory.py` chưa được commit lên nhánh `phase-1`.)*
 - Raw snapshot hiện có: **19.630 nodes, 4.253 ways, 61 relations**, 5.810.591 bytes; SHA-256 `AF4756DB412EBC38FC1D208F5D1DD88AF170B3D3BE2103AA2BA09FBE643CA92A` khớp manifest.
 - Có **1.060 highway ways** trong API bbox; inventory có **899 ways** intersect boundary. Kiểm tra highway node refs: thiếu **0**; duplicate node/way IDs: **0**. Kết quả line–polygon intersection trước đây đã đối chiếu với Shapely trên đủ 1.060 highway ways, không có sai khác.
 - CSV có **38 cột**, 899 ID duy nhất, không geometry thiếu. So với CSV tại commit `1d45fa1` trên cùng branch trước khi sửa rule chọn way: cùng 899 IDs; không có ID thêm/bớt và các trường ngoài `selection_rule` không đổi. Counts trong CSV: `construction=11`, `cycleway=131`, `footway=349`, `path=12`, `proposed=5`, `residential=130`, `service=49`, `tertiary=182`, `tertiary_link=24`, `track=5`, `unclassified=1`.
@@ -106,9 +106,9 @@
 | 1.1 Boundary | **PARTIAL** | Polygon hợp lệ hình học, provenance/so sánh có ghi; chưa là boundary GIS chính thức, buffer chưa có căn cứ. |
 | 1.2 OSM snapshot | **PARTIAL** | Hash/query/IDs/raw tags và road extract có; bbox có thể bỏ way crossing và relation members, chưa bao phủ buffer, snapshot chưa lưu bất biến. |
 | 1.3 Access 3 mode | **PARTIAL** | Có báo cáo rule/needs_review; toàn bộ 899 × 2 hướng × 3 mode unknown, chưa có xác nhận VNU/nguồn pháp lý. |
-| 1.4 VNU–OSM differences | **PARTIAL** | Boundary và 12 POI nháp được ghi; matching đầy đủ đường/cổng/entrance/POI còn thiếu. |
-| 1.5 Topology | **NOT STARTED** | Chưa có graph topology QA/component analysis; access và nguồn điểm thử chưa sẵn sàng. |
-| 1.6 Phase 1 synthesis | **PARTIAL** | Báo cáo readiness này có blocker rõ; chưa đủ evidence để Go/Go có điều kiện đóng phase theo cổng hiện hành. |
+| 1.4 VNU–OSM differences | **DONE (sơ bộ từ nguồn online)** | Thành đã đối chiếu KML Google My Maps với 307 đối tượng Overpass API (`vnu-osm-differences.md`); ghi nhận HT3 đang gắn `construction`, thiếu Cổng 3/4/5 & một số POI trên OSM. |
+| 1.5 Topology | **DONE trên inventory (thiếu barrier/POI)** | Trí đã chạy `scripts/topology/audit_topology.py` trên 899 ways / 5.024 nodes (`routing-coverage.md`): 0 near-miss ≤ 1 m, 24 T-junction thiếu node, 12/13/13 components; 6/6 fixtures `T1–T6` PASS (`check_algorithm_inputs.py`). Còn thiếu audit barrier trên raw `.osm`. |
+| 1.6 Phase 1 synthesis | **DONE (ghi nhận blocker)** | Báo cáo tổng hợp cả 3 thành viên trên `phase-1`; chưa đủ điều kiện Go đầy đủ do thiếu access evidence và dữ liệu benchmark N2. |
 | 1.7 OSM city-wide/DIMACS/GTFS | **PARTIAL** | Hà Nội city extract và DIMACS blocked; GTFS lịch sử đã validate nhưng không hiện hành; feed thay thế chưa chốt. |
 | Road inventory regression | **DONE** | 4/4 tests, 899 IDs ổn định, 38 cột, checksum và geometry kiểm chứng được; chỉ xác nhận dataset bbox thu được, không xác nhận completeness vùng. |
 | GTFS historical archive | **DONE cho việc lưu/validate snapshot lịch sử** | 3 ZIP có checksum và Validator 9.0.1 report; **không đồng nghĩa** F7 current hoặc N4 benchmark đã đạt. |
