@@ -30,7 +30,17 @@
     "area_ha_geodesic": 1000.18,
     "perimeter_km_geodesic": 13.621,
     "vertices": 130,
-    "output": "data/boundary/hoa-lac-study-area.geojson"
+    "output": "data/boundary/hoa-lac-study-area.geojson",
+    "output_sha256": "7a4a3799608f3a99c259c2b9f0e5ead334d4d4fe82cc0a2e183edce368f4816b",
+    "source_geometry_type": "LineString",
+    "geometry_conversion": "closed LineString explicitly interpreted as Polygon using --closed-linestring-as-polygon"
+  },
+  "tool_versions": {
+    "python": "3.13.15",
+    "Shapely": "2.2.0",
+    "pyproj": "3.8.0",
+    "PROJ": "9.8.1",
+    "transform": "scripts/kml_placemark_to_geojson.py"
   },
   "known_gaps": [
     "KML do người dùng tạo trên Google My Maps, không phải dữ liệu GIS pháp lý của ĐHQGHN.",

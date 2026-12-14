@@ -26,14 +26,15 @@
         },
         "source": "OpenStreetMap",
         "source_url": "https://www.openstreetmap.org/way/923220611",
+        "source_xml_sha256": "6a25b6e250f44abae669e46ed9ee60a73997d51d79422c13696daa8c60dbc863",
+        "node_coordinates_source": "source_xml_snapshot",
         "license": "ODbL 1.0",
         "attribution": "© OpenStreetMap contributors",
-        "generated_at_utc": "2026-12-13T14:08:22+00:00",
+        "generated_at_utc": "2026-12-14T17:59:16+00:00",
         "geometry_crs": "EPSG:4326",
         "area_ha_geodesic": 932.76,
         "perimeter_km_geodesic": 12.67,
-        "vertex_count": 61,
-        "boundary_note": "Polygon campus do OSM vẽ; diện tích geodesic nhỏ hơn ranh giới study area VNU 67,42 ha. Overlay UTM 48N: 72,75 ha chỉ thuộc VNU và 5,38 ha chỉ thuộc OSM; phần chênh lệch tập trung chủ yếu ở phía bắc. Không phải ranh giới chính thức và không dùng làm boundary duy nhất."
+        "vertex_count": 61
       },
       "geometry": {
         "type": "Polygon",

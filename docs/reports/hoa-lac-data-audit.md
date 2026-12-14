@@ -22,11 +22,11 @@
 
 ### OSM và road inventory
 
-- Inventory `data/derived/roads-inventory.csv`: **899 highway ways**, 38 cột, không có geometry thiếu, SHA-256 (LF) `066BD9C732B86E739D107BE4765FC6D9307E6C98454351DEDC95D1C67EDF2952` khớp manifest. *(Lưu ý: script `scripts/build_roads_inventory.py` và `tests/test_build_roads_inventory.py` chưa được commit lên nhánh `phase-1`.)*
+- Inventory `data/derived/roads-inventory.csv`: **899 highway ways**, 38 cột, không có geometry thiếu, SHA-256 (LF) `066BD9C732B86E739D107BE4765FC6D9307E6C98454351DEDC95D1C67EDF2952` khớp manifest. Script `scripts/build_roads_inventory.py` đã chạy lại trên raw XML; kết quả giữ nguyên checksum, IDs, 38 fields và 899 `access_status=unknown`.
 - Raw snapshot hiện có: **19.630 nodes, 4.253 ways, 61 relations**, 5.810.591 bytes; SHA-256 `AF4756DB412EBC38FC1D208F5D1DD88AF170B3D3BE2103AA2BA09FBE643CA92A` khớp manifest.
 - Có **1.060 highway ways** trong API bbox; inventory có **899 ways** intersect boundary. Kiểm tra highway node refs: thiếu **0**; duplicate node/way IDs: **0**. Kết quả line–polygon intersection trước đây đã đối chiếu với Shapely trên đủ 1.060 highway ways, không có sai khác.
 - CSV có **38 cột**, 899 ID duy nhất, không geometry thiếu. So với CSV tại commit `1d45fa1` trên cùng branch trước khi sửa rule chọn way: cùng 899 IDs; không có ID thêm/bớt và các trường ngoài `selection_rule` không đổi. Counts trong CSV: `construction=11`, `cycleway=131`, `footway=349`, `path=12`, `proposed=5`, `residential=130`, `service=49`, `tertiary=182`, `tertiary_link=24`, `track=5`, `unclassified=1`.
-- SHA-256 CSV `066BD9C732B86E739D107BE4765FC6D9307E6C98454351DEDC95D1C67EDF2952`, khớp manifest. Test road inventory chạy lại: **4/4 pass**.
+- SHA-256 CSV `066BD9C732B86E739D107BE4765FC6D9307E6C98454351DEDC95D1C67EDF2952`, khớp manifest sau lần chạy lại ngày 15/12/2026. Bộ `tests/test_phase1_gis_scripts.py` có **12/12 tests pass**, bao gồm roads crossing, missing refs, duplicate IDs, KML ambiguity/geometry, OSM snapshot-only assembly và boundary overlay; đây là bộ test hiện có trong checkout này.
 - Manifest `data/manifests/osm-hoa-lac-snapshot.json` được bổ sung coverage audit và giới hạn đã xác nhận. Báo cáo chi tiết tag/gate/entrance/access nằm trong [`access-rules-review.md`](access-rules-review.md).
 
 ### GTFS
@@ -40,7 +40,7 @@
 ### PR và đối chiếu repository
 
 - `README.md`, hai tài liệu kế hoạch, hồ sơ tech stack, các manifest, báo cáo, script và test liên quan đã được đọc/đối chiếu. PR #20 đang mở; reviewer yêu cầu là `ThanhNguyn`, chưa có review hoặc check run tại thời điểm lấy dữ liệu.
-- `scripts/kml_placemark_to_geojson.py`, `scripts/osm_way_to_geojson.py`, `scripts/compare_boundaries.py` được trích dẫn trong evidence cũ nhưng không tồn tại trong checkout. Số đo có thể kiểm tra lại từ GeoJSON hiện hữu; toàn bộ chuỗi tạo đầu vào chưa tái tạo được từ checkout sạch.
+- Bốn script Phase 1 (`build_roads_inventory.py`, `kml_placemark_to_geojson.py`, `osm_way_to_geojson.py`, `compare_boundaries.py`) hiện có và đã chạy với raw KML/OSM XML thật cùng hai boundary. Lần chạy giữ nguyên geodesic/UTM values và geometry đầu vào; comparison GeoJSON được bổ sung feature `intersection`. Raw nằm trong `data/raw/` bị ignore, nên khả năng tái lập từ checkout sạch vẫn phụ thuộc việc lấy đúng bytes theo SHA-256 manifest; URL OSM/KML là live và không thay thế snapshot đã khóa.
 
 ## B. Thiếu hoặc blocked
 
@@ -85,10 +85,12 @@
 
 ### Đã chạy trong lượt rà soát
 
-- `python -m unittest discover -s tests -v` — **4 tests pass, 0 fail**.
-- `python scripts/build_roads_inventory.py` — tạo lại **899** ways; `access_status` vẫn unknown.
-- Kiểm tra bằng Python stdlib: OSM raw/CSV/GTFS ZIP SHA-256 khớp manifest; CSV 38 field, 899 ID duy nhất, geometry đầy đủ; highway missing-node refs 0; duplicate node/way IDs 0.
-- Kiểm tra `data/boundary/*.geojson` bằng Shapely: các Polygon/MultiPolygon đầu vào không rỗng và hợp lệ hình học.
+- `python -m compileall scripts` — hoàn tất; compile cả bốn script mục tiêu và scripts/topology.
+- `python -m unittest discover -s tests -v` — **12 tests pass, 0 fail**; trước khi thêm bộ này, checkout không có test Python nào được discover.
+- `python scripts/build_roads_inventory.py` — tạo lại **899** ways/38 fields; SHA-256 CSV không đổi (`066BD9…2952`), toàn bộ `access_status=unknown`; duplicate IDs/missing highway geometry: 0.
+- Chạy `kml_placemark_to_geojson.py` với `--closed-linestring-as-polygon` trên raw KML thật; output vẫn Polygon EPSG:4326, area 1.000,18 ha, 130 vertices. Chạy `osm_way_to_geojson.py` trên XML snapshot way/923220611; không fetch live nodes, output 932,76 ha/61 vertices.
+- Chạy `compare_boundaries.py` trên hai boundary thật; geodesic, UTM 48N và vertex distances trùng các số đã công bố. So với artifact cũ: 4 geometry đầu không đổi, output mới thêm `intersection` feature; metrics không đổi.
+- Raw KML, OSM way XML và OSM map XML có SHA-256 trùng manifest. Môi trường thực chạy: Python 3.13.15, Shapely 2.2.0, pyproj 3.8.0, PROJ 9.8.1.
 - Kiểm tra 3 GTFS ZIP bằng `zipfile`/`csv`: filenames, row counts, service dates, timezone, stop coordinate bounds và các fields liên quan continuous pickup/drop-off; đối chiếu các report Validator 9.0.1 đã lưu.
 - `git diff --check` — không có whitespace errors; có cảnh báo Git về chuyển LF→CRLF cho một số file Windows, không phải lỗi nội dung.
 
@@ -110,7 +112,7 @@
 | 1.5 Topology | **DONE trên inventory (thiếu barrier/POI)** | Trí đã chạy `scripts/topology/audit_topology.py` trên 899 ways / 5.024 nodes (`routing-coverage.md`): 0 near-miss ≤ 1 m, 24 T-junction thiếu node, 12/13/13 components; 6/6 fixtures `T1–T6` PASS (`check_algorithm_inputs.py`). Còn thiếu audit barrier trên raw `.osm`. |
 | 1.6 Phase 1 synthesis | **DONE (`Go có điều kiện`)** | Tổng hợp đủ đóng góp 3 thành viên trên `phase-1`; mở đường sang Phase 2 với 4 điều kiện theo dõi bên dưới. |
 | 1.7 OSM city-wide/DIMACS/GTFS | **PARTIAL (`Go có điều kiện`)** | Geofabrik Vietnam PBF đã xác nhận `HTTP 200` (tải & cắt Hà Nội ở Phase 2.2); GTFS World Bank 2018 đạt `0 ERROR` Validator 9.0.1 (đủ cho N4 và F7 lịch sử, ghi rõ giới hạn trên UI); DIMACS `diag.uniroma1.it` timeout/404 (thử lại ở Phase 8 hoặc xin giảng viên nguồn weighted thay thế). |
-| Road inventory regression | **DONE** | 4/4 tests, 899 IDs ổn định, 38 cột, checksum và geometry kiểm chứng được; chỉ xác nhận dataset bbox thu được, không xác nhận completeness vùng. |
+| Road inventory regression | **DONE** | 4 kiểm thử roads pass trong suite 12 tests Phase 1; 899 IDs ổn định, 38 cột, checksum và geometry kiểm chứng được; chỉ xác nhận dataset bbox thu được, không xác nhận completeness vùng. |
 | GTFS historical archive | **DONE cho việc lưu/validate snapshot lịch sử** | 3 ZIP có checksum và Validator 9.0.1 report; **không đồng nghĩa** F7 current hoặc N4 benchmark đã đạt. |
 | F7 / N4 GTFS readiness | **READY (snapshot lịch sử 2018)** | 3 ZIP CC BY 4.0 đạt `0 ERROR` Validator 9.0.1; đủ cho CSA vs Dijkstra (`N4`) và demo `F7` (ghi rõ không phải lịch 2026). |
 | N1 | **NOT STARTED** | Benchmark thuộc Phase 8. |

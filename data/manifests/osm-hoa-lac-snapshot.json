@@ -49,6 +49,7 @@
     }
   ],
   "tool_versions": {
+    "python": "3.13.15",
     "transform": "Python standard library; scripts/build_roads_inventory.py"
   },
   "transform_steps": [
