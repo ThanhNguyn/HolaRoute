@@ -1,0 +1,47 @@
+{
+  "fixtures": [
+    {
+      "file": "tests\\fixtures\\routing\\t1_dijkstra.json",
+      "fixture": "T1",
+      "title": "Dijkstra một chiều với priority queue",
+      "status": "PASS",
+      "failures": []
+    },
+    {
+      "file": "tests\\fixtures\\routing\\t2_astar.json",
+      "fixture": "T2",
+      "title": "A* với heuristic khoảng cách chia vận tốc tối đa",
+      "status": "PASS",
+      "failures": []
+    },
+    {
+      "file": "tests\\fixtures\\routing\\t3_hierarchical.json",
+      "fixture": "T3",
+      "title": "Bidirectional Dijkstra, ALT landmarks và Contraction Hierarchies",
+      "status": "PASS",
+      "failures": []
+    },
+    {
+      "file": "tests\\fixtures\\routing\\t4_time_dependent.json",
+      "fixture": "T4",
+      "title": "Time-dependent Dijkstra dưới giả thiết FIFO",
+      "status": "PASS",
+      "failures": []
+    },
+    {
+      "file": "tests\\fixtures\\routing\\t5_yen.json",
+      "fixture": "T5",
+      "title": "Yen k đường đi ngắn nhất không lặp",
+      "status": "PASS",
+      "failures": []
+    },
+    {
+      "file": "tests\\fixtures\\routing\\t6_transit.json",
+      "fixture": "T6",
+      "title": "CSA/RAPTOR earliest-arrival trên GTFS",
+      "status": "PASS",
+      "failures": []
+    }
+  ],
+  "failed": 0
+}

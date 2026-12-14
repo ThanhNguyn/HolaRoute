@@ -1,0 +1,38 @@
+{
+  "fixture": "T3",
+  "title": "Bidirectional Dijkstra, ALT landmarks và Contraction Hierarchies",
+  "description": "Graph vô hướng nhỏ (mỗi cạnh có hai chiều) để kiểm tra đầu vào bidirectional/ALT/CH: non-negative, rank đầy đủ, shortcut khớp khoảng cách thật, landmark lower bound không vượt khoảng cách thật.",
+  "nodes": ["s", "a", "b", "c", "t"],
+  "edges": [
+    {"from": "s", "to": "a", "weight": 1},
+    {"from": "a", "to": "s", "weight": 1},
+    {"from": "s", "to": "b", "weight": 4},
+    {"from": "b", "to": "s", "weight": 4},
+    {"from": "a", "to": "b", "weight": 2},
+    {"from": "b", "to": "a", "weight": 2},
+    {"from": "a", "to": "c", "weight": 5},
+    {"from": "c", "to": "a", "weight": 5},
+    {"from": "b", "to": "c", "weight": 1},
+    {"from": "c", "to": "b", "weight": 1},
+    {"from": "c", "to": "t", "weight": 3},
+    {"from": "t", "to": "c", "weight": 3},
+    {"from": "b", "to": "t", "weight": 8},
+    {"from": "t", "to": "b", "weight": 8}
+  ],
+  "ranks": {"c": 0, "b": 1, "a": 2, "s": 3, "t": 4},
+  "shortcuts": [
+    {"from": "a", "to": "t", "weight": 6, "via": "c"},
+    {"from": "s", "to": "t", "weight": 7, "via": "a"}
+  ],
+  "landmarks": ["c"],
+  "queries": [
+    {"source": "s", "target": "t", "expected_distance": 7, "expected_path": ["s", "a", "b", "c", "t"]},
+    {"source": "s", "target": "c", "expected_distance": 4, "expected_path": ["s", "a", "b", "c"]}
+  ],
+  "input_conditions": [
+    "Trọng số >= 0",
+    "Rank là hoán vị của toàn bộ node",
+    "Shortcut có trọng số bằng khoảng cách ngắn nhất giữa hai đầu trong graph gốc",
+    "Landmark lower bound <= khoảng cách thật"
+  ]
+}
