@@ -1,36 +1,44 @@
-# AGENTS.md — Luật làm việc cho AI Agent tại HolaRoute
+# AGENTS.md — Luật làm việc cho AI Agent (HolaRoute)
 
-> Đọc file này **trước mọi tác vụ**. Mặc định bật **`ponytail`** ([`ThanhNguyxnOrg/agent-skills`](https://github.com/ThanhNguyxnOrg/agent-skills)) để code/docs gọn nhất và không sinh slop.
-
----
-
-## 1. Bản đồ repo (đọc đúng chỗ, không sửa nhầm)
-
-- **Nguồn chuẩn yêu cầu & phạm vi:** [`docs/de-cuong-giai-doan-1.md`](docs/de-cuong-giai-doan-1.md) và [`docs/ke-hoach/phase-00-khoi-tao-va-chot-yeu-cau.md`](docs/ke-hoach/phase-00-khoi-tao-va-chot-yeu-cau.md).
-- **Trạng thái & tiến độ:** [`docs/KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md`](docs/KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md) và [`docs/ke-hoach/README.md`](docs/ke-hoach/README.md).
-- **Đặc tả kỹ thuật:** [`docs/dinh-tuyen-da-phuong-tien.md`](docs/dinh-tuyen-da-phuong-tien.md) (quy tắc 3 mode, trọng số, API) và [`docs/NGUON_DU_LIEU_VA_TECH_STACK.md`](docs/NGUON_DU_LIEU_VA_TECH_STACK.md) (stack & nguồn dữ liệu).
-- **Bằng chứng Phase 1:** `data/manifests/*.json`, `data/derived/roads-inventory.csv` (SHA-256 chuẩn LF), `docs/reports/` (`vnu-osm-differences.md`, `access-rules-review.md`, `routing-coverage.md`, `hoa-lac-data-audit.md`).
+> Áp dụng cho **toàn bộ dự án HolaRoute (Phase 0–10)**. Mặc định bật **`ponytail`** ([`ThanhNguyxnOrg/agent-skills`](https://github.com/ThanhNguyxnOrg/agent-skills)) để code/docs gọn nhất và chống AI slop.
 
 ---
 
-## 2. Luật chống loạn (đặc thù HolaRoute)
+## 1. Bản đồ repo & nguồn chuẩn
 
-1. **Không nhầm địa bàn & vai trò dữ liệu:**
-   - **ĐHQGHN Hòa Lạc** = sản phẩm & demo (`F2–F6`).
-   - **OSM Hà Nội** = `F1` city-wide + benchmark `N2/N3` (lưu tách biệt, không trộn với Hòa Lạc).
-   - **DIMACS 9th FLA** = benchmark `N2` (~10⁶ đỉnh có trọng số). **World Bank Hanoi GTFS (2018)** = lịch sử cho `F7/N4` (phải ghi rõ không phải lịch 2026).
-   - **Quy hoạch 2019 / `QĐ 878` / `highway=construction` / `highway=proposed`:** tách riêng, **cấm** đưa vào đồ thị định tuyến hiện trạng.
-2. **Không cắt bớt phạm vi bắt buộc:** Cả 3 mode (**đi bộ, xe máy, ô tô**) + `F5` (time-dependent FIFO) + `F6` (Yen `k` tuyến) + `F7` (GTFS walk–bus) + `T1–T6` + Lean 4 (`M6`, định lý `T2` A*) đều bắt buộc ở bản đầu. Chỉ xe đạp, Hub Labeling, CRP thuộc Phase 10.
-3. **Fail-closed với `access`:** Thiếu bằng chứng thì giữ `unknown`; **cấm** tự suy diễn `unknown` thành `allowed`.
-4. **Lõi tự cài (`R1`):** `T1–T6` phải tự cài trong `engine/` (Python tham chiếu + C++20 cho `N2`); NetworkX/OSRM chỉ dùng đối chứng.
-5. **Đúng phân công & Git (`R9`):** Thịnh (dữ liệu/GIS/GTFS/N1–N4), Trí (lõi `T1–T6`/Lean 4/`R3`), Thành (nhóm trưởng, `api/`/`web/`/báo cáo & reviewer chính). Làm trên nhánh con dùng dấu gạch ngang (vd `phase-2-ten-task`, **không** dùng `phase-2/...` nếu nhánh `phase-2` tồn tại); không sửa file thuộc task người khác nếu không được giao.
+- **Đề cương & ma trận yêu cầu:** [`docs/de-cuong-giai-doan-1.md`](docs/de-cuong-giai-doan-1.md), [`docs/ke-hoach/phase-00-khoi-tao-va-chot-yeu-cau.md`](docs/ke-hoach/phase-00-khoi-tao-va-chot-yeu-cau.md).
+- **Trạng thái & checklist từng phase:** [`docs/KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md`](docs/KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md), [`docs/ke-hoach/README.md`](docs/ke-hoach/README.md) (`phase-01..10`).
+- **Đặc tả & tech stack:** [`docs/dinh-tuyen-da-phuong-tien.md`](docs/dinh-tuyen-da-phuong-tien.md), [`docs/NGUON_DU_LIEU_VA_TECH_STACK.md`](docs/NGUON_DU_LIEU_VA_TECH_STACK.md).
+- **Cấu trúc mã nguồn:** `data/` (manifests, boundary, derived; `raw/` ngoài Git), `scripts/` (GIS/QA), `engine/` (lõi Python/C++20 + Lean 4), `api/` (FastAPI), `web/` (React + TS), `tests/` (unit/property/mutation/E2E), `benchmarks/` (`N1–N4`, `R8`).
 
 ---
 
-## 3. Luật chống slop (`/ponytail` + `ThanhNguyxnOrg/agent-skills`)
+## 2. Phân công cố định toàn dự án (`R9`)
 
-- **Ngắn nhất giải quyết trọn bài:** Không thêm abstraction, wrapper, config, hay tạo file `.md` mới trùng nội dung đã có ở file khác.
-- **Không phình code/rác:** Không viết script nghìn dòng cho việc nhỏ; **cấm** commit `data/raw/`, `*.pbf`, `*.gr.gz`, hay file `report.html` sinh tự động; giữ `eol=lf` cho `.csv/.json/.geojson` (`.gitattributes`).
-- **Trung thực tuyệt đối (`verification-before-completion`):** Thiếu dữ liệu ghi `unknown`/`blocked`; chỉ đánh `[x]` hoặc báo "xong/pass" sau khi đã chạy lệnh kiểm chứng (`pytest`, `audit_topology.py`, SHA-256) trên bản sửa cuối.
-- **Skills theo việc:** Lõi `T1–T6` (`test-driven-development`, `incremental-implementation`), sửa lỗi (`diagnosing-bugs`), tối ưu C++20 (`performance-optimization`), API (`security-and-hardening`), UI (`frontend-ui-engineering`, `impeccable`, `webapp-testing`), review PR (`code-review`).
+Mỗi agent chỉ sửa file thuộc task được giao; **không** tự ý sửa đè phần của thành viên khác.
+
+| Thành viên | Phụ trách xuyên suốt dự án | Thư mục / Phạm vi chính | Reviewer |
+|---|---|---|---|
+| **Nguyễn Tuấn Thành** *(25112107 – Nhóm trưởng)* | Điều phối, kiến trúc `R2`, API & Web (`F2/F4/R6`), đóng gói/triển khai (`R4/R7`), báo cáo & bảo vệ (`CLO5`) | `api/`, `web/`, `docs/de-cuong*`, `docs/reports/` (tổng hợp), `Dockerfile`/README | Thịnh hoặc Trí |
+| **Nguyễn Quang Thịnh** *(25112108)* | Dữ liệu GIS/OSM, pipeline `F1`, `access` 3 mode (`F3`), speed profile (`F5`), GTFS (`F7`), nguồn/giấy phép (`R5`), thực nghiệm & OSRM (`N1–N4`, `R8`) | `data/`, `scripts/`, `benchmarks/` | Thành |
+| **Bùi Minh Trí** *(25112116)* | Mô hình đồ thị, tự cài lõi `T1–T6` (`R1`: Python + C++20 cho `N2`), chứng minh `M1–M7`, **Lean 4 (`M6`, định lý `T2` A*)**, kiểm thử lõi (`R3` ≥ 85% branch coverage, property/mutation) | `engine/`, `tests/`, `docs/proofs/` | Thành |
+
+- **Quy tắc nhánh Git:** Nếu nhánh tổng hợp `phase-N` tồn tại, nhánh con đặt tên bằng gạch ngang (`phase-N-ten-task`, **không** dùng `phase-N/...`). Mọi PR vào `main` cần ≥ 1 thành viên khác duyệt (`R9`).
+
+---
+
+## 3. Luật bất biến toàn dự án (chống loạn)
+
+1. **Tách bạch địa bàn & dữ liệu:** ĐHQGHN Hòa Lạc = sản phẩm (`F2–F6`); OSM Hà Nội = `F1` city-wide + `N2/N3`; DIMACS 9th FLA = `N2`; World Bank Hanoi GTFS (2018) = `F7/N4` lịch sử (ghi rõ không phải lịch 2026). Không trộn chung manifest/graph giữa các bộ dữ liệu.
+2. **Đủ phạm vi bắt buộc:** Cả 3 mode (**đi bộ, xe máy, ô tô**) + `F5` (FIFO) + `F6` (Yen `k` tuyến) + `F7` (CSA walk–bus) + `T1–T6` + Lean 4 (`M6`) đều bắt buộc ở bản đầu. Chỉ xe đạp, Hub Labeling, CRP thuộc Phase 10.
+3. **Dữ liệu & quyền đi (`access`):** Thiếu bằng chứng thì giữ `unknown` (fail-closed); **cấm** suy `unknown` thành `allowed`. Đường `planned_2019` / `QĐ 878` / `highway=construction` / `highway=proposed` **cấm** đưa vào đồ thị hiện trạng.
+4. **Lõi tự cài (`R1`):** `T1–T6` do nhóm tự cài trong `engine/`; NetworkX/OSRM chỉ dùng làm oracle đối chứng.
+
+---
+
+## 4. Luật chống slop (`/ponytail` + `ThanhNguyxnOrg/agent-skills`)
+
+- **Ngắn nhất giải quyết trọn bài (`ponytail`):** Không thêm wrapper, abstraction, config hay file `.md` mới khi chưa được yêu cầu; không viết script nghìn dòng cho việc nhỏ; không commit `data/raw/`, `*.pbf`, `*.gr.gz` hay `report.html` sinh tự động; giữ `eol=lf` cho `.csv/.json/.geojson` (`.gitattributes`).
+- **Trung thực kiểm chứng (`verification-before-completion`):** Không bịa số liệu/benchmark; chỉ đánh `[x]` hoặc báo "pass" sau khi đã chạy lệnh kiểm tra thật trên bản sửa cuối.
+- **Skills theo tầng:** Lõi `engine/` (`test-driven-development`, `incremental-implementation`), sửa lỗi (`diagnosing-bugs`), tối ưu C++20/CH (`performance-optimization`), API `api/` (`security-and-hardening`), UI `web/` (`frontend-ui-engineering`, `impeccable`, `webapp-testing`), review PR (`code-review`, `code-review-and-quality`).
 - **Chốt cuối mỗi lượt:** Ghi 1–2 dòng nêu rõ phần chưa chạy/chưa kiểm tra và rủi ro còn lại.
