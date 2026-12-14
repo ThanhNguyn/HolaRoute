@@ -1,0 +1,35 @@
+# Dữ liệu thô & file đề bài nặng (ngoài Git theo R4/R5)
+data/raw/
+*.osm.pbf
+*.pbf
+*.gr.gz
+*.co.gz
+DANH SÁCH BÀI TẬP LỚN.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# C++ / Build
+build/
+*.o
+*.so
+*.dll
+*.exe
+
+# Node / Web
+node_modules/
+dist/
+
+# Lean 4
+.lake/
+
+# Env & OS
+.env
+.DS_Store
+Thumbs.db

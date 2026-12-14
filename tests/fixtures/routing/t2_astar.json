@@ -1,0 +1,32 @@
+{
+  "fixture": "T2",
+  "title": "A* với heuristic khoảng cách chia vận tốc tối đa",
+  "description": "Cùng graph T1 nhưng có toạ độ 1D và heuristic h(v)=|x_v-x_goal|/v_max. Kiểm tra admissible + consistent và kết quả tối ưu.",
+  "v_max": 1.0,
+  "nodes": {
+    "A": {"x": 0.0, "y": 0.0},
+    "C": {"x": 1.0, "y": 0.0},
+    "B": {"x": 3.0, "y": 0.0},
+    "D": {"x": 8.0, "y": 0.0},
+    "E": {"x": 11.0, "y": 0.0}
+  },
+  "edges": [
+    {"from": "A", "to": "B", "weight": 4},
+    {"from": "A", "to": "C", "weight": 1},
+    {"from": "C", "to": "B", "weight": 2},
+    {"from": "B", "to": "D", "weight": 5},
+    {"from": "C", "to": "D", "weight": 8},
+    {"from": "D", "to": "E", "weight": 3},
+    {"from": "B", "to": "E", "weight": 20}
+  ],
+  "queries": [
+    {"source": "A", "target": "E", "expected_distance": 11, "expected_path": ["A", "C", "B", "D", "E"]},
+    {"source": "B", "target": "E", "expected_distance": 8, "expected_path": ["B", "D", "E"]}
+  ],
+  "input_conditions": [
+    "h(goal) = 0",
+    "h(v) <= chi phí thật từ v tới goal (admissible)",
+    "h(u) <= w(u,v) + h(v) với mọi cạnh (consistent)",
+    "Đơn vị của h trùng đơn vị objective"
+  ]
+}

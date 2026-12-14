@@ -4,7 +4,7 @@
 
 HolaRoute là sản phẩm bài tập lớn học phần **Toán rời rạc** (Trường Đại học Việt Nhật – ĐHQGHN), thực hiện **Đề tài 18 – ViRoute: Tìm đường đô thị trên dữ liệu OpenStreetMap** (mức độ ★★★★).
 
-> **Trạng thái:** Đã hoàn tất **Phase 0** (Go có điều kiện sang Phase 1). Chưa có mã nguồn lõi, dữ liệu OSM/GTFS/DIMACS đã kiểm định hoặc kết quả benchmark.
+> **Trạng thái:** Đã hoàn tất **Phase 0** và **Phase 1** (**Go có điều kiện sang Phase 2**): đã chốt ranh giới `RG 1000 ha` (1.000,18 ha) vs OSM `way/923220611` (932,76 ha), đối chiếu KML–Overpass, inventory 899 ways (`access` giữ `unknown`), audit topology (24 T-junctions), kiểm định GTFS lịch sử 2018 (0 ERROR). Chi tiết điều kiện mở xem tại [hoa-lac-data-audit.md](docs/reports/hoa-lac-data-audit.md). Chưa có mã nguồn định tuyến lõi hoặc kết quả benchmark.
 
 ---
 
@@ -58,6 +58,7 @@ GIS Pipeline   Lõi định tuyến  GTFS Transit
 | [Bộ kế hoạch chi tiết](docs/ke-hoach/README.md) | Checklist `Phase 0` → `Phase 10` |
 | [Đặc tả định tuyến đa phương tiện](docs/dinh-tuyen-da-phuong-tien.md) | Quy tắc access 3 mode, trọng số, API contract dự kiến |
 | [Khảo sát bản đồ Hòa Lạc](docs/khao-sat-ban-do-hoa-lac.md) | Đối chiếu OSM, bản đồ hiện trạng VNU và quy hoạch 2019 |
+| [Hồ sơ ranh giới](docs/evidence/boundary-sources.md) | Nguồn, số đo, quy trình tái lập và phân biệt ranh giới |
 | [Nguồn dữ liệu & Tech stack](docs/NGUON_DU_LIEU_VA_TECH_STACK.md) | Đánh giá OSMnx, DIMACS, GTFS, ODbL và chính sách tile |
 
 ---

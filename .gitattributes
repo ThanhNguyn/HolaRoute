@@ -1,0 +1,4 @@
+# Giữ LF cho dữ liệu để SHA-256 khớp trên cả Windows và Linux
+*.csv text eol=lf
+*.json text eol=lf
+*.geojson text eol=lf

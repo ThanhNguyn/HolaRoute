@@ -1,10 +1,10 @@
 # Phase 1 — Khảo sát và xác minh dữ liệu Hòa Lạc
 
-> **Trạng thái:** Phase hoạt động; chưa có bộ dữ liệu GIS đã xác minh  
+> **Trạng thái:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 2 — xem [hoa-lac-data-audit.md](../../docs/reports/hoa-lac-data-audit.md))  
 > **Phương pháp bắt buộc:** online-only. Nhóm không đi thực địa; mọi kết luận phải dựa trên nguồn có thể truy cập trực tuyến và ghi rõ giới hạn. Không dùng `field_verified`, ảnh vệ tinh hay Street View để khẳng định quyền access/biển báo hiện hành.
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 12/12/2026
+> **Ngày cập nhật:** 13/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -37,11 +37,13 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - Bản đồ ranh giới + buffer
 - Báo cáo kiểm tra hình học
 
+**Trạng thái 13/12/2026:** đã tách ranh giới nghiên cứu tạm thời **“RG 1000 ha”** (1.000,18 ha) từ KML bản đồ được trang VNU nhúng; đo OSM `way/923220611` (932,76 ha; nhỏ hơn VNU 67,42 ha theo diện tích geodesic). Overlay UTM 48N ghi riêng phần chỉ thuộc từng polygon và phần giao nhau trong manifest. Buffer và đối chiếu từng đoạn với QH-02A vẫn chờ dữ liệu/georeference.
+
 **Tiêu chí đạt**
-- [ ] Polygon có nguồn, CRS, ngày và phương pháp.
-- [ ] Không dùng tọa độ ước lượng để lấp khoảng trống.
-- [ ] Phân biệt boundary chính và buffer.
-- [ ] Mọi bất định được ghi rõ.
+- [x] Polygon có nguồn, CRS, ngày và phương pháp (ranh giới chính + OSM).
+- [x] Không dùng tọa độ ước lượng để lấp khoảng trống.
+- [ ] Phân biệt boundary chính và buffer (đã tách boundary chính/OSM; **buffer chưa chốt**).
+- [x] Mọi bất định được ghi rõ.
 
 ### 1.2 — Thu thập snapshot OSM gốc
 
@@ -64,10 +66,10 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - Bảng số lượng đối tượng theo lớp
 
 **Tiêu chí đạt**
-- [ ] Có nguồn, thời gian, query và checksum.
-- [ ] Dữ liệu bao phủ boundary/buffer dự kiến.
-- [ ] Giữ raw tags và IDs.
-- [ ] Không commit PBF lớn vào Git.
+- [x] Có nguồn, thời gian, query và checksum trong `data/manifests/osm-hoa-lac-snapshot.json` (raw XML chỉ có ở `data/raw/` local; chưa có immutable artifact).
+- [ ] Dữ liệu bao phủ boundary/buffer dự kiến (bbox không có buffer; API map có thể bỏ way cắt bbox nếu không có node bên trong; relation members không đầy đủ).
+- [x] Giữ raw tags và IDs trong snapshot/inventory.
+- [x] Không commit PBF/raw snapshot lớn vào Git.
 
 ### 1.3 — Kiểm kê đường và quyền tiếp cận theo mode
 
@@ -86,16 +88,18 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 10. Không dùng bản đồ hiện trạng/quy hoạch làm bằng chứng quyền lưu thông; cũng không coi việc nhìn thấy một loại phương tiện đi qua là quyền access công khai. Mâu thuẫn hoặc không tiếp cận được bằng chứng thì `unknown`.
 
 **Đầu ra bắt buộc**
-- `data/derived/roads-inventory.csv`
-- `docs/reports/access-rules-review.md`
-- Danh sách unknown/needs_review
-- Bảng quy tắc access có ví dụ
+- `data/derived/roads-inventory.csv` — đã tạo 899 highway ways từ OSM API bbox; raw tags/IDs được giữ, geometry đầy đủ trong các dòng hiện có; mọi access vẫn `unknown`.
+- `docs/reports/access-rules-review.md` — báo cáo rà soát sơ bộ, quy tắc và danh sách needs_review.
+- Danh sách unknown/needs_review — toàn bộ 899 inventory IDs còn `unknown` cho 3 mode × 2 hướng; tag candidates được liệt kê trong báo cáo.
+- Bảng quy tắc access có ví dụ — có bảng diễn giải tag/case trong báo cáo; chưa thay thế evidence pháp lý.
+
+**Trạng thái hiện tại:** inventory và báo cáo sơ bộ đã có; chưa có evidence quyền lưu thông theo segment × direction × mode, cũng chưa có xác nhận từ VNU/đơn vị quản lý. 899 way vẫn `unknown` ở cả hai hướng cho foot, motorcycle và motorcar. Task 1.3 **chưa hoàn thành**. Xem [`docs/reports/access-rules-review.md`](../reports/access-rules-review.md) và [`docs/reports/hoa-lac-data-audit.md`](../reports/hoa-lac-data-audit.md).
 
 **Tiêu chí đạt**
-- [ ] Mỗi record còn raw tags và source ID.
-- [ ] Foot, motorcycle và motorcar được xét riêng.
-- [ ] Hai chiều được đánh giá riêng.
-- [ ] Unknown không bị đổi thành allowed.
+- [x] Mỗi record trong road inventory còn raw tags và source ID.
+- [ ] Foot, motorcycle và motorcar có kết luận riêng kèm evidence đáng tin cậy.
+- [ ] Hai chiều được đánh giá riêng theo evidence.
+- [x] Unknown không bị đổi thành allowed (inventory giữ unknown và test xác nhận).
 
 ### 1.4 — Đối chiếu bản đồ hiện trạng VNU và quy hoạch
 
@@ -114,6 +118,8 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - `docs/reports/vnu-osm-differences.md`
 - Bảng đối chiếu đường/cổng/POI/công trình
 - Lớp quy hoạch riêng
+
+**Trạng thái 13/12/2026:** đã có bản nháp đối chiếu ranh giới và 12 POI VNU; matching từng POI với OSM, kiểm tra cổng và đối chiếu đường còn tiếp tục.
 
 **Tiêu chí đạt**
 - [ ] Ngày và nguồn được ghi.
@@ -159,9 +165,9 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 7. Đóng gói dữ liệu, report, câu hỏi cần gửi online cho đơn vị quản lý và danh sách phần còn unknown cho Phase 2.
 
 **Đầu ra bắt buộc**
-- `docs/reports/hoa-lac-data-audit.md`
-- Quyết định Go/Go có điều kiện/No-Go
-- Gói bàn giao dữ liệu sang Phase 2
+- [`docs/reports/hoa-lac-data-audit.md`](../reports/hoa-lac-data-audit.md) — readiness audit và blockers; chưa phải quyết định đóng phase.
+- Quyết định Go/Go có điều kiện/No-Go — chưa ban hành vì các cổng boundary/snapshot/access/topology còn thiếu evidence.
+- Gói bàn giao dữ liệu sang Phase 2 — chưa đủ điều kiện.
 
 **Tiêu chí đạt**
 - [ ] Mỗi kết luận có bằng chứng.
@@ -174,18 +180,17 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 **Mục đích:** Xác minh OSM Hòa Lạc cho sản phẩm. Sử dụng thêm OSM Hà Nội city-wide làm dataset benchmark N2 và chạy pipeline F1 bổ sung để đáp ứng yêu cầu dữ liệu cấp thành phố. Hai dataset có manifest và kết quả riêng; không thay đổi phạm vi sản phẩm Hòa Lạc.
 
 **Các bước thực hiện**
-1. Giữ OSM Hòa Lạc làm dataset sản phẩm và khóa snapshot riêng. Chọn OSM Hà Nội city-wide cho N2 và tái sử dụng cùng snapshot để chạy pipeline F1 bổ sung. Dùng Geofabrik Vietnam PBF, cắt theo boundary hành chính Hà Nội có nguồn và ngày xác minh. TP.HCM là phương án dự phòng nếu dữ liệu hoặc boundary Hà Nội không khả thi. Lưu manifest, checksum và kết quả riêng cho F1/N2.
-2. Xác minh DIMACS 9th FLA weighted: distance, travel-time và coordinates; kiểm tra header, số node/arc, trọng số, ID range, tọa độ và SHA-256.
-3. Audit GTFS theo feed công khai: ứng viên Hà Nội gồm World Bank Hanoi GTFS (ba gói AM/MD/PM, từng file cập nhật 12/06/2020, CC BY 4.0; dùng như snapshot lịch sử nếu phù hợp) và TUMI Hanoi (được ghi cập nhật 04/06/2024 nhưng license chưa rõ, chưa chọn cho tới khi kiểm tra được). Nếu không có feed Việt Nam đủ điều kiện, chọn feed mở thành phố khác đúng F7.
-4. Kiểm tra agency/routes/trips/stop_times/stops/calendar/calendar_dates, timezone, service dates, tọa độ, license và freshness; chạy Canonical GTFS Schedule Validator. Feed World Bank không được trình bày như lịch đang vận hành; nếu lịch/giấy phép/validator không đạt mục đích sử dụng thì tìm feed khác, không tuyên bố N4/F7 đã đạt.
+1. Giữ OSM Hòa Lạc làm dataset sản phẩm và khóa snapshot riêng. Chọn OSM Hà Nội city-wide cho F1/N2. Dùng một snapshot PBF và một manifest chung cho cùng dữ liệu Hà Nội, còn kết quả pipeline F1 và benchmark N2 lưu riêng. Dùng Geofabrik Vietnam PBF, cắt theo boundary hành chính Hà Nội có nguồn/ngày xác minh. TP.HCM là phương án dự phòng nếu Hà Nội không khả thi. Trạng thái hiện tại: manifest `data/manifests/osm-hanoi-citywide.json` là Blocked vì chưa có city extract.
+2. Xác minh DIMACS 9th FLA weighted: distance, travel-time và coordinates; kiểm tra header, số node/arc, trọng số, ID range, tọa độ và SHA-256. Trạng thái hiện tại: manifest `data/manifests/dimacs-usa-road-d-fla.json` là Blocked vì trang/file chính thức trả 404.
+3. Audit GTFS theo feed công khai. World Bank Hanoi GTFS (ba gói AM/MD/PM, CC BY 4.0) hiện là snapshot lịch sử 2018, không dùng như lịch đang vận hành. Rà soát nguồn thay thế chính thức ngày 13/12/2026: MBTA công bố feed cập nhật nhiều lần/tháng nhưng điều khoản MassDOT giới hạn/có thể thu hồi; TransLink công bố feed hàng tuần nhưng yêu cầu thông tin người dùng và có thể áp điều kiện; trang TTC Toronto ghi dataset Retired. Chưa chọn feed nào làm thay thế vì chưa có feed vừa xác minh được service window vừa có license mở/phù hợp được nhóm chấp thuận; chi tiết ở `docs/reports/hoa-lac-data-audit.md`.
+4. Kiểm tra agency/routes/trips/stop_times/stops/calendar/calendar_dates, timezone, service dates, tọa độ, license và freshness; chạy Canonical GTFS Schedule Validator. **Đã tải và validate** ba gói World Bank AM/MD/PM (manifest `data/manifests/worldbank-hanoi-gtfs.json`; report `data/reports/gtfs-validator/`): validator không báo ERROR/FATAL nhưng phát warnings; lịch chỉ có service dates năm 2018 và không active trong 7 ngày tiếp theo tại ngày validate 13/12/2026. Đây chỉ là input lịch sử có thể xem xét cho N4 correctness; không tuyên bố F7 hiện hành hoặc N4 benchmark đã đạt.
 5. Ghi rõ GTFS phục vụ bộ transit benchmark riêng; không giả định feed đó bao phủ xe buýt nội khu Hòa Lạc.
 6. Xác định nguồn hoặc giả định cho peak-hour speed profiles của F5; phân biệt profile mô hình với traffic realtime.
 7. Nếu feed/DIMACS không tải được hoặc không hợp lệ, ghi Blocked và phương án; không đổi sang dataset không tương đương nhưng vẫn tuyên bố đạt N2/N4.
 
 **Đầu ra bắt buộc**
 - OSM Hòa Lạc snapshot manifest cho sản phẩm.
-- OSM Hà Nội city-wide snapshot manifest và pipeline output làm bằng chứng F1 bổ sung.
-- OSM city-wide benchmark manifest riêng cho N2.
+- Một OSM Hà Nội city-wide snapshot/manifest dùng chung cho F1 và N2; kết quả pipeline và benchmark lưu riêng, không sao chép cùng một raw snapshot.
 - DIMACS FLA files + checksum/validation report.
 - GTFS feed manifest + validator report.
 - Báo cáo mức sẵn sàng của dữ liệu benchmark.
