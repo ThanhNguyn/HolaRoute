@@ -28,14 +28,15 @@ Xe đạp, hub labeling và CRP là hướng mở rộng; không đẩy ô tô, 
 | D-07 | F5/F6/F7 và T1–T6 là bắt buộc; xe đạp/hub labeling/CRP mới là mở rộng. | Đã chốt theo đề |
 | D-08 | Giữ raw OSM tags và source IDs; thay đổi thủ công phải đánh dấu. | Đã chốt |
 | D-09 | T3 và các ngưỡng N2 là bắt buộc theo đề; benchmark dùng để đánh giá kết quả thực tế, chọn cấu hình/tối ưu và xác định khả năng đạt ngưỡng, không phải để quyết định bỏ thuật toán hoặc bỏ ngưỡng. | Đã chốt theo đề |
-| D-10 | Ranh giới nghiên cứu chính là vòng “RG 1000 ha” từ bản đồ hiện trạng VNU (1.000,18 ha). OSM `way/923220611` (932,76 ha) chỉ là lớp ứng viên/đối chiếu; QH-02A 2019 (999,92 ha, không CRS) chỉ là lớp quy hoạch. | Chốt kỹ thuật 13/12/2026; chờ review PR |
+| D-10 | Ranh giới nghiên cứu chính là vòng “RG 1000 ha” từ bản đồ hiện trạng VNU (1.000,18 ha). OSM `way/923220611` (932,76 ha) chỉ là lớp ứng viên/đối chiếu; QH-02A 2019 (999,92 ha, không CRS) chỉ là lớp quy hoạch. | Đã chốt (Phase 1) |
 
 ## 3. Lộ trình và trạng thái
 
 Xem bảng trạng thái chi tiết và checklist từng phase tại [Bộ kế hoạch triển khai chi tiết](ke-hoach/README.md).
 - **Phase 0:** Hoàn thành (Go có điều kiện).
-- **Phase 1:** Phase hoạt động; đã có ranh giới sơ bộ và đối chiếu VNU–OSM, nhưng chưa có snapshot OSM/GTFS/DIMACS đã xác minh đầy đủ.
-- **Phase 2–9:** Chưa bắt đầu. **Phase 10:** Mở rộng tùy chọn.
+- **Phase 1:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 2 — xem `docs/reports/hoa-lac-data-audit.md`).
+- **Phase 2:** Sẵn sàng bắt đầu (chờ merge PR #18 vào `main`).
+- **Phase 3–9:** Chưa bắt đầu. **Phase 10:** Mở rộng tùy chọn.
 
 ## 4. Đường găng và quan hệ phụ thuộc
 
@@ -82,6 +83,7 @@ Git/PR/CI chỉ phục vụ yêu cầu `R9` và quản lý đóng góp của ba 
 | 11/12/2026 | 0–10 | Mở rộng từng file thành hướng dẫn thực thi nhiều bước, checklist, risk và handoff agent. | Commit trên nhánh kế hoạch |
 | 12/12/2026 | Research | Thêm hồ sơ nguồn dữ liệu/tech stack; cập nhật DIMACS, OSMnx/PBF, Pyrosm, GeoParquet, runtime graph, API/map/tile policy và benchmark strategy. | `docs/NGUON_DU_LIEU_VA_TECH_STACK.md` |
 | 13/12/2026 | 1 | Đo/QA boundary sơ bộ; sửa và test road inventory 899 ways; rà soát snapshot bbox, access, GTFS và readiness N1–N4. Ghi rõ relation/bbox gaps, access unknown, GTFS 2018, OSM Hà Nội/DIMACS blockers; chưa đóng Phase 1. | `docs/reports/hoa-lac-data-audit.md`, `docs/reports/access-rules-review.md`, `data/manifests/osm-hoa-lac-snapshot.json`, tests và report đã lưu |
+| 14/12/2026 | 1 | Tổng hợp đóng góp cả 3 thành viên (Thành, Thịnh, Trí) trên `phase-1`: đối chiếu KML–Overpass (`vnu-osm-differences.md`), audit topology 5.024 nodes/899 ways & 6/6 fixtures `T1–T6` (`routing-coverage.md`), gỡ 3 file `report.html` thừa, khóa `.gitattributes` `eol=lf` (khớp SHA-256 `066BD9C7...`) và chốt **Go có điều kiện sang Phase 2**. | `phase-1` (`3a77f43`), `docs/reports/hoa-lac-data-audit.md` |
 
 ## 10. Cách cập nhật sau mỗi phiên
 

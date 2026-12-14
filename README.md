@@ -4,7 +4,7 @@
 
 HolaRoute là sản phẩm bài tập lớn học phần **Toán rời rạc** (Trường Đại học Việt Nhật – ĐHQGHN), thực hiện **Đề tài 18 – ViRoute: Tìm đường đô thị trên dữ liệu OpenStreetMap** (mức độ ★★★★).
 
-> **Trạng thái:** Đã hoàn tất **Phase 0** (Go có điều kiện sang Phase 1). Phase 1 đang khảo sát: đã đo ranh giới sơ bộ từ KML Google My Maps được trang VNU nhúng (1.000,18 ha), đối chiếu OSM `way/923220611` (932,76 ha) và lưu manifest nguồn. Chưa có mã nguồn lõi, snapshot OSM/GTFS/DIMACS đầy đủ hoặc kết quả benchmark.
+> **Trạng thái:** Đã hoàn tất **Phase 0** và **Phase 1** (**Go có điều kiện sang Phase 2**): đã chốt ranh giới `RG 1000 ha` (1.000,18 ha) vs OSM `way/923220611` (932,76 ha), đối chiếu KML–Overpass, inventory 899 ways (`access` giữ `unknown`), audit topology (24 T-junctions), kiểm định GTFS lịch sử 2018 (0 ERROR). Chi tiết điều kiện mở xem tại [hoa-lac-data-audit.md](docs/reports/hoa-lac-data-audit.md). Chưa có mã nguồn định tuyến lõi hoặc kết quả benchmark.
 
 ---
 
