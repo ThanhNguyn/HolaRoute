@@ -1,0 +1,33 @@
+{
+  "source_id": "osm-way-923220611",
+  "source_url": "https://www.openstreetmap.org/way/923220611",
+  "download_url": "https://api.openstreetmap.org/api/0.6/way/923220611/full",
+  "retrieved_at_utc": "2026-12-13T13:52:50+00:00",
+  "data_timestamp": "2026-11-21T19:48:14Z",
+  "osm_version": 19,
+  "osm_changeset": 192282873,
+  "format": "OSM XML (way + node coordinates)",
+  "local_file": "data/raw/osm-way-923220611-full.xml",
+  "bytes": 12834,
+  "sha256": "6a25b6e250f44abae669e46ed9ee60a73997d51d79422c13696daa8c60dbc863",
+  "license": "ODbL 1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "tags": {
+    "amenity": "university",
+    "education": "university",
+    "name": "Đại học Quốc gia Hà Nội tại Hòa Lạc",
+    "name:en": "Vietnam National University – Hoa Lac Campus",
+    "check_date": "2025-01-06"
+  },
+  "boundary_extract": {
+    "area_ha_geodesic": 932.76,
+    "perimeter_km_geodesic": 12.67,
+    "vertices": 61,
+    "output": "data/boundary/hoa-lac-campus-osm-way-923220611.geojson"
+  },
+  "known_gaps": [
+    "Diện tích geodesic OSM nhỏ hơn ranh giới study area VNU 67,42 ha; đây là chênh diện tích, không phải diện tích chỉ thuộc ranh giới VNU (72,75 ha theo overlay UTM 48N). Phần chênh lệch tập trung chủ yếu ở phía bắc.",
+    "Không phải boundary chính thức của ĐHQGHN và không chứng minh quyền tiếp cận.",
+    "Không dùng riêng polygon này làm phạm vi nghiên cứu duy nhất."
+  ]
+}

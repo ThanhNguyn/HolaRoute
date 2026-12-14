@@ -1,0 +1,44 @@
+{
+  "primary": {
+    "file": "data/boundary/hoa-lac-study-area.geojson",
+    "name": "Khu đô thị ĐHQGHN tại Hòa Lạc",
+    "area_ha_geodesic": 1000.18,
+    "perimeter_km_geodesic": 13.621,
+    "vertices": 130
+  },
+  "secondary": {
+    "file": "data/boundary/hoa-lac-campus-osm-way-923220611.geojson",
+    "name": "Đại học Quốc gia Hà Nội tại Hòa Lạc",
+    "area_ha_geodesic": 932.76,
+    "perimeter_km_geodesic": 12.67,
+    "vertices": 61
+  },
+  "utm_crs": "EPSG:32648",
+  "overlay_ha": {
+    "primary_only": 72.75,
+    "secondary_only": 5.38,
+    "intersection": 926.7
+  },
+  "vertex_distance": {
+    "primary_vertices_to_secondary": {
+      "max_m": 249.3,
+      "mean_m": 45.2
+    },
+    "secondary_vertices_to_primary": {
+      "max_m": 74.7,
+      "mean_m": 2.6
+    }
+  },
+  "primary_bounds_wgs84": [
+    105.484228,
+    20.991172,
+    105.521789,
+    21.021979
+  ],
+  "secondary_bounds_wgs84": [
+    105.4852939,
+    20.99124,
+    105.5217343,
+    21.0201985
+  ]
+}

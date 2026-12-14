@@ -1,0 +1,75 @@
+{
+  "source_id": "osm-hoa-lac-study-area",
+  "status": "inventory_generated_access_unverified",
+  "source_url": "https://www.openstreetmap.org/",
+  "download_url": "https://api.openstreetmap.org/api/0.6/map?bbox=105.484228,20.991172,105.521789,21.021979",
+  "retrieved_at_utc": "2026-12-13T14:44:51Z",
+  "data_timestamp": "Per-element OSM timestamps range from 2012-03-05T04:46:13Z to 2026-12-11T10:16:51Z; the API map response has no single snapshot timestamp.",
+  "bbox_or_boundary_id": {
+    "bbox_wgs84": [105.484228, 20.991172, 105.521789, 21.021979],
+    "study_boundary": "data/boundary/hoa-lac-study-area.geojson",
+    "boundary_sha256": "68C4A83722287928A91530DF930AAF7D7BFB906FF641FDB8E89291BD24187F1C"
+  },
+  "query_or_extract": "OpenStreetMap API 0.6 GET /map for the boundary bounding box; derived inventory retains highway ways whose complete LineString intersects the study polygon.",
+  "license": "ODbL 1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "format": "OSM XML map response",
+  "local_file": "data/raw/osm-hoa-lac-osm-api-map.xml",
+  "bytes": 5810591,
+  "sha256": "AF4756DB412EBC38FC1D208F5D1DD88AF170B3D3BE2103AA2BA09FBE643CA92A",
+  "element_counts": {
+    "nodes": 19630,
+    "ways": 4253,
+    "relations": 61,
+    "highway_ways_in_bbox": 1060,
+    "highway_ways_intersecting_study_polygon": 899,
+    "highway_ways_with_missing_or_empty_geometry": 0,
+    "duplicate_node_or_way_ids": 0
+  },
+  "coverage_audit": {
+    "retrieved_bbox_equals_primary_boundary_envelope": true,
+    "buffer_included": false,
+    "highway_ways_missing_node_references": 0,
+    "relation_member_references_not_in_payload": 7281,
+    "highway_steps_ways_in_payload": 0,
+    "barrier_nodes_in_payload": 11,
+    "barrier_tagged_ways_in_payload": 1656,
+    "entrance_tagged_elements_in_payload": 0,
+    "building_tagged_ways_in_payload": 508,
+    "access_review": "899 inventory ways remain unknown for foot, motorcycle and motorcar in both directions; see docs/reports/access-rules-review.md"
+  },
+  "derived_artifacts": [
+    {
+      "file": "data/derived/roads-inventory.csv",
+      "rows": 899,
+      "sha256": "066BD9C732B86E739D107BE4765FC6D9307E6C98454351DEDC95D1C67EDF2952",
+      "schema_fields": 38,
+      "geometry_incomplete_rows": 0,
+      "access_status": "unknown for every row"
+    }
+  ],
+  "tool_versions": {
+    "transform": "Python standard library; scripts/build_roads_inventory.py"
+  },
+  "transform_steps": [
+    "Validate the single GeoJSON Polygon: non-empty, closed, finite WGS84 coordinates, non-zero area, no self-intersection or overlapping adjacent edges.",
+    "Read OSM API map XML; reject duplicate IDs and fail if any highway way has missing/empty node geometry.",
+    "Select highway-tagged ways by LineString–Polygon intersection, including crossings with no way vertex inside the polygon.",
+    "Write one CSV row per selected OSM way, including way/node IDs, source timestamps, all OSM tags, and complete WGS84 LineString geometry.",
+    "Set provenance_status=osm_only and access_status=unknown; do not infer legal access from OSM tags."
+  ],
+  "snapshot_reproducibility": {
+    "exact_snapshot_reproducible_from_url": false,
+    "reason": "The raw XML is excluded from Git by data/raw/ and the OSM API URL returns live map data, not a pinned historical snapshot. The manifest checksum verifies an obtained file but cannot recreate it.",
+    "recommendation": "Store the raw snapshot in immutable/versioned object storage or a repository release keyed by its SHA-256; keep the raw file out of Git and retain the manifest and checksum in Git."
+  },
+  "known_gaps": [
+    "The API download bbox equals the primary boundary envelope and contains no buffer. Per OSM API v0.6 map behavior, a way intersecting the bbox but with no node inside it is not returned; therefore crossing roads and external connection routes may be missing.",
+    "The API map response includes relations that reference included objects but does not recursively guarantee all relation members. Audit found 7,281 member references to elements absent from this payload; relations cannot be treated as complete.",
+    "The API map response has per-object edit timestamps, not one atomic snapshot timestamp.",
+    "The boundary comes from a user-created Google My Maps/VNU reference, not an official or open administrative boundary.",
+    "OSM geometry/tags do not verify road existence or current access rights for foot, motorcycle, and motorcar; all inventory access statuses remain unknown.",
+    "Payload has no highway=steps ways or entrance-tagged elements; absence in this bbox response is not evidence that none exist in the study area.",
+    "The CSV includes highway=construction/proposed ways as tagged; those values are not treated as currently open roads."
+  ]
+}

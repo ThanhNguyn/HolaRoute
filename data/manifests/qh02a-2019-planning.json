@@ -1,0 +1,25 @@
+{
+  "source_id": "vnu-qh02a-2019-planning",
+  "source_url": "https://vnu.edu.vn/co-so-hoa-lac/gioi-thieu-ve-du-an",
+  "download_url": "https://cdnportal.vnu.edu.vn/data/0/documents/2025/07/08/upload_2/qh02a-qh-tmb-sdd-dhqghn-1-5000-1a0-vnumedia-july2025.pdf",
+  "retrieved_at_utc": "2026-12-13T13:52:50+00:00",
+  "data_timestamp": "2019 (drawing year); PDF creation date 2025-07-07",
+  "format": "PDF, 1 page, AutoCAD 2022 vector plot",
+  "local_file": "data/raw/qh02a-qh-tmb-sdd-dhqghn-1-5000-1a0-vnumedia-july2025.pdf",
+  "bytes": 4432455,
+  "sha256": "188b8497f929ade5d72f633a5159776b82bd87da46c6c1af1cfff307df867afd",
+  "title": "Bản đồ quy hoạch tổng mặt bằng sử dụng đất",
+  "drawing": "QH-02A",
+  "scale": "1/5000",
+  "year": 2019,
+  "issuer": "Bộ Xây dựng – Viện Kiến trúc Quốc gia, Trung tâm Quy hoạch và Thiết kế Đô thị",
+  "planning_area_ha": 999.92,
+  "crs": "none in the PDF; not georeferenced",
+  "license": "VNU-published document; no explicit open-data license verified",
+  "purpose": "Planning/land-use reference only. Not evidence that a road or building exists or is open.",
+  "known_gaps": [
+    "PDF không kèm hệ tọa độ địa lý; không thể chồng lớp trực tiếp với OSM nếu chưa georeference.",
+    "Chưa xác minh từng đoạn ranh giới in trên bản vẽ với lớp 'RG 1000 ha' của bản đồ hiện trạng.",
+    "Bản vẽ năm 2019 là lớp quy hoạch/định hướng, không phải hiện trạng."
+  ]
+}
