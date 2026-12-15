@@ -5,7 +5,7 @@
 > **Hồ sơ nguồn và công nghệ:** [Nguồn dữ liệu và tech stack](NGUON_DU_LIEU_VA_TECH_STACK.md). Các đề xuất stack chỉ thành quyết định sau review và thử nghiệm.  
 > **Nhánh gốc:** `main`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
-> **Ngày cập nhật:** 13/12/2026
+> **Ngày cập nhật:** 16/12/2026
 
 ## 1. Tầm nhìn
 
@@ -84,6 +84,7 @@ Git/PR/CI chỉ phục vụ yêu cầu `R9` và quản lý đóng góp của ba 
 | 12/12/2026 | Research | Thêm hồ sơ nguồn dữ liệu/tech stack; cập nhật DIMACS, OSMnx/PBF, Pyrosm, GeoParquet, runtime graph, API/map/tile policy và benchmark strategy. | `docs/NGUON_DU_LIEU_VA_TECH_STACK.md` |
 | 13/12/2026 | 1 | Đo/QA boundary sơ bộ; sửa và test road inventory 899 ways; rà soát snapshot bbox, access, GTFS và readiness N1–N4. Ghi rõ relation/bbox gaps, access unknown, GTFS 2018, OSM Hà Nội/DIMACS blockers; chưa đóng Phase 1. | `docs/reports/hoa-lac-data-audit.md`, `docs/reports/access-rules-review.md`, `data/manifests/osm-hoa-lac-snapshot.json`, tests và report đã lưu |
 | 14/12/2026 | 1 | Tổng hợp đóng góp cả 3 thành viên (Thành, Thịnh, Trí) trên `phase-1`: đối chiếu KML–Overpass (`vnu-osm-differences.md`), audit topology 5.024 nodes/899 ways & 6/6 fixtures `T1–T6` (`routing-coverage.md`), gỡ 3 file `report.html` thừa, khóa `.gitattributes` `eol=lf` (khớp SHA-256 `066BD9C7...`) và chốt **Go có điều kiện sang Phase 2**. | `phase-1` (`3a77f43`), `docs/reports/hoa-lac-data-audit.md` |
+| 16/12/2026 | 2 | Cắt OSM Hà Nội city-wide từ `vietnam-261214.osm.pbf` theo boundary relation `1903516` (admin_level=4, VN-HN) bằng Osmium: tạo boundary GeoJSON hợp lệ và `data/processed/osm/hanoi-citywide.osm.pbf` (2.533.617 nodes / 496.593 ways / 5.023 relations); `fileinfo -e` và `check-refs` pass, ghi SHA-256/manifest. Chỉ cắt OSM Hà Nội, chưa làm Hòa Lạc/buffer/graph/CSR. | `data/manifests/osm-hanoi-citywide.json`, `data/boundary/hanoi-citywide-boundary.geojson`, `data/processed/osm/hanoi-citywide.osm.pbf` (raw/processed ngoài Git), `docs/NGUON_DU_LIEU_VA_TECH_STACK.md` mục 2.4 |
 
 ## 10. Cách cập nhật sau mỗi phiên
 

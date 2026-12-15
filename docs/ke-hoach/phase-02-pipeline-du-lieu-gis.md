@@ -3,7 +3,7 @@
 > **Trạng thái:** Phase hoạt động (đang thực hiện)  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 14/12/2026
+> **Ngày cập nhật:** 16/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -46,6 +46,12 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 **Mục đích:** Tự động hóa việc đọc snapshot và giữ vùng đệm kết nối.
 
 **Stack tham chiếu:** Python ≥3.12 + OSMnx 2.2.0 (đề xuất tại 12/12/2026). OSMnx hỗ trợ `graph_from_pbf` để đọc snapshot PBF; Pyrosm 0.23.0 out-of-core chỉ là phương án benchmark, chưa mặc định thay OSMnx. Giữ raw PBF bất biến và manifest nguồn trước mọi biến đổi.
+
+**Cập nhật 16/12/2026 — OSM Hà Nội city-wide (phạm vi hẹp, chưa làm pipeline chung):**
+- Đã cắt `data/processed/osm/hanoi-citywide.osm.pbf` từ `data/raw/vietnam-261214.osm.pbf` bằng `osmium extract --polygon` (chiến lược mặc định `complete_ways`, không lọc `highway=*`, không buffer).
+- Boundary lấy từ chính PBF: relation `1903516` (`name=Thành phố Hà Nội`, `name:en=Hà Nội`, `boundary=administrative`, `admin_level=4`, `ISO3166-2=VN-HN`, `wikidata=Q1858`), chuyển PBF → GeoJSON bằng `osmium getid -r -t` + `osmium export --geometry-types=polygon -f geojson`; output `data/boundary/hanoi-citywide-boundary.geojson` là MultiPolygon hợp lệ (1 polygon, 0 lỗ, 5.537 đỉnh).
+- Output: 2.533.617 nodes / 496.593 ways / 5.023 relations; `osmium fileinfo -e` và `osmium check-refs` pass (`Nodes in ways missing: 0`); SHA-256 input/output/boundary, lệnh tái lập và giới hạn `complete_ways` ghi tại `data/manifests/osm-hanoi-citywide.json` và `docs/NGUON_DU_LIEU_VA_TECH_STACK.md` mục 2.4.
+- Chưa làm: Hòa Lạc, buffer, graph/CSR, import GIS, các script `fetch_osm.py`/`import_gis.py`/`clip_study_area.py`, benchmark; các mục dưới đây vẫn mở.
 
 **Các bước bổ sung**
 - [ ] Benchmark OSMnx `graph_from_pbf` và Pyrosm out-of-core trên cùng một PBF/boundary/hardware trước khi chọn parser.
