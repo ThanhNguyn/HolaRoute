@@ -82,7 +82,16 @@ Phần chênh lệch hình học tập trung chủ yếu ở **dải phía bắc
 
 ## 5. Quy trình tái lập
 
-**Giới hạn trong branch `phase-1-thinh`:** các lệnh bên dưới tham chiếu `scripts/kml_placemark_to_geojson.py`, `scripts/osm_way_to_geojson.py` và `scripts/compare_boundaries.py`, nhưng các script này hiện không có trong checkout. Các số đo đã được kiểm tra lại từ hai GeoJSON hiện có; chưa thể tái tạo toàn bộ bước lấy nguồn → GeoJSON từ checkout sạch.
+**Cập nhật kiểm chứng 15/12/2026 trên branch `fix-phase-1`:** bốn script Phase 1 hiện có trong checkout và đã chạy với raw KML/OSM XML cùng boundary thật. `RG 1000 ha` trong KML nguồn có geometry kiểu `LineString`; phải truyền `--closed-linestring-as-polygon` để diễn giải công khai thành Polygon, không tự chuyển ngầm. OSM way được dựng từ tọa độ trong XML snapshot; mặc định không gọi OSM API. Các raw files có SHA-256 khớp manifest, nhưng `data/raw/` vẫn ngoài Git nên checkout sạch cần tải đúng bytes từ kho lưu trữ đã khóa mới tái lập được. Phiên bản môi trường kiểm chứng: Python 3.13.15, Shapely 2.2.0, pyproj 3.8.0, PROJ 9.8.1.
+
+Lần chạy lại giữ nguyên toàn bộ số đo đã công bố. `roads-inventory.csv` vẫn 899 ways/38 fields và cùng SHA-256; hai polygon đầu vào giữ nguyên geometry. Comparison GeoJSON hiện có thêm feature `intersection` (trước đó chỉ xuất primary/secondary và hai phần difference); bốn geometry cũ không đổi. Không thay boundary chính hoặc selection rule.
+
+| Artifact | SHA-256 trước | SHA-256 sau | So sánh |
+|---|---|---|---|
+| `roads-inventory.csv` | `066bd9c732b86e739d107be4765fc6d9307e6c98454351dedc95d1c67edf2952` | `066bd9c732b86e739d107be4765fc6d9307e6c98454351dedc95d1c67edf2952` | Bytes/schema/899 IDs không đổi |
+| VNU study boundary | `46422ec5cf10f543ce2f303e730b47c325abaa6134e018159110214cc61a1e15` | `7a4a3799608f3a99c259c2b9f0e5ead334d4d4fe82cc0a2e183edce368f4816b` | Geometry giống; thêm khai báo source LineString → Polygon explicit và thời điểm tạo mới |
+| OSM way boundary | `a2f8c117eb15c5907eb450afc7ccd1a70e38a357eee1948d04e317846871818e` | `7f1882a1651fcaf896c95270dfec7185895a0470417477ed9118bd50fbbfb7b2` | Geometry giống; thêm source XML SHA-256/node provenance và thời điểm tạo mới |
+| Boundary comparison | `9bd45d75bed88371c356d594685c0e570151ff5b6252276cc553bde05156541f` | `489357a2da862eac375586c26554c8e63c3492e1618127e4651143f8703700f9` | Thêm geometry feature `intersection`; metric values không đổi |
 
 ```powershell
 # 1. Tải KML hiện trạng (đã lưu trong data/raw, ngoài Git)
@@ -95,7 +104,9 @@ python scripts/kml_placemark_to_geojson.py data/raw/vnu-green-smart-campus-map.k
   --placemark "RG 1000 ha" `
   --output data/boundary/hoa-lac-study-area.geojson `
   --name-output "Khu đô thị ĐHQGHN tại Hòa Lạc" `
-  --role study_area_primary
+  --role study_area_primary `
+  --source-url "https://education.vnu.edu.vn/tin-tuc/tin-tuc-dai-hoc-quoc-gia-ha-noi/ban-do-khu-do-thi-dhqghn-tai-hoa-lac/" `
+  --closed-linestring-as-polygon
 
 # 3. Chuyển OSM XML snapshot có đủ node coordinates thành GeoJSON
 python scripts/osm_way_to_geojson.py data/raw/osm-way-923220611-full.xml `
@@ -109,7 +120,12 @@ python scripts/compare_boundaries.py `
   --secondary data/boundary/hoa-lac-campus-osm-way-923220611.geojson `
   --output data/boundary/hoa-lac-boundary-comparison.geojson `
   --metrics data/manifests/hoa-lac-boundary-comparison.json
+
+# 5. Tạo roads inventory từ raw snapshot (đầu ra mặc định: data/derived/roads-inventory.csv)
+python scripts/build_roads_inventory.py
 ```
+
+Lệnh KML cần tùy chọn explicit vì placemark nguồn là `LineString` đã khép kín; lệnh OSM way chỉ dùng node coordinates có trong XML snapshot. Nếu snapshot thiếu node, script dừng; chỉ `--fetch-missing-nodes` mới cho phép gọi live API và ghi rõ provenance bổ sung (không còn là lần dựng tái lập từ snapshot đơn lẻ).
 
 ## 6. Giới hạn
 

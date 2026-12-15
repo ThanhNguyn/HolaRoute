@@ -23,7 +23,17 @@
     "area_ha_geodesic": 932.76,
     "perimeter_km_geodesic": 12.67,
     "vertices": 61,
-    "output": "data/boundary/hoa-lac-campus-osm-way-923220611.geojson"
+    "output": "data/boundary/hoa-lac-campus-osm-way-923220611.geojson",
+    "output_sha256": "7f1882a1651fcaf896c95270dfec7185895a0470417477ed9118bd50fbbfb7b2",
+    "node_coordinates_source": "source XML snapshot; no live API supplementation",
+    "source_xml_sha256_in_output": "6a25b6e250f44abae669e46ed9ee60a73997d51d79422c13696daa8c60dbc863"
+  },
+  "tool_versions": {
+    "python": "3.13.15",
+    "Shapely": "2.2.0",
+    "pyproj": "3.8.0",
+    "PROJ": "9.8.1",
+    "transform": "scripts/osm_way_to_geojson.py"
   },
   "known_gaps": [
     "Diện tích geodesic OSM nhỏ hơn ranh giới study area VNU 67,42 ha; đây là chênh diện tích, không phải diện tích chỉ thuộc ranh giới VNU (72,75 ha theo overlay UTM 48N). Phần chênh lệch tập trung chủ yếu ở phía bắc.",
