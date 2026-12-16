@@ -31,15 +31,15 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 7. Tạo fixture nhỏ chứa đối tượng giao cắt ranh giới, relation, tag phức tạp và geometry lỗi.
 
 **Đầu ra bắt buộc**
-- Schema JSON
-- `docs/architecture/crs-and-geometry.md`
-- Fixture schema
+- [`docs/architecture/schemas/gis.schema.json`](../architecture/schemas/gis.schema.json)
+- [`docs/architecture/crs-and-geometry.md`](../architecture/crs-and-geometry.md)
+- Fixture schema: [`tests/fixtures/gis/schema-cases.json`](../../tests/fixtures/gis/schema-cases.json) + validator [`engine/formats/gis.py`](../../engine/formats/gis.py)
 
 **Tiêu chí đạt**
-- [ ] CRS/đơn vị rõ ràng.
-- [ ] Raw tags không bị ghi đè.
-- [ ] Mọi feature normalized truy nguyên về source.
-- [ ] Schema từ chối dữ liệu sai.
+- [x] CRS/đơn vị rõ ràng.
+- [x] Raw tags không bị ghi đè.
+- [x] Mọi feature normalized truy nguyên về source.
+- [x] Schema từ chối dữ liệu sai.
 
 ### 2.2 — Nhập và cắt dữ liệu
 
@@ -133,17 +133,19 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 5. Version tất cả output bằng snapshot ID, schema version và checksum; script có thể chạy lại từ raw sources.
 
 **Đầu ra**
-- Compact directed adjacency cho OSM.
-- GTFS normalized dataset riêng.
-- DIMACS validated dataset riêng.
-- Manifest và scripts có thể tái lập.
+- Compact directed adjacency cho OSM: module [`engine/formats/adjacency.py`](../../engine/formats/adjacency.py); artifact graph chỉ tạo sau khi có normalized features từ 2.2–2.4.
+- GTFS normalized dataset riêng: module [`engine/formats/gtfs.py`](../../engine/formats/gtfs.py); không commit dữ liệu lớn.
+- DIMACS validated dataset riêng: parser [`engine/formats/dimacs.py`](../../engine/formats/dimacs.py); dataset vẫn `Blocked`.
+- Test: [`tests/test_phase2_gis_formats.py`](../../tests/test_phase2_gis_formats.py).
 
 **Tiêu chí đạt**
 - [ ] Cả Hòa Lạc và city-wide OSM được nhận diện riêng.
-- [ ] Binary graph bảo toàn hướng và source mapping.
-- [ ] GTFS không bị mất lịch trình khi normalize.
-- [ ] DIMACS giữ đúng trọng số và đơn vị.
+- [x] Binary graph bảo toàn hướng và source mapping.
+- [x] GTFS không bị mất lịch trình khi normalize.
+- [x] DIMACS giữ đúng trọng số và đơn vị.
 - [ ] Ba road profiles có dữ liệu/tag đầu vào riêng.
+
+**Trạng thái 16/12/2026:** 2.1 đã có schema JSON, tài liệu CRS/geometry và fixture hợp lệ/lỗi. 2.5 đã có module adjacency nhị phân, GTFS normalizer và parser DIMACS với 13 test; GTFS World Bank AM/MD/PM chạy thử giữ đủ 100.117/224.166/110.323 dòng `stop_times`. Chưa tạo artifact Hòa Lạc/city-wide vì OSM city-wide và DIMACS vẫn `Blocked`; normalized features từ 2.2–2.3 chưa bàn giao. Chi tiết: [`docs/architecture/crs-and-geometry.md`](../architecture/crs-and-geometry.md).
 
 ## 4. Cổng nghiệm thu phase
 
