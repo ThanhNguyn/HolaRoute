@@ -1,7 +1,7 @@
 # Đánh giá vùng buffer kết nối Hòa Lạc — HolaRoute (Phase 2)
 
 > **Ngày:** 16/12/2026
-> **Trạng thái:** **Đã extract và chạy lại đánh giá — chưa chốt buffer cuối**
+> **Trạng thái:** **Đã extract, rà soát corridor và cập nhật buffer candidate — chưa chốt buffer cuối (`provisional_not_for_final_use`)**
 > **Phạm vi:** extract từ PBF, đối chiếu topology và cập nhật buffer ứng viên; không sửa dữ liệu Phase 1 hay boundary VNU, không tạo boundary cuối.
 > **Đầu ra:** `data/processed/osm/hoa-lac-bbox-extract.osm.pbf`, manifest `data/manifests/osm-hoa-lac-bbox-extract.json`, buffer ứng viên `data/boundary/hoa-lac-buffer-candidate.geojson`, script `scripts/assess_hoa_lac_buffer.py`.
 
@@ -10,7 +10,7 @@
 - Có **47/899 way** trong inventory Phase 1 cắt đường biên VNU, tạo **55 điểm cắt** gom thành **27 vị trí** quanh chu vi; **852 way** nằm trọn trong core.
 - KML VNU chỉ có **3 điểm cổng** (`Cổng số 3`, `Cổng số 4`, `Cổng số 5`). Không có placemark "trạm kiểm soát" nào trong lớp `Phạm vi khu đô thị, đường xanh, trạm kiểm soát` (`Trạm an ninh` là POI trong lớp `Công trình & Khu chức năng`, không phải cổng).
 - Kết quả **snapshot API Phase 1** bên dưới là baseline lịch sử. Sau extract mới, script tìm được đường nối topology cho Cổng 3 và Cổng 4; 18 way từng bị đánh dấu đầu ngoài bbox đã được rà lại (14 có continuation trong extract, 3 còn cụt, 1 chỉ nối qua track).
-- Lần đánh giá trên extract mới: **47 way cắt biên**, **56 way corridor**, buffer ứng viên **42,21 ha** (đệm ngang tham số 15 m), 17 thành phần hình học; điểm xa biên nhất **1.253 m**. GeoJSON vẫn mang trạng thái `provisional_not_for_final_use`.
+- Lần đánh giá trên extract mới **trước rà soát**: **47 way cắt biên**, **56 way corridor**, buffer ứng viên **42,21 ha** (đệm ngang tham số 15 m), 17 thành phần hình học; điểm xa biên nhất **1.253 m**. Theo rà soát corridor (`docs/reports/hoa-lac-corridor-review.md`), buffer candidate hiện tại chỉ còn **10 way KEEP tạm thời** (Cổng 3: 4 way; Cổng 4: 6 way), **1,19 ha**, **2 thành phần** (mỗi nhóm 1 thành phần), điểm corridor xa biên nhất **182,7 m**; 46 way REVIEW không được đưa vào buffer. GeoJSON vẫn mang trạng thái `provisional_not_for_final_use` (chi tiết mục 7).
 - Cổng 3 nối tới QL21 qua hai way mới `1569001130`, `1569960910`; Cổng 4 nối tới trục Làng Văn Hóa qua Đường Số 11. Cổng 5 có topology OSM từ Tuyến Số 1 qua `1581141799` tới Làng Văn Hóa, nhưng vị trí KML chưa chứng minh quyền ra/vào.
 - Buffer **chưa thể chốt**: kết quả là topology OSM, không xác nhận đường hiện trạng/quyền lưu thông; corridor mới gồm cả `track` và các nhánh dài, cần rà soát phạm vi và nguồn xác nhận cổng. Chi tiết và hướng tiếp theo ở mục 5.3 và 6.
 
@@ -159,7 +159,7 @@ Ghi chú KML: lớp `Phạm vi khu đô thị, đường xanh, trạm kiểm so�
 
 - Extract `data/processed/osm/hoa-lac-bbox-extract.osm.pbf` theo bbox `[105.4755, 20.9885, 105.5245, 21.0275]` bằng Osmium Tool 1.19.1, strategy `smart`. Counts: **25.061 nodes / 5.001 ways / 77 relations**; SHA-256 `a847f6b21aa204f258752d1eedf7f6efe10adedd8030bf30fd83b6ce55be7500`. `osmium check-refs`: 0 node refs thiếu trong ways. 25/25 multipolygon relations complete; các relation khác vẫn có member refs ngoài extract, như dự kiến với strategy này.
 - Đối chiếu CSV Phase 1: **899/899 IDs có mặt**, **0 mất**, **0 thay tags, node refs, geometry, version hoặc timestamp**. PBF nguồn không có `changeset/uid/user`; changeset Phase 1 không thể đối chiếu từ input này. Chi tiết checksum và validation ở `data/manifests/osm-hoa-lac-bbox-extract.json`.
-- Chạy `scripts/assess_hoa_lac_buffer.py` trên XML tạm convert từ PBF bằng `osmium cat`, `--corridor-half-width-m 15`: **47 crossing ways**, **56 corridor ways**, **42,21 ha**, **17 thành phần**, xa biên nhất **1.253 m**. Danh sách corridor IDs lưu trong `data/boundary/hoa-lac-buffer-candidate.geojson`; đây là ứng viên, không phải ranh giới cuối. Geometry core được copy khớp chính xác với VNU boundary. Hash GeoJSON sau chạy: `f0c00309c64db43bf4d297f0f0cc314a10987ab5c87d2803d6aaf6b8f9970eb2`.
+- Chạy `scripts/assess_hoa_lac_buffer.py` trên XML tạm convert từ PBF bằng `osmium cat`, `--corridor-half-width-m 15`: **47 crossing ways**, **56 corridor ways**, **42,21 ha**, **17 thành phần**, xa biên nhất **1.253 m**. Danh sách corridor IDs trước rà soát đã được thay bằng bản cập nhật 10 KEEP ở mục 7; đây là ứng viên, không phải ranh giới cuối. Geometry core được copy khớp chính xác với VNU boundary. Hash GeoJSON trước rà soát: `f0c00309c64db43bf4d297f0f0cc314a10987ab5c87d2803d6aaf6b8f9970eb2`.
 - Cổng 3: từ đầu cũ `14292026832`, đường đi topology tới QL21 node `4920510562` dài **78,4 m**, qua `1569001130`, `1569960910`, rồi `1242183438`; hai way đầu chưa có trong snapshot Phase 1. Cổng 4: từ `14305389778` tới trục Làng Văn Hóa tại `8333144540` dài **64,1 m**, qua `1570306256`, `1570281036`, `1570311895`, `1570311896`, `1551903470`. Hai lối này hiện đã nằm trong corridor ứng viên, nhưng chưa xác nhận quyền tiếp cận.
 - Cổng 5: topology `Tuyến Số 1` (`1569975304/05`) → node `5677458775` → `1581141799` → node `10960900781` → `Đường Làng Văn Hóa` (`1569002548`) có trong extract. Điểm KML cách tuyến `1569975304` **13,1 m**, nút đầu corridor **52,8 m**; đây chưa phải xác minh cổng pháp lý hay quyền lưu thông.
 - Rà 18 way cũ: **14** có continuation nối thêm trong extract; **3** vẫn có đầu cụt không có highway way khác (`896262522`, `1569958643`, `1569958645`); `952863373` chỉ nối tới `898252085` loại `track`. Một số way đã được nối nhưng còn đầu nhánh cụt khác; xem bảng chi tiết trong manifest extract.
@@ -172,3 +172,40 @@ Ghi chú KML: lớp `Phạm vi khu đô thị, đường xanh, trạm kiểm so�
 - **Hướng tiếp theo:** (1) rà soát và chấp thuận/loại trừ 56 corridor IDs, đặc biệt `track`, nhánh dài và các đoạn `proposed`/`construction` (các loại này không được tính là corridor mở trong lần đánh giá); (2) xin/xác minh tài liệu VNU/quản lý đường về vị trí cổng và quyền tiếp cận; (3) xác nhận bề rộng/ranh hành lang hoặc ghi rõ 15 m chỉ là tham số; (4) chỉ sau các quyết định đó mới cập nhật corridor set, tái tạo candidate, review hình học và lập boundary/manifest cuối riêng.
 - **Còn chưa xác minh:** ba đầu cụt nêu tại mục 5.3 (có thể là cụt thật), tiếp cận hợp pháp/hiện trạng của mọi corridor, bề rộng thực tế và phạm vi có cần bao gồm track/hành lang xa tới 1.253 m hay không.
 - **Không thực hiện trong lượt này:** không chốt buffer, không tạo boundary cuối, không thay đổi manifest/snapshot Phase 1 hoặc boundary VNU.
+
+## 7. Cập nhật buffer candidate theo corridor review (16/12/2026)
+
+> **Trạng thái:** `provisional_not_for_final_use` — ứng viên kỹ thuật để thảo luận, **không** phải boundary cuối, **không** xác nhận quyền lưu thông hay tính pháp lý của cổng.
+
+### 7.1. Phạm vi KEEP và nguồn hình học
+
+- Chỉ dùng **10 OSM way KEEP tạm thời** đúng theo `docs/reports/hoa-lac-corridor-review.md`; không thêm way REVIEW nào:
+  - **Cổng 3 (4 way):** `1569609412`, `1569001130`, `1569001131`, `1569960910`.
+  - **Cổng 4 (6 way):** `640496776`, `1570306256`, `1570281036`, `1570311895`, `1570311896`, `1551903470`.
+- Hình học lấy từ extract PBF đã xác minh `data/processed/osm/hoa-lac-bbox-extract.osm.pbf` (SHA-256 `a847f6b21aa204f258752d1eedf7f6efe10adedd8030bf30fd83b6ce55be7500` trong manifest `data/manifests/osm-hoa-lac-bbox-extract.json`), convert tạm sang OSM XML bằng `osmium cat`; không tự tạo hoặc sửa tọa độ đường. Chỉ phần ngoài VNU core được đệm và đưa vào buffer; core giữ nguyên, khớp chính xác `data/boundary/hoa-lac-study-area.geojson` (1.000,18 ha).
+- Lệnh tái lập:
+  `osmium cat data/processed/osm/hoa-lac-bbox-extract.osm.pbf -o <temp>/hoa-lac-extract.xml`
+  `python scripts/assess_hoa_lac_buffer.py --apply-corridor-review --corridor-half-width-m 15 --osm-xml <temp>/hoa-lac-extract.xml --source-label "data/processed/osm/hoa-lac-bbox-extract.osm.pbf (converted to temporary OSM XML for assessment)"`
+
+### 7.2. Kết quả buffer sau khi chạy
+
+| Nhóm | Gate | Số way | Way IDs | Diện tích buffer (ha, UTM 48N) | Thành phần hình học | Điểm corridor xa biên core nhất |
+|---|---|---|---|---|---|---|
+| `gate3` | Cổng 3 | 4 | `1569609412`, `1569001130`, `1569001131`, `1569960910` | 0,55 | 1 (MultiPolygon) | 182,7 m |
+| `gate4` | Cổng 4 | 6 | `640496776`, `1570306256`, `1570281036`, `1570311895`, `1570311896`, `1551903470` | 0,64 | 1 (MultiPolygon) | 180,8 m |
+| **Tổng** | — | **10** | — | **1,19** | **2** | **182,7 m** |
+
+- GeoJSON `data/boundary/hoa-lac-buffer-candidate.geojson` có 3 feature: `core:vnu-study-area`, `buffer:candidate-corridors-gate3`, `buffer:candidate-corridors-gate4`; các nhóm Cổng 3/Cổng 4 được giữ riêng để kiểm tra. Geometry hợp lệ, không rỗng; buffer không chồng lấn core. Hash GeoJSON sau cập nhật: `e3a655e557087a603a65a168e31586f526beb9887a7584ce44059c1b6d457028`.
+- **Tham số bề rộng:** chỉ giữ dưới dạng `provisional_parameter` (`corridor_half_width_m = 15.0` m, status `provisional_parameter`), không phải bề rộng chính thức hay ranh giới đất; đây là tham số cấu hình đệm ngang centreline OSM trong EPSG:32648 và cần thay khi có dữ liệu chỉ giới/quy hoạch. Không có trường `corridor_half_width_m` cấp cao nhất như bề rộng đã chốt.
+
+### 7.3. 46 way REVIEW không đưa vào buffer
+
+Các way sau giữ nguyên trạng thái **REVIEW**, không nằm trong buffer candidate và không bị xóa khỏi extract, inventory hay dữ liệu mạng đa phương thức (danh sách cũng được ghi trong `excluded_review_way_ids` của GeoJSON):
+
+`485079363`, `733919206`, `896404724`, `896414635`, `896500030`, `896548431`, `897393648`, `897495757`, `897511672`, `897512775`, `897528857`, `898252085`, `952553927`, `952579547`, `952584720`, `952586031`, `952586786`, `952707636`, `952863373`, `954246262`, `954446012`, `954467300`, `954470099`, `956686189`, `956688690`, `957180923`, `957180924`, `957752518`, `1016759173`, `1016759174`, `1051440599`, `1055287669`, `1072584016`, `1073109944`, `1092053804`, `1212165123`, `1299902913`, `1300477566`, `1300477569`, `1314324281`, `1364735076`, `1534211836`, `1569059109`, `1569589277`, `1574335971`, `1581141799`.
+
+### 7.4. Kiểm tra và giới hạn
+
+- Kiểm tra tự động trong `tests/test_hoa_lac_buffer_candidate.py`: chọn đúng 10 KEEP, loại đủ 46 way REVIEW, core khớp chính xác study area, geometry buffer hợp lệ/không rỗng/không chồng lấn core, provenance và trạng thái `provisional_not_for_final_use`, tham số 15 m chỉ là `provisional_parameter`.
+- Không sửa dữ liệu Phase 1, OSM snapshot, manifest extract hay VNU boundary; không đổi trạng thái 46 way REVIEW thành EXCLUDE; không xác nhận quyền lưu thông/tính pháp lý của cổng; không chốt buffer và không tạo boundary cuối.
+- **Chưa chạy/chưa kiểm tra:** chưa đối chiếu thực địa hoặc văn bản quản lý về vị trí cổng, hiện trạng đường và quyền tiếp cận; 15 m vẫn là tham số tạm, chưa có bề rộng chính thức.
