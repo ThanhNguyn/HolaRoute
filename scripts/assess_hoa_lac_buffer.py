@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Assess Hola Lac connection corridors outside the VNU core and emit a candidate buffer GeoJSON.
 
-Reads Phase 1 artifacts only (boundary, inventory, OSM API snapshot XML).
-Does NOT modify Phase 1 data, manifests, or the VNU boundary.
-Buffer extent along each corridor is data-driven (OSM way geometry to the first
-arterial junction). Lateral padding is a configurable parameter (--corridor-half-width-m).
+Reads the VNU core, Phase 1 inventory, and a selected OSM XML snapshot. Does NOT
+modify Phase 1 data, manifests, or the VNU boundary. Buffer extent along each
+corridor is data-driven (OSM way geometry to the first arterial junction).
+Lateral padding is configurable with --corridor-half-width-m.
 """
 
 from __future__ import annotations
@@ -52,11 +52,14 @@ def load_osm(path):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corridor-half-width-m", type=float, default=15.0)
+    parser.add_argument("--osm-xml", type=Path, default=OSM_XML)
+    parser.add_argument("--source-label", default=None, help="Stable source description for output provenance")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUT)
     args = parser.parse_args()
+    source_label = args.source_label or str(args.osm_xml)
 
     poly = shape(json.loads(BOUNDARY.read_text(encoding="utf-8"))["features"][0]["geometry"])
-    nodes, ways = load_osm(OSM_XML)
+    nodes, ways = load_osm(args.osm_xml)
     highway = {w: (n, t) for w, (n, t) in ways.items() if "highway" in t}
     inventory = {r["osm_way_id"]: r for r in csv.DictReader(INVENTORY.open(encoding="utf-8-sig"))}
 
@@ -140,9 +143,13 @@ def main() -> None:
     )
     corridor_buffer = transform(TO_WGS, corridor_buffer_utm).difference(poly)
 
-    # Unverified approaches attached to the two KML gates with no arterial path in the snapshot.
+    # Keep the previously identified gate approaches separate only while unresolved.
     gate_unverified = {w: info for w, info in unverified.items() if w in ("1569609412", "640496776")}
     unverified_lines = unary_union([line_of(w).difference(poly) for w in gate_unverified])
+    blockers = [
+        f"Gate {3 if wid == '1569609412' else 4} approach (way/{wid}) has no path to an arterial in the selected snapshot."
+        for wid in sorted(gate_unverified, key=int)
+    ]
 
     features = [
         {
@@ -166,12 +173,9 @@ def main() -> None:
                 "corridor_half_width_m": args.corridor_half_width_m,
                 "corridor_way_ids": corridor_ids,
                 "corridor_way_count": len(corridor_ids),
-                "source": "data/raw/osm-hoa-lac-osm-api-map.xml (OSM API v0.6 snapshot, retrieved 2026-12-13)",
+                "source": source_label,
                 "core_overlap": False,
-                "blockers": [
-                    "Gate 3 approach (way/1569609412) stops at node/14292026832, 78 m short of Quoc lo 21 (node/4920510562); missing link beyond snapshot bbox.",
-                    "Gate 4 approach (way/640496776) ends at node/14305389778 outside snapshot bbox; continuation not in payload.",
-                ],
+                "blockers": blockers,
             },
             "geometry": mapping(corridor_buffer),
         },
@@ -180,10 +184,14 @@ def main() -> None:
             "id": "buffer:unverified-approaches",
             "properties": {
                 "boundary_role": "buffer_candidate_unverified",
-                "status": "unverified_no_arterial_path_in_snapshot",
+                "status": "none_unresolved" if not gate_unverified else "unverified_no_arterial_path_in_snapshot",
                 "way_ids": sorted(gate_unverified, key=int),
                 "ways": gate_unverified,
-                "note": "Actual OSM way geometry outside core for the Gate 3 and Gate 4 approaches; not merged into the buffer polygon.",
+                "note": (
+                    "Gate 3 and Gate 4 have paths to an arterial in this snapshot; no unresolved approach geometry."
+                    if not gate_unverified else
+                    "Unresolved gate approach geometry outside the core; not merged into the buffer polygon."
+                ),
             },
             "geometry": mapping(unverified_lines),
         },
@@ -196,7 +204,7 @@ def main() -> None:
             "generated_from": [
                 "data/boundary/hoa-lac-study-area.geojson",
                 "data/derived/roads-inventory.csv",
-                "data/raw/osm-hoa-lac-osm-api-map.xml",
+                source_label,
             ],
             "core_modified": False,
             "corridor_half_width_m": args.corridor_half_width_m,

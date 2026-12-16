@@ -1,17 +1,18 @@
 # Đánh giá vùng buffer kết nối Hòa Lạc — HolaRoute (Phase 2)
 
 > **Ngày:** 16/12/2026
-> **Trạng thái:** **Đề xuất — chưa chốt buffer cuối**
-> **Phạm vi:** chỉ khảo sát và đề xuất; **không** chạy extract PBF, **không** sửa dữ liệu Phase 1, manifest hay boundary VNU.
-> **Đầu ra kèm theo:** `data/boundary/hoa-lac-buffer-candidate.geojson` (bản tạm, có phân biệt core/buffer), `scripts/assess_hoa_lac_buffer.py` (tái tạo được với tham số đệm).
+> **Trạng thái:** **Đã extract và chạy lại đánh giá — chưa chốt buffer cuối**
+> **Phạm vi:** extract từ PBF, đối chiếu topology và cập nhật buffer ứng viên; không sửa dữ liệu Phase 1 hay boundary VNU, không tạo boundary cuối.
+> **Đầu ra:** `data/processed/osm/hoa-lac-bbox-extract.osm.pbf`, manifest `data/manifests/osm-hoa-lac-bbox-extract.json`, buffer ứng viên `data/boundary/hoa-lac-buffer-candidate.geojson`, script `scripts/assess_hoa_lac_buffer.py`.
 
 ## 0. Kết luận nhanh
 
 - Có **47/899 way** trong inventory Phase 1 cắt đường biên VNU, tạo **55 điểm cắt** gom thành **27 vị trí** quanh chu vi; **852 way** nằm trọn trong core.
 - KML VNU chỉ có **3 điểm cổng** (`Cổng số 3`, `Cổng số 4`, `Cổng số 5`). Không có placemark "trạm kiểm soát" nào trong lớp `Phạm vi khu đô thị, đường xanh, trạm kiểm soát` (`Trạm an ninh` là POI trong lớp `Công trình & Khu chức năng`, không phải cổng).
-- **11/27 vị trí** có tuyến đường xe (OSM, ngoài core, không phải footway/cycleway/proposed/construction) nối tới đường trục trong snapshot hiện có (`QL21`, `Đường Làng Văn Hóa`). Đây là căn cứ cho buffer hành lang.
-- **2 vị trí có bằng chứng cổng KML nhưng chưa nối được tới đường trục trong snapshot**: Cổng 3 (Đường Số 3 dừng ở `node/14292026832`, cách `QL21` `node/4920510562` **75 m** — đoạn nối nằm ngoài bbox snapshot) và Cổng 4 (Đường Số 11 dừng ở `node/14305389778`, ngoài bbox về phía nam).
-- Buffer **chưa thể chốt** thành phạm vi chính thức vì thiếu 2 đoạn nối trên và nhiều tuyến phụ bị snapshot cắt ở rìa bbox. Đã tạo **buffer ứng viên theo hành lang thực tế** (21 way, 18,88 ha, đệm ngang tham số 15 m) tách khỏi core, kèm 2 nhánh chưa xác minh để riêng.
+- Kết quả **snapshot API Phase 1** bên dưới là baseline lịch sử. Sau extract mới, script tìm được đường nối topology cho Cổng 3 và Cổng 4; 18 way từng bị đánh dấu đầu ngoài bbox đã được rà lại (14 có continuation trong extract, 3 còn cụt, 1 chỉ nối qua track).
+- Lần đánh giá trên extract mới: **47 way cắt biên**, **56 way corridor**, buffer ứng viên **42,21 ha** (đệm ngang tham số 15 m), 17 thành phần hình học; điểm xa biên nhất **1.253 m**. GeoJSON vẫn mang trạng thái `provisional_not_for_final_use`.
+- Cổng 3 nối tới QL21 qua hai way mới `1569001130`, `1569960910`; Cổng 4 nối tới trục Làng Văn Hóa qua Đường Số 11. Cổng 5 có topology OSM từ Tuyến Số 1 qua `1581141799` tới Làng Văn Hóa, nhưng vị trí KML chưa chứng minh quyền ra/vào.
+- Buffer **chưa thể chốt**: kết quả là topology OSM, không xác nhận đường hiện trạng/quyền lưu thông; corridor mới gồm cả `track` và các nhánh dài, cần rà soát phạm vi và nguồn xác nhận cổng. Chi tiết và hướng tiếp theo ở mục 5.3 và 6.
 
 ## 1. Nguồn & phương pháp
 
@@ -19,19 +20,20 @@
 |---|---|---|
 | `data/boundary/hoa-lac-study-area.geojson` | Core VNU (RG 1000 ha, 1000,18 ha) | Giữ nguyên, không ghi đè |
 | `data/derived/roads-inventory.csv` | 899 highway way Phase 1 | SHA-256 khớp manifest |
-| `data/raw/osm-hoa-lac-osm-api-map.xml` | Snapshot OSM API bbox `[105.484228, 20.991172, 105.521789, 21.021979]` | 19.630 node / 4.253 way / 1.060 highway way |
+| `data/raw/osm-hoa-lac-osm-api-map.xml` | Snapshot OSM API Phase 1, bbox `[105.484228, 20.991172, 105.521789, 21.021979]` | Baseline cũ: 19.630 node / 4.253 way / 1.060 highway way |
 | `data/raw/vnu-green-smart-campus-map.kml` | Lớp tham chiếu VNU (cổng, POI, tuyến bus) | Không phải bằng chứng pháp lý |
-| `data/raw/vietnam-261214.osm.pbf` | **Chưa dùng để extract**; chỉ nêu đề xuất phạm vi ở mục 5 | Theo ràng buộc |
+| `data/raw/vietnam-261214.osm.pbf` | Snapshot nguồn Geofabrik Vietnam, replication `2026-12-14T21:21:21Z` | Giữ nguyên, chỉ đọc |
+| `data/processed/osm/hoa-lac-bbox-extract.osm.pbf` | Extract theo bbox mục 5.2 từ PBF nguồn | Input thực tế cho đánh giá cập nhật; Phase 1 không bị sửa |
 
 Phương pháp:
 1. Giao từng way inventory với chu vi core (Shapely) → way cắt biên.
 2. Dựng đồ thị ngoài-core chỉ gồm way xe (`highway` không thuộc `footway/cycleway/path/steps/proposed/construction`), tìm đường đi ngắn nhất từ các node ngoài core tới node thuộc đường trục (`trunk/trunk_link/primary/secondary`) bằng node ID OSM dùng chung.
 3. Đối chiếu điểm cổng KML với way gần nhất và khoảng cách tới đường biên (pyproj Geod).
-4. Lệnh tái tạo: `python scripts/assess_hoa_lac_buffer.py --corridor-half-width-m 15`.
+4. Lệnh baseline: `python scripts/assess_hoa_lac_buffer.py --corridor-half-width-m 15`; sau extract, truyền XML đã convert bằng `--osm-xml` và nhãn nguồn `--source-label`.
 
 Không suy đoán quyền lưu thông từ tags; mọi kết nối chỉ là kết nối hình học/topology OSM.
 
-## 2. Điểm kết nối
+## 2. Điểm kết nối theo snapshot API Phase 1 (baseline)
 
 ### 2.1. Cổng & mốc trong KML VNU
 
@@ -79,7 +81,7 @@ Ghi chú KML: lớp `Phạm vi khu đô thị, đường xanh, trạm kiểm so�
 
 (Tổng 47 way: residential 22, service 5, cycleway 5, footway 5, tertiary 3, construction 3, track 2, proposed 1, unclassified 1. Một số way cắt biên nhiều điểm nên xuất hiện ở nhiều cụm.)
 
-## 3. Tuyến đường kết nối & buffer đề xuất
+## 3. Tuyến đường kết nối & buffer theo snapshot API Phase 1 (baseline)
 
 ### 3.1. Hành lang đã có bằng chứng tới đường trục (21 way, 13 inventory + 8 ngoài inventory)
 
@@ -115,7 +117,9 @@ Ghi chú KML: lớp `Phạm vi khu đô thị, đường xanh, trạm kiểm so�
   - `buffer:candidate-corridors` — MultiPolygon 10 phần, **18,88 ha**, 21 way hành lang, điểm xa biên nhất 428 m; gắn `corridor_half_width_m`, danh sách way ID, trạng thái `provisional_not_for_final_use`;
   - `buffer:unverified-approaches` — MultiLineString hình học OSM thực của 2 nhánh chưa xác minh (Cổng 3, Cổng 4), **không nhập** vào buffer.
 
-## 4. Khoảng thiếu & chưa xác minh
+## 4. Khoảng thiếu theo snapshot API Phase 1 (đã được extract mới rà lại)
+
+> Các kết luận trong mục 4 mô tả snapshot nhỏ Phase 1 trước extract; trạng thái mới được cập nhật tại mục 5.3.
 
 ### 4.1. Cổng 3 — thiếu đoạn nối ~75 m tới QL21
 
@@ -141,19 +145,30 @@ Ghi chú KML: lớp `Phạm vi khu đô thị, đường xanh, trạm kiểm so�
 - **34 way ngoài inventory** (mạng đường bbox chia sẻ node với các way cắt biên, 321 node) cần bổ sung để không cụt tại vùng chuyển tiếp; trong đó 8 way là mắt xích hành lang đã xác định (mục 3.1): `485079363`, `733919206`, `952579547`, `954470099`, `957180923`, `957180924`, `1300477569`, `1534211836`.
 - Không kết luận dữ liệu Phase 1 sai: khác biệt/thiếu là do bbox API được đặt đúng bằng envelope boundary (không buffer) và cơ chế API không trả way không có node trong bbox.
 
-### 5.2. Đề xuất phạm vi extract từ `vietnam-261214.osm.pbf` (chưa chạy)
+### 5.2. Bbox extract từ `vietnam-261214.osm.pbf` (đã chạy)
 
-- **Bbox đề xuất** (bao core + toàn bộ hành lang + nút giao trục + 2 đoạn thiếu, có dư biên): `[105.4755, 20.9885, 105.5245, 21.0275]` (minlon, minlat, maxlon, maxlat). Kiểm tra: mọi hình học hành lang hiện có nằm trong `[105.4817, 20.9895, 105.5223, 21.0222]`; bbox mở rộng để chứa trọn `QL21` (`1241374540` tới lat 21.0268; `1242183438` tới lon 105.5226), `Đường Làng Văn Hóa` tới lon 105.4759 và đoạn nối Cổng 3/Cổng 4.
-- **OSM IDs dự kiến cần có** (way):
+- **Bbox đã extract** (minlon, minlat, maxlon, maxlat): `[105.4755, 20.9885, 105.5245, 21.0275]`. BBox bao vùng core, corridor và các đoạn tiếp nối mục tiêu; kết quả thực tế được ghi ở mục 5.3.
+- **OSM IDs dự kiến cần có trước extract** (way; danh sách kiểm tra ban đầu, không phải danh sách đầy đủ của extract):
   - 47 way cắt biên: `640496776, 896262522, 896414635, 896500030, 896548431, 897393648, 898252085, 952579890, 952584720, 952586031, 952863373, 954119777, 954246262, 954296316, 954304508, 956686189, 956688689, 957752518, 1051440599, 1055287669, 1072584016, 1073109944, 1092053804, 1180134706, 1193924635, 1212165123, 1216158205, 1289075474, 1299902913, 1300477566, 1314324281, 1318794023, 1364735061, 1364735062, 1569059109, 1569589277, 1569609412, 1569958643, 1569958645, 1570280663, 1570280676, 1570300290, 1570300293, 1570306257, 1570306259, 1574335971, 1581141799`;
   - 34 way ngoài inventory dùng chung node: `485079363, 501175768, 733919206, 896498211, 896880716, 897861189, 952579547, 952866152, 954300504, 954304712, 954470099, 954472661, 957180922, 957180924, 957180925, 957182893, 957182896, 957186570, 966945616, 966945617, 975270328, 1051440600, 1075280460, 1241374540, 1300477569, 1364735076, 1534211836, 1569001131, 1569001132, 1569001133, 1569001134, 1569002548, 1569650839, 1570280662`;
   - way trục liên quan để kiểm tra nút giao: `1241374540, 975270328, 966945616, 966945617, 1242183438, 1570537021, 1570537023, 501175768, 1569002548, 1576300208, 498577972` (trunk_link `Đi Hòa Bình`), `1569056679/1534107167` (N12), `733916483/800878328` (N14).
 - **Node then chốt cần kiểm tra**: nút giao trục `8340744469, 8333707485, 8344370564, 6873485230, 12045699893, 1660068201, 10960900781, 4778485559, 2516489812, 8347640896`; đầu bị cắt `14305389778` (Cổng 4), `14292026832` (Cổng 3); node QL21 mục tiêu `4920510562`; các đầu ngoài bbox của 18 way cụt liệt kê ở 4.3.
-- **Việc cần làm sau extract**: chạy lại `scripts/assess_hoa_lac_buffer.py` với snapshot mới (hoặc trỏ input sang extract), kiểm tra 2 đoạn nối Cổng 3/Cổng 4, xem các way cụt ngoài bbox có nối tiếp không, cập nhật `corridor_way_ids`, rồi mới chốt buffer và tạo manifest riêng (không sửa manifest Phase 1).
+- Trạng thái sau extract và đánh giá lại được ghi ở mục 5.3; không sửa manifest Phase 1. Việc chấp thuận corridor IDs và chốt boundary vẫn đang chờ các quyết định/bằng chứng ở mục 6.
+
+### 5.3. Kết quả sau extract và chạy lại đánh giá (16/12/2026)
+
+- Extract `data/processed/osm/hoa-lac-bbox-extract.osm.pbf` theo bbox `[105.4755, 20.9885, 105.5245, 21.0275]` bằng Osmium Tool 1.19.1, strategy `smart`. Counts: **25.061 nodes / 5.001 ways / 77 relations**; SHA-256 `a847f6b21aa204f258752d1eedf7f6efe10adedd8030bf30fd83b6ce55be7500`. `osmium check-refs`: 0 node refs thiếu trong ways. 25/25 multipolygon relations complete; các relation khác vẫn có member refs ngoài extract, như dự kiến với strategy này.
+- Đối chiếu CSV Phase 1: **899/899 IDs có mặt**, **0 mất**, **0 thay tags, node refs, geometry, version hoặc timestamp**. PBF nguồn không có `changeset/uid/user`; changeset Phase 1 không thể đối chiếu từ input này. Chi tiết checksum và validation ở `data/manifests/osm-hoa-lac-bbox-extract.json`.
+- Chạy `scripts/assess_hoa_lac_buffer.py` trên XML tạm convert từ PBF bằng `osmium cat`, `--corridor-half-width-m 15`: **47 crossing ways**, **56 corridor ways**, **42,21 ha**, **17 thành phần**, xa biên nhất **1.253 m**. Danh sách corridor IDs lưu trong `data/boundary/hoa-lac-buffer-candidate.geojson`; đây là ứng viên, không phải ranh giới cuối. Geometry core được copy khớp chính xác với VNU boundary. Hash GeoJSON sau chạy: `f0c00309c64db43bf4d297f0f0cc314a10987ab5c87d2803d6aaf6b8f9970eb2`.
+- Cổng 3: từ đầu cũ `14292026832`, đường đi topology tới QL21 node `4920510562` dài **78,4 m**, qua `1569001130`, `1569960910`, rồi `1242183438`; hai way đầu chưa có trong snapshot Phase 1. Cổng 4: từ `14305389778` tới trục Làng Văn Hóa tại `8333144540` dài **64,1 m**, qua `1570306256`, `1570281036`, `1570311895`, `1570311896`, `1551903470`. Hai lối này hiện đã nằm trong corridor ứng viên, nhưng chưa xác nhận quyền tiếp cận.
+- Cổng 5: topology `Tuyến Số 1` (`1569975304/05`) → node `5677458775` → `1581141799` → node `10960900781` → `Đường Làng Văn Hóa` (`1569002548`) có trong extract. Điểm KML cách tuyến `1569975304` **13,1 m**, nút đầu corridor **52,8 m**; đây chưa phải xác minh cổng pháp lý hay quyền lưu thông.
+- Rà 18 way cũ: **14** có continuation nối thêm trong extract; **3** vẫn có đầu cụt không có highway way khác (`896262522`, `1569958643`, `1569958645`); `952863373` chỉ nối tới `898252085` loại `track`. Một số way đã được nối nhưng còn đầu nhánh cụt khác; xem bảng chi tiết trong manifest extract.
+- Sự tăng từ ứng viên cũ **21 way / 18,88 ha / 428 m** lên **56 way / 42,21 ha / 1.253 m** là do mở rộng snapshot và tìm được các tuyến tiếp nối, không phải buffer đã được duyệt. Thuật toán chỉ xét topology OSM và coi `track` là đường xe trong đồ thị khảo sát; không chứng minh thực địa, quyền đi, hoặc tuyến nào cần đưa vào phạm vi sản phẩm.
 
 ## 6. Kết luận
 
-- **Buffer chưa thể chốt** làm phạm vi chính thức.
-- **Căn cứ còn thiếu**: (1) đoạn nối ~75 m Đường Số 3 → QL21 tại Cổng 3; (2) tuyến tiếp theo phía nam của Đường Số 11 tại Cổng 4; (3) xác nhận 18 đầu cụt ngoài bbox; (4) xác nhận Cổng 5 có gắn trực tiếp với corridor `1581141799` hay không; (5) bề rộng hành lang thực tế (OSM thiếu `width`) và xác nhận quyền lưu thông từ nguồn chính thức.
-- **Bước tiếp theo**: extract PBF theo bbox/IDs ở mục 5.2 → chạy lại script đánh giá → rà 2 đoạn nối cổng 3/4 → chốt buffer, tách core/buffer (core vẫn 1000,18 ha), lập manifest mới; ghi rõ nhánh nào là `track`/`proposed`/`construction`.
-- **Chưa chạy/chưa kiểm tra**: chưa extract PBF, chưa đối chiếu với nguồn cổng/VNU chính thức, chưa xác minh quyền lưu thông; buffer ứng viên 18,88 ha chỉ là hình học tạm theo tham số 15 m, chưa được duyệt.
+- **Buffer chưa thể chốt** làm phạm vi chính thức. Extract và đánh giá topology đã chạy; phần còn thiếu là quyết định phạm vi hành lang và bằng chứng ngoài OSM.
+- **Đã xác minh ở mức topology**: tuyến nối Cổng 3 tới QL21, tuyến Cổng 4 tới trục Làng Văn Hóa; corridor `1581141799` có liên kết node tới Tuyến Số 1 và Làng Văn Hóa. Không kết luận về quyền ra/vào, trạng thái thực địa hay tính pháp lý của cổng.
+- **Hướng tiếp theo:** (1) rà soát và chấp thuận/loại trừ 56 corridor IDs, đặc biệt `track`, nhánh dài và các đoạn `proposed`/`construction` (các loại này không được tính là corridor mở trong lần đánh giá); (2) xin/xác minh tài liệu VNU/quản lý đường về vị trí cổng và quyền tiếp cận; (3) xác nhận bề rộng/ranh hành lang hoặc ghi rõ 15 m chỉ là tham số; (4) chỉ sau các quyết định đó mới cập nhật corridor set, tái tạo candidate, review hình học và lập boundary/manifest cuối riêng.
+- **Còn chưa xác minh:** ba đầu cụt nêu tại mục 5.3 (có thể là cụt thật), tiếp cận hợp pháp/hiện trạng của mọi corridor, bề rộng thực tế và phạm vi có cần bao gồm track/hành lang xa tới 1.253 m hay không.
+- **Không thực hiện trong lượt này:** không chốt buffer, không tạo boundary cuối, không thay đổi manifest/snapshot Phase 1 hoặc boundary VNU.
