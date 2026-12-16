@@ -47,6 +47,8 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 **Stack tham chiếu:** Python ≥3.12 + OSMnx 2.2.0 (đề xuất tại 12/12/2026). OSMnx hỗ trợ `graph_from_pbf` để đọc snapshot PBF; Pyrosm 0.23.0 out-of-core chỉ là phương án benchmark, chưa mặc định thay OSMnx. Giữ raw PBF bất biến và manifest nguồn trước mọi biến đổi.
 
+**Phân vai công cụ (16/12/2026):** `osmium extract` là lớp cắt PBF theo polygon, giữ toàn bộ object/tag OSM; OSMnx 2.2.0 `graph_from_pbf(filepath, *, network_type="all", simplify=True, retain_all=False)` là lớp đọc PBF đã cắt để dựng graph, không nhận polygon và không xuất PBF. Khi đọc PBF đã tiền lọc bằng Osmium, dùng `network_type=None` hoặc filter tùy chỉnh để không mất way/tag; `graph_from_polygon`/`features_from_polygon` của OSMnx gọi Overpass, không phải clip PBF cục bộ. Vì vậy không cần cắt lại PBF Hà Nội bằng OSMnx.
+
 **Cập nhật 16/12/2026 — OSM Hà Nội city-wide (phạm vi hẹp, chưa làm pipeline chung):**
 - Đã cắt `data/processed/osm/hanoi-citywide.osm.pbf` từ `data/raw/vietnam-261214.osm.pbf` bằng `osmium extract --polygon` (chiến lược mặc định `complete_ways`, không lọc `highway=*`, không buffer).
 - Boundary lấy từ chính PBF: relation `1903516` (`name=Thành phố Hà Nội`, `name:en=Hà Nội`, `boundary=administrative`, `admin_level=4`, `ISO3166-2=VN-HN`, `wikidata=Q1858`), chuyển PBF → GeoJSON bằng `osmium getid -r -t` + `osmium export --geometry-types=polygon -f geojson`; output `data/boundary/hanoi-citywide-boundary.geojson` là MultiPolygon hợp lệ (1 polygon, 0 lỗ, 5.537 đỉnh).

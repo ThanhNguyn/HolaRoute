@@ -78,7 +78,7 @@ Khi tìm được nguồn weighted được phép truy cập, tải đủ distan
 
 ### 2.4. Quy trình tái lập OSM Hà Nội city-wide
 
-**Cập nhật 16/12/2026:** dùng `osmium-tool 1.19.1` (libosmium 2.23.1, cài từ `conda-forge` vào `data/raw/tools/osmium/env/`). Không cần viết thêm script Python cho bước chuyển PBF → GeoJSON vì chuỗi lệnh osmium dưới đây là thao tác tái lập trực tiếp; manifest lưu tool version, input/output SHA-256 và kết quả kiểm tra.
+**Cập nhật 16/12/2026:** dùng `osmium-tool 1.19.1` (libosmium 2.23.1, cài từ `conda-forge` vào `data/raw/tools/osmium/env/`). Không cần viết thêm script Python cho bước chuyển PBF → GeoJSON vì chuỗi lệnh osmium dưới đây là thao tác tái lập trực tiếp; manifest lưu tool version, input/output SHA-256 và kết quả kiểm tra. **Phân vai:** Osmium là lớp tiền xử lý/cắt PBF; OSMnx 2.2.0 là lớp đọc PBF đã cắt để dựng graph ở Phase 2, không phải công cụ clip PBF (xem mục 4.1).
 
 ```powershell
 # 1. Tìm boundary hành chính Hà Nội trong PBF (kiểm tra tags/relation ID trước khi dùng)
@@ -123,6 +123,7 @@ Nguồn chính sách: [OSM Copyright](https://www.openstreetmap.org/copyright), 
 **Chọn OSMnx 2.2.0 làm lựa chọn mặc định ban đầu** cho pipeline và phân tích graph. Phiên bản này hỗ trợ đọc PBF trực tiếp bằng `graph_from_pbf`, bên cạnh `graph_from_polygon`, `features_from_polygon`, `graph_from_xml`, `project_graph`, `save_graphml`/`load_graphml` và `save_graph_geopackage`. Cần chú ý:
 
 - `graph_from_pbf` phù hợp với snapshot PBF đã khóa; `graph_from_polygon` nhận polygon EPSG:4326 và truy vấn Overpass với network presets/custom filter. Không cần gọi public Overpass lại nếu PBF đã có.
+- **Ranh giới công cụ (kiểm tra 16/12/2026):** `graph_from_pbf(filepath, *, network_type="all", simplify=True, retain_all=False)` chỉ đọc PBF để dựng graph, không nhận polygon và không xuất PBF; PBF đã tiền lọc bằng công cụ OSM bên ngoài (như `osmium extract`) nên đọc với `network_type=None` hoặc filter tùy chỉnh để giữ đủ way/tag. Vì vậy cắt PBF city-wide bằng Osmium rồi đưa PBF đó cho OSMnx dựng graph là đúng phân vai, không cần cắt lại bằng OSMnx; `graph_from_polygon`/`features_from_polygon` không thay thế bước clip PBF vì chúng dùng Overpass và chỉ tạo graph/feature đầu ra.
 - Preset/network filtering không thay thế access evaluator của HolaRoute. PBF filtering có giới hạn khi diễn giải access/Overpass QL và điều kiện phức tạp; lưu raw tags rồi áp dụng chính sách `foot`/`motorcycle`/`motorcar` riêng, fail-closed khi unknown.
 - `retain_all` cần cân nhắc: giữ các thành phần rời rạc để audit coverage, không chỉ giữ largest component quá sớm.
 - `add_edge_lengths` tính khoảng cách great-circle giữa node trên graph chưa project và chưa simplify; không chạy lại tùy tiện sau simplify rồi gọi đó là chiều dài theo geometry cong.
