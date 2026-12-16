@@ -9,7 +9,7 @@
 - **Chưa đủ căn cứ nghiệm thu/đóng Phase 1.** Boundary sơ bộ và road inventory có kiểm tra kỹ thuật; nhưng nguồn boundary không phải GIS pháp lý, OSM bbox không bao phủ vùng kết nối/buffer, raw snapshot chưa được lưu ở nơi bất biến và access chưa có xác nhận theo mode/hướng.
 - Không có sửa đổi road inventory vì kiểm tra lại không phát hiện lỗi mới. Không thay đổi access status: 899/899 ways tiếp tục `unknown`.
 - World Bank Hanoi GTFS có thể dùng như **snapshot lịch sử cho kiểm thử thuật toán** sau khi đóng băng artifacts; không đáp ứng dữ liệu lịch hiện hành cho F7. Chưa xác minh được một feed thay thế có nguồn, license, snapshot và service window phù hợp để chọn ngay.
-- **Cập nhật 16/12/2026 (Phase 2):** OSM Hà Nội city-wide đã được cắt từ Vietnam PBF theo boundary relation `1903516` (`data/processed/osm/hanoi-citywide.osm.pbf`, manifest `data/manifests/osm-hanoi-citywide.json` trạng thái `extracted`); DIMACS weighted FLA vẫn blocked. Chưa có benchmark N1–N4; đây là thí nghiệm Phase 8, không chạy thay Phase 1.
+- **Cập nhật 16/12/2026 (Phase 2, chỉ Hà Nội):** OSM Hà Nội đã được cắt từ Vietnam PBF theo relation `1903516` và import thành graph đường sơ bộ bằng OSMnx (`1.065.435` nodes / `2.256.523` directed edges / `207.831` ways; GraphML trung gian bị ignore). Script, checksum và giới hạn ở `scripts/fetch_osm.py`, `scripts/import_gis.py` và manifest `data/manifests/osm-hanoi-citywide.json`. DIMACS weighted FLA vẫn blocked; chưa có pipeline CSR, OSRM hoặc benchmark N1–N4 (Phase 8).
 
 ## A. Đầu việc đã làm và bằng chứng
 
@@ -98,7 +98,7 @@
 
 - Không thể xác nhận completeness OSM bên ngoài bbox, relation completeness, entrances/steps thực tế, buffer hay access pháp lý từ dữ liệu local.
 - Chưa chạy lại GTFS Validator trong lượt này; sử dụng báo cáo 9.0.1 đã có và kiểm tra lại ZIP/hash/structured contents. Không tải feed thay thế.
-- Chưa chạy DIMACS parser, graph import/pipeline F1 trên OSM city-wide, OSRM, N1–N4 hoặc benchmark hiệu năng. Bước cắt `data/processed/osm/hanoi-citywide.osm.pbf` đã chạy và validate ngày 16/12/2026; phần graph/benchmark vẫn thuộc Phase 2/8 khi có harness.
+- Đã chạy import OSMnx sơ bộ cho OSM Hà Nội ngày 16/12/2026 và tạo GraphML trung gian. Chưa tạo compact CSR/pipeline F1, chưa chạy DIMACS parser, OSRM, N1–N4 hoặc benchmark hiệu năng; các phần đó vẫn thuộc Phase 2/8.
 - Không tạo/tải immutable artifact vì repo chưa cấu hình nơi lưu và credentials/quyết định retention không được cung cấp.
 
 ## D. Trạng thái nghiệm thu
@@ -119,7 +119,7 @@
 | N2 | **BLOCKED (thiếu DIMACS)** | OSM city-wide đã có (16/12/2026); còn thiếu DIMACS weighted và benchmark thuộc Phase 8. |
 | N3 | **NOT STARTED** | Chưa có OSRM comparison trên cùng snapshot/query set; Phase 8. |
 | N4 | **PARTIAL** | Có GTFS lịch sử làm input khả dụng; chưa có query set/harness/CSA-vs-time-expanded run; Phase 8. |
-| Phase 2 GIS pipeline và Phase 8 benchmark | **NOT STARTED — phase sau** | Không triển khai vượt phạm vi; các input blockers Phase 1 vẫn phải được xử lý trước. |
+| Phase 2 GIS pipeline và Phase 8 benchmark | **IN PROGRESS (Hà Nội-only import đã chạy)** | OSM Hà Nội đã có extract và graph GraphML sơ bộ; chưa có Hòa Lạc pipeline, compact CSR, DIMACS/OSRM hoặc benchmark. |
 
 ## Việc người dùng/nhóm cần làm tiếp theo
 

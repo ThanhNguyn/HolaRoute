@@ -1,7 +1,10 @@
 {
   "source_id": "osm-hanoi-citywide-f1-n2",
   "status": "extracted",
-  "purposes": ["F1 city-scale pipeline", "N2 city-scale benchmark"],
+  "purposes": [
+    "F1 city-scale pipeline",
+    "N2 city-scale benchmark"
+  ],
   "snapshot_policy": "One Hanoi city-wide snapshot and one manifest shared by F1 and N2; do not duplicate identical raw PBFs or manifests.",
   "source_url": "https://download.geofabrik.de/asia/vietnam.html",
   "candidate_download_url": "https://download.geofabrik.de/asia/vietnam/vietnam-latest.osm.pbf",
@@ -19,8 +22,18 @@
     "sha256": "b61c94ba2913d718c45e41ca277e36def350d280f29ce0337912601b9e8a33ae",
     "fileinfo": {
       "format": "PBF",
-      "header_bbox": [102.095945, 7.382239, 114.642323, 23.402135],
-      "data_bbox": [100.6067931, 6.2183523, 114.6407887, 23.5024689],
+      "header_bbox": [
+        102.095945,
+        7.382239,
+        114.642323,
+        23.402135
+      ],
+      "data_bbox": [
+        100.6067931,
+        6.2183523,
+        114.6407887,
+        23.5024689
+      ],
       "timestamp_first": "2007-10-16T12:57:06Z",
       "timestamp_last": "2026-12-14T20:33:31Z",
       "objects_ordered": true,
@@ -43,7 +56,11 @@
     "wikidata": "Q1858",
     "iso3166_2": "VN-HN",
     "member_count": 295,
-    "member_types": {"node": 1, "way": 168, "relation": 126},
+    "member_types": {
+      "node": 1,
+      "way": 168,
+      "relation": 126
+    },
     "selection_evidence": "Unique admin_level=4 administrative boundary named Thành phố Hà Nội with ISO3166-2=VN-HN and wikidata=Q1858 in the Vietnam PBF; no ID or bbox was assumed.",
     "geojson": {
       "local_file": "data/boundary/hanoi-citywide-boundary.geojson",
@@ -51,7 +68,12 @@
       "polygon_count": 1,
       "interior_rings": 0,
       "vertex_count": 5537,
-      "bbox": [105.2889615, 20.5645154, 106.0200407, 21.3854176],
+      "bbox": [
+        105.2889615,
+        20.5645154,
+        106.0200407,
+        21.3854176
+      ],
       "valid": true,
       "sha256": "2e48e2ae6b2eae99c450033d8284f3949ed958a546f09a76f785727ca9b877b1",
       "extraction": "osmium getid -r -t data/raw/vietnam-261214.osm.pbf r1903516, then osmium export --geometry-types=polygon -f geojson"
@@ -61,17 +83,22 @@
     "tool": "osmium extract",
     "strategy": "complete_ways (default)",
     "polygon_option": "--polygon data/boundary/hanoi-citywide-boundary.geojson",
-    "command": "osmium extract --polygon data/boundary/hanoi-citywide-boundary.geojson data/raw/vietnam-261214.osm.pbf -o data/processed/osm/hanoi-citywide.osm.pbf -O --fsync",
+    "command": "osmium extract --polygon data/boundary/hanoi-citywide-boundary.geojson data/raw/vietnam-261214.osm.pbf -o data/processed/osm/hanoi-citywide.osm.pbf --fsync",
     "filters": "None; full spatial extract of all OSM object types, preserving OSM IDs and tags. Not filtered to highway=*.",
     "notes": "complete_ways includes ways referencing in-region nodes and all nodes referenced by those ways, so some nodes/ways outside the polygon are kept to keep ways reference-complete. Relations are included but not recursively member-complete (no buffer was added). Raw PBF was not modified."
   },
   "output": {
     "local_file": "data/processed/osm/hanoi-citywide.osm.pbf",
     "bytes": 23358093,
-    "sha256": "8f264e408b2c541e43f120489a0fbecbc046c1f81af3684a9996f9f78b00e3e85",
+    "sha256": "8f264e408b2c541e43f120489a0fbebc046c1f81af3684a9996f9f78b00e3e85",
     "fileinfo": {
       "format": "PBF",
-      "data_bbox": [105.0270996, 20.2439886, 106.7530801, 21.6373892],
+      "data_bbox": [
+        105.0270996,
+        20.2439886,
+        106.7530801,
+        21.6373892
+      ],
       "timestamp_first": "2007-10-16T12:57:06Z",
       "timestamp_last": "2026-12-14T16:53:10Z",
       "objects_ordered": true,
@@ -84,7 +111,7 @@
     }
   },
   "validation": {
-    "osmium_fileinfo_e": "exit 0; format PBF, objects ordered by type and id, counts recorded above",
+    "osmium_fileinfo_e": "exit 0; format PBF, counts recorded above",
     "osmium_check_refs": {
       "command": "osmium check-refs data/processed/osm/hanoi-citywide.osm.pbf",
       "exit_code": 0,
@@ -106,11 +133,83 @@
     "Locate Hanoi administrative boundary relation in the PBF by tags (admin_level=4, boundary=administrative, ISO3166-2=VN-HN, name Thành phố Hà Nội); relation 1903516 confirmed unique.",
     "Extract full boundary relation with osmium getid -r -t and export its polygon geometry to data/boundary/hanoi-citywide-boundary.geojson; verify valid MultiPolygon.",
     "Run osmium extract --polygon on the raw Vietnam PBF with default complete_ways strategy to produce data/processed/osm/hanoi-citywide.osm.pbf.",
-    "Validate output with osmium fileinfo -e and osmium check-refs; compute SHA-256 and update manifest."
+    "Validate output with osmium fileinfo -e and osmium check-refs; compute SHA-256 and update manifest.",
+    "Reproduce the Hanoi PBF extraction and boundary export with scripts/fetch_osm.py using the pinned local input snapshot.",
+    "Import the Hanoi highway street graph with scripts/import_gis.py and OSMnx graph_from_pbf; write and validate an ignored GraphML intermediate."
   ],
   "known_gaps": [
     "Input filename differs from the task text: data/raw/vietnam-latest.osm.pbf was absent, so data/raw/vietnam-261214.osm.pbf (replication timestamp 2026-12-14T21:21:21Z) was used.",
     "Extract uses complete_ways with no buffer; relation membership is not reference-complete (boundary may contain nodes/ways outside the polygon, so output data bbox is larger than the boundary bbox).",
-    "No Hòa Lạc, buffer, road-graph, CSR, or downstream pipeline work was performed in this task."
-  ]
+    "No Hòa Lạc, buffer, three-mode access evaluation, CSR, or downstream routing/benchmark work was performed."
+  ],
+  "graph_import": {
+    "status": "imported",
+    "tool": "OSMnx",
+    "tool_version": "2.2.0",
+    "python_networkx_version": "3.7",
+    "method": "graph_from_pbf",
+    "parameters": {
+      "network_type": "all",
+      "simplify": false,
+      "retain_all": true,
+      "useful_tags_way": [
+        "access",
+        "access:conditional",
+        "foot",
+        "foot:conditional",
+        "vehicle",
+        "motor_vehicle",
+        "motor_vehicle:conditional",
+        "motorcycle",
+        "motorcycle:conditional",
+        "motorcar",
+        "motorcar:conditional",
+        "oneway",
+        "junction",
+        "highway",
+        "service",
+        "surface",
+        "smoothness",
+        "maxspeed",
+        "lanes",
+        "bridge",
+        "tunnel",
+        "layer",
+        "ford",
+        "width",
+        "tracktype"
+      ],
+      "useful_tags_node": [
+        "barrier",
+        "crossing",
+        "entrance",
+        "highway",
+        "railway",
+        "traffic_signals"
+      ]
+    },
+    "input": {
+      "local_file": "data/processed/osm/hanoi-citywide.osm.pbf",
+      "sha256": "8f264e408b2c541e43f120489a0fbebc046c1f81af3684a9996f9f78b00e3e85"
+    },
+    "output": {
+      "local_file": "data/processed/osm/hanoi-citywide.graphml",
+      "format": "GraphML",
+      "bytes": 828454695,
+      "sha256": "a08a2daf233358db0dbf1c18d017505fbf8cc2fc8c94f30a47902325d57e82d2",
+      "count": {
+        "nodes": 1065435,
+        "directed_edges": 2256523,
+        "unique_osm_ways": 207831
+      }
+    },
+    "validation": "GraphML parsed successfully; node and edge counts match source graph.",
+    "limitations": [
+      "This is a highway street graph, not a conversion of every OSM object in the PBF.",
+      "OSMnx network_type=all applies its built-in way/access filter; this is not the HolaRoute three-mode access evaluator.",
+      "Raw access tags are retained where OSMnx imports them; permission is not inferred and unknown remains unknown.",
+      "OSM object version/timestamp/changeset metadata is not carried into the graph; use the source PBF as authoritative provenance.",
+      "GraphML is an intermediate artifact, not the final compact CSR representation required by F1."
+    ]
+  }
 }
