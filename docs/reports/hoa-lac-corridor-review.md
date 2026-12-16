@@ -10,7 +10,7 @@
 - **REVIEW: 46 ways** — có liên hệ topology trong snapshot nhưng chưa có đủ bằng chứng để xác định cần đưa vào buffer sản phẩm. Việc tìm được tuyến tới trục không phải tiêu chí đủ để KEEP.
 - **EXCLUDE: chưa có way nào đủ bằng chứng để loại khỏi mạng dữ liệu đa phương thức.** REVIEW không có nghĩa là giữ vào buffer cuối: các way REVIEW chưa được duyệt vào phạm vi buffer. Cũng không loại `track`, `service`, foot/cycle-related ways chỉ vì class hoặc thiếu tag access.
 - Với mỗi way, cột access/điều hướng ghi `—` nếu key tương ứng không có trong snapshot; các tag hiện có được nêu đúng theo way. **Không suy quyền đi từ highway class, việc thiếu tag, node dùng chung hoặc đường đi tới arterial.**
-- Candidate hiện tại ghi 56 way, 42,21 ha và điểm xa biên 1.253 m; các số này mô tả output kỹ thuật trước rà soát, không phải diện tích/phạm vi được duyệt. Không dùng 15 m làm kết luận bề rộng.
+- Candidate **trước rà soát** ghi 56 way, 42,21 ha và điểm xa biên 1.253 m; các số này mô tả output kỹ thuật trước rà soát, không phải diện tích/phạm vi được duyệt. Sau rà soát, `data/boundary/hoa-lac-buffer-candidate.geojson` đã được cập nhật còn **10 way KEEP tạm thời**, 1,19 ha, 2 thành phần và điểm xa biên nhất 182,7 m (xem `docs/reports/hoa-lac-buffer-assessment.md` mục 7). Không dùng 15 m làm kết luận bề rộng.
 
 ### Quy ước đo và đọc bảng
 
@@ -102,7 +102,7 @@
 
 ## 4. Đề xuất phạm vi buffer sau rà soát
 
-1. **Chưa tạo boundary cuối và chưa chốt bề rộng.** Không sử dụng candidate 42,21 ha như ranh giới đã phê duyệt; tham số 15 m trong artifact không được xác nhận bởi review này.
+1. **Chưa tạo boundary cuối và chưa chốt bề rộng.** Không sử dụng candidate trước rà soát 42,21 ha như ranh giới đã phê duyệt; tham số 15 m trong artifact không được xác nhận bởi review này và chỉ còn được giữ dưới dạng `provisional_parameter`.
 2. Nếu cần tạo candidate tiếp theo để thảo luận, chỉ đưa 10 way KEEP tạm thời gần Cổng 3/4 thành lớp ứng viên riêng, gắn nhãn `provisional` và giữ ngoài boundary chính thức đến khi VNU/quản lý đường xác nhận vị trí và quyền tiếp cận. Cổng 5 tiếp tục REVIEW.
 3. Giữ 46 way REVIEW ngoài buffer được duyệt; tiếp tục giữ chúng trong dữ liệu/topology đa phương thức để đánh giá, không xóa khỏi road network. Với nhóm nhánh dài, track, service và `motorcar=destination`, cần bằng chứng hiện trường/đơn vị quản lý và phân tích theo từng mode trước khi quyết định.
 4. Buffer tương lai nên cắt theo **đoạn corridor thực sự được xác nhận tới điểm nối mục tiêu**, không lấy nguyên way/chuỗi đường xa chỉ vì shortest-path topology tìm được arterial. Tách rõ kết nối hình học với điều kiện sử dụng từng phương thức.
