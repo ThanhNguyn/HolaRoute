@@ -3,7 +3,7 @@
 > **Trạng thái:** Phase hoạt động (đang thực hiện)  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 14/12/2026
+> **Ngày cập nhật:** 16/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -46,6 +46,22 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 **Mục đích:** Tự động hóa việc đọc snapshot và giữ vùng đệm kết nối.
 
 **Stack tham chiếu:** Python ≥3.12 + OSMnx 2.2.0 (đề xuất tại 12/12/2026). OSMnx hỗ trợ `graph_from_pbf` để đọc snapshot PBF; Pyrosm 0.23.0 out-of-core chỉ là phương án benchmark, chưa mặc định thay OSMnx. Giữ raw PBF bất biến và manifest nguồn trước mọi biến đổi.
+
+**Phân vai công cụ (16/12/2026):** `osmium extract` là lớp cắt PBF theo polygon, giữ toàn bộ object/tag OSM; OSMnx 2.2.0 `graph_from_pbf(filepath, *, network_type="all", simplify=True, retain_all=False)` là lớp đọc PBF đã cắt để dựng graph, không nhận polygon và không xuất PBF. `network_type=None` giữ mọi way nên chỉ dùng sau khi đã tiền lọc đúng ứng viên đường; nếu không, các way không phải đường cũng có thể thành cạnh. `graph_from_polygon`/`features_from_polygon` của OSMnx gọi Overpass, không phải clip PBF cục bộ. Vì vậy không cần cắt lại PBF Hà Nội bằng OSMnx.
+
+**Cập nhật 16/12/2026 — OSM Hà Nội city-wide (phạm vi hẹp, chưa làm pipeline chung):**
+- Đã cắt `data/processed/osm/hanoi-citywide.osm.pbf` từ `data/raw/vietnam-261214.osm.pbf` bằng `osmium extract --polygon` (chiến lược mặc định `complete_ways`, không lọc `highway=*`, không buffer).
+- Boundary lấy từ chính PBF: relation `1903516` (`name=Thành phố Hà Nội`, `name:en=Hà Nội`, `boundary=administrative`, `admin_level=4`, `ISO3166-2=VN-HN`, `wikidata=Q1858`), chuyển PBF → GeoJSON bằng `osmium getid -r -t` + `osmium export --geometry-types=polygon -f geojson`; output `data/boundary/hanoi-citywide-boundary.geojson` là MultiPolygon hợp lệ (1 polygon, 0 lỗ, 5.537 đỉnh).
+- Output: 2.533.617 nodes / 496.593 ways / 5.023 relations; `osmium fileinfo -e` và `osmium check-refs` pass (`Nodes in ways missing: 0`); SHA-256 input/output/boundary, lệnh tái lập và giới hạn `complete_ways` ghi tại `data/manifests/osm-hanoi-citywide.json` và `docs/NGUON_DU_LIEU_VA_TECH_STACK.md` mục 2.4.
+- Đã script hóa bước Hà Nội bằng `scripts/fetch_osm.py` (offline, xác minh snapshot, tìm boundary duy nhất theo tags, extract, validate và cập nhật manifest) và `scripts/import_gis.py` (OSMnx → directed street graph GraphML, giữ OSM node/way IDs và nhóm tags cần thiết). Chạy bằng `python scripts/fetch_osm.py` và `micromamba run -p data/raw/tools/osmnx/env python scripts/import_gis.py`. Kết quả graph: 1.065.435 nodes / 2.256.523 directed edges / 207.831 OSM ways; GraphML 828.454.695 bytes bị Git ignore; chạy lại 2 lần cho cùng SHA-256, counts/hash ở manifest.
+- Graph này là bước import đường bộ ban đầu, không phải toàn bộ object PBF hoặc compact CSR. OSMnx chỉ lưu selected tags, không giữ version/timestamp/changeset của từng OSM object; PBF là nguồn chuẩn. `network_type="all"` áp dụng bộ lọc mặc định của OSMnx, không phải evaluator access ba mode; chưa suy quyền đi.
+- Tại thời điểm cập nhật Hà Nội city-wide: chưa làm Hòa Lạc, buffer, `scripts/clip_study_area.py`, GeoParquet/CSR, ba mode/access evaluator, benchmark; các tiêu chí chung còn mở.
+
+**Cập nhật 16/12/2026 — Hòa Lạc extract và buffer candidate (chưa chốt buffer cuối):**
+- Đã extract `data/processed/osm/hoa-lac-bbox-extract.osm.pbf` từ `data/raw/vietnam-261214.osm.pbf` (bbox `[105.4755, 20.9885, 105.5245, 21.0275]`, strategy `smart`), manifest `data/manifests/osm-hoa-lac-bbox-extract.json`; không sửa dữ liệu Phase 1 hay boundary VNU.
+- Đã rà soát 56 corridor ways (`docs/reports/hoa-lac-corridor-review.md`): **10 KEEP tạm thời** (Cổng 3, Cổng 4) và **46 REVIEW**. Cập nhật `data/boundary/hoa-lac-buffer-candidate.geojson` chỉ còn 10 KEEP way, 1,19 ha, 2 thành phần (mỗi cổng 1 thành phần), xa core nhất 182,7 m; tham số 15 m chỉ là `provisional_parameter`; trạng thái `provisional_not_for_final_use`.
+- 46 way REVIEW không đưa vào buffer, vẫn giữ trong extract/inventory/mạng đa phương thức và không đổi trạng thái thành EXCLUDE. Chi tiết, lệnh tái lập và giới hạn ở `docs/reports/hoa-lac-buffer-assessment.md` mục 7.
+- Chưa làm: `scripts/clip_study_area.py`, GeoParquet/CSR, ba mode/access evaluator, benchmark; chưa chốt buffer/boundary cuối và chưa xác nhận quyền lưu thông hay tính pháp lý của cổng.
 
 **Các bước bổ sung**
 - [ ] Benchmark OSMnx `graph_from_pbf` và Pyrosm out-of-core trên cùng một PBF/boundary/hardware trước khi chọn parser.

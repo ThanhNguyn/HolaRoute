@@ -5,7 +5,7 @@
 > **Nguồn yêu cầu/phạm vi/câu hỏi mở:** [Phase 0](phase-00-khoi-tao-va-chot-yeu-cau.md).  
 > **Hồ sơ nguồn và công nghệ:** [Nguồn dữ liệu và tech stack](../NGUON_DU_LIEU_VA_TECH_STACK.md) — căn cứ đề xuất, các điểm chưa xác minh vẫn được giữ mở.  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
-> **Ngày cập nhật:** 13/12/2026
+> **Ngày cập nhật:** 16/12/2026
 
 ## Danh sách tài liệu
 

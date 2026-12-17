@@ -1,0 +1,1105 @@
+{
+  "source_id": "osm-hoa-lac-bbox-extract",
+  "status": "extracted_verified_for_phase2_connectivity_check_buffer_not_final",
+  "phase_scope": "Extract only; no buffer finalized, no new boundary created, no Phase 1 artifact modified.",
+  "input": {
+    "local_file": "data/raw/vietnam-261214.osm.pbf",
+    "bytes": 335709472,
+    "sha256": "b61c94ba2913d718c45e41ca277e36def350d280f29ce0337912601b9e8a33ae",
+    "replication_timestamp_utc": "2026-12-14T21:21:21Z",
+    "replication_sequence_number": 5000,
+    "unmodified": true
+  },
+  "requested_bbox_wgs84": [
+    105.4755,
+    20.9885,
+    105.5245,
+    21.0275
+  ],
+  "bbox_order": "minlon,minlat,maxlon,maxlat",
+  "extraction": {
+    "tool": "osmium extract (osmium-tool 1.19.1, libosmium 2.23.1)",
+    "command": "osmium extract --bbox 105.4755,20.9885,105.5245,21.0275 --strategy smart --set-bounds data/raw/vietnam-261214.osm.pbf -o data/processed/osm/hoa-lac-bbox-extract.osm.pbf --fsync",
+    "strategy": "smart (default types=multipolygon)",
+    "why": "Smart extends complete_ways: all ways and their node references are complete, parent relations are included recursively, and multipolygon relations touching the extract are completed. Default complete_ways was tested and gave 24899 nodes / 4988 ways / 77 relations; smart adds 13 ways and 162 nodes needed to complete 25 multipolygon relations, still preserving all IDs, tags, version and timestamp. Non-multipolygon relations (bus routes, boundaries, etc.) are included but not recursively member-complete, same limitation as Phase 1 API snapshot.",
+    "filters": "None; all OSM object types and all highway classes retained (no highway-only filtering).",
+    "bbox_header_set": true
+  },
+  "output": {
+    "local_file": "data/processed/osm/hoa-lac-bbox-extract.osm.pbf",
+    "bytes": 257424,
+    "sha256": "a847f6b21aa204f258752d1eedf7f6efe10adedd8030bf30fd83b6ce55be7500",
+    "fileinfo": {
+      "file": {
+        "name": "data\\processed\\osm\\hoa-lac-bbox-extract.osm.pbf",
+        "format": "PBF",
+        "compression": "none",
+        "size": 257424
+      },
+      "header": {
+        "boxes": [
+          [
+            105.4755,
+            20.9885,
+            105.5245,
+            21.0275
+          ]
+        ],
+        "with_history": false,
+        "option": {
+          "generator": "osmium/1.19.1",
+          "pbf_dense_nodes": "true",
+          "pbf_optional_feature_0": "Sort.Type_then_ID",
+          "sorting": "Type_then_ID"
+        }
+      },
+      "data": {
+        "bbox": [
+          105.4442091,
+          20.9564159,
+          105.5614422,
+          21.0650426
+        ],
+        "timestamp": {
+          "first": "2012-03-05T04:46:13Z",
+          "last": "2026-12-11T10:16:51Z"
+        },
+        "objects_ordered": true,
+        "multiple_versions": false,
+        "crc32": "8128d0c8",
+        "count": {
+          "changesets": 0,
+          "nodes": 25061,
+          "ways": 5001,
+          "relations": 77
+        },
+        "minid": {
+          "changesets": 0,
+          "nodes": 773486021,
+          "ways": 310092378,
+          "relations": 49915
+        },
+        "maxid": {
+          "changesets": 0,
+          "nodes": 14454788108,
+          "ways": 1584781323,
+          "relations": 22283300
+        },
+        "buffers": {
+          "count": 52,
+          "size": 3142664,
+          "capacity": 3407872
+        },
+        "metadata": {
+          "all_objects": {
+            "version": true,
+            "timestamp": true,
+            "changeset": false,
+            "user": false,
+            "uid": false
+          },
+          "some_objects": {
+            "version": true,
+            "timestamp": true,
+            "changeset": false,
+            "user": false,
+            "uid": false
+          }
+        }
+      }
+    }
+  },
+  "validation": {
+    "osmium_check_refs": {
+      "exit_code": 0,
+      "nodes_in_ways_missing": 0,
+      "note": "All way node references are present."
+    },
+    "osmium_check_refs_relations": {
+      "exit_code": 1,
+      "stdout_summary": {
+        "nodes_in_relations_missing": 537,
+        "ways_in_relations_missing": 4704,
+        "relations_in_relations_missing": 376
+      },
+      "multipolygon_relations_total": 25,
+      "multipolygon_relations_with_missing_members": 0,
+      "explanation": "Expected with smart strategy: all 25 multipolygon relations are member-complete, while non-multipolygon relations (bus routes, administrative/historic boundaries, route_master, restrictions, etc.) reference members outside the requested bbox and are intentionally not recursively completed."
+    },
+    "relation_counts": {
+      "total": 77,
+      "phase1_snapshot": 61,
+      "common_with_phase1": 61,
+      "new_vs_phase1": 16,
+      "phase1_missing": 0,
+      "types": {
+        "boundary": 14,
+        "route": 23,
+        "restriction": 2,
+        "treaty": 1,
+        "route_master": 10,
+        "multipolygon": 25,
+        "collection": 1,
+        "network": 1
+      }
+    }
+  },
+  "phase1_inventory_comparison": {
+    "inventory_rows": 899,
+    "inventory_way_ids_present_in_extract": 899,
+    "inventory_way_ids_missing_from_extract": 0,
+    "missing_way_ids_sample": [],
+    "exact_match_tags_node_refs_geometry_version_timestamp": 899,
+    "changed_tags_geometry_version_timestamp": [],
+    "changed_count": 0,
+    "metadata_note": "Source PBF carries version and timestamp but no changeset, uid, or user (verified by osmium fileinfo and getid OPL). Phase 1 API XML/CSV changeset values therefore cannot be reproduced from this source PBF; all 899 ways keep identical version, timestamp, tags, node IDs and coordinates.",
+    "new_ways_relative_to_inventory": {
+      "extract_total_ways": 5001,
+      "extract_ways_not_in_inventory_total": 4102,
+      "extract_highway_ways": 1328,
+      "extract_highway_ways_not_in_inventory": 429,
+      "of_those_present_in_phase1_api_snapshot_other_highway_ways": 161,
+      "of_those_new_vs_phase1_api_snapshot": 268,
+      "new_highway_way_classes_vs_phase1_snapshot": {
+        "residential": 103,
+        "footway": 19,
+        "service": 65,
+        "track": 22,
+        "path": 1,
+        "tertiary": 15,
+        "trunk": 23,
+        "trunk_link": 3,
+        "motorway_link": 5,
+        "motorway": 5,
+        "primary": 2,
+        "pedestrian": 1,
+        "unclassified": 4
+      }
+    },
+    "phase1_snapshot_comparison": {
+      "nodes_phase1": 19630,
+      "ways_phase1": 4253,
+      "relations_phase1": 61,
+      "phase1_nodes_missing_from_extract": 0,
+      "phase1_ways_missing_from_extract": 0,
+      "extract_nodes_not_in_phase1": 5431,
+      "extract_ways_not_in_phase1": 748,
+      "common_ways_tag_geometry_version_timestamp_differences": "0 (checked 4253 common ways; tags, node refs, version all identical)"
+    }
+  },
+  "connectivity_checks": {
+    "method": "Graph built from extracted highway ways at shared OSM node IDs; vehicle graph excludes footway/cycleway/path/steps/proposed/construction; arterial classes trunk/trunk_link/primary/secondary; distances geodesic WGS84. Only topology, no access-rights inference.",
+    "gates": {
+      "gate3": {
+        "kml_name": "Cổng số 3",
+        "kml_lonlat": [
+          105.5218912,
+          20.998553
+        ],
+        "approach_way": "1569609412",
+        "approach_highway": "tertiary",
+        "approach_name": "Đường Số 3",
+        "previous_stub_node": "14292026832",
+        "new_world_ways_not_in_phase1_snapshot": [
+          "1569001130",
+          "1569960910"
+        ],
+        "path_to_ql21_node_4920510562": {
+          "distance_m": 78.4,
+          "target_node": "4920510562",
+          "ways": [
+            "1242183438",
+            "1569001130",
+            "1569960910"
+          ],
+          "segments": [
+            {
+              "from": "14292026832",
+              "to": "13271813574",
+              "way": "1569001130",
+              "length_m": 2.6
+            },
+            {
+              "from": "13271813574",
+              "to": "11953474469",
+              "way": "1569001130",
+              "length_m": 40.9
+            },
+            {
+              "from": "11953474469",
+              "to": "14302136650",
+              "way": "1569001130",
+              "length_m": 12.2
+            },
+            {
+              "from": "14302136650",
+              "to": "5677459799",
+              "way": "1569960910",
+              "length_m": 20.0
+            },
+            {
+              "from": "5677459799",
+              "to": "4920510562",
+              "way": "1242183438",
+              "length_m": 2.7
+            }
+          ]
+        },
+        "verified_connected_to_ql21": true,
+        "note": "Path continues from node 14292026832 along way 1569001130 -> 1569960910 to node 5677459799 on QL21 way 1242183438; node 4920510562 is 2.7 m further along same trunk way."
+      },
+      "gate4": {
+        "kml_name": "Cổng số 4",
+        "kml_lonlat": [
+          105.5178639,
+          20.9909543
+        ],
+        "approach_way": "640496776",
+        "approach_highway": "residential",
+        "approach_name": "Đường Số 11",
+        "previous_stub_node": "14305389778",
+        "new_world_ways_not_in_phase1_snapshot": [
+          "1570306256",
+          "1570281036",
+          "1570311895",
+          "1570311896",
+          "1551903470"
+        ],
+        "path_to_first_arterial": {
+          "distance_m": 64.1,
+          "target_node": "8333144540",
+          "ways": [
+            "1551903470",
+            "1570281036",
+            "1570306256",
+            "1570311895",
+            "1570311896"
+          ],
+          "segments": [
+            {
+              "from": "14305389778",
+              "to": "14305399300",
+              "way": "1570306256",
+              "length_m": 12.9
+            },
+            {
+              "from": "14305399300",
+              "to": "14305649384",
+              "way": "1570281036",
+              "length_m": 21.4
+            },
+            {
+              "from": "14305649384",
+              "to": "11953447365",
+              "way": "1570311895",
+              "length_m": 7.1
+            },
+            {
+              "from": "11953447365",
+              "to": "6643991254",
+              "way": "1570311896",
+              "length_m": 3.2
+            },
+            {
+              "from": "6643991254",
+              "to": "14305649383",
+              "way": "1570311896",
+              "length_m": 7.9
+            },
+            {
+              "from": "14305649383",
+              "to": "8333144540",
+              "way": "1551903470",
+              "length_m": 11.7
+            }
+          ]
+        },
+        "verified_connected_to_arterial": true,
+        "note": "Continues along Đường Số 11 (newly included ways) to node 8333144540 where it meets trunk Đường Làng Văn Hóa ways 640496777 and 1241374528. Shortest vehicle path to QL21 is ~895.5 m but nearest arterial (Làng Văn Hóa) is 64.1 m."
+      },
+      "gate5": {
+        "kml_name": "Cổng số 5",
+        "kml_lonlat": [
+          105.4985337,
+          20.9930441
+        ],
+        "corridor_way": "1581141799",
+        "corridor_highway": "unclassified",
+        "kml_to_way_1581141799_m": 52.8,
+        "kml_to_tuyen_so_1_1569975304_m": 13.1,
+        "kml_to_tuyen_so_1_1569975306_m": 11.5,
+        "kml_to_footway_1569974016_m": 4.3,
+        "corridor_shares_node_with_tuyen_so_1": "5677458775 (ways 1569975304/1569975305/1581141799)",
+        "corridor_shares_node_with_lang_van_hoa": "10960900781 (ways 1581141799/1569002548)",
+        "verified_topology_connection_tuyen_so_1_to_lang_van_hoa": true,
+        "note": "KML gate point is 52.8 m from the Tuyến Số 1 / corridor junction node 5677458775 and 13.1 m from Tuyến Số 1; the corridor way 1581141799 directly joins Tuyến Số 1 at node 5677458775 and Làng Văn Hóa at node 10960900781. KML point is not itself an OSM node/way; legal gate access is not inferred."
+      }
+    },
+    "deadend_ways_18": {
+      "ways_checked": 18,
+      "per_way": [
+        {
+          "way": "640496776",
+          "highway": "residential",
+          "name": "Đường Số 11",
+          "endpoints": [
+            {
+              "node": "14305389778",
+              "lon": 105.5180674,
+              "lat": 20.9907775,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [
+                "1570306256"
+              ],
+              "degree_in_highway_way_graph": 2
+            },
+            {
+              "node": "14302477193",
+              "lon": 105.5135529,
+              "lat": 20.9959688,
+              "was_outside_phase1_api_bbox": false,
+              "other_highway_ways_in_extract": [
+                "1570240557"
+              ],
+              "degree_in_highway_way_graph": 2
+            }
+          ],
+          "shortest_vehicle_path_to_arterial": {
+            "distance_m": 64.1,
+            "target_node": "8333144540",
+            "ways": [
+              "1551903470",
+              "1570281036",
+              "1570306256",
+              "1570311895",
+              "1570311896"
+            ]
+          }
+        },
+        {
+          "way": "896262522",
+          "highway": "residential",
+          "name": null,
+          "endpoints": [
+            {
+              "node": "8832447870",
+              "lon": 105.4916059,
+              "lat": 21.0241389,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [],
+              "degree_in_highway_way_graph": 1
+            },
+            {
+              "node": "8331281717",
+              "lon": 105.5040251,
+              "lat": 21.0207943,
+              "was_outside_phase1_api_bbox": false,
+              "other_highway_ways_in_extract": [
+                "1212165123"
+              ],
+              "degree_in_highway_way_graph": 2
+            }
+          ],
+          "shortest_vehicle_path_to_arterial": {
+            "distance_m": 1819.5,
+            "target_node": "773486021",
+            "ways": [
+              "1016759173",
+              "1016759174",
+              "1212165123"
+            ]
+          }
+        },
+        {
+          "way": "896414635",
+          "highway": "residential",
+          "name": "Ngõ 1 Cụm 1 Thôn 2 Thạch Hoà",
+          "endpoints": [
+            {
+              "node": "1905145306",
+              "lon": 105.5232075,
+              "lat": 20.9962877,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [
+                "707818340"
+              ],
+              "degree_in_highway_way_graph": 2
+            },
+            {
+              "node": "12045699878",
+              "lon": 105.5218121,
+              "lat": 20.9937994,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [],
+              "degree_in_highway_way_graph": 1
+            }
+          ],
+          "shortest_vehicle_path_to_arterial": {
+            "distance_m": 0.0,
+            "target_node": "1905145306",
+            "ways": []
+          }
+        },
+        {
+          "way": "896548431",
+          "highway": "residential",
+          "name": null,
+          "endpoints": [
+            {
+              "node": "8334059176",
+              "lon": 105.5083548,
+              "lat": 20.9895718,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [
+                "1569002385"
+              ],
+              "degree_in_highway_way_graph": 2
+            },
+            {
+              "node": "8334059162",
+              "lon": 105.5093546,
+              "lat": 20.9913304,
+              "was_outside_phase1_api_bbox": false,
+              "other_highway_ways_in_extract": [
+                "1570280683"
+              ],
+              "degree_in_highway_way_graph": 2
+            }
+          ],
+          "shortest_vehicle_path_to_arterial": {
+            "distance_m": 0.0,
+            "target_node": "8334059176",
+            "ways": []
+          }
+        },
+        {
+          "way": "952579890",
+          "highway": "residential",
+          "name": null,
+          "endpoints": [
+            {
+              "node": "8816702077",
+              "lon": 105.5178868,
+              "lat": 21.0226133,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [
+                "1328161759"
+              ],
+              "degree_in_highway_way_graph": 2
+            },
+            {
+              "node": "8816702059",
+              "lon": 105.5180168,
+              "lat": 21.0196326,
+              "was_outside_phase1_api_bbox": false,
+              "other_highway_ways_in_extract": [],
+              "degree_in_highway_way_graph": 1
+            }
+          ],
+          "shortest_vehicle_path_to_arterial": {
+            "distance_m": 234.7,
+            "target_node": "8340744469",
+            "ways": [
+              "897393648"
+            ]
+          }
+        },
+        {
+          "way": "952584720",
+          "highway": "residential",
+          "name": null,
+          "endpoints": [
+            {
+              "node": "8816465341",
+              "lon": 105.5111799,
+              "lat": 21.0226996,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [
+                "952552420"
+              ],
+              "degree_in_highway_way_graph": 2
+            },
+            {
+              "node": "8332878486",
+              "lon": 105.5125049,
+              "lat": 21.0221438,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [
+                "896404484",
+                "952586786"
+              ],
+              "degree_in_highway_way_graph": 3
+            }
+          ],
+          "shortest_vehicle_path_to_arterial": {
+            "distance_m": 1043.3,
+            "target_node": "773486021",
+            "ways": [
+              "1016759173",
+              "1016759174",
+              "1212165123",
+              "896404724",
+              "952553927",
+              "952586786",
+              "956688690"
+            ]
+          }
+        },
+        {
+          "way": "952586031",
+          "highway": "residential",
+          "name": null,
+          "endpoints": [
+            {
+              "node": "8816489567",
+              "lon": 105.5127356,
+              "lat": 21.0239339,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [
+                "952552878"
+              ],
+              "degree_in_highway_way_graph": 2
+            },
+            {
+              "node": "8816808692",
+              "lon": 105.5148196,
+              "lat": 21.021956,
+              "was_outside_phase1_api_bbox": false,
+              "other_highway_ways_in_extract": [],
+              "degree_in_highway_way_graph": 1
+            }
+          ],
+          "shortest_vehicle_path_to_arterial": {
+            "distance_m": 861.5,
+            "target_node": "773486021",
+            "ways": [
+              "1016759173",
+              "1016759174",
+              "1212165123",
+              "896404724",
+              "952553927",
+              "956688690"
+            ]
+          }
+        },
+        {
+          "way": "952863373",
+          "highway": "service",
+          "name": null,
+          "endpoints": [
+            {
+              "node": "8341838396",
+              "lon": 105.4840064,
+              "lat": 21.0089713,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [
+                "898252085"
+              ],
+              "degree_in_highway_way_graph": 2
+            },
+            {
+              "node": "8819614316",
+              "lon": 105.4891236,
+              "lat": 21.0079946,
+              "was_outside_phase1_api_bbox": false,
+              "other_highway_ways_in_extract": [
+                "1188624819"
+              ],
+              "degree_in_highway_way_graph": 2
+            }
+          ],
+          "shortest_vehicle_path_to_arterial": {
+            "distance_m": 1194.1,
+            "target_node": "8347640896",
+            "ways": [
+              "898252085"
+            ]
+          }
+        },
+        {
+          "way": "954246262",
+          "highway": "service",
+          "name": null,
+          "endpoints": [
+            {
+              "node": "8831949310",
+              "lon": 105.5063212,
+              "lat": 20.9901482,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [
+                "952707636"
+              ],
+              "degree_in_highway_way_graph": 2
+            },
+            {
+              "node": "8831949295",
+              "lon": 105.505102,
+              "lat": 20.9902823,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [],
+              "degree_in_highway_way_graph": 1
+            }
+          ],
+          "shortest_vehicle_path_to_arterial": {
+            "distance_m": 113.8,
+            "target_node": "8818249737",
+            "ways": [
+              "952707636"
+            ]
+          }
+        },
+        {
+          "way": "1055287669",
+          "highway": "residential",
+          "name": null,
+          "endpoints": [
+            {
+              "node": "9696847670",
+              "lon": 105.5075401,
+              "lat": 21.0216893,
+              "was_outside_phase1_api_bbox": false,
+              "other_highway_ways_in_extract": [],
+              "degree_in_highway_way_graph": 1
+            },
+            {
+              "node": "8332876335",
+              "lon": 105.5064565,
+              "lat": 21.0223917,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [
+                "1212165123"
+              ],
+              "degree_in_highway_way_graph": 2
+            }
+          ],
+          "shortest_vehicle_path_to_arterial": {
+            "distance_m": 1510.9,
+            "target_node": "773486021",
+            "ways": [
+              "1016759173",
+              "1016759174",
+              "1212165123"
+            ]
+          }
+        },
+        {
+          "way": "1212165123",
+          "highway": "residential",
+          "name": null,
+          "endpoints": [
+            {
+              "node": "8340740569",
+              "lon": 105.5036724,
+              "lat": 21.0205139,
+              "was_outside_phase1_api_bbox": false,
+              "other_highway_ways_in_extract": [
+                "849653237"
+              ],
+              "degree_in_highway_way_graph": 2
+            },
+            {
+              "node": "7884264215",
+              "lon": 105.5178907,
+              "lat": 21.0266141,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [
+                "1016759174"
+              ],
+              "degree_in_highway_way_graph": 2
+            }
+          ],
+          "shortest_vehicle_path_to_arterial": {
+            "distance_m": 149.5,
+            "target_node": "773486021",
+            "ways": [
+              "1016759173",
+              "1016759174"
+            ]
+          }
+        },
+        {
+          "way": "1216158205",
+          "highway": "cycleway",
+          "name": null,
+          "endpoints": [
+            {
+              "node": "11268439535",
+              "lon": 105.5218156,
+              "lat": 20.9986781,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [
+                "1569907114"
+              ],
+              "degree_in_highway_way_graph": 2
+            },
+            {
+              "node": "11268441584",
+              "lon": 105.5134894,
+              "lat": 21.0041808,
+              "was_outside_phase1_api_bbox": false,
+              "other_highway_ways_in_extract": [
+                "1569938411"
+              ],
+              "degree_in_highway_way_graph": 2
+            }
+          ],
+          "shortest_vehicle_path_to_arterial": {
+            "distance_m": 205.3,
+            "target_node": "5677459799",
+            "ways": [
+              "1569001130",
+              "1569001131",
+              "1569609412",
+              "1569960910",
+              "1570306269",
+              "1570306270"
+            ]
+          }
+        },
+        {
+          "way": "1289075474",
+          "highway": "cycleway",
+          "name": null,
+          "endpoints": [
+            {
+              "node": "14298759292",
+              "lon": 105.5139135,
+              "lat": 20.9956977,
+              "was_outside_phase1_api_bbox": false,
+              "other_highway_ways_in_extract": [
+                "1570237503"
+              ],
+              "degree_in_highway_way_graph": 2
+            },
+            {
+              "node": "11953447343",
+              "lon": 105.5218317,
+              "lat": 20.9984767,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [
+                "1569907114"
+              ],
+              "degree_in_highway_way_graph": 2
+            }
+          ],
+          "shortest_vehicle_path_to_arterial": {
+            "distance_m": 205.0,
+            "target_node": "5677459799",
+            "ways": [
+              "1569001130",
+              "1569001131",
+              "1569609412",
+              "1569960910",
+              "1570306269",
+              "1570306271"
+            ]
+          }
+        },
+        {
+          "way": "1569958643",
+          "highway": "footway",
+          "name": null,
+          "endpoints": [
+            {
+              "node": "11268439533",
+              "lon": 105.5207578,
+              "lat": 20.9983512,
+              "was_outside_phase1_api_bbox": false,
+              "other_highway_ways_in_extract": [
+                "1569958644"
+              ],
+              "degree_in_highway_way_graph": 2
+            },
+            {
+              "node": "14301538120",
+              "lon": 105.5223264,
+              "lat": 20.9985194,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [],
+              "degree_in_highway_way_graph": 1
+            }
+          ],
+          "shortest_vehicle_path_to_arterial": null
+        },
+        {
+          "way": "1569958645",
+          "highway": "footway",
+          "name": null,
+          "endpoints": [
+            {
+              "node": "14301443700",
+              "lon": 105.520698,
+              "lat": 20.9986499,
+              "was_outside_phase1_api_bbox": false,
+              "other_highway_ways_in_extract": [
+                "1569958646"
+              ],
+              "degree_in_highway_way_graph": 2
+            },
+            {
+              "node": "11268439529",
+              "lon": 105.5222825,
+              "lat": 20.9986967,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [],
+              "degree_in_highway_way_graph": 1
+            }
+          ],
+          "shortest_vehicle_path_to_arterial": null
+        },
+        {
+          "way": "1570280676",
+          "highway": "footway",
+          "name": null,
+          "endpoints": [
+            {
+              "node": "14305399295",
+              "lon": 105.5172845,
+              "lat": 20.9918936,
+              "was_outside_phase1_api_bbox": false,
+              "other_highway_ways_in_extract": [
+                "1570280675"
+              ],
+              "degree_in_highway_way_graph": 2
+            },
+            {
+              "node": "14305399296",
+              "lon": 105.5182723,
+              "lat": 20.9907662,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [
+                "1570311303"
+              ],
+              "degree_in_highway_way_graph": 2
+            }
+          ],
+          "shortest_vehicle_path_to_arterial": null
+        },
+        {
+          "way": "1570306257",
+          "highway": "cycleway",
+          "name": null,
+          "endpoints": [
+            {
+              "node": "14305399297",
+              "lon": 105.5182158,
+              "lat": 20.9907475,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [
+                "1570314316"
+              ],
+              "degree_in_highway_way_graph": 2
+            },
+            {
+              "node": "14305399292",
+              "lon": 105.5172364,
+              "lat": 20.9918865,
+              "was_outside_phase1_api_bbox": false,
+              "other_highway_ways_in_extract": [
+                "1570306258"
+              ],
+              "degree_in_highway_way_graph": 2
+            }
+          ],
+          "shortest_vehicle_path_to_arterial": {
+            "distance_m": 57.3,
+            "target_node": "8333144540",
+            "ways": [
+              "1551903470",
+              "1570311896",
+              "1570311897",
+              "1570314316"
+            ]
+          }
+        },
+        {
+          "way": "1570306259",
+          "highway": "cycleway",
+          "name": null,
+          "endpoints": [
+            {
+              "node": "11953474446",
+              "lon": 105.5170155,
+              "lat": 20.9918487,
+              "was_outside_phase1_api_bbox": false,
+              "other_highway_ways_in_extract": [
+                "1570306260"
+              ],
+              "degree_in_highway_way_graph": 2
+            },
+            {
+              "node": "14305522156",
+              "lon": 105.5180682,
+              "lat": 20.9906314,
+              "was_outside_phase1_api_bbox": true,
+              "other_highway_ways_in_extract": [
+                "1570311898"
+              ],
+              "degree_in_highway_way_graph": 2
+            }
+          ],
+          "shortest_vehicle_path_to_arterial": {
+            "distance_m": 57.3,
+            "target_node": "8333144540",
+            "ways": [
+              "1551903470",
+              "1570306273",
+              "1570311896",
+              "1570311898"
+            ]
+          }
+        }
+      ],
+      "outer_endpoints_now_connected": [
+        {
+          "way": "640496776",
+          "node": "14305389778",
+          "other_highway_ways": [
+            "1570306256"
+          ]
+        },
+        {
+          "way": "896414635",
+          "node": "1905145306",
+          "other_highway_ways": [
+            "707818340"
+          ]
+        },
+        {
+          "way": "896548431",
+          "node": "8334059176",
+          "other_highway_ways": [
+            "1569002385"
+          ]
+        },
+        {
+          "way": "952579890",
+          "node": "8816702077",
+          "other_highway_ways": [
+            "1328161759"
+          ]
+        },
+        {
+          "way": "952584720",
+          "node": "8816465341",
+          "other_highway_ways": [
+            "952552420"
+          ]
+        },
+        {
+          "way": "952584720",
+          "node": "8332878486",
+          "other_highway_ways": [
+            "896404484",
+            "952586786"
+          ]
+        },
+        {
+          "way": "952586031",
+          "node": "8816489567",
+          "other_highway_ways": [
+            "952552878"
+          ]
+        },
+        {
+          "way": "952863373",
+          "node": "8341838396",
+          "other_highway_ways": [
+            "898252085"
+          ]
+        },
+        {
+          "way": "954246262",
+          "node": "8831949310",
+          "other_highway_ways": [
+            "952707636"
+          ]
+        },
+        {
+          "way": "1055287669",
+          "node": "8332876335",
+          "other_highway_ways": [
+            "1212165123"
+          ]
+        },
+        {
+          "way": "1212165123",
+          "node": "7884264215",
+          "other_highway_ways": [
+            "1016759174"
+          ]
+        },
+        {
+          "way": "1216158205",
+          "node": "11268439535",
+          "other_highway_ways": [
+            "1569907114"
+          ]
+        },
+        {
+          "way": "1289075474",
+          "node": "11953447343",
+          "other_highway_ways": [
+            "1569907114"
+          ]
+        },
+        {
+          "way": "1570280676",
+          "node": "14305399296",
+          "other_highway_ways": [
+            "1570311303"
+          ]
+        },
+        {
+          "way": "1570306257",
+          "node": "14305399297",
+          "other_highway_ways": [
+            "1570314316"
+          ]
+        },
+        {
+          "way": "1570306259",
+          "node": "14305522156",
+          "other_highway_ways": [
+            "1570311898"
+          ]
+        }
+      ],
+      "outer_endpoints_still_without_continuation": [
+        {
+          "way": "896262522",
+          "node": "8832447870",
+          "other_highway_ways": []
+        },
+        {
+          "way": "896414635",
+          "node": "12045699878",
+          "other_highway_ways": []
+        },
+        {
+          "way": "954246262",
+          "node": "8831949295",
+          "other_highway_ways": []
+        },
+        {
+          "way": "1569958643",
+          "node": "14301538120",
+          "other_highway_ways": []
+        },
+        {
+          "way": "1569958645",
+          "node": "11268439529",
+          "other_highway_ways": []
+        }
+      ]
+    }
+  },
+  "unchanged_artifacts": {
+    "phase1_raw_osm_xml_sha256": "af4756db412ebc38fc1d208f5d1dd88af170b3d3be2103aa2ba09fbe643ca92a",
+    "phase1_roads_inventory_csv_sha256": "066bd9c732b86e739d107be4765fc6d9307e6c98454351dedc95d1c67edf2952",
+    "phase1_manifest": "data/manifests/osm-hoa-lac-snapshot.json (not modified)",
+    "vnu_boundary": "data/boundary/hoa-lac-study-area.geojson (not modified)",
+    "buffer_finalized": false,
+    "final_boundary_created": false
+  }
+}
