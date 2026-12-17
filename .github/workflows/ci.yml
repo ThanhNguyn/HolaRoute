@@ -24,4 +24,4 @@ jobs:
           python scripts/topology/audit_topology.py --self-test
           python scripts/topology/check_algorithm_inputs.py
       - name: Run mypy
-        run: mypy scripts
+        run: mypy scripts engine
