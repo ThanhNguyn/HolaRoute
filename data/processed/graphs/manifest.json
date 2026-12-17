@@ -1,0 +1,326 @@
+{
+  "package_schema_version": "phase3-graph-package-1",
+  "graph_schema_version": "phase3-graph-1",
+  "access_policy_version": "access-policy-v1",
+  "dataset_id": "hoa-lac",
+  "snapshot_id": "osm-hoa-lac-2026-12-13",
+  "crs": "EPSG:4326",
+  "source": {
+    "inventory_file": "data/derived/roads-inventory.csv",
+    "inventory_sha256": "066bd9c732b86e739d107be4765fc6d9307e6c98454351dedc95d1c67edf2952",
+    "inventory_rows": 899,
+    "evidence_gate": "verified_access=False (fail-closed; inventory access_status=unknown)"
+  },
+  "counts": {
+    "nodes": 4960,
+    "directed_edges": 10710,
+    "pois": 0,
+    "virtual_snap_nodes": 0
+  },
+  "dropped_source_ways": [
+    {
+      "source_ref": "osm:way/1109241087",
+      "reason": "HIGHWAY_NOT_CURRENT"
+    },
+    {
+      "source_ref": "osm:way/1180134706",
+      "reason": "HIGHWAY_NOT_CURRENT"
+    },
+    {
+      "source_ref": "osm:way/1188624810",
+      "reason": "HIGHWAY_NOT_CURRENT"
+    },
+    {
+      "source_ref": "osm:way/1188624818",
+      "reason": "HIGHWAY_NOT_CURRENT"
+    },
+    {
+      "source_ref": "osm:way/1188624820",
+      "reason": "HIGHWAY_NOT_CURRENT"
+    },
+    {
+      "source_ref": "osm:way/1193924626",
+      "reason": "HIGHWAY_NOT_CURRENT"
+    },
+    {
+      "source_ref": "osm:way/1193924634",
+      "reason": "HIGHWAY_NOT_CURRENT"
+    },
+    {
+      "source_ref": "osm:way/1193924635",
+      "reason": "HIGHWAY_NOT_CURRENT"
+    },
+    {
+      "source_ref": "osm:way/1193924636",
+      "reason": "HIGHWAY_NOT_CURRENT"
+    },
+    {
+      "source_ref": "osm:way/1193924637",
+      "reason": "HIGHWAY_NOT_CURRENT"
+    },
+    {
+      "source_ref": "osm:way/1318794024",
+      "reason": "HIGHWAY_NOT_CURRENT"
+    },
+    {
+      "source_ref": "osm:way/1364735061",
+      "reason": "HIGHWAY_NOT_CURRENT"
+    },
+    {
+      "source_ref": "osm:way/1364735062",
+      "reason": "HIGHWAY_NOT_CURRENT"
+    },
+    {
+      "source_ref": "osm:way/1364735070",
+      "reason": "HIGHWAY_NOT_CURRENT"
+    },
+    {
+      "source_ref": "osm:way/1565093178",
+      "reason": "HIGHWAY_NOT_CURRENT"
+    },
+    {
+      "source_ref": "osm:way/1570327495",
+      "reason": "HIGHWAY_NOT_CURRENT"
+    }
+  ],
+  "artifacts": [
+    {
+      "kind": "candidate",
+      "path": "hoa-lac-candidate.hrag",
+      "sha256": "f111c10305d1d843a8efed77b12c8c3324f9f32239fee75d8ce82e9a279658e2",
+      "bytes": 261647,
+      "nodes": 4960,
+      "edges": 10710,
+      "routable": false
+    },
+    {
+      "kind": "profile",
+      "mode": "foot",
+      "objective": [
+        "shortest",
+        "fastest"
+      ],
+      "path": "hoa-lac-foot.hrag",
+      "sha256": "161eaf946f54d469d95c5c92fb9e3f0ad46ce032bc545f80d6606d3c7bb24138",
+      "bytes": 229,
+      "nodes": 0,
+      "edges": 0,
+      "weights_path": "hoa-lac-foot.hrw",
+      "weights_sha256": "e413c619b8e6e89b38dfbe30a6f121aaaff444cbfe376970a586d09afc7c195b",
+      "weights_bytes": 12,
+      "routable": false
+    },
+    {
+      "kind": "profile",
+      "mode": "motorcycle",
+      "objective": [
+        "shortest",
+        "fastest"
+      ],
+      "path": "hoa-lac-motorcycle.hrag",
+      "sha256": "aca13cc73da76337b92c9a9bb20897ba47c193fa365e343d68296d7af7ca9766",
+      "bytes": 235,
+      "nodes": 0,
+      "edges": 0,
+      "weights_path": "hoa-lac-motorcycle.hrw",
+      "weights_sha256": "e413c619b8e6e89b38dfbe30a6f121aaaff444cbfe376970a586d09afc7c195b",
+      "weights_bytes": 12,
+      "routable": false
+    },
+    {
+      "kind": "profile",
+      "mode": "motorcar",
+      "objective": [
+        "shortest",
+        "fastest"
+      ],
+      "path": "hoa-lac-motorcar.hrag",
+      "sha256": "496c875bf8f30f6d5d58b82621cca4be4c3be5ec3e8e0cdcaaaec8507aef02de",
+      "bytes": 233,
+      "nodes": 0,
+      "edges": 0,
+      "weights_path": "hoa-lac-motorcar.hrw",
+      "weights_sha256": "e413c619b8e6e89b38dfbe30a6f121aaaff444cbfe376970a586d09afc7c195b",
+      "weights_bytes": 12,
+      "routable": false
+    }
+  ],
+  "modes": {
+    "foot": {
+      "profile_status": "no_allowed_edges",
+      "allowed_edges": 0,
+      "states": {
+        "prohibited": 1974,
+        "unknown": 8736
+      },
+      "reasons": {
+        "EVIDENCE_UNVERIFIED": 8736,
+        "HIGHWAY_DEFAULT_PROHIBITED": 1974
+      },
+      "fifo": {
+        "profile_id": "f5-foot-v1",
+        "mode": "foot",
+        "edges_checked": 10710,
+        "violations": 0,
+        "valid": true,
+        "max_base_time_s": null,
+        "first_violations": []
+      },
+      "speed_profile": {
+        "profile_version": "speed-v1",
+        "base_speed_kmh": 4.5,
+        "source": "HolaRoute phase-3 model assumption v1 — uncalibrated planning value; not measured speed and not real-time traffic"
+      },
+      "time_profile": {
+        "profile_id": "f5-foot-v1",
+        "breakpoints": [
+          {
+            "departure_sec": 0.0,
+            "travel_time_factor": 1.0
+          },
+          {
+            "departure_sec": 86399.0,
+            "travel_time_factor": 1.0
+          }
+        ],
+        "source": "HolaRoute phase-3 F5 profile hypothesis v1 (Q3 windows 06:30-09:00, 15:30-18:30); factors are uncalibrated model assumptions, not measured congestion"
+      }
+    },
+    "motorcycle": {
+      "profile_status": "no_allowed_edges",
+      "allowed_edges": 0,
+      "states": {
+        "conditional": 22,
+        "prohibited": 6621,
+        "unknown": 4067
+      },
+      "reasons": {
+        "EVIDENCE_UNVERIFIED": 4067,
+        "HIGHWAY_DEFAULT_PROHIBITED": 5666,
+        "MOTOR_VEHICLE_CONDITIONAL": 22,
+        "ONEWAY_BLOCKS_DIRECTION": 955
+      },
+      "fifo": {
+        "profile_id": "f5-motorcycle-v1",
+        "mode": "motorcycle",
+        "edges_checked": 10710,
+        "violations": 0,
+        "valid": true,
+        "max_base_time_s": 5142.857,
+        "first_violations": []
+      },
+      "speed_profile": {
+        "profile_version": "speed-v1",
+        "base_speed_kmh": 30.0,
+        "source": "HolaRoute phase-3 model assumption v1 — uncalibrated planning value; not measured speed and not real-time traffic"
+      },
+      "time_profile": {
+        "profile_id": "f5-motorcycle-v1",
+        "breakpoints": [
+          {
+            "departure_sec": 23400.0,
+            "travel_time_factor": 1.0
+          },
+          {
+            "departure_sec": 25200.0,
+            "travel_time_factor": 1.35
+          },
+          {
+            "departure_sec": 32400.0,
+            "travel_time_factor": 1.35
+          },
+          {
+            "departure_sec": 34200.0,
+            "travel_time_factor": 1.0
+          },
+          {
+            "departure_sec": 55800.0,
+            "travel_time_factor": 1.0
+          },
+          {
+            "departure_sec": 57600.0,
+            "travel_time_factor": 1.35
+          },
+          {
+            "departure_sec": 66600.0,
+            "travel_time_factor": 1.35
+          },
+          {
+            "departure_sec": 68400.0,
+            "travel_time_factor": 1.0
+          }
+        ],
+        "source": "HolaRoute phase-3 F5 profile hypothesis v1 (Q3 windows 06:30-09:00, 15:30-18:30); factors are uncalibrated model assumptions, not measured congestion"
+      }
+    },
+    "motorcar": {
+      "profile_status": "no_allowed_edges",
+      "allowed_edges": 0,
+      "states": {
+        "conditional": 122,
+        "prohibited": 6795,
+        "unknown": 3793
+      },
+      "reasons": {
+        "EVIDENCE_UNVERIFIED": 3793,
+        "HIGHWAY_DEFAULT_PROHIBITED": 5666,
+        "MOTORCAR_CONDITIONAL": 100,
+        "MOTORCAR_PROHIBITED": 174,
+        "MOTOR_VEHICLE_CONDITIONAL": 22,
+        "ONEWAY_BLOCKS_DIRECTION": 955
+      },
+      "fifo": {
+        "profile_id": "f5-motorcar-v1",
+        "mode": "motorcar",
+        "edges_checked": 10710,
+        "violations": 0,
+        "valid": true,
+        "max_base_time_s": 5142.857,
+        "first_violations": []
+      },
+      "speed_profile": {
+        "profile_version": "speed-v1",
+        "base_speed_kmh": 25.0,
+        "source": "HolaRoute phase-3 model assumption v1 — uncalibrated planning value; not measured speed and not real-time traffic"
+      },
+      "time_profile": {
+        "profile_id": "f5-motorcar-v1",
+        "breakpoints": [
+          {
+            "departure_sec": 23400.0,
+            "travel_time_factor": 1.0
+          },
+          {
+            "departure_sec": 25200.0,
+            "travel_time_factor": 1.35
+          },
+          {
+            "departure_sec": 32400.0,
+            "travel_time_factor": 1.35
+          },
+          {
+            "departure_sec": 34200.0,
+            "travel_time_factor": 1.0
+          },
+          {
+            "departure_sec": 55800.0,
+            "travel_time_factor": 1.0
+          },
+          {
+            "departure_sec": 57600.0,
+            "travel_time_factor": 1.35
+          },
+          {
+            "departure_sec": 66600.0,
+            "travel_time_factor": 1.35
+          },
+          {
+            "departure_sec": 68400.0,
+            "travel_time_factor": 1.0
+          }
+        ],
+        "source": "HolaRoute phase-3 F5 profile hypothesis v1 (Q3 windows 06:30-09:00, 15:30-18:30); factors are uncalibrated model assumptions, not measured congestion"
+      }
+    }
+  }
+}

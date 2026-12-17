@@ -1,0 +1,106 @@
+{
+  "ways": [
+    {
+      "name": "oneway",
+      "osm_way_id": 1001,
+      "node_ids": [10, 11, 12],
+      "coordinates": [[105.5, 21.0], [105.501, 21.0], [105.502, 21.0]],
+      "tags": {"highway": "residential", "oneway": "yes"},
+      "evidence_status": "osm_only"
+    },
+    {
+      "name": "twoway",
+      "osm_way_id": 1002,
+      "node_ids": [20, 21],
+      "coordinates": [[105.503, 21.001], [105.504, 21.001]],
+      "tags": {"highway": "residential"},
+      "evidence_status": "osm_only"
+    },
+    {
+      "name": "junction_spur",
+      "osm_way_id": 1010,
+      "node_ids": [21, 22],
+      "coordinates": [[105.504, 21.001], [105.505, 21.001]],
+      "tags": {"highway": "service"},
+      "evidence_status": "osm_only"
+    },
+    {
+      "name": "foot_only",
+      "osm_way_id": 1003,
+      "node_ids": [30, 31],
+      "coordinates": [[105.505, 21.002], [105.5055, 21.002]],
+      "tags": {"highway": "footway"},
+      "evidence_status": "osm_only"
+    },
+    {
+      "name": "barrier",
+      "osm_way_id": 1004,
+      "node_ids": [40, 41],
+      "coordinates": [[105.506, 21.003], [105.5065, 21.003]],
+      "tags": {"highway": "residential", "barrier": "gate"},
+      "evidence_status": "osm_only"
+    },
+    {
+      "name": "overpass",
+      "osm_way_id": 1005,
+      "node_ids": [50, 51],
+      "coordinates": [[105.507, 21.004], [105.508, 21.004]],
+      "tags": {"highway": "residential", "bridge": "yes", "layer": "1"},
+      "evidence_status": "osm_only"
+    },
+    {
+      "name": "tunnel",
+      "osm_way_id": 1006,
+      "node_ids": [60, 61, 62],
+      "coordinates": [[105.509, 21.005], [105.5095, 21.005], [105.51, 21.005]],
+      "tags": {"highway": "residential", "tunnel": "yes", "layer": "-1"},
+      "evidence_status": "osm_only"
+    },
+    {
+      "name": "construction_dropped",
+      "osm_way_id": 1007,
+      "node_ids": [70, 71],
+      "coordinates": [[105.511, 21.006], [105.512, 21.006]],
+      "tags": {"highway": "construction"},
+      "evidence_status": "osm_only"
+    },
+    {
+      "name": "planned_2019_dropped",
+      "osm_way_id": 1008,
+      "node_ids": [80, 81],
+      "coordinates": [[105.513, 21.007], [105.514, 21.007]],
+      "tags": {"highway": "residential", "provenance_status": "planned_2019"},
+      "evidence_status": "planned_2019"
+    },
+    {
+      "name": "proposed_dropped",
+      "osm_way_id": 1009,
+      "node_ids": [90, 91],
+      "coordinates": [[105.515, 21.008], [105.516, 21.008]],
+      "tags": {"highway": "proposed"},
+      "evidence_status": "osm_only"
+    }
+  ],
+  "separate_entities": {
+    "pois": [
+      {
+        "id": "poi:library",
+        "lon": 105.503,
+        "lat": 21.001,
+        "name": "Thu vien",
+        "source_ref": "vnu:poi/library",
+        "evidence_status": "osm_only"
+      }
+    ],
+    "virtual_snap_nodes": [
+      {
+        "id": "snap:way-1002-mid",
+        "lon": 105.5035,
+        "lat": 21.001,
+        "target_id": "osm:node/20",
+        "source_ref": "derived:snap/way-1002-mid",
+        "evidence_status": "unknown"
+      }
+    ]
+  }
+}
