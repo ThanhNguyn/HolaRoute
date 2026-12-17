@@ -1,9 +1,9 @@
 # Phase 3 — Xây dựng mô hình đồ thị đa phương tiện
 
-> **Trạng thái:** Chưa bắt đầu  
+> **Trạng thái:** Phase hoạt động (đang thực hiện)  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 11/12/2026
+> **Ngày cập nhật:** 17/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -11,7 +11,7 @@ Chuyển dữ liệu GIS thành đồ thị có hướng, phân tách mạng the
 
 ## 2. Điều kiện đầu vào và phụ thuộc
 
-GIS normalized đã nghiệm thu; access rule từ Phase 1; schema và CRS từ Phase 2.
+GIS normalized/scripts đã nghiệm thu có điều kiện từ Phase 2 (`2211e2f`); access rule từ Phase 1; schema và CRS từ Phase 2. Đầu vào còn theo dõi từ Phase 2 (`docs/reports/data-quality-report.md` trên PBF Hòa Lạc thật và chốt buffer/cổng từ `hoa-lac-buffer-candidate.geojson`) được xử lý ngay tại gói 3.2 và 3.3.
 
 Không được coi kế hoạch của phase trước là đầu ra đã nghiệm thu. Nếu đầu vào thiếu, chuyển task sang **Chờ đầu vào** hoặc **Cần xác minh** và ghi rõ phần việc bị ảnh hưởng.
 
@@ -79,7 +79,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 7. Mỗi cạnh có decision trace, reason code và raw tag evidence.
 
 **Đầu ra bắt buộc**
-- `src/graph/access/`
+- `engine/graph/access/`
 - `docs/architecture/access-policy.md`
 - Access fixtures/tests
 - Báo cáo allowed/prohibited/conditional/unknown
@@ -104,7 +104,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 7. Xuất build report về cạnh được giữ/loại và lý do.
 
 **Đầu ra bắt buộc**
-- `src/graph/weights/`
+- `engine/graph/weights/`
 - `data/processed/graphs/`
 - Graph manifest
 - `docs/reports/graph-build-report.md`
