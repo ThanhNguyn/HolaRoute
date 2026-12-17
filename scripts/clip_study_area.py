@@ -153,8 +153,6 @@ def _classify_feature(feature: dict[str, Any]) -> str | None:
         or feature_id.startswith("buffer:")
     ):
         return "buffer"
-    if props.get("boundary_role") == "study_area_primary":
-        return "core"
     return None
 
 
@@ -224,7 +222,7 @@ def clip_way(
         ("core", core_geom, prepared_core),
         ("buffer", buffer_geom, prepared_buffer),
     ):
-        if not orig_geom.intersects(target):
+        if not prepared.intersects(orig_geom):
             continue
         clipped = orig_geom.intersection(target)
         parts = extract_line_parts(clipped)
