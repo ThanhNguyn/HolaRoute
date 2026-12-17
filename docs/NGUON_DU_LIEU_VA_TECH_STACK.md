@@ -99,6 +99,21 @@ osmium fileinfo -e data/processed/osm/hanoi-citywide.osm.pbf
 osmium check-refs data/processed/osm/hanoi-citywide.osm.pbf
 ```
 
+Bản tương đương cho **macOS / Linux** (`brew install osmium-tool` hoặc `sudo apt-get install osmium-tool`):
+
+```bash
+TMP_DIR="${TMPDIR:-/tmp}"
+osmium tags-filter data/raw/vietnam-261214.osm.pbf r/boundary=administrative,admin_level=4 -o "$TMP_DIR/vn-admin4.pbf" -O
+osmium cat "$TMP_DIR/vn-admin4.pbf" -f osm -o "$TMP_DIR/vn-admin4.osm" -O
+
+osmium getid -r -t data/raw/vietnam-261214.osm.pbf r1903516 -o "$TMP_DIR/hanoi-rel.pbf" -O
+osmium export "$TMP_DIR/hanoi-rel.pbf" --geometry-types=polygon -f geojson -o data/boundary/hanoi-citywide-boundary.geojson -O
+
+osmium extract --polygon data/boundary/hanoi-citywide-boundary.geojson data/raw/vietnam-261214.osm.pbf -o data/processed/osm/hanoi-citywide.osm.pbf -O --fsync
+osmium fileinfo -e data/processed/osm/hanoi-citywide.osm.pbf
+osmium check-refs data/processed/osm/hanoi-citywide.osm.pbf
+```
+
 - Input: `data/raw/vietnam-261214.osm.pbf` (PBF Việt Nam 335.709.472 bytes, replication timestamp `2026-12-14T21:21:21Z`; tên `vietnam-latest.osm.pbf` không có trong `data/raw/`), SHA-256 `b61c94ba2913d718c45e41ca277e36def350d280f29ce0337912601b9e8a33ae`.
 - Boundary GeoJSON: `data/boundary/hanoi-citywide-boundary.geojson`, MultiPolygon hợp lệ (1 polygon, 0 lỗ, 5.537 đỉnh), SHA-256 `2e48e2ae6b2eae99c450033d8284f3949ed958a546f09a76f785727ca9b877b1`.
 - Output: `data/processed/osm/hanoi-citywide.osm.pbf` (23.358.093 bytes, SHA-256 `8f264e408b2c541e43f120489a0fbecbc046c1f81af3684a9996f9f78b00e3e85`), 2.533.617 nodes / 496.593 ways / 5.023 relations; `osmium check-refs` báo `Nodes in ways missing: 0`.

@@ -18,6 +18,12 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
+## Công cụ CLI cắt PBF (nếu chạy lại bước `osmium extract`)
+
+- **macOS:** `brew install osmium-tool`
+- **Ubuntu/Debian:** `sudo apt-get install osmium-tool`
+- **Windows:** `conda/micromamba install -c conda-forge osmium-tool`
+
 ## Kiểm tra cài đặt
 
 ```bash
