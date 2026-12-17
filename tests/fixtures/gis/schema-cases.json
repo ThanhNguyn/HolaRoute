@@ -1,0 +1,335 @@
+{
+  "cases": [
+    {
+      "name": "normalized road clipped at the study boundary",
+      "definition": "normalizedFeature",
+      "valid": true,
+      "record": {
+        "feature_id": "osm:way/595787135#seg/0",
+        "source_type": "osm_way",
+        "source_id": "osm:way/595787135",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [[105.5128317, 21.0039851], [105.5116878, 21.004254]]
+        },
+        "source_geometry": {
+          "type": "LineString",
+          "coordinates": [[105.513719, 21.003784], [105.5128317, 21.0039851], [105.5116878, 21.004254], [105.5105436, 21.0045066]]
+        },
+        "transform_steps": ["clip to study_area_primary"],
+        "geometry_repaired": false,
+        "repair_method": null,
+        "geometry_crs": "EPSG:4326",
+        "inside_core": true,
+        "inside_buffer": false,
+        "raw_tags": {
+          "highway": "residential",
+          "name": "Tuyến Số 12",
+          "surface": "asphalt",
+          "smoothness": "excellent"
+        },
+        "snapshot_id": "osm-hoa-lac-2026-12-13",
+        "timestamp": "2026-10-21T08:26:16Z",
+        "evidence_status": "osm_only",
+        "review_status": "pending",
+        "access": {
+          "foot": {"forward": "unknown", "backward": "unknown"},
+          "motorcycle": {"forward": "unknown", "backward": "unknown"},
+          "motorcar": {"forward": "unknown", "backward": "unknown"}
+        }
+      }
+    },
+    {
+      "name": "raw OSM relation with complex tags",
+      "definition": "rawFeature",
+      "valid": true,
+      "record": {
+        "source_type": "osm_relation",
+        "source_id": "osm:relation/123456",
+        "source_version": 4,
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [[[105.5000, 21.0000], [105.5010, 21.0000], [105.5010, 21.0010], [105.5000, 21.0010], [105.5000, 21.0000]]]
+        },
+        "raw_tags": {
+          "type": "multipolygon",
+          "landuse": "forest",
+          "access:conditional": "yes @ (Mo-Fr 07:00-17:00)",
+          "name": "Khu A"
+        },
+        "members": [
+          {"type": "way", "ref": 456, "role": "outer"}
+        ],
+        "snapshot_id": "osm-hoa-lac-2026-12-13",
+        "timestamp": "2026-12-11T10:16:51Z",
+        "evidence_status": "osm_only"
+      }
+    },
+    {
+      "name": "bridge crossing another road without a shared node",
+      "definition": "normalizedFeature",
+      "valid": true,
+      "record": {
+        "feature_id": "osm:way/700000001#seg/1",
+        "source_type": "osm_way",
+        "source_id": "osm:way/700000001",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [[105.5050, 21.0050], [105.5055, 21.0055]]
+        },
+        "source_geometry": {
+          "type": "LineString",
+          "coordinates": [[105.5048, 21.0048], [105.5050, 21.0050], [105.5055, 21.0055]]
+        },
+        "transform_steps": ["clip to study_area_primary"],
+        "geometry_repaired": false,
+        "repair_method": null,
+        "geometry_crs": "EPSG:4326",
+        "inside_core": true,
+        "inside_buffer": true,
+        "raw_tags": {
+          "highway": "residential",
+          "bridge": "yes",
+          "layer": "2",
+          "oneway": "yes"
+        },
+        "snapshot_id": "osm-hoa-lac-2026-12-13",
+        "timestamp": "2026-12-11T10:16:51Z",
+        "evidence_status": "osm_only",
+        "review_status": "pending",
+        "access": {
+          "foot": {"forward": "unknown", "backward": "prohibited"},
+          "motorcycle": {"forward": "unknown", "backward": "unknown"},
+          "motorcar": {"forward": "unknown", "backward": "unknown"}
+        }
+      }
+    },
+    {
+      "name": "repaired geometry keeps the original source geometry",
+      "definition": "normalizedFeature",
+      "valid": true,
+      "record": {
+        "feature_id": "osm:way/700000002#repair",
+        "source_type": "osm_way",
+        "source_id": "osm:way/700000002",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [[[105.5100, 21.0100], [105.5110, 21.0100], [105.5110, 21.0110], [105.5100, 21.0100]]]
+        },
+        "source_geometry": {
+          "type": "Polygon",
+          "coordinates": [[[105.5100, 21.0100], [105.5110, 21.0110], [105.5110, 21.0100], [105.5100, 21.0110], [105.5100, 21.0100]]]
+        },
+        "transform_steps": ["remove repeated vertex", "close ring"],
+        "geometry_repaired": true,
+        "repair_method": "manual deterministic repair fixture",
+        "geometry_crs": "EPSG:4326",
+        "inside_core": true,
+        "inside_buffer": false,
+        "raw_tags": {"building": "yes", "name": "Nhà mẫu"},
+        "snapshot_id": "osm-hoa-lac-2026-12-13",
+        "timestamp": "2026-12-11T10:16:51Z",
+        "evidence_status": "osm_only",
+        "review_status": "quarantined",
+        "access": {
+          "foot": {"forward": "unknown", "backward": "unknown"},
+          "motorcycle": {"forward": "prohibited", "backward": "prohibited"},
+          "motorcar": {"forward": "prohibited", "backward": "prohibited"}
+        }
+      }
+    },
+    {
+      "name": "empty LineString",
+      "definition": "normalizedFeature",
+      "valid": false,
+      "record": {
+        "feature_id": "bad:empty",
+        "source_type": "osm_way",
+        "source_id": "osm:way/1",
+        "geometry": {"type": "LineString", "coordinates": []},
+        "source_geometry": {"type": "LineString", "coordinates": []},
+        "transform_steps": [],
+        "geometry_repaired": false,
+        "repair_method": null,
+        "geometry_crs": "EPSG:4326",
+        "inside_core": true,
+        "inside_buffer": false,
+        "raw_tags": {},
+        "snapshot_id": "snap",
+        "timestamp": "2026-12-11T10:16:51Z",
+        "evidence_status": "unknown",
+        "review_status": "quarantined",
+        "access": {
+          "foot": {"forward": "unknown", "backward": "unknown"},
+          "motorcycle": {"forward": "unknown", "backward": "unknown"},
+          "motorcar": {"forward": "unknown", "backward": "unknown"}
+        }
+      }
+    },
+    {
+      "name": "unclosed polygon ring",
+      "definition": "normalizedFeature",
+      "valid": false,
+      "record": {
+        "feature_id": "bad:ring",
+        "source_type": "osm_way",
+        "source_id": "osm:way/2",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [[[105.5000, 21.0000], [105.5010, 21.0000], [105.5010, 21.0010], [105.5000, 21.0010]]]
+        },
+        "source_geometry": {
+          "type": "Polygon",
+          "coordinates": [[[105.5000, 21.0000], [105.5010, 21.0000], [105.5010, 21.0010], [105.5000, 21.0010]]]
+        },
+        "transform_steps": [],
+        "geometry_repaired": false,
+        "repair_method": null,
+        "geometry_crs": "EPSG:4326",
+        "inside_core": true,
+        "inside_buffer": false,
+        "raw_tags": {},
+        "snapshot_id": "snap",
+        "timestamp": "2026-12-11T10:16:51Z",
+        "evidence_status": "unknown",
+        "review_status": "quarantined",
+        "access": {
+          "foot": {"forward": "unknown", "backward": "unknown"},
+          "motorcycle": {"forward": "unknown", "backward": "unknown"},
+          "motorcar": {"forward": "unknown", "backward": "unknown"}
+        }
+      }
+    },
+    {
+      "name": "self-intersecting polygon ring",
+      "definition": "normalizedFeature",
+      "valid": false,
+      "record": {
+        "feature_id": "bad:self-intersection",
+        "source_type": "osm_way",
+        "source_id": "osm:way/3",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [[[105.5000, 21.0000], [105.5010, 21.0010], [105.5010, 21.0000], [105.5000, 21.0010], [105.5000, 21.0000]]]
+        },
+        "source_geometry": {
+          "type": "Polygon",
+          "coordinates": [[[105.5000, 21.0000], [105.5010, 21.0010], [105.5010, 21.0000], [105.5000, 21.0010], [105.5000, 21.0000]]]
+        },
+        "transform_steps": [],
+        "geometry_repaired": false,
+        "repair_method": null,
+        "geometry_crs": "EPSG:4326",
+        "inside_core": true,
+        "inside_buffer": false,
+        "raw_tags": {},
+        "snapshot_id": "snap",
+        "timestamp": "2026-12-11T10:16:51Z",
+        "evidence_status": "unknown",
+        "review_status": "quarantined",
+        "access": {
+          "foot": {"forward": "unknown", "backward": "unknown"},
+          "motorcycle": {"forward": "unknown", "backward": "unknown"},
+          "motorcar": {"forward": "unknown", "backward": "unknown"}
+        }
+      }
+    },
+    {
+      "name": "missing raw_tags",
+      "definition": "normalizedFeature",
+      "valid": false,
+      "record": {
+        "feature_id": "bad:no-tags",
+        "source_type": "osm_way",
+        "source_id": "osm:way/4",
+        "geometry": {"type": "LineString", "coordinates": [[105.5, 21.0], [105.501, 21.001]]},
+        "source_geometry": {"type": "LineString", "coordinates": [[105.5, 21.0], [105.501, 21.001]]},
+        "transform_steps": [],
+        "geometry_repaired": false,
+        "repair_method": null,
+        "geometry_crs": "EPSG:4326",
+        "inside_core": true,
+        "inside_buffer": false,
+        "snapshot_id": "snap",
+        "timestamp": "2026-12-11T10:16:51Z",
+        "evidence_status": "unknown",
+        "review_status": "quarantined",
+        "access": {
+          "foot": {"forward": "unknown", "backward": "unknown"},
+          "motorcycle": {"forward": "unknown", "backward": "unknown"},
+          "motorcar": {"forward": "unknown", "backward": "unknown"}
+        }
+      }
+    },
+    {
+      "name": "float-encoded source ID",
+      "definition": "rawFeature",
+      "valid": false,
+      "record": {
+        "source_type": "osm_way",
+        "source_id": 595787135.0,
+        "geometry": {"type": "LineString", "coordinates": [[105.5, 21.0], [105.501, 21.001]]},
+        "raw_tags": {"highway": "residential"},
+        "snapshot_id": "snap",
+        "timestamp": "2026-12-11T10:16:51Z",
+        "evidence_status": "osm_only"
+      }
+    },
+    {
+      "name": "access value not in the fail-closed enum",
+      "definition": "normalizedFeature",
+      "valid": false,
+      "record": {
+        "feature_id": "bad:access",
+        "source_type": "osm_way",
+        "source_id": "osm:way/5",
+        "geometry": {"type": "LineString", "coordinates": [[105.5, 21.0], [105.501, 21.001]]},
+        "source_geometry": {"type": "LineString", "coordinates": [[105.5, 21.0], [105.501, 21.001]]},
+        "transform_steps": [],
+        "geometry_repaired": false,
+        "repair_method": null,
+        "geometry_crs": "EPSG:4326",
+        "inside_core": true,
+        "inside_buffer": false,
+        "raw_tags": {},
+        "snapshot_id": "snap",
+        "timestamp": "2026-12-11T10:16:51Z",
+        "evidence_status": "unknown",
+        "review_status": "pending",
+        "access": {
+          "foot": {"forward": "yes", "backward": "unknown"},
+          "motorcycle": {"forward": "unknown", "backward": "unknown"},
+          "motorcar": {"forward": "unknown", "backward": "unknown"}
+        }
+      }
+    },
+    {
+      "name": "raw tags cannot be replaced by extra top-level fields",
+      "definition": "normalizedFeature",
+      "valid": false,
+      "record": {
+        "feature_id": "bad:extra",
+        "source_type": "osm_way",
+        "source_id": "osm:way/6",
+        "geometry": {"type": "LineString", "coordinates": [[105.5, 21.0], [105.501, 21.001]]},
+        "source_geometry": {"type": "LineString", "coordinates": [[105.5, 21.0], [105.501, 21.001]]},
+        "transform_steps": [],
+        "geometry_repaired": false,
+        "repair_method": null,
+        "geometry_crs": "EPSG:4326",
+        "inside_core": true,
+        "inside_buffer": false,
+        "highway": "residential",
+        "snapshot_id": "snap",
+        "timestamp": "2026-12-11T10:16:51Z",
+        "evidence_status": "unknown",
+        "review_status": "pending",
+        "access": {
+          "foot": {"forward": "unknown", "backward": "unknown"},
+          "motorcycle": {"forward": "unknown", "backward": "unknown"},
+          "motorcar": {"forward": "unknown", "backward": "unknown"}
+        }
+      }
+    }
+  ]
+}
