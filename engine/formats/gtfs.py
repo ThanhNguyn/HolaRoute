@@ -105,10 +105,10 @@ def normalize_gtfs(source: str | Path, output_dir: str | Path) -> dict[str, Any]
     destination.mkdir(parents=True, exist_ok=True)
     summary: dict[str, Any] = {"tables": {}}
     for table in sorted(normalized):
-        columns = _output_columns(table, headers[table])
+        out_columns = _output_columns(table, headers[table])
         rows = normalized[table]
-        _write_table(destination / f"{table}.txt", columns, rows)
-        summary["tables"][table] = {"rows": len(rows), "columns": columns}
+        _write_table(destination / f"{table}.txt", out_columns, rows)
+        summary["tables"][table] = {"rows": len(rows), "columns": out_columns}
     return summary
 
 

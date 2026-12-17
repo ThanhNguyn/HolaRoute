@@ -115,7 +115,7 @@ def write_adjacency(
         handle.write(HEADER.pack(MAGIC, VERSION, 0, len(node_ids), len(checked), len(meta_bytes)))
         handle.write(meta_bytes)
         _write_array(handle, "Q", offsets)
-        _write_array(handle, "Q", node_ids)
+        _write_array(handle, "Q", list(node_ids))
         _write_array(handle, "I", targets)
         _write_array(handle, "Q", way_ids)
         _write_array(handle, "b", directions)
@@ -204,6 +204,7 @@ def edges_from_way(
         raise ValueError("a way repeats consecutive OSM node IDs")
     _check_way_id(way_id)
     value = (oneway or "").strip().lower()
+    directions: tuple[int, ...]
     if value in {"", "no", "false", "0"}:
         directions = (1, -1)
     elif value in {"yes", "true", "1"}:
