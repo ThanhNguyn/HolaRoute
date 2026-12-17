@@ -117,7 +117,7 @@ def main() -> None:
 
     # Outside-only graph of vehicle-capable ways; used to find arterial reachability.
     vehicle = {w: (n, t) for w, (n, t) in highway.items() if t.get("highway") not in EXCLUDED_CLASSES}
-    adjacency = collections.defaultdict(dict)
+    adjacency: dict[str, dict[str, float]] = collections.defaultdict(dict)
     edge_ways = collections.defaultdict(set)
     for wid, (refs, _) in vehicle.items():
         for a, b in zip(refs, refs[1:]):
@@ -159,7 +159,7 @@ def main() -> None:
         if w in highway and line_of(w).crosses(poly.boundary)
     ]
 
-    confirmed = {}  # way_id -> info
+    confirmed: dict[str, dict[str, object]] = {}  # way_id -> info
     unverified = {}
     for w in sorted(crossing, key=int):
         refs, tags = highway[w]

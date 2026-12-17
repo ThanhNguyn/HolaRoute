@@ -93,9 +93,10 @@ def _valid_part_id(value: Any) -> bool:
     if isinstance(value, bool) or _is_missing(value):
         return False
     if isinstance(value, numbers.Integral):
-        return value >= 0
+        return int(value) >= 0
     if isinstance(value, numbers.Real):
-        return math.isfinite(value) and value >= 0 and value.is_integer()
+        val = float(value)
+        return math.isfinite(val) and val >= 0 and val.is_integer()
     return isinstance(value, str) and value.isdecimal()
 
 

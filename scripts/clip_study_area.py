@@ -50,7 +50,7 @@ class HighwayWayCollector(osmium.SimpleHandler):
         self.ways: list[tuple[int, dict[str, str], list[tuple[float, float]]]] = []
         self.highway_ways = 0
 
-    def way(self, way: osmium.osm.Way) -> None:  # type: ignore[name-defined]
+    def way(self, way: osmium.osm.Way) -> None:
         tags = {tag.k: tag.v for tag in way.tags}
         if "highway" not in tags:
             return
