@@ -13,6 +13,7 @@ import platform
 import sys
 from importlib.metadata import version
 from pathlib import Path
+from typing import Any
 
 import pyproj
 from pyproj import Geod, Transformer
@@ -129,7 +130,7 @@ def compare(primary_path: Path, secondary_path: Path) -> tuple[dict, dict]:
     intersection = primary.intersection(secondary)
     p_area, p_perim = geodesic(primary_ll)
     s_area, s_perim = geodesic(secondary_ll)
-    metrics = {
+    metrics: dict[str, Any] = {
         "primary": {
             "file": primary_path.as_posix(), "name": primary_feature.get("properties", {}).get("name"),
             "area_ha_geodesic": round(p_area, 2), "perimeter_km_geodesic": round(p_perim, 3),
