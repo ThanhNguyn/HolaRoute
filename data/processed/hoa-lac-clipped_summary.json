@@ -1,0 +1,20 @@
+{
+  "started_at_utc": "2026-12-17T05:41:33.895620+00:00",
+  "finished_at_utc": "2026-12-17T05:41:34.658989+00:00",
+  "elapsed_seconds": 0.763,
+  "pbf": "data\\processed\\osm\\hoa-lac-bbox-extract.osm.pbf",
+  "output": "data\\processed\\hoa-lac-clipped.geojson",
+  "crs_output": "EPSG:4326",
+  "crs_metric": "EPSG:32648",
+  "min_length_m": 0.01,
+  "total_highway_ways": 1328,
+  "invalid_ways_skipped": 0,
+  "feature_counts": {
+    "core": 904,
+    "buffer": 944
+  },
+  "total_features": 1848,
+  "clipped_ways": 56,
+  "clipped_features": 125,
+  "dropped_short_segments": 4
+}

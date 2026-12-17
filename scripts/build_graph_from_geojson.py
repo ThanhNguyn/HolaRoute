@@ -120,15 +120,20 @@ def build_graph(gdf: gpd.GeoDataFrame, input_path: Path, input_hash: str, precis
         ):
             raise ValueError(f"{osm_id}: geometry must be a non-empty LineString")
 
-        tags_json = values["tags_json"]
-        if not isinstance(tags_json, str):
-            raise ValueError(f"{osm_id}: tags_json must be a JSON string")
-        try:
-            tags = json.loads(tags_json)
-        except json.JSONDecodeError as error:
-            raise ValueError(f"{osm_id}: invalid tags_json") from error
-        if not isinstance(tags, dict):
-            raise ValueError(f"{osm_id}: tags_json must contain a JSON object")
+        raw_tags = values["tags_json"]
+        if isinstance(raw_tags, dict):
+            tags = raw_tags
+            tags_json = json.dumps(raw_tags, ensure_ascii=False, separators=(",", ":"))
+        elif isinstance(raw_tags, str):
+            try:
+                tags = json.loads(raw_tags)
+            except json.JSONDecodeError as error:
+                raise ValueError(f"{osm_id}: invalid tags_json") from error
+            if not isinstance(tags, dict):
+                raise ValueError(f"{osm_id}: tags_json must contain a JSON object")
+            tags_json = raw_tags
+        else:
+            raise ValueError(f"{osm_id}: tags_json must be a JSON string or object")
 
         zone = values["zone"]
         highway = values["highway"]

@@ -1,0 +1,13 @@
+{
+  "nodes": 1128,
+  "edges": 3232,
+  "unique_osm_ways": 923,
+  "weakly_connected_components": 217,
+  "edges_by_zone": {
+    "core": 1583,
+    "buffer": 1649
+  },
+  "input_sha256": "765c4ed8239670ba2a917b586ac82cb70542b6eb1dc3643a186173bc864d37aa",
+  "output_sha256": "2bbc004c59af4a9d29faa53c24f57d6505f2ce72a88f6c4cf0d16b6215ba96fa",
+  "output_bytes": 2251019
+}
