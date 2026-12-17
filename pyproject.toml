@@ -1,0 +1,33 @@
+[project]
+name = "holaroute"
+version = "0.1.0"
+description = "Định tuyến đa phương tiện cho khu đô thị ĐHQGHN tại Hòa Lạc"
+requires-python = ">=3.12"
+dependencies = [
+  "osmnx==2.2.0",
+  "osmium>=4.0",
+  "pyogrio>=0.10",
+  "pyarrow>=18.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "pytest-cov>=6.0",
+  "hypothesis>=6.100",
+  "mypy>=1.13",
+]
+
+[tool.setuptools.packages.find]
+include = ["engine*", "scripts*"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra -q"
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+warn_unused_ignores = true

@@ -5,7 +5,7 @@
 > **Hồ sơ nguồn và công nghệ:** [Nguồn dữ liệu và tech stack](NGUON_DU_LIEU_VA_TECH_STACK.md). Các đề xuất stack chỉ thành quyết định sau review và thử nghiệm.  
 > **Nhánh gốc:** `main`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
-> **Ngày cập nhật:** 13/12/2026
+> **Ngày cập nhật:** 17/12/2026
 
 ## 1. Tầm nhìn
 
@@ -35,8 +35,9 @@ Xe đạp, hub labeling và CRP là hướng mở rộng; không đẩy ô tô, 
 Xem bảng trạng thái chi tiết và checklist từng phase tại [Bộ kế hoạch triển khai chi tiết](ke-hoach/README.md).
 - **Phase 0:** Hoàn thành (Go có điều kiện).
 - **Phase 1:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 2 — xem `docs/reports/hoa-lac-data-audit.md`).
-- **Phase 2:** Sẵn sàng bắt đầu (chờ merge PR #18 vào `main`).
-- **Phase 3–9:** Chưa bắt đầu. **Phase 10:** Mở rộng tùy chọn.
+- **Phase 2:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 3 — xem `docs/ke-hoach/phase-02-pipeline-du-lieu-gis.md`).
+- **Phase 3:** Phase hoạt động (sẵn sàng bắt đầu).
+- **Phase 4–9:** Chưa bắt đầu. **Phase 10:** Mở rộng tùy chọn.
 
 ## 4. Đường găng và quan hệ phụ thuộc
 
@@ -84,6 +85,9 @@ Git/PR/CI chỉ phục vụ yêu cầu `R9` và quản lý đóng góp của ba 
 | 12/12/2026 | Research | Thêm hồ sơ nguồn dữ liệu/tech stack; cập nhật DIMACS, OSMnx/PBF, Pyrosm, GeoParquet, runtime graph, API/map/tile policy và benchmark strategy. | `docs/NGUON_DU_LIEU_VA_TECH_STACK.md` |
 | 13/12/2026 | 1 | Đo/QA boundary sơ bộ; sửa và test road inventory 899 ways; rà soát snapshot bbox, access, GTFS và readiness N1–N4. Ghi rõ relation/bbox gaps, access unknown, GTFS 2018, OSM Hà Nội/DIMACS blockers; chưa đóng Phase 1. | `docs/reports/hoa-lac-data-audit.md`, `docs/reports/access-rules-review.md`, `data/manifests/osm-hoa-lac-snapshot.json`, tests và report đã lưu |
 | 14/12/2026 | 1 | Tổng hợp đóng góp cả 3 thành viên (Thành, Thịnh, Trí) trên `phase-1`: đối chiếu KML–Overpass (`vnu-osm-differences.md`), audit topology 5.024 nodes/899 ways & 6/6 fixtures `T1–T6` (`routing-coverage.md`), gỡ 3 file `report.html` thừa, khóa `.gitattributes` `eol=lf` (khớp SHA-256 `066BD9C7...`) và chốt **Go có điều kiện sang Phase 2**. | `phase-1` (`3a77f43`), `docs/reports/hoa-lac-data-audit.md` |
+| 16/12/2026 | 2 | Trí: 2.1 schema raw/normalized + CRS, fixture geometry lỗi/giao cắt/khác tầng; 2.5 module F1 adjacency nhị phân, GTFS normalizer, parser DIMACS và 13 test. | `docs/architecture/crs-and-geometry.md`, `docs/architecture/schemas/gis.schema.json`, `engine/formats/`, `tests/test_phase2_gis_formats.py` |
+| 16/12/2026 | 2 | Thịnh: 2.2–2.4 tải/cắt OSM Hà Nội (`1.065.435` nodes / `2.256.523` edges), đánh giá buffer Hòa Lạc, `clip_study_area.py`, `validate_gis.py`, `compare_snapshots.py`, `build_graph_from_geojson.py`. | `scripts/`, `data/manifests/osm-hanoi-citywide.json`, `docs/reports/` |
+| 17/12/2026 | 2 | Thành: tích hợp PR #26/#28/#30, sửa mypy/packaging (`osmium>=4.0`, macOS/Linux docs), thêm `docs/data-reproducibility.md`, kiểm tra `mypy scripts engine` (0 lỗi) + `pytest` (57 passed, 33 subtests passed) và chốt **Go có điều kiện sang Phase 3**. | `pyproject.toml`, `.github/workflows/ci.yml`, `docs/INSTALL.md`, `docs/data-reproducibility.md`, `docs/ke-hoach/phase-02-pipeline-du-lieu-gis.md` |
 
 ## 10. Cách cập nhật sau mỗi phiên
 

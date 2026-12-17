@@ -5,7 +5,7 @@
 > **Nguồn yêu cầu/phạm vi/câu hỏi mở:** [Phase 0](phase-00-khoi-tao-va-chot-yeu-cau.md).  
 > **Hồ sơ nguồn và công nghệ:** [Nguồn dữ liệu và tech stack](../NGUON_DU_LIEU_VA_TECH_STACK.md) — căn cứ đề xuất, các điểm chưa xác minh vẫn được giữ mở.  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
-> **Ngày cập nhật:** 13/12/2026
+> **Ngày cập nhật:** 17/12/2026
 
 ## Danh sách tài liệu
 
@@ -15,8 +15,8 @@
 |---:|---|---|
 | 0 | [Phase 0 — Khởi tạo và chốt yêu cầu](phase-00-khoi-tao-va-chot-yeu-cau.md) | Hoàn thành (Go có điều kiện) |
 | 1 | [Phase 1 – Khảo sát và xác minh dữ liệu Hòa Lạc](phase-01-khao-sat-va-xac-minh-du-lieu-hoa-lac.md) | Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 2; còn 4 điều kiện theo dõi tại `hoa-lac-data-audit.md`) |
-| 2 | [Phase 2 — Xây dựng pipeline dữ liệu GIS có thể tái lập](phase-02-pipeline-du-lieu-gis.md) | Chưa bắt đầu |
-| 3 | [Phase 3 — Xây dựng mô hình đồ thị đa phương tiện](phase-03-mo-hinh-do-thi-da-phuong-tien.md) | Chưa bắt đầu |
+| 2 | [Phase 2 — Xây dựng pipeline dữ liệu GIS có thể tái lập](phase-02-pipeline-du-lieu-gis.md) | Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 3) |
+| 3 | [Phase 3 — Xây dựng mô hình đồ thị đa phương tiện](phase-03-mo-hinh-do-thi-da-phuong-tien.md) | Phase hoạt động (sẵn sàng bắt đầu) |
 | 4 | [Phase 4 — Phát triển và đánh giá thuật toán tìm đường](phase-04-thuat-toan-tim-duong.md) | Chưa bắt đầu |
 | 5 | [Phase 5 — Xây dựng dịch vụ định tuyến API](phase-05-dich-vu-dinh-tuyen-api.md) | Chưa bắt đầu |
 | 6 | [Phase 6 — Xây dựng giao diện bản đồ](phase-06-giao-dien-ban-do.md) | Chưa bắt đầu |

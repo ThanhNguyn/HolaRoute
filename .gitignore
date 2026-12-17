@@ -1,5 +1,6 @@
 # Dữ liệu thô & file đề bài nặng (ngoài Git theo R4/R5)
 data/raw/
+data/processed/osm/*.graphml
 *.osm.pbf
 *.pbf
 *.gr.gz
@@ -9,6 +10,7 @@ DANH SÁCH BÀI TẬP LỚN.pdf
 # Python
 __pycache__/
 *.py[cod]
+*.egg-info/
 .venv/
 .pytest_cache/
 .mypy_cache/

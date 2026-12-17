@@ -9,7 +9,7 @@
 - **Chưa đủ căn cứ nghiệm thu/đóng Phase 1.** Boundary sơ bộ và road inventory có kiểm tra kỹ thuật; nhưng nguồn boundary không phải GIS pháp lý, OSM bbox không bao phủ vùng kết nối/buffer, raw snapshot chưa được lưu ở nơi bất biến và access chưa có xác nhận theo mode/hướng.
 - Không có sửa đổi road inventory vì kiểm tra lại không phát hiện lỗi mới. Không thay đổi access status: 899/899 ways tiếp tục `unknown`.
 - World Bank Hanoi GTFS có thể dùng như **snapshot lịch sử cho kiểm thử thuật toán** sau khi đóng băng artifacts; không đáp ứng dữ liệu lịch hiện hành cho F7. Chưa xác minh được một feed thay thế có nguồn, license, snapshot và service window phù hợp để chọn ngay.
-- OSM Hà Nội city-wide và DIMACS weighted FLA vẫn blocked theo manifest. Chưa có benchmark N1–N4; đây là thí nghiệm Phase 8, không chạy thay Phase 1.
+- **Cập nhật 16/12/2026 (Phase 2, chỉ Hà Nội):** OSM Hà Nội đã được cắt từ Vietnam PBF theo relation `1903516` và import thành graph đường sơ bộ bằng OSMnx (`1.065.435` nodes / `2.256.523` directed edges / `207.831` ways; GraphML trung gian bị ignore). Script, checksum và giới hạn ở `scripts/fetch_osm.py`, `scripts/import_gis.py` và manifest `data/manifests/osm-hanoi-citywide.json`. DIMACS weighted FLA vẫn blocked; chưa có pipeline CSR, OSRM hoặc benchmark N1–N4 (Phase 8).
 
 ## A. Đầu việc đã làm và bằng chứng
 
@@ -69,14 +69,14 @@
 
 ### OSM Hà Nội city-wide và DIMACS
 
-- `data/manifests/osm-hanoi-citywide.json`: `blocked_no_city_extract`; Geofabrik có Vietnam PBF chứ không phải city extract; chưa khóa PBF cụ thể, boundary hành chính Hà Nội có nguồn/xác minh và thao tác cắt; chưa có file/hash. Không gọi Vietnam PBF là Hà Nội.
+- `data/manifests/osm-hanoi-citywide.json`: **`extracted` (16/12/2026)**. Raw input `data/raw/vietnam-261214.osm.pbf` (replication timestamp `2026-12-14T21:21:21Z`, SHA-256 `b61c94ba...33ae`) — không có `vietnam-latest.osm.pbf` trong checkout. Boundary lấy từ chính PBF: relation `1903516` (`name=Thành phố Hà Nội`, `name:en=Hà Nội`, `boundary=administrative`, `admin_level=4`, `ISO3166-2=VN-HN`, `wikidata=Q1858`), chuyển thành GeoJSON MultiPolygon hợp lệ bằng `osmium getid -r -t` + `osmium export`; output `data/processed/osm/hanoi-citywide.osm.pbf` (2.533.617 nodes / 496.593 ways / 5.023 relations, SHA-256 `8f264e40...3e85`) bằng `osmium extract --polygon` (mặc định `complete_ways`, không lọc `highway=*`, không buffer). `osmium fileinfo -e` và `osmium check-refs` pass (`Nodes in ways missing: 0`). Vẫn không gọi raw Vietnam PBF là dataset Hà Nội, và không dùng extract này thay boundary Hòa Lạc.
 - `data/manifests/dimacs-usa-road-d-fla.json`: `blocked_source_not_found`; manifest ghi trang DIMACS chính thức và ba URL FLA trả 404 ngày 13/12/2026; chưa có weighted distance, travel-time, coordinates hoặc checksum. KONECT FLA là unweighted, không thay DIMACS weighted.
 
 ### Benchmark N1–N4
 
 - Chưa có routing engine/harness/query set/kết quả trong checkout; không có benchmark được chạy trong lượt này.
 - N1 (10⁴ queries, so với Dijkstra): **Phase 8**, chưa bắt đầu.
-- N2 (OSM city-wide + DIMACS FLA weighted; CH preprocess <15 phút, median query <5 ms, speedup ≥100×): **input BLOCKED**, benchmark thuộc Phase 8.
+- N2 (OSM city-wide + DIMACS FLA weighted; CH preprocess <15 phút, median query <5 ms, speedup ≥100×): **input PARTIAL/BLOCKED** — OSM Hà Nội city-wide đã có extract (16/12/2026), còn thiếu DIMACS weighted FLA; benchmark thuộc Phase 8.
 - N3 (OSRM trên cùng OSM snapshot/query set): **Phase 8**, chưa bắt đầu; chưa có snapshot phù hợp/harness.
 - N4 (≥10³ GTFS queries, CSA/RAPTOR đối chiếu time-expanded Dijkstra): **input PARTIAL** vì có lịch 2018; benchmark Phase 8 chưa bắt đầu. Dùng lịch này chỉ cho test lịch sử, ghi rõ service day.
 - Không triển khai N1–N4 trước Phase 8 và không đổi ngưỡng rubric. Công việc Phase 1 hiện tại là khóa inputs/provenance và ghi blocker.
@@ -98,7 +98,7 @@
 
 - Không thể xác nhận completeness OSM bên ngoài bbox, relation completeness, entrances/steps thực tế, buffer hay access pháp lý từ dữ liệu local.
 - Chưa chạy lại GTFS Validator trong lượt này; sử dụng báo cáo 9.0.1 đã có và kiểm tra lại ZIP/hash/structured contents. Không tải feed thay thế.
-- Chưa chạy DIMACS parser, OSM city-wide import, OSRM, N1–N4 hoặc benchmark hiệu năng vì inputs/harness chưa có và thuộc Phase 8.
+- Đã chạy import OSMnx sơ bộ cho OSM Hà Nội ngày 16/12/2026 và tạo GraphML trung gian. Chưa tạo compact CSR/pipeline F1, chưa chạy DIMACS parser, OSRM, N1–N4 hoặc benchmark hiệu năng; các phần đó vẫn thuộc Phase 2/8.
 - Không tạo/tải immutable artifact vì repo chưa cấu hình nơi lưu và credentials/quyết định retention không được cung cấp.
 
 ## D. Trạng thái nghiệm thu
@@ -111,15 +111,15 @@
 | 1.4 VNU–OSM differences | **DONE (sơ bộ từ nguồn online)** | Thành đã đối chiếu KML Google My Maps với 307 đối tượng Overpass API (`vnu-osm-differences.md`); ghi nhận HT3 đang gắn `construction`, thiếu Cổng 3/4/5 & một số POI trên OSM. |
 | 1.5 Topology | **DONE trên inventory (thiếu barrier/POI)** | Trí đã chạy `scripts/topology/audit_topology.py` trên 899 ways / 5.024 nodes (`routing-coverage.md`): 0 near-miss ≤ 1 m, 24 T-junction thiếu node, 12/13/13 components; 6/6 fixtures `T1–T6` PASS (`check_algorithm_inputs.py`). Còn thiếu audit barrier trên raw `.osm`. |
 | 1.6 Phase 1 synthesis | **DONE (`Go có điều kiện`)** | Tổng hợp đủ đóng góp 3 thành viên trên `phase-1`; mở đường sang Phase 2 với 4 điều kiện theo dõi bên dưới. |
-| 1.7 OSM city-wide/DIMACS/GTFS | **PARTIAL (`Go có điều kiện`)** | Geofabrik Vietnam PBF đã xác nhận `HTTP 200` (tải & cắt Hà Nội ở Phase 2.2); GTFS World Bank 2018 đạt `0 ERROR` Validator 9.0.1 (đủ cho N4 và F7 lịch sử, ghi rõ giới hạn trên UI); DIMACS `diag.uniroma1.it` timeout/404 (thử lại ở Phase 8 hoặc xin giảng viên nguồn weighted thay thế). |
+| 1.7 OSM city-wide/DIMACS/GTFS | **PARTIAL (`Go có điều kiện`)** | OSM Hà Nội city-wide đã cắt & validate (`data/processed/osm/hanoi-citywide.osm.pbf`, manifest `extracted`, 16/12/2026); GTFS World Bank 2018 đạt `0 ERROR` Validator 9.0.1 (đủ cho N4 và F7 lịch sử, ghi rõ giới hạn trên UI); DIMACS `diag.uniroma1.it` timeout/404 (thử lại ở Phase 8 hoặc xin giảng viên nguồn weighted thay thế). |
 | Road inventory regression | **DONE** | 4 kiểm thử roads pass trong suite 12 tests Phase 1; 899 IDs ổn định, 38 cột, checksum và geometry kiểm chứng được; chỉ xác nhận dataset bbox thu được, không xác nhận completeness vùng. |
 | GTFS historical archive | **DONE cho việc lưu/validate snapshot lịch sử** | 3 ZIP có checksum và Validator 9.0.1 report; **không đồng nghĩa** F7 current hoặc N4 benchmark đã đạt. |
 | F7 / N4 GTFS readiness | **READY (snapshot lịch sử 2018)** | 3 ZIP CC BY 4.0 đạt `0 ERROR` Validator 9.0.1; đủ cho CSA vs Dijkstra (`N4`) và demo `F7` (ghi rõ không phải lịch 2026). |
 | N1 | **NOT STARTED** | Benchmark thuộc Phase 8. |
-| N2 | **BLOCKED** | Thiếu city-wide OSM và DIMACS weighted; benchmark thuộc Phase 8. |
+| N2 | **BLOCKED (thiếu DIMACS)** | OSM city-wide đã có (16/12/2026); còn thiếu DIMACS weighted và benchmark thuộc Phase 8. |
 | N3 | **NOT STARTED** | Chưa có OSRM comparison trên cùng snapshot/query set; Phase 8. |
 | N4 | **PARTIAL** | Có GTFS lịch sử làm input khả dụng; chưa có query set/harness/CSA-vs-time-expanded run; Phase 8. |
-| Phase 2 GIS pipeline và Phase 8 benchmark | **NOT STARTED — phase sau** | Không triển khai vượt phạm vi; các input blockers Phase 1 vẫn phải được xử lý trước. |
+| Phase 2 GIS pipeline và Phase 8 benchmark | **IN PROGRESS (Hà Nội-only import đã chạy)** | OSM Hà Nội đã có extract và graph GraphML sơ bộ; chưa có Hòa Lạc pipeline, compact CSR, DIMACS/OSRM hoặc benchmark. |
 
 ## Việc người dùng/nhóm cần làm tiếp theo
 
@@ -127,5 +127,5 @@
 2. Chốt storage bất biến (bucket/versioned object storage hoặc release artifact có retention), cấp quyền tải lên/đọc; sau đó đưa **đúng** raw XML theo SHA-256 hiện có vào storage và cập nhật URI/retention trong manifest. Không thay raw bằng lần gọi live API khác.
 3. Yêu cầu VNU/đơn vị quản lý xác nhận bằng văn bản quyền đi theo foot/motorcycle/motorcar, hướng, điều kiện thời gian, gates/barriers và entrances; lưu câu hỏi/trả lời, ngày, phạm vi. Nếu không có phản hồi, giữ unknown.
 4. Tìm/đề xuất GTFS feed thay thế có service window phù hợp, quyền sử dụng rõ, URL/download snapshot và checksum; nếu muốn dùng MBTA/TransLink thì người phụ trách cần xem xét/chấp thuận điều khoản trước khi tải và phân phối. Sau đó validate và lưu report.
-5. Khóa boundary Hà Nội và snapshot PBF cho F1/N2; tìm nguồn được phép tải DIMACS weighted FLA hoặc xin quyết định nguồn thay thế đúng rubric. Không thay bằng unweighted graph.
+5. Đã khóa boundary Hà Nội (`relation 1903516`) và snapshot PBF cho F1/N2 ngày 16/12/2026; còn tìm nguồn được phép tải DIMACS weighted FLA hoặc xin quyết định nguồn thay thế đúng rubric. Không thay bằng unweighted graph.
 6. Giữ N1–N4 và topology/routing runs cho Phase 8; chỉ bắt đầu khi code, dataset, query set và protocol đã khóa.

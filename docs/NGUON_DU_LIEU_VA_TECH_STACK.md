@@ -70,11 +70,55 @@ GTFS là yêu cầu bắt buộc F7/N4. Đề xuất ưu tiên feed Việt Nam k
 | [KONECT - dimacs9-FLA](https://www.konect.cc/networks/dimacs9-FLA/) | Mirror hiện hành, TSV 10,738,670 bytes; 1,070,376 nodes, 2,687,902 edges; directed nhưng **unweighted**, không multiple edges; trường timestamp của KONECT là 1991 | Dự phòng cho topology/unweighted shortest path. **Không thay thế DIMACS weighted**; không diễn giải timestamp 1991 thành ngày tải/cập nhật mirror |
 | [SNAP roadNet-CA](https://snap.stanford.edu/data/roadNet-CA.html) | California road graph: 1,965,206 nodes, 2,766,607 edges, undirected; dataset không cung cấp trọng số route trong phần mô tả | Benchmark topology/unweighted bổ sung; không thay trực tiếp cho weighted directed road routing |
 | [SNAP roadNet-PA](https://snap.stanford.edu/data/roadNet-PA.html) / [roadNet-TX](https://snap.stanford.edu/data/) | PA: 1,088,092 nodes, 1,541,898 edges; TX: 1,379,917 nodes, 1,921,660 edges; undirected | Dùng thêm cho scaling/topology tests nếu cần; không dùng thay weighted directed DIMACS |
-| OSM Hà Nội hoặc TP.HCM | Geofabrik [Vietnam PBF](https://download.geofabrik.de/asia/vietnam.html) truy cập được; chỉ cung cấp extract cấp quốc gia, cập nhật hằng ngày. Trang ghi **ODbL 1.0** và loại username/user ID/changeset ID khỏi file | Chọn Hà Nội. Chưa có file city-wide: manifest `data/manifests/osm-hanoi-citywide.json` ghi rõ Geofabrik chỉ có PBF Việt Nam; cần chốt boundary hành chính và cắt extract trước khi có thể lưu SHA-256 Hà Nội cho F1/N2. Không gọi PBF Việt Nam là dataset Hà Nội |
+| OSM Hà Nội hoặc TP.HCM | Geofabrik [Vietnam PBF](https://download.geofabrik.de/asia/vietnam.html) cung cấp extract cấp quốc gia, cập nhật hằng ngày. **Đã cắt Hà Nội city-wide (16/12/2026)** từ `data/raw/vietnam-261214.osm.pbf` theo boundary relation `1903516` (`name=Thành phố Hà Nội`, `admin_level=4`, `ISO3166-2=VN-HN`): output `data/processed/osm/hanoi-citywide.osm.pbf`; 2.533.617 nodes, 496.593 ways, 5.023 relations; SHA-256 `8f264e408b2c541e43f120489a0fbecbc046c1f81af3684a9996f9f78b00e3e85`. Manifest và giới hạn ở `data/manifests/osm-hanoi-citywide.json` | Chọn Hà Nội cho F1/N2. Geofabrik chỉ có PBF Việt Nam nên không gọi raw Vietnam PBF là dataset Hà Nội; boundary GeoJSON và manifest phải đi kèm output đã cắt |
 
 **Kết luận lựa chọn:** ưu tiên benchmark weighted bằng DIMACS gốc. **Trạng thái kiểm tra 13/12/2026:** trang tải chính thức `https://www.diag.uniroma1.it/~challenge9/download.shtml` trả HTTP 404; cả ba URL file FLA được ghi trong hồ sơ (`USA-road-d.FLA.gr.gz`, `USA-road-t.FLA.gr.gz`, `USA-road-d.FLA.co.gz`) cũng trả HTTP 404. Không tải mirror thay thế vì KONECT FLA là unweighted, không tương đương DIMACS weighted. Manifest trạng thái Blocked: `data/manifests/dimacs-usa-road-d-fla.json`; chưa có binary hoặc SHA-256, không suy đoán license/data timestamp từ trang không truy cập được.
 
 Khi tìm được nguồn weighted được phép truy cập, tải đủ distance, travel-time và coordinates; lưu SHA-256; kiểm tra header `p sp`, số dòng arc, node ID range, trọng số không âm, duplicate arcs và độ phủ tọa độ. Bảng DIMACS công bố 2,712,798 arcs còn KONECT ghi 2,687,902 edges; không tự đồng nhất hai con số.
+
+### 2.4. Quy trình tái lập OSM Hà Nội city-wide
+
+**Cập nhật 16/12/2026:** dùng `osmium-tool 1.19.1` (libosmium 2.23.1, cài từ `conda-forge` vào `data/raw/tools/osmium/env/`). Chuỗi lệnh dưới đây là cách tái lập trực tiếp; `scripts/fetch_osm.py` tự tìm relation duy nhất theo tags, xuất boundary GeoJSON, cắt PBF offline, validate và cập nhật manifest. Script chỉ dùng raw snapshot local đã khóa SHA-256, không tải `latest` thay thế ngoài ý muốn. **Phân vai:** Osmium là lớp tiền xử lý/cắt PBF; OSMnx 2.2.0 là lớp đọc PBF đã cắt để dựng graph ở Phase 2, không phải công cụ clip PBF (xem mục 4.1).
+
+```powershell
+# 1. Tìm boundary hành chính Hà Nội trong PBF (kiểm tra tags/relation ID trước khi dùng)
+osmium tags-filter data/raw/vietnam-261214.osm.pbf r/boundary=administrative,admin_level=4 -o "$env:TEMP/vn-admin4.pbf" -O
+osmium cat "$env:TEMP/vn-admin4.pbf" -f osm -o "$env:TEMP/vn-admin4.osm" -O
+# Đối chiếu: relation 1903516 — name=Thành phố Hà Nội, name:en=Hà Nội,
+# boundary=administrative, admin_level=4, ISO3166-2=VN-HN, wikidata=Q1858.
+
+# 2. Chuyển riêng boundary relation từ PBF sang GeoJSON MultiPolygon hợp lệ
+osmium getid -r -t data/raw/vietnam-261214.osm.pbf r1903516 -o "$env:TEMP/hanoi-rel.pbf" -O
+osmium export "$env:TEMP/hanoi-rel.pbf" --geometry-types=polygon -f geojson -o data/boundary/hanoi-citywide-boundary.geojson -O
+
+# 3. Cắt toàn bộ dữ liệu OSM theo polygon (mặc định complete_ways, không lọc highway=*)
+osmium extract --polygon data/boundary/hanoi-citywide-boundary.geojson data/raw/vietnam-261214.osm.pbf -o data/processed/osm/hanoi-citywide.osm.pbf -O --fsync
+
+# 4. Kiểm tra output
+osmium fileinfo -e data/processed/osm/hanoi-citywide.osm.pbf
+osmium check-refs data/processed/osm/hanoi-citywide.osm.pbf
+```
+
+Bản tương đương cho **macOS / Linux** (`brew install osmium-tool` hoặc `sudo apt-get install osmium-tool`):
+
+```bash
+TMP_DIR="${TMPDIR:-/tmp}"
+osmium tags-filter data/raw/vietnam-261214.osm.pbf r/boundary=administrative,admin_level=4 -o "$TMP_DIR/vn-admin4.pbf" -O
+osmium cat "$TMP_DIR/vn-admin4.pbf" -f osm -o "$TMP_DIR/vn-admin4.osm" -O
+
+osmium getid -r -t data/raw/vietnam-261214.osm.pbf r1903516 -o "$TMP_DIR/hanoi-rel.pbf" -O
+osmium export "$TMP_DIR/hanoi-rel.pbf" --geometry-types=polygon -f geojson -o data/boundary/hanoi-citywide-boundary.geojson -O
+
+osmium extract --polygon data/boundary/hanoi-citywide-boundary.geojson data/raw/vietnam-261214.osm.pbf -o data/processed/osm/hanoi-citywide.osm.pbf -O --fsync
+osmium fileinfo -e data/processed/osm/hanoi-citywide.osm.pbf
+osmium check-refs data/processed/osm/hanoi-citywide.osm.pbf
+```
+
+- Input: `data/raw/vietnam-261214.osm.pbf` (PBF Việt Nam 335.709.472 bytes, replication timestamp `2026-12-14T21:21:21Z`; tên `vietnam-latest.osm.pbf` không có trong `data/raw/`), SHA-256 `b61c94ba2913d718c45e41ca277e36def350d280f29ce0337912601b9e8a33ae`.
+- Boundary GeoJSON: `data/boundary/hanoi-citywide-boundary.geojson`, MultiPolygon hợp lệ (1 polygon, 0 lỗ, 5.537 đỉnh), SHA-256 `2e48e2ae6b2eae99c450033d8284f3949ed958a546f09a76f785727ca9b877b1`.
+- Output: `data/processed/osm/hanoi-citywide.osm.pbf` (23.358.093 bytes, SHA-256 `8f264e408b2c541e43f120489a0fbecbc046c1f81af3684a9996f9f78b00e3e85`), 2.533.617 nodes / 496.593 ways / 5.023 relations; `osmium check-refs` báo `Nodes in ways missing: 0`.
+- Giới hạn: chiến lược `complete_ways` giữ các node/way ngoài polygon để way reference-complete và không hoàn tất member của relation; chưa có buffer. Chi tiết ở `data/manifests/osm-hanoi-citywide.json`.
+- **Import graph Hà Nội:** môi trường đã kiểm tra được tạo bằng `micromamba create -p data/raw/tools/osmnx/env -c conda-forge python=3.13 osmnx=2.2.0 pyosmium`; chạy `micromamba run -p data/raw/tools/osmnx/env python scripts/import_gis.py`. Dùng `network_type="all"`, `simplify=False`, `retain_all=True`; output `data/processed/osm/hanoi-citywide.graphml`: 1.065.435 nodes, 2.256.523 directed edges, 207.831 OSM ways; 828.454.695 bytes, SHA-256 `a08a2daf233358db0dbf1c18d017505fbf8cc2fc8c94f30a47902325d57e82d2` (hai lần chạy cho cùng hash). GraphML là intermediate (bị Git ignore), chưa phải compact CSR; preset OSMnx lọc ứng viên đường, không thay evaluator access của HolaRoute. Import giữ subset tags, không giữ version/timestamp/changeset từng object; raw PBF vẫn là nguồn chuẩn.
 
 ## 3. Chính sách tải, giấy phép và provenance
 
@@ -95,6 +139,8 @@ Nguồn chính sách: [OSM Copyright](https://www.openstreetmap.org/copyright), 
 **Chọn OSMnx 2.2.0 làm lựa chọn mặc định ban đầu** cho pipeline và phân tích graph. Phiên bản này hỗ trợ đọc PBF trực tiếp bằng `graph_from_pbf`, bên cạnh `graph_from_polygon`, `features_from_polygon`, `graph_from_xml`, `project_graph`, `save_graphml`/`load_graphml` và `save_graph_geopackage`. Cần chú ý:
 
 - `graph_from_pbf` phù hợp với snapshot PBF đã khóa; `graph_from_polygon` nhận polygon EPSG:4326 và truy vấn Overpass với network presets/custom filter. Không cần gọi public Overpass lại nếu PBF đã có.
+- **Ranh giới công cụ (kiểm tra 16/12/2026):** `graph_from_pbf(filepath, *, network_type="all", simplify=True, retain_all=False)` chỉ đọc PBF để dựng graph, không nhận polygon và không xuất PBF. PBF đã tiền lọc bằng công cụ OSM bên ngoài (như `osmium extract`) có thể đọc với `network_type=None` để giữ mọi way, nhưng chỉ làm vậy khi PBF đã lọc đúng ứng viên đường; nếu không, các way không phải đường cũng có thể thành cạnh. Với PBF city-wide còn đầy đủ mọi object, dùng một network preset hoặc custom prefilter đã quyết định để dựng street graph. `graph_from_polygon`/`features_from_polygon` dùng Overpass, không thay thế bước clip PBF. Do đó Osmium cắt PBF Hà Nội rồi OSMnx dựng graph là đúng phân vai.
+- `graph_from_pbf` cần optional Python binding `osmium` (cài kèm extra PBF). Import chỉ giữ node/way cần cho graph và các tags được cấu hình; OSM PBF gốc vẫn là nguồn chuẩn để giữ relations và metadata object.
 - Preset/network filtering không thay thế access evaluator của HolaRoute. PBF filtering có giới hạn khi diễn giải access/Overpass QL và điều kiện phức tạp; lưu raw tags rồi áp dụng chính sách `foot`/`motorcycle`/`motorcar` riêng, fail-closed khi unknown.
 - `retain_all` cần cân nhắc: giữ các thành phần rời rạc để audit coverage, không chỉ giữ largest component quá sớm.
 - `add_edge_lengths` tính khoảng cách great-circle giữa node trên graph chưa project và chưa simplify; không chạy lại tùy tiện sau simplify rồi gọi đó là chiều dài theo geometry cong.
@@ -189,7 +235,8 @@ Không dùng bài tổng hợp SEO làm căn cứ duy nhất cho version/API/ben
 - **Cập nhật 13/12/2026:** đã lưu OSM API map bbox cho Hòa Lạc và tạo `data/derived/roads-inventory.csv` (899 highway ways); raw-file và CSV SHA-256 ở `data/manifests/osm-hoa-lac-snapshot.json`. Bbox trùng envelope boundary, không có buffer; timestamp từng OSM object trải từ 2012 đến 11/12/2026, API không cung cấp timestamp snapshot nguyên tử. Theo mô tả OSM API v0.6 map, way cắt bbox mà không có node bên trong có thể không được trả và relation members không đầy đủ đệ quy; audit payload thấy 7.281 member refs vắng trong response. Snapshot này chưa bảo đảm phạm vi kết nối/relation; inventory chỉ là ứng viên hình học, access vẫn unknown.
 - **Kiểm chứng tái lập GIS Phase 1 (15/12/2026):** `scripts/build_roads_inventory.py`, `kml_placemark_to_geojson.py`, `osm_way_to_geojson.py` và `compare_boundaries.py` chạy lại trên raw files hiện có; 899 ways/38 fields và các phép đo boundary giữ nguyên, access vẫn unknown. KML `RG 1000 ha` là `LineString` khép kín nên chuyển sang Polygon chỉ khi truyền tùy chọn explicit; OSM way dùng node trong snapshot, không ghép API live. Môi trường: Python 3.13.15, Shapely 2.2.0, pyproj 3.8.0, PROJ 9.8.1. Raw vẫn ngoài Git; xem [evidence boundary](evidence/boundary-sources.md) để biết lệnh và giới hạn tái lập checkout sạch.
 - Đã tải ba gói World Bank GTFS AM/MD/PM, lập manifest/SHA-256 và chạy Canonical Validator 9.0.1; kết quả không có ERROR/FATAL nhưng có warnings và service chỉ trong năm 2018. Không đại diện lịch hiện hành.
-- **Blocked:** chưa có PBF Hà Nội city-wide đã cắt (Geofabrik chỉ có PBF Việt Nam trong nguồn kiểm tra); trang tải DIMACS và ba URL FLA trả HTTP 404 nên chưa có file/checksum. Manifest trạng thái ở `data/manifests/osm-hanoi-citywide.json` và `data/manifests/dimacs-usa-road-d-fla.json`.
+- **Cập nhật OSM Hà Nội city-wide (16/12/2026):** đã cắt `data/processed/osm/hanoi-citywide.osm.pbf` từ raw Vietnam PBF theo boundary relation `1903516`; manifest `data/manifests/osm-hanoi-citywide.json` đã chuyển trạng thái `extracted`, kèm boundary GeoJSON, counts, lệnh extract, validation và SHA-256. Lưu ý input thực tế là `data/raw/vietnam-261214.osm.pbf` (không có `vietnam-latest.osm.pbf`) và extract dùng `complete_ways` không buffer.
+- **Blocked:** trang tải DIMACS và ba URL FLA trả HTTP 404 nên chưa có file/checksum weighted; manifest trạng thái ở `data/manifests/dimacs-usa-road-d-fla.json`. Không thay bằng KONECT unweighted.
 - Ranh giới VNU vẫn **chưa phải dữ liệu GIS chính thức**; PDF QH-02A 2019 chưa georeference; chưa chạy benchmark trên máy nhóm.
 
 ## 8. Tài liệu tham khảo kỹ thuật
