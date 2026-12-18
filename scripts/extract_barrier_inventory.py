@@ -422,9 +422,9 @@ def main() -> int:
     OUT_CSV.parent.mkdir(parents=True, exist_ok=True)
     fields = list(rows[0].keys())
     with OUT_CSV.open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
-        w.writeheader()
-        w.writerows(rows)
+        csv_writer = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
+        csv_writer.writeheader()
+        csv_writer.writerows(rows)
 
     # ---- Console summary + markdown report ----
     nodes = [r for r in rows if r["osm_type"] == "node"]
