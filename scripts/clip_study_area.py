@@ -75,7 +75,13 @@ def load_boundary_layers(
     if core_path is not None:
         core_features.extend(_read_features(core_path))
     if buffer_path is not None:
-        buffer_features.extend(_read_features(buffer_path))
+        for feature in _read_features(buffer_path):
+            if _classify_feature(feature) == "core":
+                raise ValueError(
+                    "Buffer input contains a core-classified feature; "
+                    "pass --boundary instead of --buffer for combined core+buffer files"
+                )
+            buffer_features.append(feature)
 
     if boundary_path is not None:
         for feature in _read_features(boundary_path):
