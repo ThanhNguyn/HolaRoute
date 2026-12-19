@@ -1,7 +1,10 @@
 import json
 import re
 import unittest
+from collections import Counter
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import geopandas as gpd
 from shapely.geometry import LineString, Point
@@ -11,6 +14,9 @@ from scripts.build_topology import (
     OSMNode,
     OSMWay,
     geometric_audit,
+    main,
+    parse_args,
+    render_report,
     split_edges,
 )
 
@@ -64,6 +70,38 @@ class TopologyBuilderTests(unittest.TestCase):
                 )
             )
         return edges, nodes
+
+    def test_report_describes_graph_builder_node_identity(self):
+        metrics = {
+            "input_nodes": 0,
+            "output_nodes": 0,
+            "input_edges": 0,
+            "output_edges": 0,
+            "shared_osm_junction_nodes": 0,
+            "shared_junction_nodes_in_edges": 0,
+            "t_junctions_with_shared_node": 0,
+            "new_edge_splits": 0,
+            "shared_osm_nodes_across_levels": 0,
+            "barrier_nodes_on_edges": 0,
+        }
+        audit = {
+            "different_level": 0,
+            "shared_nodes_across_levels": [],
+            "t_without_node": [],
+            "crossings_without_node": [],
+            "different_level_crossings": [],
+        }
+
+        report = render_report(
+            Path("input.geojson"), Path("source.osm.pbf"), metrics, audit,
+            Counter(unknown=0, allowed=0, prohibited=0, conditional=0), [],
+        )
+
+        self.assertIn("`from_node_id`/`to_node_id`", report)
+        self.assertIn("topology nodes để giữ node identity", report)
+        self.assertIn("phân biệt các node khác tầng", report)
+        self.assertNotIn("ghép node chỉ theo tọa độ đầu mút", report)
+        self.assertNotIn("không đọc chữ ký tầng", report)
 
     def test_shared_node_elsewhere_does_not_hide_unconnected_crossing(self):
         edges, nodes = self.build_custom_edges([
@@ -302,6 +340,105 @@ class TopologyBuilderTests(unittest.TestCase):
         self.assertTrue((synthetic_rows["osm_node_ids"] == "").all())
         self.assert_edge_node_consistency(edge_output_1, node_output_1)
         self.assert_edge_node_consistency(edge_output_2, node_output_2)
+
+
+class TopologyAuditReportTests(unittest.TestCase):
+    def test_default_report_is_automated_report(self):
+        args = parse_args(["--input", "input.geojson", "--pbf", "source.osm.pbf"])
+
+        self.assertEqual(args.report, Path("docs/reports/topology-audit-auto.md"))
+
+    def test_pipeline_can_rewrite_automated_report(self):
+        metrics = {
+            "input_nodes": 0,
+            "output_nodes": 0,
+            "input_edges": 0,
+            "output_edges": 0,
+            "shared_osm_junction_nodes": 0,
+            "shared_junction_nodes_in_edges": 0,
+            "t_junctions_with_shared_node": 0,
+            "new_edge_splits": 0,
+            "shared_osm_nodes_across_levels": 0,
+            "barrier_nodes_on_edges": 0,
+        }
+        audit = {
+            "different_level": 0,
+            "shared_nodes_across_levels": [],
+            "t_without_node": [],
+            "crossings_without_node": [],
+            "different_level_crossings": [],
+        }
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            input_path = root / "input.geojson"
+            pbf_path = root / "source.osm.pbf"
+            report_path = root / "topology-audit-auto.md"
+            access_path = root / "access.csv"
+            barriers_path = root / "barriers.csv"
+            for path in (input_path, pbf_path, access_path, barriers_path):
+                path.write_text("", encoding="utf-8")
+            args = [
+                "--input", str(input_path), "--pbf", str(pbf_path),
+                "--output-edges", str(root / "edges.geojson"),
+                "--output-nodes", str(root / "nodes.geojson"),
+                "--report", str(report_path),
+                "--access-decisions", str(access_path),
+                "--barriers", str(barriers_path),
+            ]
+            with (
+                patch("scripts.build_topology.PBFCollector"),
+                patch("scripts.build_topology.load_edges", return_value=[]),
+                patch("scripts.build_topology.split_edges", return_value=([], [], metrics)),
+                patch("scripts.build_topology.geometric_audit", return_value=audit),
+                patch(
+                    "scripts.build_topology.access_counts",
+                    return_value=Counter(unknown=0, allowed=0, prohibited=0, conditional=0),
+                ),
+                patch("scripts.build_topology.related_barriers", return_value=[]),
+                patch("scripts.build_topology.write_vector"),
+            ):
+                self.assertEqual(main(args), 0)
+                first_content = report_path.read_text(encoding="utf-8")
+                report_path.write_text("stale", encoding="utf-8")
+                self.assertEqual(main(args), 0)
+
+            self.assertEqual(report_path.read_text(encoding="utf-8"), first_content)
+
+    def test_pipeline_rejects_protected_reports(self):
+        reports = Path(__file__).resolve().parents[1] / "docs/reports"
+        for name in (
+            "topology-audit-review.md",
+            "topology-audit-archive.md",
+            "topology-audit.md",
+        ):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "protected report"):
+                main([
+                    "--input", "missing.geojson",
+                    "--pbf", "missing.osm.pbf",
+                    "--report", str(reports / name),
+                ])
+
+    def test_auto_report_excludes_manual_review(self):
+        root = Path(__file__).resolve().parents[1] / "docs/reports"
+        report = (root / "topology-audit-auto.md").read_text(encoding="utf-8")
+
+        self.assertNotIn("Phân tích chi tiết 56 node", report)
+        self.assertNotIn("35 node confirmed", report)
+        self.assertNotIn("19 node candidate", report)
+        self.assertNotIn("Kết luận audit sau review", report)
+
+    def test_manual_review_conclusions_are_preserved(self):
+        root = Path(__file__).resolve().parents[1] / "docs/reports"
+        review = (root / "topology-audit-review.md").read_text(encoding="utf-8")
+
+        self.assertIn("35 node confirmed (cấp dữ liệu OSM)", review)
+        self.assertIn("19 node candidate và 2 node unresolved", review)
+        self.assertIn("| **Tổng** | **35** | **19** | **2** | **56** |", review)
+        self.assertIn(
+            "không phải xác nhận khảo sát thực địa và không phải lệnh nối node",
+            review,
+        )
+        self.assertIn("không sửa code, không đổi tọa độ", review)
 
 
 class RealTopologyOutputTests(unittest.TestCase):

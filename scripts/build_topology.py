@@ -631,7 +631,7 @@ def render_report(
         lines.append("| — | Không phát hiện |")
     lines.extend([
         "",
-        "> **Giới hạn downstream:** `build_graph_from_geojson.py` hiện ghép node chỉ theo tọa độ đầu mút, không đọc chữ ký tầng. Nếu node khác tầng cùng OSM ID đã là đầu mút, graph builder có thể ghép lại dù file nodes giữ hai bản ghi. Không thể khắc phục điều này trong script này mà không sửa builder hoặc làm lệch tọa độ; cần xử lý trước khi dùng graph cho routing.",
+        "**Graph Builder:** `build_graph_from_geojson.py` dùng `from_node_id`/`to_node_id` và topology nodes để giữ node identity, phân biệt các node khác tầng.",
         "",
         "## T-junction không có node chung — cần kiểm chứng thủ công",
         "",
@@ -727,7 +727,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--pbf", required=True, type=Path, help="Source OSM PBF containing original node IDs")
     parser.add_argument("--output-edges", type=Path, default=Path("data/processed/hoa-lac-topology-edges.geojson"))
     parser.add_argument("--output-nodes", type=Path, default=Path("data/processed/hoa-lac-topology-nodes.geojson"))
-    parser.add_argument("--report", type=Path, default=Path("docs/reports/topology-audit.md"))
+    parser.add_argument("--report", type=Path, default=Path("docs/reports/topology-audit-auto.md"))
     parser.add_argument("--access-decisions", type=Path, default=Path("data/derived/access-decisions.csv"))
     parser.add_argument("--barriers", type=Path, default=Path("data/derived/barriers-inventory.csv"))
     return parser.parse_args(argv)
@@ -735,8 +735,19 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    report_path = args.report.resolve()
+    protected_reports = {
+        (Path(__file__).resolve().parents[1] / "docs/reports" / name).resolve()
+        for name in (
+            "topology-audit-review.md",
+            "topology-audit-archive.md",
+            "topology-audit.md",
+        )
+    }
+    if report_path in protected_reports:
+        raise ValueError(f"--report cannot overwrite protected report: {args.report}")
     input_path = args.input.resolve()
-    outputs = [args.output_edges.resolve(), args.output_nodes.resolve(), args.report.resolve()]
+    outputs = [args.output_edges.resolve(), args.output_nodes.resolve(), report_path]
     sources = [input_path, args.pbf.resolve(), args.access_decisions.resolve(), args.barriers.resolve()]
     if not input_path.is_file() or not args.pbf.is_file():
         raise FileNotFoundError("Input GeoJSON and PBF must exist")
