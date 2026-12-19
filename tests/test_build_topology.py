@@ -78,7 +78,18 @@ class TopologyBuilderTests(unittest.TestCase):
         self.assertTrue(edge_output.crs.equals("EPSG:4326"))
         self.assertEqual(
             set(edge_output.columns),
-            {"osm_id", "part_id", "zone", "highway", "tags_json", "is_clipped", "length_m", "geometry"},
+            {
+                "osm_id",
+                "part_id",
+                "zone",
+                "highway",
+                "tags_json",
+                "is_clipped",
+                "length_m",
+                "from_node_id",
+                "to_node_id",
+                "geometry",
+            },
         )
         self.assertTrue((edge_output["tags_json"] == '{"highway":"residential"}').all())
         self.assertTrue((edge_output["zone"] == "core").all())
@@ -98,6 +109,141 @@ class TopologyBuilderTests(unittest.TestCase):
         shared_nodes = node_output.loc[node_output["osm_node_ids"] == "2"]
         self.assertEqual(len(shared_nodes), 2)  # level 0 and bridge level remain separate
         self.assertEqual(set(shared_nodes["layer"]), {"0", "1"})
+        self.assert_edge_node_consistency(edge_output, node_output)
+
+    def assert_edge_node_consistency(self, edge_output, node_output):
+        node_points = {
+            row.topology_node_id: row.geometry for row in node_output.itertuples()
+        }
+        self.assertEqual(len(node_points), len(node_output))
+        for row in edge_output.itertuples():
+            self.assertIn(row.from_node_id, node_points)
+            self.assertIn(row.to_node_id, node_points)
+            for node_ref, coordinate in (
+                (row.from_node_id, row.geometry.coords[0]),
+                (row.to_node_id, row.geometry.coords[-1]),
+            ):
+                point = Point(coordinate)
+                node_point = node_points[node_ref]
+                self.assertAlmostEqual(point.x, node_point.x, places=9)
+                self.assertAlmostEqual(point.y, node_point.y, places=9)
+
+    def build_custom_edges(self, definitions):
+        """definitions: (way_id, way_node_ids, coords, node_coords_by_id, tags)."""
+        all_points = {}
+        for way_id, way_node_ids, coords, node_coords, tags in definitions:
+            all_points.update(node_coords)
+        geographic = gpd.GeoSeries(
+            [Point(point) for point in all_points.values()], crs="EPSG:32648"
+        ).to_crs("EPSG:4326")
+        nodes = {
+            node_id: OSMNode(node_id, geometry.x, geometry.y, {})
+            for node_id, geometry in zip(all_points, geographic)
+        }
+        edges = []
+        for way_id, way_node_ids, coords, node_coords, tags in definitions:
+            # Ensure node_coords referenced by this way exist even when only geometry is used.
+            for node_id, point in node_coords.items():
+                if node_id not in all_points:
+                    geo = gpd.GeoSeries([Point(point)], crs="EPSG:32648").to_crs("EPSG:4326").iloc[0]
+                    nodes[node_id] = OSMNode(node_id, geo.x, geo.y, {})
+            way_tags = {"highway": "residential", **tags}
+            edges.append(
+                Edge(
+                    {
+                        "osm_id": f"way/{way_id}",
+                        "part_id": 0,
+                        "zone": "core",
+                        "highway": "residential",
+                        "tags_json": '{"highway":"residential"}',
+                        "is_clipped": False,
+                    },
+                    LineString(coords),
+                    OSMWay(way_id, way_node_ids, way_tags),
+                    (
+                        "yes" if tags.get("bridge") else "",
+                        "yes" if tags.get("tunnel") else "",
+                        tags.get("layer", "0"),
+                    ),
+                )
+            )
+        return edges, nodes
+
+    def test_same_osm_node_same_level_connects(self):
+        edges, nodes = self.make_edges()
+        edge_output, node_output, _ = split_edges(edges, nodes)
+        way_100 = edge_output.loc[edge_output["osm_id"] == "way/100"]
+        way_200 = edge_output.loc[edge_output["osm_id"] == "way/200"]
+        shared_id = set(way_100["to_node_id"]) & set(way_200["to_node_id"])
+        self.assertEqual(len(shared_id), 1)
+        self.assertTrue(str(shared_id.pop()).startswith("node/2@"))
+        self.assert_edge_node_consistency(edge_output, node_output)
+
+    def test_same_coordinate_different_osm_node_ids_do_not_connect(self):
+        a, b, c = (500000, 2320000), (500100, 2320000), (500200, 2320000)
+        edges, nodes = self.build_custom_edges([
+            (500, (11, 12), [a, b], {11: a, 12: b}, {}),
+            (600, (21, 22), [b, c], {21: b, 22: c}, {}),
+        ])
+        edge_output, node_output, _ = split_edges(edges, nodes)
+        way_500 = edge_output.loc[edge_output["osm_id"] == "way/500"].iloc[0]
+        way_600 = edge_output.loc[edge_output["osm_id"] == "way/600"].iloc[0]
+        self.assertNotEqual(way_500["to_node_id"], way_600["from_node_id"])
+        self.assertEqual(
+            set(node_output.loc[node_output["osm_node_ids"].isin(["12", "21"]), "osm_node_ids"]),
+            {"12", "21"},
+        )
+        self.assertEqual(len(node_output), 4)
+        self.assert_edge_node_consistency(edge_output, node_output)
+
+    def test_same_osm_node_different_level_does_not_connect(self):
+        a, b, c = (500000, 2320000), (500100, 2320000), (500200, 2320000)
+        edges, nodes = self.build_custom_edges([
+            (700, (30, 31), [a, b], {30: a, 31: b}, {}),
+            (800, (30, 32), [a, c], {30: a, 32: c}, {"bridge": "yes", "layer": "1"}),
+        ])
+        edge_output, node_output, _ = split_edges(edges, nodes)
+        shared_nodes = node_output.loc[node_output["osm_node_ids"] == "30"]
+        self.assertEqual(len(shared_nodes), 2)
+        self.assertEqual(len(set(shared_nodes["topology_node_id"])), 2)
+        way_700 = edge_output.loc[edge_output["osm_id"] == "way/700"].iloc[0]
+        way_800 = edge_output.loc[edge_output["osm_id"] == "way/800"].iloc[0]
+        self.assertNotEqual(way_700["from_node_id"], way_800["from_node_id"])
+        self.assert_edge_node_consistency(edge_output, node_output)
+
+    def test_synthetic_endpoints_are_stable_and_not_shared(self):
+        a, b = (500000, 2320000), (500100, 2320000)
+        far = (500500, 2320500)
+        edges, nodes = self.build_custom_edges([
+            (900, (41, 42), [a, b], {41: far, 42: far}, {}),
+            (901, (51, 52), [a, b], {51: far, 52: far}, {}),
+        ])
+        edge_output_1, node_output_1, _ = split_edges(edges, nodes)
+        edge_output_2, node_output_2, _ = split_edges(list(reversed(edges)), nodes)
+        synthetic_1 = set(
+            node_output_1.loc[
+                node_output_1["topology_node_id"].str.startswith("coord/"),
+                "topology_node_id",
+            ]
+        )
+        synthetic_2 = set(
+            node_output_2.loc[
+                node_output_2["topology_node_id"].str.startswith("coord/"),
+                "topology_node_id",
+            ]
+        )
+        self.assertEqual(len(synthetic_1), 4)
+        self.assertEqual(synthetic_1, synthetic_2)
+        way_900 = edge_output_1.loc[edge_output_1["osm_id"] == "way/900"].iloc[0]
+        way_901 = edge_output_1.loc[edge_output_1["osm_id"] == "way/901"].iloc[0]
+        self.assertNotEqual(way_900["from_node_id"], way_901["from_node_id"])
+        self.assertNotEqual(way_900["to_node_id"], way_901["to_node_id"])
+        synthetic_rows = node_output_1.loc[
+            node_output_1["topology_node_id"].str.startswith("coord/")
+        ]
+        self.assertTrue((synthetic_rows["osm_node_ids"] == "").all())
+        self.assert_edge_node_consistency(edge_output_1, node_output_1)
+        self.assert_edge_node_consistency(edge_output_2, node_output_2)
 
 
 if __name__ == "__main__":

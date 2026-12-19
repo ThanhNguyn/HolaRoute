@@ -25,9 +25,28 @@ LOGGER = logging.getLogger("build_topology")
 SOURCE_CRS = "EPSG:4326"
 METRIC_CRS = "EPSG:32648"
 OUTPUT_COLUMNS = [
-    "osm_id", "part_id", "zone", "highway", "tags_json", "is_clipped", "length_m", "geometry"
+    "osm_id",
+    "part_id",
+    "zone",
+    "highway",
+    "tags_json",
+    "is_clipped",
+    "length_m",
+    "from_node_id",
+    "to_node_id",
+    "geometry",
 ]
-REQUIRED_INPUT = set(OUTPUT_COLUMNS)
+INPUT_COLUMNS = [
+    "osm_id",
+    "part_id",
+    "zone",
+    "highway",
+    "tags_json",
+    "is_clipped",
+    "length_m",
+    "geometry",
+]
+REQUIRED_INPUT = set(INPUT_COLUMNS)
 NODE_MATCH_TOLERANCE_M = 0.02
 AUDIT_DISTANCE_M = 5.0
 
@@ -224,19 +243,88 @@ def split_edges(
         )
 
     rows: list[dict[str, Any]] = []
-    output_node_meta: dict[tuple[float, float, tuple[str, str, str]], dict[str, Any]] = {}
+    output_nodes: dict[tuple[Any, ...], dict[str, Any]] = {}
     represented_node_ways: dict[int, set[int]] = defaultdict(set)
     split_node_ways: dict[int, set[int]] = defaultdict(set)
     part_next: dict[str, int] = defaultdict(int)
+
+    def resolve_endpoint_node(
+        point: Point, cut_entries: list[tuple[int, Point]], edge: Edge
+    ) -> int | None:
+        """Match a split endpoint to an OSM node by topology/geometry, never by way proximity."""
+        cut_best: tuple[float, int] | None = None
+        for node_id, cut_point in cut_entries:
+            distance = point.distance(cut_point)
+            if distance <= NODE_MATCH_TOLERANCE_M:
+                candidate = (distance, node_id)
+                if cut_best is None or candidate < cut_best:
+                    cut_best = candidate
+        if cut_best is not None:
+            return cut_best[1]
+
+        way_refs = edge.way.node_ids
+        endpoint_refs = (way_refs[0], way_refs[-1]) if way_refs else ()
+        way_best: tuple[float, int, int] | None = None
+        for index, node_id in enumerate(endpoint_refs):
+            source_point = pbf_points.get(node_id)
+            if source_point is None:
+                continue
+            distance = point.distance(source_point)
+            if distance <= NODE_MATCH_TOLERANCE_M:
+                candidate = (distance, index, node_id)
+                if way_best is None or candidate < way_best:
+                    way_best = candidate
+        return way_best[2] if way_best is not None else None
+
+    def register_endpoint_node(
+        osm_node_id: int | None, point: Point, edge: Edge
+    ) -> str:
+        level = edge.level
+        level_text = f"{level[0]}:{level[1]}:{level[2]}"
+        if osm_node_id is not None:
+            key: tuple[Any, ...] = ("osm", osm_node_id, level)
+            topology_node_id = f"node/{osm_node_id}@{level_text}"
+            barrier = nodes[osm_node_id].tags.get("barrier", "") if osm_node_id in nodes else ""
+            meta = output_nodes.setdefault(
+                key,
+                {
+                    "topology_node_id": topology_node_id,
+                    "osm_node_ids": {osm_node_id},
+                    "ways": set(),
+                    "barriers": {barrier} if barrier else set(),
+                    "level": level,
+                    "geometry": point,
+                },
+            )
+        else:
+            x_key, y_key = round(point.x, 6), round(point.y, 6)
+            key = ("coord", edge.way.way_id, x_key, y_key, level)
+            topology_node_id = (
+                f"coord/way/{edge.way.way_id}/{x_key:.6f},{y_key:.6f}@{level_text}"
+            )
+            meta = output_nodes.setdefault(
+                key,
+                {
+                    "topology_node_id": topology_node_id,
+                    "osm_node_ids": set(),
+                    "ways": {edge.way.way_id},
+                    "barriers": set(),
+                    "level": level,
+                    "geometry": point,
+                },
+            )
+        meta["ways"].add(edge.way.way_id)
+        return meta["topology_node_id"]
+
     for edge in edges:
         cut_points: list[Point] = []
-        source_node_ids: list[int] = []
+        cut_entries: list[tuple[int, Point]] = []
         for node_id in sorted(split_by_way[edge.way.way_id]):
             point = pbf_points.get(node_id)
             if point is None or edge.geometry.distance(point) > NODE_MATCH_TOLERANCE_M:
                 continue
             cut_points.append(point)
-            source_node_ids.append(node_id)
+            cut_entries.append((node_id, point))
             represented_node_ways[node_id].add(edge.way.way_id)
             if node_id in junctions:
                 split_node_ways[node_id].add(edge.way.way_id)
@@ -257,26 +345,15 @@ def split_edges(
             props["part_id"] = part_next[osm_id]
             part_next[osm_id] += 1
             props["length_m"] = round(float(line.length), 6)
+            start_point = Point(line.coords[0])
+            end_point = Point(line.coords[-1])
+            props["from_node_id"] = register_endpoint_node(
+                resolve_endpoint_node(start_point, cut_entries, edge), start_point, edge
+            )
+            props["to_node_id"] = register_endpoint_node(
+                resolve_endpoint_node(end_point, cut_entries, edge), end_point, edge
+            )
             rows.append({**props, "geometry": line})
-
-        # All geometry endpoints form graph nodes; retain source OSM IDs when known.
-        endpoint_source_ids = set(source_node_ids) | set(edge.way.node_ids)
-        for line in lines:
-            for coordinate in (line.coords[0], line.coords[-1]):
-                point = Point(coordinate)
-                node_key = (point.x, point.y, edge.level)
-                item = output_node_meta.setdefault(
-                    node_key,
-                    {"osm_node_ids": set(), "ways": set(), "barriers": set(), "level": edge.level},
-                )
-                item["ways"].add(edge.way.way_id)
-                for node_id in endpoint_source_ids:
-                    source_point = pbf_points.get(node_id)
-                    if source_point is not None and point.distance(source_point) <= NODE_MATCH_TOLERANCE_M:
-                        item["osm_node_ids"].add(node_id)
-                        barrier = nodes[node_id].tags.get("barrier", "")
-                        if barrier:
-                            item["barriers"].add(barrier)
 
     edge_gdf = gpd.GeoDataFrame(rows, geometry="geometry", crs=METRIC_CRS)
     if not edge_gdf.empty:
@@ -285,18 +362,18 @@ def split_edges(
         edge_gdf = gpd.GeoDataFrame(columns=OUTPUT_COLUMNS, geometry="geometry", crs=SOURCE_CRS)
 
     node_rows: list[dict[str, Any]] = []
-    for index, (key, meta) in enumerate(sorted(output_node_meta.items(), key=lambda item: item[0])):
-        x, y, level = key
+    for meta in sorted(output_nodes.values(), key=lambda item: item["topology_node_id"]):
+        level = meta["level"]
         ids = sorted(meta["osm_node_ids"])
         node_rows.append({
-            "topology_node_id": f"node/{ids[0]}@{level[0]}:{level[1]}:{level[2]}" if ids else f"coord/{index}",
+            "topology_node_id": meta["topology_node_id"],
             "osm_node_ids": ",".join(map(str, ids)),
             "osm_way_ids": ",".join(map(str, sorted(meta["ways"]))),
             "barrier": ",".join(sorted(meta["barriers"])),
             "bridge": level[0],
             "tunnel": level[1],
             "layer": level[2],
-            "geometry": Point(x, y),
+            "geometry": meta["geometry"],
         })
     node_gdf = gpd.GeoDataFrame(node_rows, geometry="geometry", crs=METRIC_CRS)
     if node_gdf.empty:
