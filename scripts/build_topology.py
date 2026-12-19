@@ -398,12 +398,13 @@ def split_edges(
 
 
 def geometric_audit(edges: list[Edge], nodes: dict[int, OSMNode]) -> dict[str, Any]:
-    """Find same-level un-noded T/crossings and different-level intersections; never edits them."""
+    """Find un-noded same-level crossings/T-junctions and grade-separated crossings."""
     if len(edges) < 2:
         return {
             "t_without_node": [],
             "crossings_without_node": [],
             "different_level": 0,
+            "different_level_crossings": [],
             "shared_nodes_across_levels": [],
         }
     geometries = [edge.geometry for edge in edges]
@@ -432,34 +433,72 @@ def geometric_audit(edges: list[Edge], nodes: dict[int, OSMNode]) -> dict[str, A
         if len(level_groups) > 1 and len({layer_signature(way.tags) for way in present}) > 1:
             shared_nodes_across_levels.append({
                 "node_id": node_id,
-                "ways": ",".join(str(way.way_id) for way in present),
+                "ways": ",".join(str(way.way_id) for way in sorted(present, key=lambda way: way.way_id)),
                 "levels": "; ".join(
                     f"way/{way.way_id}[{format_level(layer_signature(way.tags))}]"
-                    for way in present
+                    for way in sorted(present, key=lambda way: way.way_id)
                 ),
             })
     t_findings: dict[tuple[int, int, int, int], dict[str, Any]] = {}
-    crossing_findings: set[tuple[int, int]] = set()
-    different_level_pairs: set[tuple[int, int]] = set()
+    crossing_findings: dict[tuple[int, int, int, int], dict[str, Any]] = {}
+    different_level_findings: dict[tuple[int, int, int, int], dict[str, Any]] = {}
     nodes_by_way = {
         edge.way.way_id: set(edge.way.node_ids)
         for edge in edges
     }
+
+    def intersection_points(geometry: BaseGeometry) -> list[Point]:
+        if isinstance(geometry, Point):
+            return [geometry]
+        if hasattr(geometry, "geoms"):
+            return [point for part in geometry.geoms for point in intersection_points(part)]
+        return []
+
+    def crossing_record(
+        way_a: int, way_b: int, point: Point, level_a: tuple[str, str, str],
+        level_b: tuple[str, str, str],
+    ) -> dict[str, Any]:
+        return {
+            "way_a": way_a,
+            "way_b": way_b,
+            "x_m": round(point.x, 3),
+            "y_m": round(point.y, 3),
+            "signature_a": format_level(level_a),
+            "signature_b": format_level(level_b),
+        }
+
     for i, edge in enumerate(edges):
-        for j_raw in tree.query(edge.geometry.buffer(AUDIT_DISTANCE_M)):
-            j = int(j_raw)
+        for j in sorted(int(index) for index in tree.query(edge.geometry.buffer(AUDIT_DISTANCE_M))):
             if j <= i or edges[j].way.way_id == edge.way.way_id:
                 continue
             other = edges[j]
-            pair = (min(edge.way.way_id, other.way.way_id), max(edge.way.way_id, other.way.way_id))
-            intersects = edge.geometry.intersects(other.geometry)
+            way_a, way_b = sorted((edge.way.way_id, other.way.way_id))
+            pair_common_ids = nodes_by_way[way_a] & nodes_by_way[way_b]
+            intersection = edge.geometry.intersection(other.geometry)
             if edge.level != other.level:
-                if intersects:
-                    different_level_pairs.add(pair)
+                for point in intersection_points(intersection):
+                    key = (way_a, way_b, round(point.x * 1000), round(point.y * 1000))
+                    different_level_findings.setdefault(
+                        key,
+                        crossing_record(
+                            way_a, way_b, point,
+                            layer_signature(ways_by_id[way_a].tags),
+                            layer_signature(ways_by_id[way_b].tags),
+                        ),
+                    )
                 continue
-            common_ids = nodes_by_way[edge.way.way_id] & nodes_by_way[other.way.way_id]
-            if intersects and not common_ids:
-                crossing_findings.add(pair)
+            for point in intersection_points(intersection):
+                # A shared OSM node connects only this intersection location (2 cm tolerance).
+                connected_here = any(
+                    node_id in point_locations
+                    and point_locations[node_id].distance(point) <= NODE_MATCH_TOLERANCE_M
+                    for node_id in pair_common_ids
+                )
+                if not connected_here:
+                    key = (way_a, way_b, round(point.x * 1000), round(point.y * 1000))
+                    record = crossing_record(way_a, way_b, point, edge.level, other.level)
+                    crossing_findings.setdefault(key, record)
+
             for endpoint, target, endpoint_way, target_way in (
                 (Point(edge.geometry.coords[0]), other.geometry, edge.way.way_id, other.way.way_id),
                 (Point(edge.geometry.coords[-1]), other.geometry, edge.way.way_id, other.way.way_id),
@@ -472,7 +511,10 @@ def geometric_audit(edges: list[Edge], nodes: dict[int, OSMNode]) -> dict[str, A
                 measure = target.project(endpoint)
                 if measure <= 0.05 or target.length - measure <= 0.05:
                     continue
-                if any(endpoint.distance(point_locations[node_id]) <= NODE_MATCH_TOLERANCE_M for node_id in common_ids if node_id in point_locations):
+                if any(
+                    endpoint.distance(point_locations[node_id]) <= NODE_MATCH_TOLERANCE_M
+                    for node_id in pair_common_ids if node_id in point_locations
+                ):
                     continue
                 key = (endpoint_way, target_way, round(endpoint.x * 1000), round(endpoint.y * 1000))
                 t_findings.setdefault(key, {
@@ -483,10 +525,18 @@ def geometric_audit(edges: list[Edge], nodes: dict[int, OSMNode]) -> dict[str, A
                     "x_m": round(endpoint.x, 3),
                     "y_m": round(endpoint.y, 3),
                 })
+    sort_findings = lambda findings: sorted(
+        findings.values(),
+        key=lambda item: (item["way_a"], item["way_b"], item["x_m"], item["y_m"]),
+    )
     return {
-        "t_without_node": sorted(t_findings.values(), key=lambda item: (item["distance_m"], item["endpoint_way"], item["target_way"])),
-        "crossings_without_node": sorted(crossing_findings),
-        "different_level": len(different_level_pairs),
+        "t_without_node": sorted(
+            t_findings.values(),
+            key=lambda item: (item["distance_m"], item["endpoint_way"], item["target_way"], item["x_m"], item["y_m"]),
+        ),
+        "crossings_without_node": sort_findings(crossing_findings),
+        "different_level": len(different_level_findings),
+        "different_level_crossings": sort_findings(different_level_findings),
         "shared_nodes_across_levels": shared_nodes_across_levels,
     }
 
@@ -548,7 +598,8 @@ def render_report(
         f"- GeoJSON đã validate: `{input_path}`",
         f"- OSM node_id nguồn: `{pbf_path}`",
         f"- CRS đầu ra: `{SOURCE_CRS}`; CRS tính chiều dài: `{METRIC_CRS}`",
-        "- Chỉ nối tại node OSM dùng chung và cùng chữ ký `bridge/tunnel/layer`; không tự snap near-miss.",
+        f"- Chỉ nối tại node OSM dùng chung và cùng chữ ký `bridge/tunnel/layer`; tolerance xác nhận node tại giao cắt là {NODE_MATCH_TOLERANCE_M:.2f} m.",
+        f"- Near-miss T-junction dùng bán kính audit {AUDIT_DISTANCE_M:.1f} m; không tự snap, split hoặc nối candidate.",
         "- Không đánh giá/cập nhật quyền đi. `tags_json` được giữ nguyên; `unknown` không được nâng thành `allowed`.",
         "",
         "## Tổng quan",
@@ -561,7 +612,7 @@ def render_report(
         f"| Node junction chung hiện diện trong edge đầu ra | — | {metrics['shared_junction_nodes_in_edges']} |",
         f"| T-junction có node OSM chung | — | {metrics['t_junctions_with_shared_node']} |",
         f"| Edge con mới tạo do split | — | {metrics['new_edge_splits']} |",
-        f"| Giao cắt khác tầng giữ nguyên | — | {audit['different_level']} |",
+        f"| Vị trí giao cắt khác tầng giữ nguyên | — | {audit['different_level']} |",
         f"| Node OSM dùng chung nhưng tag tầng mâu thuẫn | — | {metrics['shared_osm_nodes_across_levels']} |",
         f"| Barrier node trên edge đầu ra | — | {metrics['barrier_nodes_on_edges']} |",
         "",
@@ -598,16 +649,36 @@ def render_report(
         lines.append("| — | — | — | — | Không phát hiện |")
     lines.extend([
         "",
-        "## Giao cắt hình học không có node chung",
+        "## Giao cắt cùng tầng chưa có node OSM tại vị trí giao cắt",
         "",
-        f"Cặp way cùng tầng giao nhau nhưng không có node ID chung (không tự tách): **{len(audit['crossings_without_node'])}**.",
+        f"Số vị trí giao cắt chưa được kết nối bởi node OSM chung trong tolerance {NODE_MATCH_TOLERANCE_M:.2f} m: **{len(audit['crossings_without_node'])}**. Không tự tách/nối.",
         "",
-        "| Way A | Way B |",
-        "|---:|---:|",
+        "| Way A | Way B | X (m, EPSG:32648) | Y (m, EPSG:32648) | Signature A | Signature B |",
+        "|---:|---:|---:|---:|---|---|",
     ])
-    lines.extend(f"| {a} | {b} |" for a, b in audit["crossings_without_node"])
+    for item in audit["crossings_without_node"]:
+        lines.append(
+            f"| {item['way_a']} | {item['way_b']} | {item['x_m']:.3f} | {item['y_m']:.3f} | "
+            f"{markdown_cell(item['signature_a'])} | {markdown_cell(item['signature_b'])} |"
+        )
     if not audit["crossings_without_node"]:
-        lines.append("| — | — |")
+        lines.append("| — | — | — | — | — | — |")
+    lines.extend([
+        "",
+        "## Giao cắt khác tầng — không đề xuất nối",
+        "",
+        f"Số vị trí giao cắt hình học khác chữ ký tầng: **{audit['different_level']}**. Các candidate chỉ để audit.",
+        "",
+        "| Way A | Way B | X (m, EPSG:32648) | Y (m, EPSG:32648) | Signature A | Signature B |",
+        "|---:|---:|---:|---:|---|---|",
+    ])
+    for item in audit["different_level_crossings"]:
+        lines.append(
+            f"| {item['way_a']} | {item['way_b']} | {item['x_m']:.3f} | {item['y_m']:.3f} | "
+            f"{markdown_cell(item['signature_a'])} | {markdown_cell(item['signature_b'])} |"
+        )
+    if not audit["different_level_crossings"]:
+        lines.append("| — | — | — | — | — | — |")
     lines.extend([
         "",
         "## Barrier node liên quan",

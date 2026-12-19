@@ -65,6 +65,61 @@ class TopologyBuilderTests(unittest.TestCase):
             )
         return edges, nodes
 
+    def test_shared_node_elsewhere_does_not_hide_unconnected_crossing(self):
+        edges, nodes = self.build_custom_edges([
+            (1000, (1, 2, 3), [(0, 0), (20, 0), (100, 0)], {1: (0, 0), 2: (20, 0), 3: (100, 0)}, {}),
+            (2000, (2, 4, 5), [(20, -20), (20, 0), (20, 20), (80, 20), (80, -20)], {2: (20, 0), 4: (20, -20), 5: (80, -20)}, {}),
+        ])
+
+        audit = geometric_audit(edges, nodes)
+
+        self.assertEqual(len(audit["crossings_without_node"]), 1)
+        crossing = audit["crossings_without_node"][0]
+        self.assertEqual((crossing["way_a"], crossing["way_b"]), (1000, 2000))
+        self.assertEqual((crossing["x_m"], crossing["y_m"]), (80.0, 0.0))
+
+    def test_shared_osm_node_at_crossing_is_not_reported_missing(self):
+        edges, nodes = self.build_custom_edges([
+            (1100, (11, 12), [(0, 0), (100, 0)], {11: (0, 0), 12: (100, 0)}, {}),
+            (1200, (12, 13), [(100, -50), (100, 50)], {12: (100, 0), 13: (100, 50)}, {}),
+        ])
+
+        audit = geometric_audit(edges, nodes)
+
+        self.assertEqual(audit["crossings_without_node"], [])
+
+    def test_different_level_intersection_is_recorded_separately(self):
+        edges, nodes = self.build_custom_edges([
+            (1300, (21, 22), [(0, 0), (100, 0)], {21: (0, 0), 22: (100, 0)}, {}),
+            (1400, (23, 24), [(50, -50), (50, 50)], {23: (50, -50), 24: (50, 50)}, {"bridge": "yes", "layer": "1"}),
+        ])
+
+        audit = geometric_audit(edges, nodes)
+
+        self.assertEqual(audit["crossings_without_node"], [])
+        self.assertEqual(audit["different_level"], 1)
+        crossing = audit["different_level_crossings"][0]
+        self.assertEqual((crossing["way_a"], crossing["way_b"]), (1300, 1400))
+        self.assertEqual((crossing["x_m"], crossing["y_m"]), (50.0, 0.0))
+        self.assertNotEqual(crossing["signature_a"], crossing["signature_b"])
+
+    def test_near_miss_t_junction_is_detected_within_five_meters(self):
+        edges, nodes = self.make_edges()
+
+        audit = geometric_audit(edges, nodes)
+
+        self.assertTrue(any(
+            item["endpoint_way"] == 400 and item["target_way"] == 100
+            and item["distance_m"] == 2.0
+            for item in audit["t_without_node"]
+        ))
+
+    def test_geometric_audit_is_stable_across_repeated_runs(self):
+        edges, nodes = self.make_edges()
+
+        self.assertEqual(geometric_audit(edges, nodes), geometric_audit(edges, nodes))
+        self.assertEqual(geometric_audit(edges, nodes), geometric_audit(list(reversed(edges)), nodes))
+
     def test_splits_shared_same_level_node_but_keeps_bridge_and_near_miss(self):
         edges, nodes = self.make_edges()
         edge_output, node_output, metrics = split_edges(edges, nodes)
