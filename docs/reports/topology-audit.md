@@ -1105,9 +1105,9 @@ Access CSV: `5394` unknown, `0` allowed, `0` prohibited, `0` conditional. Topolo
 
 ---
 
-## Phân tích chi tiết 56 node OSM dùng chung khác chữ ký tầng
+## Phân tích chi tiết 56 node OSM dùng chung khác chữ ký tầng (đầu vào sơ bộ)
 
-> Mục này chỉ đọc dữ liệu PBF `data/processed/osm/hoa-lac-bbox-extract.osm.pbf`, `data/processed/hoa-lac-valid.geojson` và bảng 56 node ở trên; **không tự nối node, không thay đổi tọa độ, không sửa code**. Đây là phân loại phục vụ review thủ công, không phải quyết định tự động thêm cạnh. Lưu ý: mục này được bổ sung thủ công sau khi sinh báo cáo; chạy lại `scripts/build_topology.py --report docs/reports/topology-audit.md` sẽ ghi đè mất mục này.
+> Mục này chỉ đọc dữ liệu PBF `data/processed/osm/hoa-lac-bbox-extract.osm.pbf`, `data/processed/hoa-lac-valid.geojson` và bảng 56 node ở trên; **không tự nối node, không thay đổi tọa độ, không sửa code**. Đây là phân loại phục vụ review thủ công, không phải quyết định tự động thêm cạnh. Lưu ý: mục này được bổ sung thủ công sau khi sinh báo cáo; chạy lại `scripts/build_topology.py --report docs/reports/topology-audit.md` sẽ ghi đè mất mục này. Nhãn `level transition (ứng viên kết nối)` / `ambiguous` trong mục này là **phân loại sơ bộ**; kết luận audit sau review (confirmed / candidate / unresolved) nằm ở mục “Kết luận audit sau review 56 node” bên dưới.
 
 ### Phạm vi và tiêu chí phân loại
 
@@ -1120,7 +1120,7 @@ Access CSV: `5394` unknown, `0` allowed, `0` prohibited, `0` conditional. Topolo
   - `level transition` (ứng viên kết nối): node là `endpoint` của cả way tầng nâng và way tầng 0; một phía có `bridge=yes` + `layer=1`; cùng `highway=*`; góc nối `>= 150°` (liên tục hình học); không phải `highway=construction`.
   - `ambiguous` (chưa đủ bằng chứng): rơi vào một trong các trường hợp: `layer=1` nhưng thiếu `bridge=yes`/`tunnel=yes`; `highway=construction` (chưa phải đường hiện trạng); hoặc góc nối `< 150°` (hình học đổi hướng mạnh, chưa đủ cơ sở khẳng định là đầu cầu nối tiếp).
 
-### Tổng hợp kết quả
+### Tổng hợp kết quả phân loại sơ bộ (trước review)
 
 | Phân loại | Số node |
 |---|---:|
@@ -1194,7 +1194,7 @@ Mỗi dòng liệt kê đầy đủ raw tags của hai way `highway=*` (nguyên 
 | 55 | 14307879325 | way/1570543803 `{"bridge": "yes", "footway": "sidewalk", "highway": "footway", "layer": "1"}` | way/1570543801 `{"footway": "sidewalk", "highway": "footway"}` | nâng: endpoint (1/1); tầng 0: endpoint (0/7) | 179.9° | 552575.5, 2321900.8 | level transition (ứng viên kết nối) | cùng node OSM (cách 0 m), cả hai đều endpoint; way nâng: highway=footway, bridge=yes, tunnel=—, layer=1; way 0: highway=footway, bridge=—, tunnel=—, layer=—; góc nối 179.9°; way nâng dài 24.1 m, way 0 dài 331.7 m; đủ bằng chứng đầu cầu/đoạn chuyển tầng: way nâng kết thúc đúng tại node nối tiếp way 0 |
 | 56 | 14307879327 | way/1570543810 `{"bridge": "yes", "footway": "sidewalk", "highway": "footway", "layer": "1", "lit": "yes"}` | way/1365017480 `{"footway": "sidewalk", "highway": "footway", "lit": "yes"}` | nâng: endpoint (1/1); tầng 0: endpoint (0/3) | 180.0° | 552569.4, 2321922.7 | level transition (ứng viên kết nối) | cùng node OSM (cách 0 m), cả hai đều endpoint; way nâng: highway=footway, bridge=yes, tunnel=—, layer=1; way 0: highway=footway, bridge=—, tunnel=—, layer=—; góc nối 180.0°; way nâng dài 22.4 m, way 0 dài 203.2 m; đủ bằng chứng đầu cầu/đoạn chuyển tầng: way nâng kết thúc đúng tại node nối tiếp way 0 |
 
-### Danh sách cần review thủ công
+### Danh sách cần review thủ công (đầu vào review)
 
 Có **11 node ambiguous** cần kiểm chứng thủ công trước khi quyết định có nối hay không (không tự nối ở bước này):
 
@@ -1222,6 +1222,75 @@ Có **11 node ambiguous** cần kiểm chứng thủ công trước khi quyết 
 - Các node có `surface` lệch giữa hai way: `12205071325`, `12205071326`, `12205071417`, `12205071415`, `12205071371`, `14299078016`, `14305648515`, `14305648514`; không làm thay đổi phân loại tầng nhưng nên đối chiếu khi làm sạch dữ liệu.
 
 Lưu ý: các node `level_transition` **chưa được nối trong dữ liệu**; `scripts/build_topology.py` vẫn giữ tách theo chữ ký tầng. Nếu muốn nối, cần quyết định riêng ở tầng pipeline (và xử lý giới hạn downstream của `build_graph_from_geojson.py` đã nêu ở trên) sau khi review.
+
+### Kết luận audit sau review 56 node
+
+> Phạm vi: chỉ đọc lại PBF `data/processed/osm/hoa-lac-bbox-extract.osm.pbf` và các way/node liên quan của 56 node; **không sửa code, không đổi tọa độ, không sửa topology output, không tự nối node**. “Confirmed” ở đây là **confirmed ở cấp dữ liệu OSM** (đủ chuỗi bằng chứng độc lập, không còn xung đột dữ liệu), không phải xác nhận khảo sát thực địa và không phải lệnh nối node.
+
+#### Tiêu chí phân biệt confirmed / candidate / unresolved
+
+- **confirmed:** way tầng nâng là đường hiện hành (`highway=*`, không phải `construction`), có `bridge=yes` + `layer=1`; node là endpoint của cả hai way cùng `highway` class; way tầng nâng có cả hai đầu nối hai way tầng 0 (là cầu/đoạn chuyển tầng nối tiếp, không phải cầu chạy xuyên qua node); hình học và hướng một chiều tương thích; không có xung đột thuộc tính chính (ví dụ `lanes`); có ít nhất một bằng chứng độc lập ngoài `bridge/layer` và góc nối: cặp polygon `area:highway` tầng 1/tầng 0 **hoặc** quan hệ tuyến đường chứa liên tiếp way nâng và way tầng 0.
+- **candidate:** có dấu hiệu là điểm chuyển tầng (endpoint chung, cùng class, hình học tương đối liên tục) nhưng thiếu ít nhất một mắt bằng chứng: thiếu `bridge/tunnel`, lệch `lanes`, góc sát ngưỡng, đoạn tiếp cận quá ngắn, hoặc không có footprint/tuyến đường độc lập để đối chứng.
+- **unresolved:** chưa đủ cơ sở hoặc không thuộc mạng hiện trạng; phải giữ tách và kiểm tra thủ công trước mọi quyết định.
+
+#### Tổng hợp kết quả cuối
+
+| Nhóm đầu vào | confirmed | candidate | unresolved | Tổng |
+|---|---:|---:|---:|---:|
+| 45 node level-transition candidates | 35 | 10 | 0 | 45 |
+| 11 ambiguous — `highway=construction` | 0 | 0 | 2 | 2 |
+| 11 ambiguous — `layer=1` thiếu `bridge/tunnel` | 0 | 6 | 0 | 6 |
+| 11 ambiguous — góc nối `< 150°` | 0 | 3 | 0 | 3 |
+| **Tổng** | **35** | **19** | **2** | **56** |
+
+#### Bằng chứng đa nguồn đã đối chiếu
+
+- **Cấu trúc PBF:** cả 56 node đều được tham chiếu bởi đúng hai way `highway=*`; cả hai đều là endpoint (không node nào là interior của way tầng nâng). Có 28 way tầng nâng, mỗi way có đúng hai endpoint nằm trong 56 node; không có cầu nào chỉ chạm node ở giữa.
+- **Footprint `area:highway`:** 40 node có cặp polygon `area:highway` tầng 1 + tầng 0 cùng class; 4 node chỉ có polygon tầng 0 (`5677458649`, `8830867589`, `14305720553`, `14307879327`); 12 node không có polygon `area:highway` nào. Đây là bằng chứng hình học độc lập, không dùng riêng `layer`.
+- **Quan hệ tuyến đường:** 6 node có cả way nâng và way tầng 0 nằm liên tiếp trong quan hệ xe buýt 71 (`18179668`/`18179669`): `5677458649`, `8830867589`, `8830867590`, `8830877847`, `9884962546`, `9884962547`. Thứ tự member xác nhận đi thẳng qua cầu/đoạn chuyển tầng.
+- **Hướng một chiều:** 16 node có cả hai way `oneway=yes`; cả 16 đều có chiều vào/ra tại node tương thích (một way đi vào, một way đi ra), không có xung đột hướng. 40 node còn lại là hai chiều/không gắn `oneway`.
+- **Cảnh báo thuộc tính:** lệch `lanes` 2/3 tại `12205038770`, `12205038772`; lệch `surface` tại `12205071415`, `12205071371`, `12205071417`, `14299078016`, `14305648514`, `14305648515` và một số node thiếu tag ở một phía; đoạn tầng 0 của `14305648514` chỉ dài 4.4 m (nhưng còn nối tiếp way `1570280303` tại node `14305421329`).
+
+#### 35 node confirmed (cấp dữ liệu OSM)
+
+- **31 node có cặp polygon `area:highway` tầng 1 + tầng 0:** `9884962546`, `9884962547`, `10902019846`, `10902019861`, `10902019884`, `10902056408`, `10902056412`, `10902056414`, `11037157028`, `11037157042`, `11082971959`, `12205038771`, `12205071371`, `12205071373`, `12205071417`, `12205071442`, `12205071443`, `14251159187`, `14251159188`, `14251159189`, `14251159190`, `14298767281`, `14298767282`, `14301481090`, `14305179545`, `14305648508`, `14305648510`, `14305648515`, `14307830860`, `14307879323`, `14307879325`.
+- **4 node không có cặp polygon tầng 1 nhưng được quan hệ xe buýt 71 xác nhận liên tiếp:** `5677458649`, `8830867589`, `8830867590`, `8830877847` (thêm cùng tên `Tuyến Số 5` và hướng một chiều tương thích).
+- Tất cả 35 node: way nâng hiện hành có `bridge=yes` + `layer=1`, cùng class với way tầng 0, không phải `construction`, góc nối theo báo cáo từ `162.6°` trở lên; không node nào có xung đột hướng. **Bằng chứng còn thiếu chung:** chưa có ảnh vệ tinh/khảo sát thực địa/changeset discussion để xác nhận ngoài OSM; 4 node chỉ dựa vào quan hệ tuyến đường, không có footprint tầng 1.
+
+#### 19 node candidate và 2 node unresolved — cần kiểm tra thủ công
+
+| Node OSM | Nhóm ban đầu | Kết luận | Bằng chứng ủng hộ (ngoài bridge/layer và góc nối) | Bằng chứng còn thiếu / cần kiểm tra thủ công |
+|---:|---|---|---|---|
+| 5677458631 | construction | **unresolved** | Cùng node với `way/1188624820` và `way/1188624818`, cả hai đều `highway=construction` + `construction=residential` | Không phải đường hiện trạng; loại khỏi graph hiện trạng đến khi có bằng chứng hoàn thành/OSM cập nhật |
+| 11037157026 | construction | **unresolved** | Cùng node với `way/1188624820` và `way/1188624810`, cả hai đều `highway=construction` + `construction=residential` | Không phải đường hiện trạng; loại khỏi graph hiện trạng đến khi có bằng chứng hoàn thành/OSM cập nhật |
+| 11953474408 | layer=1 thiếu bridge/tunnel | **candidate** | endpoint cycleway cùng class; cặp polygon tầng 1/tầng 0; cùng bridge way `1569620585` với `14244741945` | Thiếu `bridge=yes`/`tunnel=yes`; cần ảnh/khảo sát xác nhận là cầu/ramp, không phải gán `layer` nhầm |
+| 11953474410 | layer=1 thiếu bridge/tunnel | **candidate** | endpoint cycleway cùng class; cặp polygon tầng 1/tầng 0; cùng bridge way `1564583410` với `14244741928` | Thiếu `bridge=yes`/`tunnel=yes`; cần xác nhận cấu trúc nâng tầng |
+| 14244741925 | layer=1 thiếu bridge/tunnel | **candidate** | endpoint footway cùng class; cùng bridge way `1564583408` với `14244741926`; hình học liên tục | Thiếu `bridge/tunnel` **và** không có polygon `area:highway`; ưu tiên kiểm tra thực địa |
+| 14244741926 | layer=1 thiếu bridge/tunnel | **candidate** | endpoint footway cùng class; cùng bridge way `1564583408` với `14244741925`; hình học liên tục | Thiếu `bridge/tunnel` **và** không có polygon `area:highway`; ưu tiên kiểm tra thực địa |
+| 14244741928 | layer=1 thiếu bridge/tunnel | **candidate** | endpoint cycleway cùng class; cặp polygon tầng 1/tầng 0; nối vào tuyến cycleway dài 1762 m | Thiếu `bridge=yes`/`tunnel=yes`; cần xác nhận cấu trúc nâng tầng |
+| 14244741945 | layer=1 thiếu bridge/tunnel | **candidate** | endpoint cycleway cùng class; cặp polygon tầng 1/tầng 0; cùng bridge way `1569620585` với `11953474408` | Thiếu `bridge=yes`/`tunnel=yes`; cần xác nhận cấu trúc nâng tầng |
+| 12205071415 | góc nối nhọn | **candidate** | endpoint footway; cặp polygon tầng 1/tầng 0; cùng bridge way `1318794050` có đầu kia `12205071417` đã confirmed | Góc nối 142.3°; lệch `surface` paving_stones/asphalt; cần kiểm tra đoạn gấp tại mố và mặt đường |
+| 14251160948 | góc nối nhọn | **candidate** | endpoint footway cùng class; cùng bridge way `1565093198` với `14251160953` | Góc nối 88.0°; không có polygon `area:highway`; ưu tiên kiểm tra xem là mố cầu gấp khúc hay hai tuyến chỉ trùng node |
+| 14305720553 | góc nối nhọn | **candidate** | endpoint footway cùng class; cùng bridge way `1570543810` với `14307879327`; có polygon ground-only | Góc nối 145.2°; không có polygon tầng 1; cần kiểm tra đoạn gấp tại mố và footprint cầu |
+| 12205038770 | level_transition | **candidate** | endpoint tertiary; `bridge=yes` + `layer=1`; cặp polygon tầng 1/tầng 0; `oneway` tương thích; tên Cầu Số 2/Tuyến Số 2 | `lanes` 2 ở cầu lệch 3 ở way tầng 0; cần xác nhận thu hẹp làn có chủ đích |
+| 12205038772 | level_transition | **candidate** | endpoint tertiary; `bridge=yes` + `layer=1`; cặp polygon tầng 1/tầng 0; `oneway` tương thích; tên Cầu Số 2/Tuyến Số 2 | `lanes` 2 ở cầu lệch 3 ở way tầng 0; cần xác nhận thu hẹp làn có chủ đích |
+| 14299078016 | level_transition | **candidate** | endpoint footway; cặp polygon tầng 1/tầng 0; cùng bridge way `1570538089` có đầu kia `14305179545` confirmed | Góc nối 154.3° sát ngưỡng; way nâng thiếu `surface/smoothness/lit` so với way tầng 0; cần kiểm tra đoạn gấp và tag |
+| 14305648514 | level_transition | **candidate** | endpoint cycleway; cặp polygon tầng 1/tầng 0; cùng bridge way `1570543794` với `14305648515`; way tầng 0 còn nối tiếp `1570280303` | Way tầng 0 chỉ dài 4.4 m và thiếu `surface/smoothness/lit`; cần kiểm tra đoạn nối ngắn/stub |
+| 12205071325 | level_transition | **candidate** | endpoint residential; `bridge=yes` + `layer=1`; cùng `lanes=4`, `maxspeed=50`; hình học thẳng | Không có polygon `area:highway`; way tầng 0 thiếu `name/surface`; cần đối chứng imagery/footprint |
+| 12205071326 | level_transition | **candidate** | endpoint residential; `bridge=yes` + `layer=1`; cùng `lanes=4`, `maxspeed=50`; hình học thẳng | Không có polygon `area:highway`; way tầng 0 thiếu `name/surface`; cần đối chứng imagery/footprint |
+| 14251160758 | level_transition | **candidate** | endpoint cycleway; `bridge=yes` + `layer=1`; tag cycleway khớp hoàn toàn; cùng bridge way `1565093200` với `14251160954` | Không có polygon `area:highway`/tên/tuyến đường; cần xác nhận footprint cấu trúc |
+| 14251160953 | level_transition | **candidate** | endpoint footway; `bridge=yes` + `layer=1`; cùng bridge way `1565093198`; đầu kia `14251160948` cũng là candidate | Không có polygon `area:highway`; đầu kia góc 88°; cần kiểm tra cấu trúc và mố cầu |
+| 14251160954 | level_transition | **candidate** | endpoint cycleway; `bridge=yes` + `layer=1`; tag cycleway khớp hoàn toàn; cùng bridge way `1565093200` với `14251160758` | Không có polygon `area:highway`/tên/tuyến đường; cần xác nhận footprint cấu trúc |
+| 14307879327 | level_transition | **candidate** | endpoint footway; `bridge=yes` + `layer=1`; cùng tag footway; cùng bridge way `1570543810` với `14305720553` | Không có polygon `area:highway` tầng 1 (chỉ có 2 polygon tầng 0); đầu kia góc 145.2°; cần kiểm tra footprint/mố cầu |
+
+#### Ưu tiên kiểm tra thủ công và giới hạn còn lại
+
+- **Ưu tiên 1 — loại khỏi mạng hiện trạng:** `5677458631`, `11037157026` (`highway=construction`; unresolved, không chờ nối).
+- **Ưu tiên 2 — xác minh cấu trúc:** 6 node `layer=1` thiếu `bridge/tunnel`; đặc biệt `14244741925`, `14244741926` không có cả footprint.
+- **Ưu tiên 3 — xác minh hình học/mố cầu:** `14251160948` (88.0°), `12205071415` (142.3°), `14305720553` (145.2°) và `14299078016` (154.3° sát ngưỡng).
+- **Ưu tiên 4 — đối chiếu thuộc tính/footprint:** lệch `lanes` tại `12205038770`, `12205038772`; stub 4.4 m tại `14305648514`; 5 node không có footprint tầng 1 (`12205071325`, `12205071326`, `14251160758`, `14251160953`, `14251160954`) và `14307879327` chỉ có footprint tầng 0.
+- **Bằng chứng còn thiếu cho toàn bộ 56 node:** không có khảo sát thực địa, ảnh vệ tinh độc lập, dữ liệu hoàn công/độ cao hoặc thảo luận changeset trong repo; các tag cầu và polygon `area:highway` đều là dữ liệu OSM, có thể cùng sai. Vì vậy 35 node confirmed mới chỉ đủ cơ sở ở tầng dữ liệu để review tiếp, chưa thay thế xác minh thực địa.
+- **Không thay đổi topology:** cả 56 node vẫn đang được giữ tách theo chữ ký tầng; nếu muốn nối phải có quyết định riêng ở tầng pipeline sau review, đồng thời xử lý giới hạn ghép node theo tọa độ của `build_graph_from_geojson.py` đã nêu ở trên.
 
 ### Phụ lục: way `area:highway=*` cùng tham chiếu node (không routable)
 
