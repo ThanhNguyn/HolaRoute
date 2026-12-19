@@ -256,9 +256,9 @@ def split_edges(
         for node_id, cut_point in cut_entries:
             distance = point.distance(cut_point)
             if distance <= NODE_MATCH_TOLERANCE_M:
-                candidate = (distance, node_id)
-                if cut_best is None or candidate < cut_best:
-                    cut_best = candidate
+                cut_candidate = (distance, node_id)
+                if cut_best is None or cut_candidate < cut_best:
+                    cut_best = cut_candidate
         if cut_best is not None:
             return cut_best[1]
 
@@ -271,9 +271,9 @@ def split_edges(
                 continue
             distance = point.distance(source_point)
             if distance <= NODE_MATCH_TOLERANCE_M:
-                candidate = (distance, index, node_id)
-                if way_best is None or candidate < way_best:
-                    way_best = candidate
+                way_candidate = (distance, index, node_id)
+                if way_best is None or way_candidate < way_best:
+                    way_best = way_candidate
         return way_best[2] if way_best is not None else None
 
     def register_endpoint_node(
