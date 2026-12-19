@@ -57,7 +57,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 **Đầu ra bắt buộc**
 - `scripts/build_topology.py`
 - Graph node/edge outputs
-- `docs/reports/topology-audit.md`
+- `docs/reports/topology-audit.md` (index); generated output: `docs/reports/topology-audit-auto.md`; manual review: `docs/reports/topology-audit-review.md`
 
 **Tiêu chí đạt**
 - [ ] Không nối nhầm khác tầng.
