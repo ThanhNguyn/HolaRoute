@@ -318,3 +318,42 @@ Có **44 node** cùng tham chiếu **86 way `area:highway`** (không có key `hi
 | 14307879325 | way/1570308523 `{"area:highway": "footway"}`; way/1570543799 `{"area:highway": "footway", "layer": "1"}` |
 | 14307879327 | way/1570308532 `{"area:highway": "footway"}`; way/1582893511 `{"area:highway": "yes"}` |
 
+## Task 6 — Review giao cắt hình học và T-junction candidates
+
+### Phạm vi và phương pháp
+
+- Candidate lấy trực tiếp từ hai bảng `T-junction không có node chung` và `Giao cắt cùng tầng` của `docs/reports/topology-audit-auto.md`; ID review được cấp ổn định theo thứ tự dòng trong từng bảng (`crossing-001..017`, `t-junction-0001..0958`). Đã parse và xác nhận **17 crossing + 958 T-junction = 975 bản ghi**; không dùng số tham chiếu thay cho đếm thực tế.
+- Đối chiếu way tags, node refs và tọa độ từ `data/processed/osm/hoa-lac-bbox-extract.osm.pbf`; signature chuẩn hóa theo `layer_signature()` trong `scripts/build_topology.py`. Kiểm tra hiện diện way và node identity trong `data/processed/hoa-lac-topology-edges.geojson` / `...-nodes.geojson`. Khoảng cách tọa độ OSM dùng EPSG:32648; tolerance node là 0.02 m, ngưỡng candidate T là 5 m theo audit.
+- Crossing: xác nhận cặp way không có node OSM chung trong tolerance tại điểm giao cắt; ghi `highway`, `bridge`, `tunnel`, `layer` riêng từng way. T-junction: ghi endpoint node OSM nếu endpoint khớp node nguồn; ghi nearest interior node của way đích và khoảng cách; node ID chung giữa cặp way được kiểm tra riêng. Tọa độ `x_m/y_m` là EPSG:32648 từ auto report.
+- Không có ảnh vệ tinh, bản đồ độc lập hoặc khảo sát hiện trường trong nguồn tác vụ; các nhãn chỉ mô tả bằng chứng OSM/geometry, không xác nhận kết nối thực địa. PBF extract manifest có replication timestamp **2026-12-14T21:21:21Z** (object timestamps tới 2026-12-11); đây không phải truy vấn OSM trực tiếp tại thời điểm review.
+
+### Quy tắc classification
+
+- `likely_not_connected`: candidate có `highway=proposed` hoặc `highway=construction`; theo bất biến dự án, không đưa vào mạng hiện trạng. Đây không phải kết luận về khả năng kết nối sau khi hoàn thành.
+- `needs_field_verification`: T endpoint có node OSM, hai way cùng `highway` và cùng signature nhưng không có node ID chung tại vị trí candidate; khoảng cách gần chưa đủ chứng minh lối nối vật lý.
+- `needs_osm_review`: T endpoint có node OSM nhưng hai way khác `highway` class; cần kiểm tra node/way tags và cấu trúc, không tự kết luận nối hoặc tách. Node ID dùng chung ở vị trí khác trên cùng cặp way (nếu có) không được coi là node nối tại candidate.
+- `unresolved`: không tìm được node nguồn OSM ở endpoint trong tolerance 0.02 m; hình học có thể là điểm cắt/biên và thiếu căn cứ gắn candidate với một nút OSM cụ thể.
+- Không có candidate nào đạt bằng chứng cần thiết để gán `likely_missing_connection`; không suy từ khoảng cách gần đơn thuần.
+
+### Thống kê theo classification
+
+| Classification | Crossing | T-junction | Tổng |
+|---|---:|---:|---:|
+| `likely_missing_connection` | 0 | 0 | 0 |
+| `likely_not_connected` | 17 | 15 | 32 |
+| `needs_osm_review` | 0 | 729 | 729 |
+| `needs_field_verification` | 0 | 201 | 201 |
+| `unresolved` | 0 | 13 | 13 |
+| **Tổng** | **17** | **958** | **975** |
+
+### Trường hợp đáng chú ý và trùng lặp
+
+- Cả **17/17 crossing** có ít nhất một way `highway=proposed` hoặc `highway=construction` (tất cả signature là tầng 0 và không có node chung tại điểm giao). Vì vậy chúng được đánh `likely_not_connected` cho graph hiện trạng, không phải xác nhận giao cắt vật lý bị đóng. `way/1193924635` tham gia 7 candidate crossing; các dòng được giữ riêng vì mỗi giao cắt/way pair là candidate riêng.
+- Trong 958 T candidate, khoảng cách tới segment: **7 ≤1 m**, **436 >1–3 m**, **515 >3–5 m**. Có 935 endpoint map được tới node OSM đầu/cuối trong tolerance 2 cm; 23 không map được (trong đó 13 `unresolved`, 10 way không hiện trạng). Có 359 cặp way có node ID chung ở vị trí khác, nhưng không node nào chung tại candidate; không có interior node của way đích trùng endpoint trong tolerance 2 cm. Vì vậy không có T candidate đủ bằng chứng để gán `likely_missing_connection`; khoảng cách gần không tự chứng minh junction. 15 candidate liên quan highway proposed/construction; không candidate nào được tự kết nối.
+- Có **300 nhóm trùng tọa độ** (836 candidate bị ảnh hưởng) và **150 nhóm lặp cùng cặp way** (314 candidate bị ảnh hưởng). CSV giữ nguyên toàn bộ candidate; các quan hệ được ghi ở `same_location_*` và `same_way_pair_*`, không khử dòng.
+
+### Giới hạn và đầu ra
+
+- `likely_not_connected` nghĩa là loại khỏi graph hiện trạng theo tags `proposed/construction`, không khẳng định tình trạng thi công ngoài thực tế. `needs_osm_review`, `needs_field_verification` và `unresolved` vẫn cần xử lý thủ công trước khi có quyết định topology.
+- Candidate T được sinh từ geometry đã validate/clipped; khoảng cách audit có thể khác vị trí node refs của way nguồn. Vì vậy node OSM gần nhất được ghi như bằng chứng tham khảo, không thay thế geometry audit. Không sửa node, access/barrier policy, topology GeoJSON, thuật toán audit hoặc Graph Builder.
+- CSV: `data/derived/topology-candidate-review.csv` (975 dòng dữ liệu, ID duy nhất; thống kê trên khớp CSV). Auto report và archive không bị sửa.
