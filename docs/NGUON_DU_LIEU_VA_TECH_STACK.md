@@ -66,7 +66,7 @@ GTFS là yêu cầu bắt buộc F7/N4. Đề xuất ưu tiên feed Việt Nam k
 
 | Dataset | Quy mô / đặc điểm đã xác minh | Khuyến nghị |
 |---|---|---|
-| [DIMACS 9th - trang tải gốc](https://www.diag.uniroma1.it/~challenge9/download.shtml) | Trang tải của challenge 2005-2006; nêu 12 road networks, bản distance, travel-time và coordinates. FLA: 1,070,376 nodes, 2,712,798 arcs. Trang liệt kê ba file FLA riêng | **Benchmark weighted ưu tiên** cho thuật toán đường đi ngắn nhất. Đây là dữ liệu lịch sử, không đại diện giao thông hiện tại; trang cảnh báo có gaps trên highway/bridge |
+| [DIMACS 9th - trang tải gốc](https://www.diag.uniroma1.it/~challenge9/download.shtml) *(HTTP 404 — Blocked; xem [bản lưu Wayback](https://web.archive.org/web/20120213151113/http://www.diag.uniroma1.it/challenge9/download.shtml))* | Trang tải của challenge 2005-2006; nêu 12 road networks, bản distance, travel-time và coordinates. FLA: 1,070,376 nodes, 2,712,798 arcs. Trang liệt kê ba file FLA riêng | **Benchmark weighted ưu tiên** (hiện `Blocked` do máy chủ gốc trả HTTP 404 — xem `data/manifests/dimacs-usa-road-d-fla.json`). Đây là dữ liệu lịch sử, không đại diện giao thông hiện tại; trang cảnh báo có gaps trên highway/bridge |
 | [KONECT - dimacs9-FLA](https://www.konect.cc/networks/dimacs9-FLA/) | Mirror hiện hành, TSV 10,738,670 bytes; 1,070,376 nodes, 2,687,902 edges; directed nhưng **unweighted**, không multiple edges; trường timestamp của KONECT là 1991 | Dự phòng cho topology/unweighted shortest path. **Không thay thế DIMACS weighted**; không diễn giải timestamp 1991 thành ngày tải/cập nhật mirror |
 | [SNAP roadNet-CA](https://snap.stanford.edu/data/roadNet-CA.html) | California road graph: 1,965,206 nodes, 2,766,607 edges, undirected; dataset không cung cấp trọng số route trong phần mô tả | Benchmark topology/unweighted bổ sung; không thay trực tiếp cho weighted directed road routing |
 | [SNAP roadNet-PA](https://snap.stanford.edu/data/roadNet-PA.html) / [roadNet-TX](https://snap.stanford.edu/data/) | PA: 1,088,092 nodes, 1,541,898 edges; TX: 1,379,917 nodes, 1,921,660 edges; undirected | Dùng thêm cho scaling/topology tests nếu cần; không dùng thay weighted directed DIMACS |
@@ -259,14 +259,14 @@ Không dùng bài tổng hợp SEO làm căn cứ duy nhất cho version/API/ben
 - [OSRM profiles](https://project-osrm.org/docs/v26.5.0/profiles)
 - [GraphHopper profiles](https://docs.graphhopper.com/guides/map-data-and-routing-profiles)
 - [Valhalla](https://github.com/valhalla/valhalla)
-- [DIMACS 9th - official landing page](https://www.diag.uniroma1.it/challenge9/)
-- [DIMACS 9th - official download page](https://www.diag.uniroma1.it/~challenge9/download.shtml)
+- [DIMACS 9th - official landing page](https://www.diag.uniroma1.it/challenge9/) *(HTTP 404 khi kiểm tra 17/12/2026)*
+- [DIMACS 9th - official download page](https://www.diag.uniroma1.it/~challenge9/download.shtml) *(HTTP 404 khi kiểm tra 13–17/12/2026)*
 - [DIMACS 9th - archived download page](https://web.archive.org/web/20120213151113/http://www.diag.uniroma1.it/challenge9/download.shtml)
 - [KONECT dimacs9-FLA mirror](https://www.konect.cc/networks/dimacs9-FLA/)
 - [SNAP roadNet-CA](https://snap.stanford.edu/data/roadNet-CA.html)
 - [SNAP roadNet-PA](https://snap.stanford.edu/data/roadNet-PA.html)
 - [SNAP road networks index](https://snap.stanford.edu/data/)
-- [DIMACS TIGER/Line networks](https://www.diag.uniroma1.it/challenge9/data/tiger/)
+- [DIMACS TIGER/Line networks](https://www.diag.uniroma1.it/challenge9/data/tiger/) *(HTTP 404 khi kiểm tra 17/12/2026)*
 - [A* - Hart, Nilsson, Raphael (1968)](https://doi.org/10.1109/TSSC.1968.300136)
 
 ### API và bản đồ
