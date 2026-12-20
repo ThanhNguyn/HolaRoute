@@ -1,0 +1,341 @@
+{
+  "way_cases": [
+    {
+      "name": "residential_default",
+      "tags": {"highway": "residential"},
+      "expect": {
+        "foot": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]},
+        "motorcycle": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]},
+        "motorcar": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]}
+      }
+    },
+    {
+      "name": "footway",
+      "tags": {"highway": "footway"},
+      "expect": {
+        "foot": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]},
+        "motorcycle": {"forward": ["prohibited", "HIGHWAY_DEFAULT_PROHIBITED"], "backward": ["prohibited", "HIGHWAY_DEFAULT_PROHIBITED"]},
+        "motorcar": {"forward": ["prohibited", "HIGHWAY_DEFAULT_PROHIBITED"], "backward": ["prohibited", "HIGHWAY_DEFAULT_PROHIBITED"]}
+      }
+    },
+    {
+      "name": "cycleway",
+      "tags": {"highway": "cycleway"},
+      "expect": {
+        "foot": {"forward": ["prohibited", "HIGHWAY_DEFAULT_PROHIBITED"], "backward": ["prohibited", "HIGHWAY_DEFAULT_PROHIBITED"]},
+        "motorcycle": {"forward": ["prohibited", "HIGHWAY_DEFAULT_PROHIBITED"], "backward": ["prohibited", "HIGHWAY_DEFAULT_PROHIBITED"]},
+        "motorcar": {"forward": ["prohibited", "HIGHWAY_DEFAULT_PROHIBITED"], "backward": ["prohibited", "HIGHWAY_DEFAULT_PROHIBITED"]}
+      }
+    },
+    {
+      "name": "motorway",
+      "tags": {"highway": "motorway"},
+      "expect": {
+        "foot": {"forward": ["prohibited", "HIGHWAY_DEFAULT_PROHIBITED"], "backward": ["prohibited", "HIGHWAY_DEFAULT_PROHIBITED"]},
+        "motorcycle": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]},
+        "motorcar": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]}
+      }
+    },
+    {
+      "name": "specific_beats_general",
+      "tags": {"highway": "residential", "access": "no", "foot": "designated", "motorcycle": "yes", "motorcar": "no"},
+      "expect": {
+        "foot": {"forward": ["allowed", "FOOT_ALLOWED"], "backward": ["allowed", "FOOT_ALLOWED"]},
+        "motorcycle": {"forward": ["allowed", "MOTORCYCLE_ALLOWED"], "backward": ["allowed", "MOTORCYCLE_ALLOWED"]},
+        "motorcar": {"forward": ["prohibited", "MOTORCAR_PROHIBITED"], "backward": ["prohibited", "MOTORCAR_PROHIBITED"]}
+      }
+    },
+    {
+      "name": "access_no_foot_yes",
+      "tags": {"highway": "residential", "access": "no", "foot": "yes"},
+      "expect": {
+        "foot": {"forward": ["allowed", "FOOT_ALLOWED"], "backward": ["allowed", "FOOT_ALLOWED"]},
+        "motorcycle": {"forward": ["prohibited", "ACCESS_PROHIBITED"], "backward": ["prohibited", "ACCESS_PROHIBITED"]},
+        "motorcar": {"forward": ["prohibited", "ACCESS_PROHIBITED"], "backward": ["prohibited", "ACCESS_PROHIBITED"]}
+      }
+    },
+    {
+      "name": "access_yes_foot_no_motorcar_no_motorcycle_designated",
+      "tags": {"highway": "residential", "access": "yes", "foot": "no", "motorcar": "no", "motorcycle": "designated"},
+      "expect": {
+        "foot": {"forward": ["prohibited", "FOOT_PROHIBITED"], "backward": ["prohibited", "FOOT_PROHIBITED"]},
+        "motorcycle": {"forward": ["allowed", "MOTORCYCLE_ALLOWED"], "backward": ["allowed", "MOTORCYCLE_ALLOWED"]},
+        "motorcar": {"forward": ["prohibited", "MOTORCAR_PROHIBITED"], "backward": ["prohibited", "MOTORCAR_PROHIBITED"]}
+      }
+    },
+    {
+      "name": "motor_vehicle_over_vehicle_and_access",
+      "tags": {"highway": "residential", "access": "no", "vehicle": "yes", "motor_vehicle": "yes", "motorcycle": "no"},
+      "expect": {
+        "foot": {"forward": ["prohibited", "ACCESS_PROHIBITED"], "backward": ["prohibited", "ACCESS_PROHIBITED"]},
+        "motorcycle": {"forward": ["prohibited", "MOTORCYCLE_PROHIBITED"], "backward": ["prohibited", "MOTORCYCLE_PROHIBITED"]},
+        "motorcar": {"forward": ["allowed", "MOTOR_VEHICLE_ALLOWED"], "backward": ["allowed", "MOTOR_VEHICLE_ALLOWED"]}
+      }
+    },
+    {
+      "name": "vehicle_fallback",
+      "tags": {"highway": "residential", "access": "no", "vehicle": "yes"},
+      "expect": {
+        "foot": {"forward": ["prohibited", "ACCESS_PROHIBITED"], "backward": ["prohibited", "ACCESS_PROHIBITED"]},
+        "motorcycle": {"forward": ["allowed", "VEHICLE_ALLOWED"], "backward": ["allowed", "VEHICLE_ALLOWED"]},
+        "motorcar": {"forward": ["allowed", "VEHICLE_ALLOWED"], "backward": ["allowed", "VEHICLE_ALLOWED"]}
+      }
+    },
+    {
+      "name": "motor_vehicle_no_access_yes",
+      "tags": {"highway": "residential", "access": "yes", "motor_vehicle": "no"},
+      "expect": {
+        "foot": {"forward": ["allowed", "ACCESS_ALLOWED"], "backward": ["allowed", "ACCESS_ALLOWED"]},
+        "motorcycle": {"forward": ["prohibited", "MOTOR_VEHICLE_PROHIBITED"], "backward": ["prohibited", "MOTOR_VEHICLE_PROHIBITED"]},
+        "motorcar": {"forward": ["prohibited", "MOTOR_VEHICLE_PROHIBITED"], "backward": ["prohibited", "MOTOR_VEHICLE_PROHIBITED"]}
+      }
+    },
+    {
+      "name": "access_private",
+      "tags": {"highway": "residential", "access": "private"},
+      "expect": {
+        "foot": {"forward": ["prohibited", "ACCESS_PROHIBITED"], "backward": ["prohibited", "ACCESS_PROHIBITED"]},
+        "motorcycle": {"forward": ["prohibited", "ACCESS_PROHIBITED"], "backward": ["prohibited", "ACCESS_PROHIBITED"]},
+        "motorcar": {"forward": ["prohibited", "ACCESS_PROHIBITED"], "backward": ["prohibited", "ACCESS_PROHIBITED"]}
+      }
+    },
+    {
+      "name": "access_destination_conditional",
+      "tags": {"highway": "residential", "access": "destination"},
+      "expect": {
+        "foot": {"forward": ["conditional", "ACCESS_CONDITIONAL"], "backward": ["conditional", "ACCESS_CONDITIONAL"]},
+        "motorcycle": {"forward": ["conditional", "ACCESS_CONDITIONAL"], "backward": ["conditional", "ACCESS_CONDITIONAL"]},
+        "motorcar": {"forward": ["conditional", "ACCESS_CONDITIONAL"], "backward": ["conditional", "ACCESS_CONDITIONAL"]}
+      }
+    },
+    {
+      "name": "access_unknown_value",
+      "tags": {"highway": "residential", "access": "maybe"},
+      "expect": {
+        "foot": {"forward": ["unknown", "TAG_VALUE_UNRECOGNIZED"], "backward": ["unknown", "TAG_VALUE_UNRECOGNIZED"]},
+        "motorcycle": {"forward": ["unknown", "TAG_VALUE_UNRECOGNIZED"], "backward": ["unknown", "TAG_VALUE_UNRECOGNIZED"]},
+        "motorcar": {"forward": ["unknown", "TAG_VALUE_UNRECOGNIZED"], "backward": ["unknown", "TAG_VALUE_UNRECOGNIZED"]}
+      }
+    },
+    {
+      "name": "unknown_highway",
+      "tags": {"highway": "mystery_road"},
+      "expect": {
+        "foot": {"forward": ["unknown", "HIGHWAY_UNKNOWN"], "backward": ["unknown", "HIGHWAY_UNKNOWN"]},
+        "motorcycle": {"forward": ["unknown", "HIGHWAY_UNKNOWN"], "backward": ["unknown", "HIGHWAY_UNKNOWN"]},
+        "motorcar": {"forward": ["unknown", "HIGHWAY_UNKNOWN"], "backward": ["unknown", "HIGHWAY_UNKNOWN"]}
+      }
+    },
+    {
+      "name": "explicit_motorcycle_on_footway",
+      "tags": {"highway": "footway", "motorcycle": "yes"},
+      "expect": {
+        "foot": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]},
+        "motorcycle": {"forward": ["allowed", "MOTORCYCLE_ALLOWED"], "backward": ["allowed", "MOTORCYCLE_ALLOWED"]},
+        "motorcar": {"forward": ["prohibited", "HIGHWAY_DEFAULT_PROHIBITED"], "backward": ["prohibited", "HIGHWAY_DEFAULT_PROHIBITED"]}
+      }
+    },
+    {
+      "name": "oneway_yes",
+      "tags": {"highway": "residential", "oneway": "yes"},
+      "expect": {
+        "foot": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]},
+        "motorcycle": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["prohibited", "ONEWAY_BLOCKS_DIRECTION"]},
+        "motorcar": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["prohibited", "ONEWAY_BLOCKS_DIRECTION"]}
+      }
+    },
+    {
+      "name": "oneway_minus_one",
+      "tags": {"highway": "residential", "oneway": "-1"},
+      "expect": {
+        "foot": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]},
+        "motorcycle": {"forward": ["prohibited", "ONEWAY_BLOCKS_DIRECTION"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]},
+        "motorcar": {"forward": ["prohibited", "ONEWAY_BLOCKS_DIRECTION"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]}
+      }
+    },
+    {
+      "name": "oneway_no",
+      "tags": {"highway": "residential", "oneway": "no"},
+      "expect": {
+        "foot": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]},
+        "motorcycle": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]},
+        "motorcar": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]}
+      }
+    },
+    {
+      "name": "oneway_unrecognized",
+      "tags": {"highway": "residential", "oneway": "alternating"},
+      "expect": {
+        "foot": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]},
+        "motorcycle": {"forward": ["unknown", "ONEWAY_UNRECOGNIZED"], "backward": ["unknown", "ONEWAY_UNRECOGNIZED"]},
+        "motorcar": {"forward": ["unknown", "ONEWAY_UNRECOGNIZED"], "backward": ["unknown", "ONEWAY_UNRECOGNIZED"]}
+      }
+    },
+    {
+      "name": "oneway_foot_override",
+      "tags": {"highway": "residential", "oneway": "yes", "oneway:foot": "yes"},
+      "expect": {
+        "foot": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["prohibited", "ONEWAY_BLOCKS_DIRECTION"]},
+        "motorcycle": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["prohibited", "ONEWAY_BLOCKS_DIRECTION"]},
+        "motorcar": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["prohibited", "ONEWAY_BLOCKS_DIRECTION"]}
+      }
+    },
+    {
+      "name": "oneway_motor_vehicle_override",
+      "tags": {"highway": "residential", "oneway": "yes", "oneway:motor_vehicle": "no"},
+      "expect": {
+        "foot": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]},
+        "motorcycle": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]},
+        "motorcar": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]}
+      }
+    },
+    {
+      "name": "roundabout",
+      "tags": {"highway": "residential", "junction": "roundabout"},
+      "expect": {
+        "foot": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]},
+        "motorcycle": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["prohibited", "ONEWAY_BLOCKS_DIRECTION"]},
+        "motorcar": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["prohibited", "ONEWAY_BLOCKS_DIRECTION"]}
+      }
+    },
+    {
+      "name": "conditional_tag_on_allowed_footway",
+      "tags": {"highway": "footway", "foot:conditional": "no @ (Flood)"},
+      "expect": {
+        "foot": {"forward": ["conditional", "CONDITIONAL_TAG_UNSUPPORTED"], "backward": ["conditional", "CONDITIONAL_TAG_UNSUPPORTED"]},
+        "motorcycle": {"forward": ["prohibited", "HIGHWAY_DEFAULT_PROHIBITED"], "backward": ["prohibited", "HIGHWAY_DEFAULT_PROHIBITED"]},
+        "motorcar": {"forward": ["prohibited", "HIGHWAY_DEFAULT_PROHIBITED"], "backward": ["prohibited", "HIGHWAY_DEFAULT_PROHIBITED"]}
+      },
+      "requires_reason": ["CONDITIONAL_TAG_UNSUPPORTED"]
+    },
+    {
+      "name": "conditional_tag_on_allowed_residential",
+      "tags": {"highway": "residential", "access:conditional": "no @ (Night)"},
+      "expect": {
+        "foot": {"forward": ["conditional", "CONDITIONAL_TAG_UNSUPPORTED"], "backward": ["conditional", "CONDITIONAL_TAG_UNSUPPORTED"]},
+        "motorcycle": {"forward": ["conditional", "CONDITIONAL_TAG_UNSUPPORTED"], "backward": ["conditional", "CONDITIONAL_TAG_UNSUPPORTED"]},
+        "motorcar": {"forward": ["conditional", "CONDITIONAL_TAG_UNSUPPORTED"], "backward": ["conditional", "CONDITIONAL_TAG_UNSUPPORTED"]}
+      },
+      "requires_reason": ["CONDITIONAL_TAG_UNSUPPORTED"]
+    },
+    {
+      "name": "construction_excluded",
+      "tags": {"highway": "construction"},
+      "expect": {
+        "foot": {"forward": ["prohibited", "HIGHWAY_NOT_CURRENT"], "backward": ["prohibited", "HIGHWAY_NOT_CURRENT"]},
+        "motorcycle": {"forward": ["prohibited", "HIGHWAY_NOT_CURRENT"], "backward": ["prohibited", "HIGHWAY_NOT_CURRENT"]},
+        "motorcar": {"forward": ["prohibited", "HIGHWAY_NOT_CURRENT"], "backward": ["prohibited", "HIGHWAY_NOT_CURRENT"]}
+      }
+    },
+    {
+      "name": "proposed_excluded",
+      "tags": {"highway": "proposed"},
+      "expect": {
+        "foot": {"forward": ["prohibited", "HIGHWAY_NOT_CURRENT"], "backward": ["prohibited", "HIGHWAY_NOT_CURRENT"]},
+        "motorcycle": {"forward": ["prohibited", "HIGHWAY_NOT_CURRENT"], "backward": ["prohibited", "HIGHWAY_NOT_CURRENT"]},
+        "motorcar": {"forward": ["prohibited", "HIGHWAY_NOT_CURRENT"], "backward": ["prohibited", "HIGHWAY_NOT_CURRENT"]}
+      }
+    },
+    {
+      "name": "planned_2019_excluded",
+      "tags": {"highway": "residential", "provenance_status": "planned_2019"},
+      "expect": {
+        "foot": {"forward": ["prohibited", "PLANNED_2019_EXCLUDED"], "backward": ["prohibited", "PLANNED_2019_EXCLUDED"]},
+        "motorcycle": {"forward": ["prohibited", "PLANNED_2019_EXCLUDED"], "backward": ["prohibited", "PLANNED_2019_EXCLUDED"]},
+        "motorcar": {"forward": ["prohibited", "PLANNED_2019_EXCLUDED"], "backward": ["prohibited", "PLANNED_2019_EXCLUDED"]}
+      }
+    },
+    {
+      "name": "area_excluded",
+      "tags": {"highway": "pedestrian", "area": "yes"},
+      "expect": {
+        "foot": {"forward": ["prohibited", "HIGHWAY_NOT_CURRENT"], "backward": ["prohibited", "HIGHWAY_NOT_CURRENT"]},
+        "motorcycle": {"forward": ["prohibited", "HIGHWAY_NOT_CURRENT"], "backward": ["prohibited", "HIGHWAY_NOT_CURRENT"]},
+        "motorcar": {"forward": ["prohibited", "HIGHWAY_NOT_CURRENT"], "backward": ["prohibited", "HIGHWAY_NOT_CURRENT"]}
+      }
+    },
+    {
+      "name": "use_sidepath_prohibited",
+      "tags": {"highway": "residential", "motorcar": "use_sidepath"},
+      "expect": {
+        "foot": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]},
+        "motorcycle": {"forward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"], "backward": ["allowed", "HIGHWAY_DEFAULT_ALLOWED"]},
+        "motorcar": {"forward": ["prohibited", "MOTORCAR_PROHIBITED"], "backward": ["prohibited", "MOTORCAR_PROHIBITED"]}
+      }
+    }
+  ],
+  "barrier_cases": [
+    {
+      "name": "gate_without_entrance",
+      "barrier_tags": {"barrier": "gate"},
+      "has_valid_entrance": false,
+      "expect": {"foot": ["unknown", "BARRIER_REQUIRES_ENTRANCE"], "motorcycle": ["unknown", "BARRIER_REQUIRES_ENTRANCE"], "motorcar": ["unknown", "BARRIER_REQUIRES_ENTRANCE"]}
+    },
+    {
+      "name": "gate_with_valid_entrance",
+      "barrier_tags": {"barrier": "gate"},
+      "has_valid_entrance": true,
+      "expect": {"foot": ["allowed", "BARRIER_ENTRANCE_ALLOWED"], "motorcycle": ["allowed", "BARRIER_ENTRANCE_ALLOWED"], "motorcar": ["allowed", "BARRIER_ENTRANCE_ALLOWED"]}
+    },
+    {
+      "name": "gate_access_private",
+      "barrier_tags": {"barrier": "gate", "access": "private"},
+      "has_valid_entrance": true,
+      "expect": {"foot": ["prohibited", "BARRIER_TAG_PROHIBITED"], "motorcycle": ["prohibited", "BARRIER_TAG_PROHIBITED"], "motorcar": ["prohibited", "BARRIER_TAG_PROHIBITED"]}
+    },
+    {
+      "name": "gate_foot_yes",
+      "barrier_tags": {"barrier": "gate", "foot": "yes"},
+      "has_valid_entrance": false,
+      "expect": {"foot": ["allowed", "BARRIER_TAG_ALLOWED"], "motorcycle": ["unknown", "BARRIER_REQUIRES_ENTRANCE"], "motorcar": ["unknown", "BARRIER_REQUIRES_ENTRANCE"]}
+    },
+    {
+      "name": "gate_unknown_access_value",
+      "barrier_tags": {"barrier": "gate", "access": "maybe"},
+      "has_valid_entrance": true,
+      "expect": {"foot": ["unknown", "BARRIER_TAG_UNRECOGNIZED"], "motorcycle": ["unknown", "BARRIER_TAG_UNRECOGNIZED"], "motorcar": ["unknown", "BARRIER_TAG_UNRECOGNIZED"]}
+    },
+    {
+      "name": "gate_conditional_access",
+      "barrier_tags": {"barrier": "gate", "access": "destination"},
+      "has_valid_entrance": true,
+      "expect": {"foot": ["conditional", "BARRIER_TAG_CONDITIONAL"], "motorcycle": ["conditional", "BARRIER_TAG_CONDITIONAL"], "motorcar": ["conditional", "BARRIER_TAG_CONDITIONAL"]}
+    },
+    {
+      "name": "bollard_partial",
+      "barrier_tags": {"barrier": "bollard"},
+      "has_valid_entrance": false,
+      "expect": {"foot": ["allowed", "BARRIER_FOOT_PASSABLE"], "motorcycle": ["unknown", "BARRIER_MODE_UNKNOWN"], "motorcar": ["prohibited", "BARRIER_BLOCKS"]}
+    },
+    {
+      "name": "cycle_barrier_partial",
+      "barrier_tags": {"barrier": "cycle_barrier"},
+      "has_valid_entrance": false,
+      "expect": {"foot": ["allowed", "BARRIER_FOOT_PASSABLE"], "motorcycle": ["unknown", "BARRIER_MODE_UNKNOWN"], "motorcar": ["prohibited", "BARRIER_BLOCKS"]}
+    },
+    {
+      "name": "wall_blocks_all",
+      "barrier_tags": {"barrier": "wall"},
+      "has_valid_entrance": true,
+      "expect": {"foot": ["prohibited", "BARRIER_BLOCKS"], "motorcycle": ["prohibited", "BARRIER_BLOCKS"], "motorcar": ["prohibited", "BARRIER_BLOCKS"]}
+    },
+    {
+      "name": "unknown_barrier_type",
+      "barrier_tags": {"barrier": "mystery"},
+      "has_valid_entrance": true,
+      "expect": {"foot": ["unknown", "BARRIER_UNKNOWN"], "motorcycle": ["unknown", "BARRIER_UNKNOWN"], "motorcar": ["unknown", "BARRIER_UNKNOWN"]}
+    },
+    {
+      "name": "missing_barrier",
+      "barrier_tags": {"access": "yes"},
+      "has_valid_entrance": true,
+      "expect": {"foot": ["allowed", "BARRIER_TAG_ALLOWED"], "motorcycle": ["allowed", "BARRIER_TAG_ALLOWED"], "motorcar": ["allowed", "BARRIER_TAG_ALLOWED"]}
+    },
+    {
+      "name": "empty_barrier",
+      "barrier_tags": {},
+      "has_valid_entrance": true,
+      "expect": {"foot": ["unknown", "BARRIER_UNKNOWN"], "motorcycle": ["unknown", "BARRIER_UNKNOWN"], "motorcar": ["unknown", "BARRIER_UNKNOWN"]}
+    }
+  ]
+}

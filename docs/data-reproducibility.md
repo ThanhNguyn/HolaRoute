@@ -33,8 +33,7 @@
    ```bash
    python scripts/clip_study_area.py \
      --pbf data/processed/osm/hoa-lac-bbox-extract.osm.pbf \
-     --core data/boundary/hoa-lac-study-area.geojson \
-     --buffer data/boundary/hoa-lac-buffer-candidate.geojson \
+     --boundary data/boundary/hoa-lac-buffer-candidate.geojson \
      --output data/processed/hoa-lac-clipped.geojson
 
    python scripts/validate_gis.py \

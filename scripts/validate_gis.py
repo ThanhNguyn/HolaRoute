@@ -128,6 +128,13 @@ def load_boundary(path: Path | None, label: str) -> BaseGeometry | None:
     gdf = gpd.read_file(path)
     if gdf.empty:
         raise ValueError(f"{label} boundary contains no features: {path}")
+    for col in ("boundary_role", "role", "zone"):
+        if col in gdf.columns:
+            roles = gdf[col].fillna("").astype(str).str.lower()
+            mask = roles.str.startswith("buffer") if label == "buffer" else roles.eq("core")
+            if mask.any():
+                gdf = gdf.loc[mask]
+                break
     if gdf.crs is None:
         raise ValueError(f"{label} boundary has no CRS: {path}")
     try:
