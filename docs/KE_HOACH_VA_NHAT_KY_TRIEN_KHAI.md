@@ -36,8 +36,9 @@ Xem bảng trạng thái chi tiết và checklist từng phase tại [Bộ kế 
 - **Phase 0:** Hoàn thành (Go có điều kiện).
 - **Phase 1:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 2 — xem `docs/reports/hoa-lac-data-audit.md`).
 - **Phase 2:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 3 — xem `docs/ke-hoach/phase-02-pipeline-du-lieu-gis.md`).
-- **Phase 3:** Phase hoạt động (đang thực hiện).
-- **Phase 4–9:** Chưa bắt đầu. **Phase 10:** Mở rộng tùy chọn.
+- **Phase 3:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 4 — xem `docs/ke-hoach/phase-03-mo-hinh-do-thi-da-phuong-tien.md`).
+- **Phase 4:** Phase hoạt động (sẵn sàng bắt đầu).
+- **Phase 5–9:** Chưa bắt đầu. **Phase 10:** Mở rộng tùy chọn.
 
 ## 4. Đường găng và quan hệ phụ thuộc
 
@@ -90,6 +91,7 @@ Git/PR/CI chỉ phục vụ yêu cầu `R9` và quản lý đóng góp của ba 
 | 17/12/2026 | 2 | Thành: tích hợp PR #26/#28/#30, sửa mypy/packaging (`osmium>=4.0`, macOS/Linux docs), thêm `docs/data-reproducibility.md`, kiểm tra `mypy scripts engine` (0 lỗi) + `pytest` (57 passed, 33 subtests passed) và chốt **Go có điều kiện sang Phase 3**. | `pyproject.toml`, `.github/workflows/ci.yml`, `docs/INSTALL.md`, `docs/data-reproducibility.md`, `docs/ke-hoach/phase-02-pipeline-du-lieu-gis.md` |
 | 17/12/2026 | 3 | Khởi tạo nhánh `phase-3` từ `main` (`2211e2f`), đồng bộ đường dẫn `engine/graph/` và kích hoạt CI cho `phase-*`. | `docs/ke-hoach/phase-03-mo-hinh-do-thi-da-phuong-tien.md`, `.github/workflows/ci.yml` |
 | 17/12/2026 | 3 | Trí: triển khai 3.1/3.3/3.4/3.6 trên nhánh `phase-3-tri-graph-core` — mô hình node/edge + bất biến, access policy 3 mode × 2 hướng có trace/evidence, weights length/time + F5 FIFO, đóng gói F1 `.hrag` + sidecar `.hrw` + manifest SHA-256, transit GTFS + transfer model. 68 test mới pass, branch coverage `engine/graph/` 99%, mypy 0 lỗi; pipeline 4960 node/10710 cạnh/16 way loại và 0 cạnh `allowed` do blocker access. Chưa đóng phase: thiếu 3.2/3.5, evidence access và GTFS thực tế. | `docs/ke-hoach/phase-03-mo-hinh-do-thi-da-phuong-tien.md`, `engine/graph/`, `data/processed/graphs/`, `docs/reports/graph-build-report.md`, `tests/test_phase3_*.py` |
+| 20/12/2026 | 3 | Thịnh (PR #36) & Thành: hoàn tất `3.2`/`3.5` (`build_topology.py`, `extract_barrier_inventory.py`, `build_access_decisions.py`, `graph_diagnostics.py`, `5.394` dòng access `unknown` fail-closed), đồng bộ `main` (PR #37 submodule + DIMACS 404), chốt `docs/architecture/engine-api-contract.md`, kiểm tra gộp xanh (`mypy` 0 lỗi/34 file, `pytest` 100% pass) và chốt **Go có điều kiện sang Phase 4**. | PR #35, PR #36, `docs/architecture/engine-api-contract.md`, `docs/ke-hoach/phase-03-mo-hinh-do-thi-da-phuong-tien.md` |
 
 ## 10. Cách cập nhật sau mỗi phiên
 

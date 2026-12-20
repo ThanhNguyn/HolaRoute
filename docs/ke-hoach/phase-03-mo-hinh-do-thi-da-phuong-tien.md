@@ -1,9 +1,9 @@
 # Phase 3 — Xây dựng mô hình đồ thị đa phương tiện
 
-> **Trạng thái:** Phase hoạt động (đang thực hiện) — phần Trí (3.1, 3.3, 3.4, 3.6) đã có code/test/docs trên nhánh `phase-3-tri-graph-core`; chờ 3.2/3.5 và evidence access/GTFS thực tế.  
+> **Trạng thái:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 4 — xem mục 4)  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 17/12/2026
+> **Ngày cập nhật:** 20/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -60,10 +60,10 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - `docs/reports/topology-audit.md` (index); generated output: `docs/reports/topology-audit-auto.md`; manual review: `docs/reports/topology-audit-review.md`
 
 **Tiêu chí đạt**
-- [ ] Không nối nhầm khác tầng.
-- [ ] Edge có node hợp lệ.
-- [ ] Chiều dài sau tách giải thích được.
-- [ ] Các lỗi topology được liệt kê.
+- [x] Không nối nhầm khác tầng (`scripts/build_topology.py` xét `bridge`/`tunnel`/`layer`).
+- [x] Edge có node hợp lệ (`0` invalid node/edge features trên 1.435 node / 1.768 edge).
+- [x] Chiều dài sau tách giải thích được (`docs/reports/topology-audit-auto.md`).
+- [x] Các lỗi topology được liệt kê (`topology-audit-auto.md`, `topology-audit-review.md`, `topology-candidate-review.csv`).
 
 ### 3.3 — Sinh cung có hướng và access profiles
 
@@ -135,10 +135,10 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - Issue list
 
 **Tiêu chí đạt**
-- [ ] Component quan trọng được giải thích.
-- [ ] Không có lỗi topology nghiêm trọng chưa phân loại.
-- [ ] Mỗi edge truy nguồn được.
-- [ ] Nghiệm thu từng mode độc lập.
+- [x] Component quan trọng được giải thích (62 weakly connected components trong `docs/reports/graph-diagnostics.md`).
+- [x] Không có lỗi topology nghiêm trọng chưa phân loại (0 invalid features; các self-loop/parallel/missing decision đã liệt kê rõ).
+- [x] Mỗi edge truy nguồn được (`osm_id` / `source_way_ids`).
+- [x] Nghiệm thu từng mode độc lập (3 mode road tách riêng; `pedestrian_bus` ghi rõ unsupported trong evaluator hiện tại).
 
 ### 3.6 — Tích hợp trọng số phụ thuộc thời gian và mô hình transit
 
@@ -163,20 +163,24 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 ## 4. Cổng nghiệm thu phase
 
-Cả ba road profiles có topology/chiều/access đúng, truy nguyên được nguồn; time-dependent weights có FIFO status; transit graph giữ đúng GTFS connections/transfers; tất cả qua graph/data invariants.
+**Quyết định: `Go có điều kiện` sang Phase 4 (20/12/2026).**
 
 Trước khi đóng phase:
-- [ ] Các gói việc có trạng thái rõ ràng.
-- [ ] Tất cả đầu ra cần thiết tồn tại và có link.
-- [ ] Test/phương pháp kiểm tra đã chạy và có kết quả lưu lại.
-- [ ] Các lỗi còn lại được phân loại theo mức độ/ảnh hưởng.
-- [ ] Không có giả định chưa xác minh bị trình bày thành sự thật.
-- [ ] File phase và kế hoạch tổng thể đã cập nhật.
-- [ ] Có quyết định Go / Go có điều kiện / No-Go.
+- [x] Các gói việc có trạng thái rõ ràng (`3.1`–`3.6` đã hợp nhất qua PR #35 và PR #36; hợp đồng `engine/` ↔ `api/` chốt tại [`docs/architecture/engine-api-contract.md`](../architecture/engine-api-contract.md)).
+- [x] Tất cả đầu ra cốt lõi tồn tại và có link (`engine/graph/`, `scripts/build_topology.py`, `scripts/graph_diagnostics.py`, `scripts/build_access_decisions.py`, `scripts/extract_barrier_inventory.py`, `data/processed/graphs/`, `docs/reports/`).
+- [x] Test/kiểm tra đã chạy trên bản gộp `phase-3` (`77bc446`): `mypy scripts engine` (0 lỗi trên 34 file), `pytest -q` (100% pass), `audit_topology.py --self-test` (PASS), `check_algorithm_inputs.py` (6/6 fixture PASS), branch coverage `engine/graph/` đạt 99%.
+- [x] Các điều kiện/giới hạn còn lại được phân loại rõ:
+  1. `engine/graph/pipeline.py` hiện đang đọc `roads-inventory.csv` (4.960 node), chưa nối trực tiếp `hoa-lac-topology-{nodes,edges}.geojson` (1.435 node / 1.768 edge) của `scripts/build_topology.py`.
+  2. Toàn bộ `5.394/5.394` dòng trong `data/derived/access-decisions.csv` vẫn `unknown` (fail-closed) chờ bằng chứng E2/VNU; 3 profile `.hrag` hiện có `0` cạnh `allowed`.
+  3. GTFS hiện dùng dữ liệu lịch sử 2018 (đã kiểm bằng fixture trong test) và tốc độ/F5 là giả định chưa hiệu chuẩn.
+  4. `docs/reports/graph-connectivity.md` chưa tách file riêng vì thống kê liên thông đã nằm trong `docs/reports/graph-diagnostics.md`.
+- [x] Không có giả định chưa xác minh bị trình bày thành sự thật.
+- [x] File phase và kế hoạch tổng thể đã cập nhật.
+- [x] Có quyết định **Go có điều kiện** sang Phase 4.
 
 ## 5. Ghi chú triển khai phần Trí (17/12/2026)
 
 - **Đầu ra đã có:** `docs/architecture/graph-model.md`, `docs/architecture/access-policy.md`, `engine/graph/{model,build,packaging,pipeline}.py`, `engine/graph/access/`, `engine/graph/weights/`, `engine/graph/transit/`, `data/processed/graphs/` (4 `.hrag` + 3 `.hrw` + `manifest.json`), `docs/reports/graph-build-report.md`, fixtures `tests/fixtures/graph/` và 5 file test `tests/test_phase3_*.py`.
 - **Đã kiểm chứng:** `python -m engine.graph.pipeline` sinh 4960 node / 10710 cạnh có hướng / loại 16 way ngoài hiện trạng; 0 cạnh `allowed` trong cả 3 profile do evidence gate; `reload_verified=true`. `python -m pytest tests/test_phase3_*.py --cov=engine.graph --cov-branch` → 68 passed, branch coverage 99% (ngưỡng 85%). `python -m mypy scripts engine` → 0 lỗi.
 - **Chưa kiểm chứng / blocker:** (1) toàn bộ 899/899 way có `access_status=unknown`, nên profile định tuyến rỗng — đây là fail-closed do thiếu bằng chứng, không phải kết luận cấm đường; (2) chưa có `scripts/build_topology.py`/3.2 (tách giao cắt hình học, cầu vượt/hầm, barrier/entrance thực địa); (3) 3.5 chưa làm; (4) GTFS mới kiểm bằng fixture chuẩn hoá trong test, chưa có feed hiện hành; walk link đang là khoảng cách thẳng; (5) tốc độ/F5 là giả định chưa hiệu chuẩn; (6) full `pytest` cục bộ chưa collect được do thiếu `networkx`/`geopandas` (không ảnh hưởng 5 file test Phase 3).
-- **Cổng phase:** chưa đạt; giữ trạng thái đang thực hiện và không đánh dấu Go.
+- **Cổng phase:** đã tổng hợp cùng phần Thịnh (PR #36) và hợp đồng `engine-api-contract.md` → **Go có điều kiện sang Phase 4** (20/12/2026).
