@@ -1,9 +1,9 @@
 # Phase 4 — Phát triển và đánh giá thuật toán tìm đường
 
-> **Trạng thái:** Chưa bắt đầu  
+> **Trạng thái:** Phase hoạt động (đang thực hiện)  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 12/12/2026
+> **Ngày cập nhật:** 20/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -11,7 +11,7 @@ Xây thuật toán tìm đường đúng, có chứng minh/giải thích, kiểm
 
 ## 2. Điều kiện đầu vào và phụ thuộc
 
-Graph Phase 3 đã nghiệm thu; có fixture và weight profiles cố định.
+Graph Phase 3 đã nghiệm thu có điều kiện (`7fc9361`); có fixture, weight profiles và hợp đồng [`engine-api-contract.md`](../architecture/engine-api-contract.md). Lưu ý đầu vào: `engine/graph/pipeline.py` cần nối sang `data/processed/hoa-lac-topology-{nodes,edges}.geojson` ở đầu Phase 4, và `access-decisions.csv` vẫn giữ `unknown` (fail-closed) cho đến khi có bằng chứng E2/VNU.
 
 Không được coi kế hoạch của phase trước là đầu ra đã nghiệm thu. Nếu đầu vào thiếu, chuyển task sang **Chờ đầu vào** hoặc **Cần xác minh** và ghi rõ phần việc bị ảnh hưởng.
 
@@ -55,7 +55,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 7. Đếm nodes popped/settled, edges relaxed và elapsed; viết fixture có đáp án biết trước.
 
 **Đầu ra bắt buộc**
-- `src/routing/dijkstra.*`
+- `engine/routing/dijkstra.*`
 - `tests/routing/test_dijkstra.*`
 - Giả mã và phân tích độ phức tạp
 
@@ -79,7 +79,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 7. Đo node expansions lẫn wall-clock vì ít node không đảm bảo nhanh hơn.
 
 **Đầu ra bắt buộc**
-- `src/routing/astar.*`
+- `engine/routing/astar.*`
 - `docs/proofs/astar-correctness.md`
 - A* tests
 
