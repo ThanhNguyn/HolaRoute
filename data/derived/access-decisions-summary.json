@@ -1,0 +1,63 @@
+{
+  "row_count": 5394,
+  "ways": 899,
+  "modes": [
+    "foot",
+    "motorcycle",
+    "motorcar"
+  ],
+  "directions": [
+    "forward",
+    "backward"
+  ],
+  "decision_counts": {
+    "unknown": 5394
+  },
+  "review_status_counts": {
+    "pending": 5394
+  },
+  "by_mode": {
+    "foot": {
+      "unknown": 1798
+    },
+    "motorcycle": {
+      "unknown": 1798
+    },
+    "motorcar": {
+      "unknown": 1798
+    }
+  },
+  "by_direction": {
+    "forward": {
+      "unknown": 2697
+    },
+    "backward": {
+      "unknown": 2697
+    }
+  },
+  "by_lifecycle": {
+    "existing_osm_tagged": 5244,
+    "under_construction": 66,
+    "proposed": 30,
+    "unverified_lifecycle": 54
+  },
+  "by_reason_code": {
+    "NO_E2_EVIDENCE_DEFAULT_UNKNOWN": 1894,
+    "NO_E2_EVIDENCE_ONEWAY_FORWARD_CUE": 651,
+    "NO_E2_EVIDENCE_ONEWAY_BACKWARD_CUE": 651,
+    "NO_E2_EVIDENCE_BARRIER_CROSSING_CUE": 36,
+    "NO_E2_EVIDENCE_NON_MOTOR_HIGHWAY_CUE": 1968,
+    "NO_E2_EVIDENCE_MOTORCAR_NO_CUE": 2,
+    "NO_E2_EVIDENCE_MOTORCAR_DESTINATION_CUE": 8,
+    "NO_E2_EVIDENCE_MOTOR_VEHICLE_DESTINATION_CUE": 4,
+    "NO_E2_EVIDENCE_LIFECYCLE_EXCLUDED_CUE": 96,
+    "NO_E2_EVIDENCE_LIFECYCLE_CONFLICT_CUE": 54,
+    "NO_E2_EVIDENCE_FOOT_TAG_CUE": 30
+  },
+  "by_review_priority": {
+    "P3": 1894,
+    "P2": 3366,
+    "P1": 134
+  },
+  "output_sha256": "af51e3c1f333a8e6c4428a3cfae85f6bb80f76e974ea3073f3c038e2e5374c75"
+}
