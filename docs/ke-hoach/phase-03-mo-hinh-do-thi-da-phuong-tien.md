@@ -1,6 +1,6 @@
 # Phase 3 — Xây dựng mô hình đồ thị đa phương tiện
 
-> **Trạng thái:** Phase hoạt động (đang thực hiện)  
+> **Trạng thái:** Phase hoạt động (đang thực hiện) — phần Trí (3.1, 3.3, 3.4, 3.6) đã có code/test/docs trên nhánh `phase-3-tri-graph-core`; chờ 3.2/3.5 và evidence access/GTFS thực tế.  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
 > **Ngày cập nhật:** 17/12/2026
@@ -36,10 +36,10 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - Graph fixtures
 
 **Tiêu chí đạt**
-- [ ] Mọi edge truy về nguồn.
-- [ ] Chiều biểu diễn rõ.
-- [ ] POI không nhầm node.
-- [ ] Bất biến có test.
+- [x] Mọi edge truy về nguồn.
+- [x] Chiều biểu diễn rõ.
+- [x] POI không nhầm node.
+- [x] Bất biến có test.
 
 ### 3.2 — Dựng topology và tách edge
 
@@ -85,10 +85,10 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - Báo cáo allowed/prohibited/conditional/unknown
 
 **Tiêu chí đạt**
-- [ ] Có test thẻ mâu thuẫn.
-- [ ] Hai hướng được xét riêng.
-- [ ] Cạnh cấm rõ không lọt profile.
-- [ ] Mỗi quyết định có reason.
+- [x] Có test thẻ mâu thuẫn.
+- [x] Hai hướng được xét riêng.
+- [x] Cạnh cấm rõ không lọt profile.
+- [x] Mỗi quyết định có reason.
 
 ### 3.4 — Tính trọng số và lưu đồ thị
 
@@ -110,10 +110,10 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - `docs/reports/graph-build-report.md`
 
 **Tiêu chí đạt**
-- [ ] Shortest và fastest có cost riêng.
-- [ ] Không có NaN/âm.
-- [ ] Graph nạp lại tương đương.
-- [ ] Có manifest truy nguyên.
+- [x] Shortest và fastest có cost riêng.
+- [x] Không có NaN/âm.
+- [x] Graph nạp lại tương đương.
+- [x] Có manifest truy nguyên.
 
 ### 3.5 — Chẩn đoán liên thông và QA graph
 
@@ -156,10 +156,10 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - Transit connection dataset và transfer model.
 
 **Tiêu chí đạt**
-- [ ] Mỗi road mode có access + weight profile riêng.
-- [ ] F5 có departure-time representation và FIFO status.
-- [ ] GTFS giữ được trips, stop_times, service calendar và transfers.
-- [ ] Nguồn của từng edge/connection truy nguyên được.
+- [x] Mỗi road mode có access + weight profile riêng.
+- [x] F5 có departure-time representation và FIFO status.
+- [x] GTFS giữ được trips, stop_times, service calendar và transfers.
+- [x] Nguồn của từng edge/connection truy nguyên được.
 
 ## 4. Cổng nghiệm thu phase
 
@@ -173,3 +173,10 @@ Trước khi đóng phase:
 - [ ] Không có giả định chưa xác minh bị trình bày thành sự thật.
 - [ ] File phase và kế hoạch tổng thể đã cập nhật.
 - [ ] Có quyết định Go / Go có điều kiện / No-Go.
+
+## 5. Ghi chú triển khai phần Trí (17/12/2026)
+
+- **Đầu ra đã có:** `docs/architecture/graph-model.md`, `docs/architecture/access-policy.md`, `engine/graph/{model,build,packaging,pipeline}.py`, `engine/graph/access/`, `engine/graph/weights/`, `engine/graph/transit/`, `data/processed/graphs/` (4 `.hrag` + 3 `.hrw` + `manifest.json`), `docs/reports/graph-build-report.md`, fixtures `tests/fixtures/graph/` và 5 file test `tests/test_phase3_*.py`.
+- **Đã kiểm chứng:** `python -m engine.graph.pipeline` sinh 4960 node / 10710 cạnh có hướng / loại 16 way ngoài hiện trạng; 0 cạnh `allowed` trong cả 3 profile do evidence gate; `reload_verified=true`. `python -m pytest tests/test_phase3_*.py --cov=engine.graph --cov-branch` → 68 passed, branch coverage 99% (ngưỡng 85%). `python -m mypy scripts engine` → 0 lỗi.
+- **Chưa kiểm chứng / blocker:** (1) toàn bộ 899/899 way có `access_status=unknown`, nên profile định tuyến rỗng — đây là fail-closed do thiếu bằng chứng, không phải kết luận cấm đường; (2) chưa có `scripts/build_topology.py`/3.2 (tách giao cắt hình học, cầu vượt/hầm, barrier/entrance thực địa); (3) 3.5 chưa làm; (4) GTFS mới kiểm bằng fixture chuẩn hoá trong test, chưa có feed hiện hành; walk link đang là khoảng cách thẳng; (5) tốc độ/F5 là giả định chưa hiệu chuẩn; (6) full `pytest` cục bộ chưa collect được do thiếu `networkx`/`geopandas` (không ảnh hưởng 5 file test Phase 3).
+- **Cổng phase:** chưa đạt; giữ trạng thái đang thực hiện và không đánh dấu Go.
