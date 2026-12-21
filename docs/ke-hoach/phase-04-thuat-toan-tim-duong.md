@@ -251,7 +251,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 **Quyết định: `Go có điều kiện` sang Phase 5 (21/12/2026).**
 
 - [x] `4.1`–`4.4`, `4.6`–`4.11`: đã cài đặt tự viết `T1–T6` trong `engine/routing/` (`Dijkstra`, `A*`, `Bidirectional`, `ALT`, `CH`, `Time-dependent + FIFO`, `Yen k`, `CSA`), hợp đồng [`docs/architecture/algorithm-contract.md`](../architecture/algorithm-contract.md) & [`weight-objectives.md`](../architecture/weight-objectives.md), chứng minh [`dijkstra-correctness.md`](../proofs/dijkstra-correctness.md), [`astar-correctness.md`](../proofs/astar-correctness.md), [`m7-lower-bound.md`](../proofs/m7-lower-bound.md) và **Lean 4 `M6`** ([`engine/lean/AStarConsistency.lean`](../../engine/lean/AStarConsistency.lean), `LEAN_EXIT=0`, không `sorry`).
-- [x] Kiểm chứng: `mypy scripts engine` (0 lỗi / 38 file), `pytest tests/routing --cov=engine.routing --cov-branch` (7 passed, **86% branch coverage** ≥ 85%), `lean engine/lean/AStarConsistency.lean` (`LEAN_EXIT=0`).
+- [x] Kiểm chứng: `mypy scripts engine` (0 lỗi / 38 file), `pytest tests/routing --cov=engine.routing --cov-branch` (8 passed, **88% branch coverage** ≥ 85%), `lean engine/lean/AStarConsistency.lean` (`LEAN_EXIT=0`).
 - [x] Điều kiện / blocker còn mở (không bịa số liệu, ghi tại [`docs/reports/benchmark-readiness.md`](../reports/benchmark-readiness.md)):
   1. Benchmark `N2`/`N3`/`N4` còn `BLOCKED`: thiếu DIMACS 9th FLA weighted (HTTP 404), chưa cài OSRM cục bộ, Hanoi GraphML 828 MB nằm ngoài Git, chưa dựng C++20 native engine cho `N2`.
   2. Graph sản phẩm Hòa Lạc vẫn có `0` cạnh `allowed` (`5.394` dòng `unknown`, fail-closed) chờ bằng chứng E2/VNU.
