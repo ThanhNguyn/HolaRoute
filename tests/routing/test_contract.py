@@ -217,3 +217,32 @@ def test_random_directed_graphs_all_algorithms_match_dijkstra() -> None:
             assert got.status == ref.status
             if ref.status == "ok":
                 assert math.isclose(got.routes[0].cost, ref.routes[0].cost, rel_tol=1e-9, abs_tol=1e-9)
+
+
+def test_real_package_integration_and_nonempty_profile() -> None:
+    from engine.formats.adjacency import AdjacencyGraph, DirectedEdge
+    from engine.graph.packaging import LoadedPackage, ProfileData, load_package
+    from engine.routing import route_from_package
+
+    real_pkg = load_package(Path("data/processed/graphs"))
+    for mode in ("foot", "motorcycle", "motorcar"):
+        res = route_from_package(real_pkg, RouteRequest(source="osm:node/1", target="osm:node/2", mode=mode))
+        assert res.status == "no_allowed_edges"
+        assert res.reason == "EVIDENCE_UNVERIFIED"
+
+    syn_adj = AdjacencyGraph(
+        node_ids=(1, 2),
+        offsets=(0, 1, 1),
+        edges=(DirectedEdge(from_node=1, to_node=2, way_id=99, direction=1, segment=0),),
+        metadata={},
+    )
+    syn_pkg = LoadedPackage(
+        manifest={"dataset_id": "syn", "snapshot_id": "s1"},
+        candidate=syn_adj,
+        profiles={"foot": ProfileData(mode="foot", graph=syn_adj, weights=((12.5, 10.0),))},
+    )
+    ok = route_from_package(syn_pkg, RouteRequest(source="osm:node/1", target="osm:node/2", mode="foot", objective="shortest"))
+    assert ok.status == "ok"
+    assert ok.routes[0].cost == pytest.approx(12.5)
+    assert ok.routes[0].edges == ("osm:way/99#seg/0:f",)
+

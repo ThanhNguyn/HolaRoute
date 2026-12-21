@@ -261,7 +261,7 @@ def graph_from_weight_edges(
 
 
 def graph_from_package(loaded: Any, mode: str) -> RoutingGraph:
-    """Build a fail-closed RoutingGraph from a LoadedGraphPackage."""
+    """Build a fail-closed RoutingGraph from a LoadedPackage."""
     if mode not in VALID_MODES:
         raise GraphDataError(f"unsupported mode: {mode!r}")
     manifest = getattr(loaded, "manifest", {})
@@ -272,19 +272,24 @@ def graph_from_package(loaded: Any, mode: str) -> RoutingGraph:
         return graph_from_weight_edges(
             dataset_id=dataset_id, snapshot_id=snapshot_id, nodes=(), edges=(), mode=mode, crs="EPSG:4326"
         )
-    adj, weights = profiles[mode]
-    nodes = [str(n) for n in getattr(adj, "node_ids", ())]
+    profile = profiles[mode]
+    adj = profile.graph
+    weights = profile.weights
+    nodes = [f"osm:node/{n}" for n in adj.node_ids]
     raw_edges: list[dict[str, Any]] = []
-    for idx, edge in enumerate(getattr(adj, "edges", ())):
+    for idx, edge in enumerate(adj.edges):
         length_m, time_s = weights[idx]
+        dir_suffix = "f" if edge.direction >= 0 else "b"
         raw_edges.append(
             {
-                "id": f"e{idx}",
-                "from": str(adj.node_ids[edge.from_idx]),
-                "to": str(adj.node_ids[edge.to_idx]),
+                "id": f"osm:way/{edge.way_id}#seg/{edge.segment}:{dir_suffix}",
+                "from": f"osm:node/{edge.from_node}",
+                "to": f"osm:node/{edge.to_node}",
                 "length_m": float(length_m),
                 "time_s": float(time_s),
-                "source_way_ids": (f"osm:way/{edge.osm_way_id}",) if hasattr(edge, "osm_way_id") else (),
+                "source_ref": f"osm:way/{edge.way_id}#seg/{edge.segment}",
+                "source_way_ids": (f"osm:way/{edge.way_id}",),
+                "direction": int(edge.direction),
                 "access_state": "allowed",
                 "evidence_status": "verified_package",
             }
