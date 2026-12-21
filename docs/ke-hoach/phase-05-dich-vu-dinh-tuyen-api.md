@@ -1,9 +1,9 @@
 # Phase 5 — Xây dựng dịch vụ định tuyến API
 
-> **Trạng thái:** Chưa bắt đầu  
+> **Trạng thái:** Phase hoạt động (đang thực hiện)  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 11/12/2026
+> **Ngày cập nhật:** 21/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -11,7 +11,7 @@
 
 ## 2. Điều kiện đầu vào và phụ thuộc
 
-Engine Phase 4 có interface ổn định; graph version và POI catalogue đã chốt.
+Engine Phase 4 đã nghiệm thu có điều kiện (`0c15dc7`); có `engine/routing/`, hợp đồng [`algorithm-contract.md`](../architecture/algorithm-contract.md) và [`engine-api-contract.md`](../architecture/engine-api-contract.md). Lưu ý đầu vào: profile Hòa Lạc hiện có `0` cạnh `allowed` (`no_allowed_edges`, `EVIDENCE_UNVERIFIED`) cho tới khi có bằng chứng E2/VNU; API phải giữ fail-closed và không trả route giả.
 
 Không được coi kế hoạch của phase trước là đầu ra đã nghiệm thu. Nếu đầu vào thiếu, chuyển task sang **Chờ đầu vào** hoặc **Cần xác minh** và ghi rõ phần việc bị ảnh hưởng.
 

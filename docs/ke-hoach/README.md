@@ -18,7 +18,7 @@
 | 2 | [Phase 2 — Xây dựng pipeline dữ liệu GIS có thể tái lập](phase-02-pipeline-du-lieu-gis.md) | Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 3) |
 | 3 | [Phase 3 — Xây dựng mô hình đồ thị đa phương tiện](phase-03-mo-hinh-do-thi-da-phuong-tien.md) | Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 4) |
 | 4 | [Phase 4 — Phát triển và đánh giá thuật toán tìm đường](phase-04-thuat-toan-tim-duong.md) | Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 5) |
-| 5 | [Phase 5 — Xây dựng dịch vụ định tuyến API](phase-05-dich-vu-dinh-tuyen-api.md) | Phase hoạt động (sẵn sàng bắt đầu) |
+| 5 | [Phase 5 — Xây dựng dịch vụ định tuyến API](phase-05-dich-vu-dinh-tuyen-api.md) | Phase hoạt động (đang thực hiện) |
 | 6 | [Phase 6 — Xây dựng giao diện bản đồ](phase-06-giao-dien-ban-do.md) | Chưa bắt đầu |
 | 7 | [Phase 7 — Tích hợp và kiểm thử toàn hệ thống](phase-07-tich-hop-va-kiem-thu-he-thong.md) | Chưa bắt đầu |
 | 8 | [Phase 8 — Đánh giá thực nghiệm và hoàn thiện học thuật](phase-08-danh-gia-thuc-nghiem-va-bao-cao.md) | Chưa bắt đầu |
