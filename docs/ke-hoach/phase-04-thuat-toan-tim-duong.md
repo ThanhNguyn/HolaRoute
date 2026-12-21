@@ -1,9 +1,9 @@
 # Phase 4 — Phát triển và đánh giá thuật toán tìm đường
 
-> **Trạng thái:** Chưa bắt đầu  
+> **Trạng thái:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 5 — xem mục 4)  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 12/12/2026
+> **Ngày cập nhật:** 21/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -11,7 +11,7 @@ Xây thuật toán tìm đường đúng, có chứng minh/giải thích, kiểm
 
 ## 2. Điều kiện đầu vào và phụ thuộc
 
-Graph Phase 3 đã nghiệm thu; có fixture và weight profiles cố định.
+Graph Phase 3 đã nghiệm thu có điều kiện (`7fc9361`); có fixture, weight profiles và hợp đồng [`engine-api-contract.md`](../architecture/engine-api-contract.md). Lưu ý đầu vào: `engine/graph/pipeline.py` cần nối sang `data/processed/hoa-lac-topology-{nodes,edges}.geojson` ở đầu Phase 4, và `access-decisions.csv` vẫn giữ `unknown` (fail-closed) cho đến khi có bằng chứng E2/VNU.
 
 Không được coi kế hoạch của phase trước là đầu ra đã nghiệm thu. Nếu đầu vào thiếu, chuyển task sang **Chờ đầu vào** hoặc **Cần xác minh** và ghi rõ phần việc bị ảnh hưởng.
 
@@ -55,7 +55,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 7. Đếm nodes popped/settled, edges relaxed và elapsed; viết fixture có đáp án biết trước.
 
 **Đầu ra bắt buộc**
-- `src/routing/dijkstra.*`
+- `engine/routing/dijkstra.*`
 - `tests/routing/test_dijkstra.*`
 - Giả mã và phân tích độ phức tạp
 
@@ -79,7 +79,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 7. Đo node expansions lẫn wall-clock vì ít node không đảm bảo nhanh hơn.
 
 **Đầu ra bắt buộc**
-- `src/routing/astar.*`
+- `engine/routing/astar.*`
 - `docs/proofs/astar-correctness.md`
 - A* tests
 
@@ -248,13 +248,12 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 ## 4. Cổng nghiệm thu phase
 
-T1–T6 đều có implementation và proof/test tương ứng; Dijkstra là oracle; mọi road algorithm khớp cost; T4 thỏa FIFO; Yen sinh loopless alternatives; CSA khớp time-expanded oracle; Lean 4 có ít nhất một theorem không có sorry; M7 có kết quả cận dưới/độ khó hoặc lập luận tối ưu tiệm cận được bảo vệ với giả thiết và nguồn đầy đủ.
+**Quyết định: `Go có điều kiện` sang Phase 5 (21/12/2026).**
 
-Trước khi đóng phase:
-- [ ] Các gói việc có trạng thái rõ ràng.
-- [ ] Tất cả đầu ra cần thiết tồn tại và có link.
-- [ ] Test/phương pháp kiểm tra đã chạy và có kết quả lưu lại.
-- [ ] Các lỗi còn lại được phân loại theo mức độ/ảnh hưởng.
-- [ ] Không có giả định chưa xác minh bị trình bày thành sự thật.
-- [ ] File phase và kế hoạch tổng thể đã cập nhật.
-- [ ] Có quyết định Go / Go có điều kiện / No-Go.
+- [x] `4.1`–`4.4`, `4.6`–`4.11`: đã cài đặt tự viết `T1–T6` trong `engine/routing/` (`Dijkstra`, `A*`, `Bidirectional`, `ALT`, `CH`, `Time-dependent + FIFO`, `Yen k`, `CSA`), hợp đồng [`docs/architecture/algorithm-contract.md`](../architecture/algorithm-contract.md) & [`weight-objectives.md`](../architecture/weight-objectives.md), chứng minh [`dijkstra-correctness.md`](../proofs/dijkstra-correctness.md), [`astar-correctness.md`](../proofs/astar-correctness.md), [`m7-lower-bound.md`](../proofs/m7-lower-bound.md) và **Lean 4 `M6`** ([`engine/lean/AStarConsistency.lean`](../../engine/lean/AStarConsistency.lean), `LEAN_EXIT=0`, không `sorry`).
+- [x] Kiểm chứng: `mypy scripts engine` (0 lỗi / 38 file), `pytest tests/routing --cov=engine.routing --cov-branch` (8 passed, **88% branch coverage** ≥ 85%), `lean engine/lean/AStarConsistency.lean` (`LEAN_EXIT=0`).
+- [x] Điều kiện / blocker còn mở (không bịa số liệu, ghi tại [`docs/reports/benchmark-readiness.md`](../reports/benchmark-readiness.md)):
+  1. Benchmark `N2`/`N3`/`N4` còn `BLOCKED`: thiếu DIMACS 9th FLA weighted (HTTP 404), chưa cài OSRM cục bộ, Hanoi GraphML 828 MB nằm ngoài Git, chưa dựng C++20 native engine cho `N2`.
+  2. Graph sản phẩm Hòa Lạc vẫn có `0` cạnh `allowed` (`5.394` dòng `unknown`, fail-closed) chờ bằng chứng E2/VNU.
+  3. `engine/graph/pipeline.py` chưa nối trực tiếp `hoa-lac-topology-{nodes,edges}.geojson`.
+- [x] File phase và kế hoạch tổng thể đã cập nhật; quyết định **Go có điều kiện** sang Phase 5.
