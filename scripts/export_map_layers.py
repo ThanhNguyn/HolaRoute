@@ -110,7 +110,7 @@ def load_roads_inventory(path: Path) -> dict[str, dict[str, str]]:
     return inventory
 
 
-def no_decision_slot(lifecycle_status: str | None = None) -> dict[str, dict[str, Any]]:
+def no_decision_slot(lifecycle_status: str | None = None) -> dict[str, Any]:
     slot: dict[str, Any] = {"decision": "no_decision"}
     for key in DECISION_META:
         slot[key] = None
