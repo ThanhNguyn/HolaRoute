@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import time
@@ -20,7 +21,6 @@ from engine.routing import (
     RouteRequest,
     RoutingGraph,
     graph_from_package,
-    haversine_m,
     plan_transit_journey,
     route,
 )
@@ -37,9 +37,11 @@ from .schemas import (
     TransitAPIRequest,
     TransitAPIResponse,
 )
+from .snapping import snap_point_to_graph
 
 LOGGER = logging.getLogger("holaroute.api")
 DEFAULT_GRAPH_DIR = Path("data/processed/graphs")
+DEFAULT_POIS_FILE = Path("data/derived/pois-catalogue.json")
 DEFAULT_LIMITATIONS = [
     "Toàn bộ 5.394 dòng access hiện ở trạng thái unknown (fail-closed) chờ bằng chứng E2/VNU.",
     "Tốc độ và hệ số theo giờ (F5) là giả định mô hình chưa hiệu chuẩn, không phải traffic realtime.",
@@ -78,19 +80,27 @@ class APIRuntime:
         return f"{self.dataset_id}@{self.snapshot_id}"
 
 
+def load_default_pois(path: Path = DEFAULT_POIS_FILE) -> tuple[POIItem, ...]:
+    if not path.is_file():
+        return ()
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    return tuple(POIItem(**item) for item in raw.get("items", ()))
+
+
 def _build_runtime(
     graph_dir: Path | None,
     loaded_package: LoadedPackage | None = None,
     routing_graphs: dict[str, RoutingGraph] | None = None,
-    pois: Sequence[POIItem] = (),
+    pois: Sequence[POIItem] | None = None,
     transit_network: Any = None,
 ) -> APIRuntime:
+    resolved_pois = tuple(pois) if pois is not None else load_default_pois()
     if routing_graphs is not None:
         return APIRuntime(
             ready=True,
             package=loaded_package,
             graphs=dict(routing_graphs),
-            pois=tuple(pois),
+            pois=resolved_pois,
             transit_network=transit_network,
         )
     pkg = loaded_package
@@ -100,34 +110,15 @@ def _build_runtime(
             pkg = load_package(target_dir)
         except Exception as exc:  # noqa: BLE001 - readiness reports unavailable without crashing app
             LOGGER.warning("graph_load_failed dir=%s error=%s", target_dir, type(exc).__name__)
-            return APIRuntime(ready=False, pois=tuple(pois), transit_network=transit_network, error_reason="graph_unavailable")
+            return APIRuntime(ready=False, pois=resolved_pois, transit_network=transit_network, error_reason="graph_unavailable")
     graphs = {mode: graph_from_package(pkg, mode) for mode in ("foot", "motorcycle", "motorcar")}
     return APIRuntime(
         ready=True,
         package=pkg,
         graphs=graphs,
-        pois=tuple(pois),
+        pois=resolved_pois,
         transit_network=transit_network,
     )
-
-
-def _snap_to_nearest_node(
-    graph: RoutingGraph, lon: float, lat: float, max_snap_m: float
-) -> tuple[str | None, float | None]:
-    if not graph.coords:
-        return None, None
-    best_node: str | None = None
-    best_dist = float("inf")
-    for nid, coord in graph.coords.items():
-        if nid not in graph.outgoing:
-            continue
-        d = haversine_m((lon, lat), coord)
-        if d < best_dist:
-            best_dist = d
-            best_node = nid
-    if best_node is None or best_dist > max_snap_m:
-        return None, (best_dist if best_node is not None else None)
-    return best_node, best_dist
 
 
 def create_app(
@@ -135,7 +126,7 @@ def create_app(
     graph_dir: Path | None = None,
     loaded_package: LoadedPackage | None = None,
     routing_graphs: dict[str, RoutingGraph] | None = None,
-    pois: Sequence[POIItem] = (),
+    pois: Sequence[POIItem] | None = None,
     transit_network: Any = None,
 ) -> FastAPI:
     """Create configured FastAPI app; loads graph artifacts once during lifespan."""
@@ -285,10 +276,10 @@ def create_app(
             )
 
         t_snap = time.perf_counter()
-        src_node, _src_d = _snap_to_nearest_node(graph, body.origin.lon, body.origin.lat, body.max_snap_m)
-        dst_node, _dst_d = _snap_to_nearest_node(graph, body.destination.lon, body.destination.lat, body.max_snap_m)
+        snap_src = snap_point_to_graph(graph, body.origin.lon, body.origin.lat, max_snap_m=body.max_snap_m)
+        snap_dst = snap_point_to_graph(graph, body.destination.lon, body.destination.lat, max_snap_m=body.max_snap_m)
         snap_ms = round((time.perf_counter() - t_snap) * 1000.0, 3)
-        if src_node is None or dst_node is None:
+        if not snap_src.ok or not snap_dst.ok or snap_src.node_id is None or snap_dst.node_id is None:
             elapsed = round((time.perf_counter() - t0) * 1000.0, 3)
             return RouteAPIResponse(
                 request_id=req_id,
@@ -305,6 +296,8 @@ def create_app(
                 assumptions=DEFAULT_LIMITATIONS,
                 timing_ms={"total_ms": elapsed, "snap_ms": snap_ms, "engine_ms": 0.0},
             )
+        src_node, dst_node = snap_src.node_id, snap_dst.node_id
+        snap_warnings = [w for w in (snap_src.warning, snap_dst.warning) if w]
 
         opts: dict[str, Any] = {}
         if body.max_overlap is not None:
@@ -340,7 +333,7 @@ def create_app(
             schema_version=payload["schema_version"],
             routes=payload["routes"],
             search_stats=payload["search_stats"],
-            warnings=payload["warnings"],
+            warnings=[*snap_warnings, *payload["warnings"]],
             assumptions=DEFAULT_LIMITATIONS,
             timing_ms={"total_ms": elapsed, "snap_ms": snap_ms, "engine_ms": engine_ms},
         )

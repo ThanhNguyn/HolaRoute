@@ -38,8 +38,9 @@ Xem bảng trạng thái chi tiết và checklist từng phase tại [Bộ kế 
 - **Phase 2:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 3 — xem `docs/ke-hoach/phase-02-pipeline-du-lieu-gis.md`).
 - **Phase 3:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 4 — xem `docs/ke-hoach/phase-03-mo-hinh-do-thi-da-phuong-tien.md`).
 - **Phase 4:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 5 — xem `docs/ke-hoach/phase-04-thuat-toan-tim-duong.md`).
-- **Phase 5:** Phase hoạt động (đang thực hiện).
-- **Phase 6–9:** Chưa bắt đầu. **Phase 10:** Mở rộng tùy chọn.
+- **Phase 5:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 6 — xem `docs/ke-hoach/phase-05-dich-vu-dinh-tuyen-api.md`).
+- **Phase 6:** Phase hoạt động (sẵn sàng bắt đầu).
+- **Phase 7–9:** Chưa bắt đầu. **Phase 10:** Mở rộng tùy chọn.
 
 ## 4. Đường găng và quan hệ phụ thuộc
 
@@ -96,6 +97,7 @@ Git/PR/CI chỉ phục vụ yêu cầu `R9` và quản lý đóng góp của ba 
 | 20/12/2026 | 4 | Khởi tạo nhánh `phase-4` từ `main` (`7fc9361`), kích hoạt kế hoạch Phase 4 và đồng bộ đường dẫn `engine/routing/`. | `docs/ke-hoach/phase-04-thuat-toan-tim-duong.md` |
 | 21/12/2026 | 4 | Merge PR #39 (`benchmark-readiness.md`); hoàn thiện `engine/routing/` (`T1–T6`), `docs/architecture/{algorithm-contract,weight-objectives}.md`, `docs/proofs/`, **Lean 4 `M6`** (`LEAN_EXIT=0`, không `sorry`), `tests/routing/test_contract.py` (8 passed, 88% branch coverage, `mypy` 0 lỗi/38 file); chốt **Go có điều kiện sang Phase 5** (còn blocker thực nghiệm `N2–N4`, C++20 và access E2). | PR #39, `engine/routing/`, `engine/lean/AStarConsistency.lean`, `docs/proofs/`, `tests/routing/` |
 | 21/12/2026 | 5 | Khởi tạo nhánh `phase-5` từ `main` (`0c15dc7`) và kích hoạt kế hoạch Phase 5 (API `FastAPI`). | `docs/ke-hoach/phase-05-dich-vu-dinh-tuyen-api.md` |
+| 24/12/2026 | 5 | Hoàn tất `api/` (6 endpoint + `api/snapping.py` 5.3 + `data/derived/pois-catalogue.json` 87 POI thật từ KML VNU), `mypy` 0 lỗi/42 file, `pytest tests/api` 8 passed/93% branch coverage; chốt **Go có điều kiện sang Phase 6**. | PR #42, `api/`, `data/derived/pois-catalogue.json`, `docs/reports/api-test-report.md` |
 
 ## 10. Cách cập nhật sau mỗi phiên
 

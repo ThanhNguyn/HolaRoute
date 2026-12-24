@@ -1,9 +1,9 @@
 # Phase 5 — Xây dựng dịch vụ định tuyến API
 
-> **Trạng thái:** Phase hoạt động (đang thực hiện)  
+> **Trạng thái:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 6 — xem mục 4)  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 21/12/2026
+> **Ngày cập nhật:** 24/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -155,13 +155,12 @@ Request và response phải tách mode khỏi objective; mode bao gồm foot, mo
 
 ## 4. Cổng nghiệm thu phase
 
-Frontend gọi được API; lỗi phân biệt rõ; response có geometry/metadata; không trả route giả hoặc route vi phạm access.
+**Quyết định: `Go có điều kiện` sang Phase 6 (24/12/2026).**
 
-Trước khi đóng phase:
-- [ ] Các gói việc có trạng thái rõ ràng.
-- [ ] Tất cả đầu ra cần thiết tồn tại và có link.
-- [ ] Test/phương pháp kiểm tra đã chạy và có kết quả lưu lại.
-- [ ] Các lỗi còn lại được phân loại theo mức độ/ảnh hưởng.
-- [ ] Không có giả định chưa xác minh bị trình bày thành sự thật.
-- [ ] File phase và kế hoạch tổng thể đã cập nhật.
-- [ ] Có quyết định Go / Go có điều kiện / No-Go.
+- [x] `5.1`–`5.6`: hoàn tất `api/` (`main.py`, `schemas.py`, `snapping.py`), `data/derived/pois-catalogue.json` (87 POI thật từ `vnu-green-smart-campus-map.kml`), `docs/architecture/api-contract.md`, `docs/operations/api-runtime.md`, `docs/reports/api-test-report.md` và `tests/api/{test_api,test_snapping}.py`.
+- [x] Kiểm chứng: `mypy scripts engine api` (0 lỗi / 42 file), `pytest tests/api --cov=api --cov-branch` (8 passed, **93% branch coverage**).
+- [x] Điều kiện / giới hạn còn mở:
+  1. Graph sản phẩm Hòa Lạc vẫn có `0` cạnh `allowed` (`5.394` dòng `unknown` fail-closed) chờ bằng chứng E2/VNU; `/route` trả `no_allowed_edges` trung thực.
+  2. Chưa nạp GTFS 2018 vào runtime mặc định (trả `no_service`).
+  3. CORS / kiểm thử tải concurrency sẽ rà khi tích hợp `web/` ở Phase 6–7.
+- [x] File phase và kế hoạch tổng thể đã cập nhật; quyết định **Go có điều kiện** sang Phase 6.
