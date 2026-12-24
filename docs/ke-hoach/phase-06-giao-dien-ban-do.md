@@ -1,9 +1,9 @@
 # Phase 6 — Xây dựng giao diện bản đồ
 
-> **Trạng thái:** Chưa bắt đầu  
+> **Trạng thái:** Phase hoạt động (đang thực hiện)  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 11/12/2026
+> **Ngày cập nhật:** 24/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -11,7 +11,7 @@ Tạo giao diện map-first, giúp người dùng chọn điểm/phương tiện
 
 ## 2. Điều kiện đầu vào và phụ thuộc
 
-Luồng người dùng và thiết kế đã chốt; API contract Phase 5 ổn định cho tích hợp thật.
+API Phase 5 (`api/`, `FastAPI`, `api/snapping.py`, `data/derived/pois-catalogue.json` 87 POI thật) đã nghiệm thu có điều kiện (`feb42a0`). Lưu ý đầu vào: `/route` trên Hòa Lạc thật trả `no_allowed_edges` (`EVIDENCE_UNVERIFIED`) cho tới khi có bằng chứng E2/VNU và `/transit` trả `no_service` khi chưa nạp GTFS — UI phải hiển thị rõ các trạng thái này, không vẽ route giả.
 
 Không được coi kế hoạch của phase trước là đầu ra đã nghiệm thu. Nếu đầu vào thiếu, chuyển task sang **Chờ đầu vào** hoặc **Cần xác minh** và ghi rõ phần việc bị ảnh hưởng.
 
