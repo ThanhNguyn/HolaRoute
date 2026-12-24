@@ -85,11 +85,17 @@ def _extract_connections(network: Any) -> list[dict[str, Any]]:
                 }
             )
         else:
+            from_stop = getattr(c, "from_stop", None)
+            if from_stop is None:
+                from_stop = c.from_stop_id
+            to_stop = getattr(c, "to_stop", None)
+            if to_stop is None:
+                to_stop = c.to_stop_id
             out.append(
                 {
                     "connection_id": str(getattr(c, "connection_id", f"c{idx}")),
-                    "from_stop": str(c.from_stop),
-                    "to_stop": str(c.to_stop),
+                    "from_stop": str(from_stop),
+                    "to_stop": str(to_stop),
                     "departure_sec": float(c.departure_sec),
                     "arrival_sec": float(c.arrival_sec),
                     "trip_id": str(getattr(c, "trip_id", "")),

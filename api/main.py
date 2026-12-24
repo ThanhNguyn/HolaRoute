@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import tempfile
 import time
 import unicodedata
 import uuid
@@ -45,6 +46,7 @@ from .snapping import snap_point_to_graph
 LOGGER = logging.getLogger("holaroute.api")
 DEFAULT_GRAPH_DIR = Path("data/processed/graphs")
 DEFAULT_POIS_FILE = Path("data/derived/pois-catalogue.json")
+GTFS_ENV_VAR = "HOLAROUTE_GTFS_DIR"
 CORS_ENV_VAR = "HOLAROUTE_CORS_ORIGINS"
 DEFAULT_CORS_ORIGINS = (
     "http://localhost:5173",
@@ -138,6 +140,23 @@ def load_default_pois(path: Path = DEFAULT_POIS_FILE) -> tuple[POIItem, ...]:
     return tuple(POIItem(**item) for item in raw.get("items", ()))
 
 
+def load_transit_network(gtfs_dir: Path | None) -> Any:
+    """Optionally load a raw or already-normalized GTFS feed into a TransitNetwork (F7/CSA)."""
+    if gtfs_dir is None or not gtfs_dir.exists():
+        return None
+    from engine.formats.gtfs import normalize_gtfs
+    from engine.graph.transit.model import build_transit_network, load_normalized_gtfs
+
+    try:
+        tables = load_normalized_gtfs(gtfs_dir)
+    except ValueError:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            normalize_gtfs(gtfs_dir, tmp_path)
+            tables = load_normalized_gtfs(tmp_path)
+    return build_transit_network(tables, feed_id=gtfs_dir.name)
+
+
 def _build_runtime(
     graph_dir: Path | None,
     loaded_package: LoadedPackage | None = None,
@@ -146,13 +165,21 @@ def _build_runtime(
     transit_network: Any = None,
 ) -> APIRuntime:
     resolved_pois = tuple(pois) if pois is not None else load_default_pois()
+    resolved_transit = transit_network
+    if resolved_transit is None:
+        env_gtfs = os.environ.get(GTFS_ENV_VAR, "").strip()
+        if env_gtfs:
+            try:
+                resolved_transit = load_transit_network(Path(env_gtfs))
+            except Exception as exc:  # noqa: BLE001 - API degrades to no_service if GTFS fails
+                LOGGER.warning("gtfs_load_failed dir=%s error=%s", env_gtfs, type(exc).__name__)
     if routing_graphs is not None:
         return APIRuntime(
             ready=True,
             package=loaded_package,
             graphs=dict(routing_graphs),
             pois=resolved_pois,
-            transit_network=transit_network,
+            transit_network=resolved_transit,
         )
     pkg = loaded_package
     if pkg is None:
@@ -161,14 +188,14 @@ def _build_runtime(
             pkg = load_package(target_dir)
         except Exception as exc:  # noqa: BLE001 - readiness reports unavailable without crashing app
             LOGGER.warning("graph_load_failed dir=%s error=%s", target_dir, type(exc).__name__)
-            return APIRuntime(ready=False, pois=resolved_pois, transit_network=transit_network, error_reason="graph_unavailable")
+            return APIRuntime(ready=False, pois=resolved_pois, transit_network=resolved_transit, error_reason="graph_unavailable")
     graphs = {mode: graph_from_package(pkg, mode) for mode in ("foot", "motorcycle", "motorcar")}
     return APIRuntime(
         ready=True,
         package=pkg,
         graphs=graphs,
         pois=resolved_pois,
-        transit_network=transit_network,
+        transit_network=resolved_transit,
     )
 
 

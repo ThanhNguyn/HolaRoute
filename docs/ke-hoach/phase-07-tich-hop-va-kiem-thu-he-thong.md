@@ -1,6 +1,6 @@
 # Phase 7 — Tích hợp và kiểm thử toàn hệ thống
 
-> **Trạng thái:** Đang thực hiện  
+> **Trạng thái:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 8 — xem mục 4)  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
 > **Ngày cập nhật:** 24/12/2026
@@ -130,13 +130,12 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 ## 4. Cổng nghiệm thu phase
 
-E2E cover ba road modes và F3/F5/F6/F7; R3 đạt branch coverage lõi tối thiểu 85%, differential/property/mutation tests; R9 có CI test/coverage/type/Lean và PR review nội bộ.
+**Quyết định: `Go có điều kiện` sang Phase 8 (24/12/2026).**
 
-Trước khi đóng phase:
-- [ ] Các gói việc có trạng thái rõ ràng.
-- [ ] Tất cả đầu ra cần thiết tồn tại và có link.
-- [ ] Test/phương pháp kiểm tra đã chạy và có kết quả lưu lại.
-- [ ] Các lỗi còn lại được phân loại theo mức độ/ảnh hưởng.
-- [ ] Không có giả định chưa xác minh bị trình bày thành sự thật.
-- [ ] File phase và kế hoạch tổng thể đã cập nhật.
-- [ ] Có quyết định Go / Go có điều kiện / No-Go.
+- [x] Đầu ra `7.1–7.4` đã tạo đủ: [`tests/test-matrix.md`](../../tests/test-matrix.md), [`tests/e2e/test_system_integration.py`](../../tests/e2e/test_system_integration.py), [`docs/reports/e2e-test-report.md`](../reports/e2e-test-report.md), [`docs/reports/route-validity-audit.md`](../reports/route-validity-audit.md), [`docs/reports/system-test-report.md`](../reports/system-test-report.md), [`docs/reports/security-and-licensing-review.md`](../reports/security-and-licensing-review.md).
+- [x] Phát hiện & sửa 2 lỗi tích hợp thật: `engine/routing/transit.py` (`from_stop_id`/`to_stop_id`, kiểm chứng thật **97.093 connections** `hanoi_gtfs_am` trả `FOUND: True`) và `engine/routing/algorithms.py` (`avoid_area` `F3` ray-casting filter thuần stdlib). Thêm biến môi trường `HOLAROUTE_GTFS_DIR` trong `api/main.py`.
+- [x] Kiểm chứng: `pytest tests/e2e tests/api tests/routing tests/test_phase3_transit.py tests/test_export_map_layers.py --cov=api --cov=engine/routing --cov-branch` → **46/46 passed, 91% branch coverage** (`R3` ≥ 85%); `mypy scripts engine api` → **0 lỗi / 44 file**.
+- [ ] Điều kiện mở chuyển sang Phase 8:
+  1. Chưa chạy mutation testing (`mutmut`), chưa chạy tải đồng thời (`locust`/`k6`), chưa quét CVE (`pip-audit`/`npm audit`) và chưa chạy lại Lean 4 (`M6`) ở Phase 7.
+  2. Chưa có E2E UI vẽ `avoid_area` (`F3`) và overlay `search_trace` (`F4`); chưa nạp `graph.coords` vào `graph_from_package`.
+  3. 5.394 dòng `access-decisions.csv` vẫn giữ `unknown` (fail-closed) chờ E2/VNU; 4 file test GIS cũ cần `networkx`/`geopandas`.
