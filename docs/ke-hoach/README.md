@@ -19,8 +19,8 @@
 | 3 | [Phase 3 — Xây dựng mô hình đồ thị đa phương tiện](phase-03-mo-hinh-do-thi-da-phuong-tien.md) | Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 4) |
 | 4 | [Phase 4 — Phát triển và đánh giá thuật toán tìm đường](phase-04-thuat-toan-tim-duong.md) | Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 5) |
 | 5 | [Phase 5 — Xây dựng dịch vụ định tuyến API](phase-05-dich-vu-dinh-tuyen-api.md) | Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 6) |
-| 6 | [Phase 6 — Xây dựng giao diện bản đồ](phase-06-giao-dien-ban-do.md) | Phase hoạt động (sẵn sàng bắt đầu) |
-| 7 | [Phase 7 — Tích hợp và kiểm thử toàn hệ thống](phase-07-tich-hop-va-kiem-thu-he-thong.md) | Chưa bắt đầu |
+| 6 | [Phase 6 — Xây dựng giao diện bản đồ](phase-06-giao-dien-ban-do.md) | Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 7) |
+| 7 | [Phase 7 — Tích hợp và kiểm thử toàn hệ thống](phase-07-tich-hop-va-kiem-thu-he-thong.md) | Phase hoạt động (sẵn sàng bắt đầu) |
 | 8 | [Phase 8 — Đánh giá thực nghiệm và hoàn thiện học thuật](phase-08-danh-gia-thuc-nghiem-va-bao-cao.md) | Chưa bắt đầu |
 | 9 | [Phase 9 — Đóng gói, triển khai và trình diễn](phase-09-dong-goi-trien-khai-va-trinh-dien.md) | Chưa bắt đầu |
 | 10 | [Phase 10 — Mở rộng sau phiên bản đầu](phase-10-mo-rong-sau-phien-ban-dau.md) | Để sau — không chặn phát hành |

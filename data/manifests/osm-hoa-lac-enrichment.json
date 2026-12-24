@@ -1,0 +1,44 @@
+{
+  "source_id": "osm-hoa-lac-enrichment-live",
+  "source_url": "https://overpass-api.de/api/interpreter",
+  "retrieved_at_utc": "2026-12-24T07:13:41.365558+00:00",
+  "license": "ODbL 1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "study_area_source": "data/boundary/hoa-lac-study-area.geojson",
+  "bbox_pad_deg": 0.002,
+  "bbox_south_west_north_east": "20.98917,105.48223,21.02398,105.52379",
+  "outputs": {
+    "enrichment_geojson": {
+      "path": "data/derived/osm-hoa-lac-enrichment.geojson",
+      "sha256": "8ba86c72c5acd593482b552259f92697be28624d3971dd4663bcbc0439d66a8d",
+      "feature_count": 48,
+      "in_study_polygon_count": 25,
+      "perimeter_bus_stop_count": 23,
+      "bus_stop_total_count": 31
+    },
+    "bus_routes_json": {
+      "path": "data/derived/osm-hoa-lac-bus-routes.json",
+      "sha256": "a514b3ccd70e117a80d22b339f83e3deaa736efcd5761407008594ad0c914451",
+      "route_relation_count": 18,
+      "unique_refs": [
+        "107",
+        "117",
+        "119",
+        "71",
+        "74",
+        "88",
+        "89",
+        "E06TC",
+        "E07TC"
+      ]
+    }
+  },
+  "evidence_status": "osm_only",
+  "access_rights_inferred": false,
+  "known_gaps": [
+    "Dữ liệu enrichment bổ sung từ OSM (ODbL 1.0); không thay thế data/derived/pois-catalogue.json (VNU KML).",
+    "Các relation route=bus (gồm E06TC, E07TC, 71, 74, 88, 89, 107, 117, 119) chỉ chứa metadata/tuyến OSM, không có timetable GTFS (giờ chạy từng chuyến).",
+    "Không suy diễn quyền lưu thông (access) từ các feature này; access-decisions.csv vẫn fail-closed.",
+    "Chưa có dữ liệu vị trí xác thực trên OSM cho 3 điểm từ sơ đồ VNU-LIC: Trung tâm Thư viện và Tri thức số (tạm/chính) và Khu QG-04."
+  ]
+}

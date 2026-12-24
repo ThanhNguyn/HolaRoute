@@ -27,6 +27,8 @@ from .types import (
     RoutingEdge,
     RoutingGraph,
     SearchStats,
+    SearchTrace,
+    SearchTraceEvent,
     graph_from_package,
     graph_from_weight_edges,
 )
@@ -48,6 +50,8 @@ __all__ = [
     "RoutingGraph",
     "SCHEMA_VERSION",
     "SearchStats",
+    "SearchTrace",
+    "SearchTraceEvent",
     "TransitJourney",
     "TransitLeg",
     "build_alt_index",
