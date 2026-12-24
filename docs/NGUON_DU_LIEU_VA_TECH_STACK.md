@@ -286,14 +286,17 @@ Không dùng bài tổng hợp SEO làm căn cứ duy nhất cho version/API/ben
 
 > **Lưu ý:** các mục dưới đây là ghi nhận rà soát web để đối chiếu và cập nhật báo cáo; **chưa** tải/kiểm tra license hoặc Canonical Validator nên chưa thay thế dữ liệu đang khóa trong `data/manifests/`.
 
-- **VNU Hòa Lạc — xe buýt & nội khu 2026 (nguồn `vnu.edu.vn`):**
-  - Hai tuyến buýt điện mới vận hành từ **03/2026**: **E06TC** (Bến xe Giáp Bát – Đại lộ Thăng Long – Hòa Lạc) và **E07TC** (Long Biên – Kim Mã – Nguyễn Chí Thanh – Đại lộ Thăng Long – Hòa Lạc; tăng tần suất ~20 phút/lượt từ 04–05/2026).
+- **VNU Hòa Lạc — xe buýt & nội khu 2026 (nguồn `vnu.edu.vn`, VinBus, Khu CNC Hòa Lạc):**
+  - Hai tuyến buýt điện mới khai trương **01/03/2026**: **E06TC** (Bến xe Giáp Bát – Đại lộ Thăng Long – Hòa Lạc, **45,95 km**) và **E07TC** (Long Biên – Kim Mã – Liễu Giai – Nguyễn Chí Thanh – Đại lộ Thăng Long – Hòa Lạc, **47,05 km**; tăng tần suất ~20 phút/lượt từ 04–05/2026).
   - Các tuyến truyền thống kết nối Hòa Lạc: **71, 74, 107**; điểm đón/trả ghi nhận tại **Cổng số 3** (khu TT Giáo dục QPAN) và **Cổng số 4** (khu Nhà công vụ).
   - **Buýt điện nội khu** thử nghiệm **01–05/06/2026**; xe đưa đón cán bộ/giảng viên Xuân Thủy – Hòa Lạc cập nhật lịch từ **01/12/2026**. Điều này xác nhận thêm rằng **GTFS World Bank 2018** chỉ là benchmark lịch sử (`F7`/`N4`), chưa bao phủ mạng buýt 2026.
-- **Nguồn dữ liệu mở & thư viện mới để theo dõi:**
-  - **Overture Maps (`2026-12-16.0`, schema `v2.1.0`):** chuẩn GeoParquet 1.1, ứng viên đối chiếu lớp công trình/POI Hòa Lạc (không thay thế kiểm định `access`).
-  - **Ứng viên GTFS Hà Nội cần kiểm tra license/validator:** BusMaps (`gtfs.pro`, bản xử lý `hanoi-gtfs` có buýt + metro), [Mobility Database](https://mobilitydatabase.org/) và repo nghiên cứu `LinhLTP/Uneven-Accessibility-Services` (nguồn gốc TUMI Data Hub).
-  - **MapLibre GL JS v6** (mới tới `v6.20` tháng 12/2026, bỏ WebGL1, chuyển ESM): `web/` hiện chạy ổn với `^5.0.0`, chưa cần nâng cấp gấp.
+- **Nguồn dữ liệu mở, chính sách & bài báo gốc bổ sung:**
+  - **Quyết định `5695/QĐ-UBND` (12/10/2026, Hà Nội):** ban hành danh mục dữ liệu mở (171 danh mục, gồm mạng lưới tuyến, biểu đồ xe, đường sắt đô thị, điểm dừng/nhà ga) — chưa xác minh URL tải trực tiếp hay định dạng.
+  - **Overture Maps (`2026-12-16.0`, schema `v2.1.0`):** chuẩn GeoParquet 1.1, ứng viên đối chiếu lớp công trình/POI Hòa Lạc (dựng từ OSM, không thay thế kiểm định `access`).
+  - **Ứng viên GTFS Hà Nội cần kiểm tra license/validator:** BusMaps (`busmaps.com/en/vietnam/Transport-Hanoi/hanoi-gtfs`, bản bên thứ ba ghi lịch `09/07/2026–31/12/2027`, cập nhật `11/12/2026`, cần mở `routes.txt` kiểm tra `E06TC`/`E07TC`), [Mobility Database](https://mobilitydatabase.org/) và repo nghiên cứu `LinhLTP/Uneven-Accessibility-Services` (nguồn gốc TUMI Data Hub).
+  - **Bài báo gốc trích dẫn cho thuật toán:** Yen (1971), *Finding the K Shortest Loopless Paths in a Network*, Management Science 17(11) (`F6`/`T5`); Dibbelt, Pajor, Strasser, Wagner (2018), *Connection Scan Algorithm*, ACM JEA 23, Art. 1.7 / arXiv `1703.05997` (`F7`/`T6`).
+  - **DIMACS 9th FLA (`24/12/2026`):** kiểm tra lại cả URL `http://www.diag.uniroma1.it//~challenge9/download.shtml`, `https://...` và file `USA-road-d.FLA.gr.gz` đều vẫn trả **HTTP 404**; giữ trạng thái `blocked_source_not_found`.
+  - **MapLibre GL JS `v6.23.1`:** đã nâng trên nhánh `phase-6-thanh-web` (PR #46) vì bản `5.x` chỉ còn nhận backport bảo mật.
 - **Kiểm tra live Overpass API (`24/12/2026`, HTTP `200`, bbox `[20.991172, 105.484228, 21.021979, 105.521789]`):**
   - Tổng **1.058** `way[highway]`; chỉ có **11** way sửa/thêm sau `2026-12-14T21:21:21Z` (đều ngày `2026-12-16T14:06:17Z`): **3** way `trunk` (`Đường Làng Văn Hóa`: `501175768`, `1569002548`, `1576300208`) và **8** way `construction` (`1594936413`, `1594936415`–`1594936421`, loại khỏi graph hiện trạng theo luật dự án).
   - **Kết luận:** mạng đường nội khu ĐHQGHN Hòa Lạc **không có thay đổi** kể từ snapshot `2026-12-14`; giữ nguyên bộ snapshot đã khóa SHA-256 để bảo toàn khả năng tái lập.
