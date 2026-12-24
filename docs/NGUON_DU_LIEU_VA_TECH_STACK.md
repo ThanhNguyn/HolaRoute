@@ -282,6 +282,19 @@ Không dùng bài tổng hợp SEO làm căn cứ duy nhất cho version/API/ben
 - [GTFS Schedule Reference](https://gtfs.org/documentation/schedule/reference/)
 - [MobilityData Canonical GTFS Schedule Validator](https://gtfs-validator.mobilitydata.org/)
 
+## Cập nhật nguồn tham khảo (24/12/2026)
+
+> **Lưu ý:** các mục dưới đây là ghi nhận rà soát web để đối chiếu và cập nhật báo cáo; **chưa** tải/kiểm tra license hoặc Canonical Validator nên chưa thay thế dữ liệu đang khóa trong `data/manifests/`.
+
+- **VNU Hòa Lạc — xe buýt & nội khu 2026 (nguồn `vnu.edu.vn`):**
+  - Hai tuyến buýt điện mới vận hành từ **03/2026**: **E06TC** (Bến xe Giáp Bát – Đại lộ Thăng Long – Hòa Lạc) và **E07TC** (Long Biên – Kim Mã – Nguyễn Chí Thanh – Đại lộ Thăng Long – Hòa Lạc; tăng tần suất ~20 phút/lượt từ 04–05/2026).
+  - Các tuyến truyền thống kết nối Hòa Lạc: **71, 74, 107**; điểm đón/trả ghi nhận tại **Cổng số 3** (khu TT Giáo dục QPAN) và **Cổng số 4** (khu Nhà công vụ).
+  - **Buýt điện nội khu** thử nghiệm **01–05/06/2026**; xe đưa đón cán bộ/giảng viên Xuân Thủy – Hòa Lạc cập nhật lịch từ **01/12/2026**. Điều này xác nhận thêm rằng **GTFS World Bank 2018** chỉ là benchmark lịch sử (`F7`/`N4`), chưa bao phủ mạng buýt 2026.
+- **Nguồn dữ liệu mở & thư viện mới để theo dõi:**
+  - **Overture Maps (`2026-12-16.0`, schema `v2.1.0`):** chuẩn GeoParquet 1.1, ứng viên đối chiếu lớp công trình/POI Hòa Lạc (không thay thế kiểm định `access`).
+  - **Ứng viên GTFS Hà Nội cần kiểm tra license/validator:** BusMaps (`gtfs.pro`, bản xử lý `hanoi-gtfs` có buýt + metro), [Mobility Database](https://mobilitydatabase.org/) và repo nghiên cứu `LinhLTP/Uneven-Accessibility-Services` (nguồn gốc TUMI Data Hub).
+  - **MapLibre GL JS v6** (mới tới `v6.20` tháng 12/2026, bỏ WebGL1, chuyển ESM): `web/` hiện chạy ổn với `^5.0.0`, chưa cần nâng cấp gấp.
+
 ---
 
 **Nguyên tắc cuối:** công nghệ tốt nhất cho HolaRoute là công nghệ đáp ứng được mục tiêu chứng minh thuật toán, bảo toàn dữ liệu và tái lập thí nghiệm. Không chọn stack chỉ vì đang thịnh hành; mọi nâng cấp phải có bằng chứng về tính cần thiết.
