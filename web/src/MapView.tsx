@@ -58,7 +58,7 @@ export function MapView({
       minZoom: 11,
       maxZoom: 19,
       attributionControl: false,
-      style: "https://tiles.openfreemap.org/styles/liberty",
+      style: "https://tiles.openfreemap.org/styles/positron",
     });
 
     map.addControl(new NavigationControl({ showCompass: false }), "bottom-right");
