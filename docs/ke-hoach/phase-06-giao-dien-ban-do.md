@@ -154,7 +154,18 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - [ ] Người dùng hiểu rõ thời gian là estimate nếu không có realtime feed.
 - [ ] Có screenshot trạng thái thành công và lỗi.
 
-## 4. Cổng nghiệm thu phase
+## 4. Phân công bổ sung API/review Phase 6 (Trí)
+
+**Đầu ra:** hỗ trợ API CORS/F4 (`search_trace`) và review typed client.
+
+- [x] CORS allowlist origin dev local, cấu hình qua `HOLAROUTE_CORS_ORIGINS`, cấm `*`, giữ `X-Request-ID` cho cả preflight.
+- [x] `POST /route` trả `search_trace` (`expanded`/`settled`, có tọa độ hoặc `null`), OpenAPI schema cho typed client.
+- [x] Review `web/src/api.ts` trên nhánh `phase-6-thanh-web` theo `docs/architecture/api-contract.md`.
+- [ ] Đồng bộ CORS và bổ sung type/UI F4 vào `web/` sau khi gộp với nhánh web; chạy lại E2E trình duyệt.
+
+Chi tiết kiểm chứng và phát hiện: [`docs/reports/phase-6-api-support-report.md`](../reports/phase-6-api-support-report.md).
+
+## 5. Cổng nghiệm thu phase
 
 Có thể chọn điểm, mode, objective và xem kết quả thật; mọi trạng thái lỗi/không hỗ trợ thể hiện rõ trên desktop/mobile.
 
