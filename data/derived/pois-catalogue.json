@@ -1,0 +1,789 @@
+{
+  "source": "data/raw/vnu-green-smart-campus-map.kml",
+  "count": 87,
+  "items": [
+    {
+      "id": "poi:vnu-001",
+      "name": "BUS: 71, nội khu",
+      "category": "Tuyến Bus nội khu, điểm đón, bãi đỗ xe",
+      "lon": 105.4918289,
+      "lat": 21.0014572,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-002",
+      "name": "BUS: 71, nội khu",
+      "category": "Tuyến Bus nội khu, điểm đón, bãi đỗ xe",
+      "lon": 105.4916671,
+      "lat": 21.0010668,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-003",
+      "name": "BUS: 71, nội khu",
+      "category": "Tuyến Bus nội khu, điểm đón, bãi đỗ xe",
+      "lon": 105.4986,
+      "lat": 21.0002379,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-004",
+      "name": "BUS: 71, nội khu",
+      "category": "Tuyến Bus nội khu, điểm đón, bãi đỗ xe",
+      "lon": 105.4984518,
+      "lat": 20.9997969,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-005",
+      "name": "BUS: 71, nội khu",
+      "category": "Tuyến Bus nội khu, điểm đón, bãi đỗ xe",
+      "lon": 105.5007316,
+      "lat": 20.9986446,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-006",
+      "name": "BUS: 71, nội khu",
+      "category": "Tuyến Bus nội khu, điểm đón, bãi đỗ xe",
+      "lon": 105.5039847,
+      "lat": 20.9987148,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-007",
+      "name": "BUS: 71, nội khu",
+      "category": "Tuyến Bus nội khu, điểm đón, bãi đỗ xe",
+      "lon": 105.5045088,
+      "lat": 20.9987612,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-008",
+      "name": "BUS: 71, nội khu",
+      "category": "Tuyến Bus nội khu, điểm đón, bãi đỗ xe",
+      "lon": 105.507347,
+      "lat": 20.9976293,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-009",
+      "name": "BUS: 71, nội khu",
+      "category": "Tuyến Bus nội khu, điểm đón, bãi đỗ xe",
+      "lon": 105.507398,
+      "lat": 20.9973439,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-010",
+      "name": "BUS: 71, nội khu",
+      "category": "Tuyến Bus nội khu, điểm đón, bãi đỗ xe",
+      "lon": 105.5123584,
+      "lat": 20.9971948,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-011",
+      "name": "BUS: nội khu",
+      "category": "Tuyến Bus nội khu, điểm đón, bãi đỗ xe",
+      "lon": 105.5151069,
+      "lat": 21.0032967,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-012",
+      "name": "BUS: nội khu",
+      "category": "Tuyến Bus nội khu, điểm đón, bãi đỗ xe",
+      "lon": 105.5148374,
+      "lat": 21.003661,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-013",
+      "name": "Bãi đỗ xe QPAN",
+      "category": "Tuyến Bus nội khu, điểm đón, bãi đỗ xe",
+      "lon": 105.5189063,
+      "lat": 20.9991629,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-014",
+      "name": "Bãi đỗ xe Nhà Điều hành tạm",
+      "category": "Tuyến Bus nội khu, điểm đón, bãi đỗ xe",
+      "lon": 105.5089999,
+      "lat": 20.9975711,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-015",
+      "name": "Bãi đỗ xe Zone 4",
+      "category": "Tuyến Bus nội khu, điểm đón, bãi đỗ xe",
+      "lon": 105.5086222,
+      "lat": 20.9991938,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-016",
+      "name": "Bãi đỗ xe Zone 3",
+      "category": "Tuyến Bus nội khu, điểm đón, bãi đỗ xe",
+      "lon": 105.5051633,
+      "lat": 20.9995389,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-017",
+      "name": "HT2, HT2A",
+      "category": "Công trình & Khu chức năng",
+      "lon": 105.5081024,
+      "lat": 20.9994513,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-018",
+      "name": "HT1",
+      "category": "Công trình & Khu chức năng",
+      "lon": 105.5076464,
+      "lat": 20.998294,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-019",
+      "name": "HT3, HT3A",
+      "category": "Công trình & Khu chức năng",
+      "lon": 105.5057864,
+      "lat": 20.9992883,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-020",
+      "name": "HT4",
+      "category": "Công trình & Khu chức năng",
+      "lon": 105.5058722,
+      "lat": 20.998435,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-021",
+      "name": "Nhà điều hành ĐHQGHN",
+      "category": "Công trình & Khu chức năng",
+      "lon": 105.4998073,
+      "lat": 21.0049282,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-022",
+      "name": "Trạm an ninh",
+      "category": "Công trình & Khu chức năng",
+      "lon": 105.5167928,
+      "lat": 20.9983191,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-023",
+      "name": "Cổng số 3",
+      "category": "Công trình & Khu chức năng",
+      "lon": 105.5218912,
+      "lat": 20.998553,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-024",
+      "name": "Cổng số 4",
+      "category": "Công trình & Khu chức năng",
+      "lon": 105.5178639,
+      "lat": 20.9909543,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-025",
+      "name": "Cổng số 5",
+      "category": "Công trình & Khu chức năng",
+      "lon": 105.4985337,
+      "lat": 20.9930441,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-026",
+      "name": "Trung tâm quản lý đô thị đại học",
+      "category": "Công trình & Khu chức năng",
+      "lon": 105.5139485,
+      "lat": 20.9962222,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-027",
+      "name": "Trạm Y tế",
+      "category": "Công trình & Khu chức năng",
+      "lon": 105.5142879,
+      "lat": 20.9961459,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-028",
+      "name": "VNC2",
+      "category": "Công trình & Khu chức năng",
+      "lon": 105.5133315,
+      "lat": 20.9938423,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-029",
+      "name": "Khu dịch vụ Hồ núi Múc",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5149628,
+      "lat": 20.9946778,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-030",
+      "name": "Khu công viên trung tâm",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5124729,
+      "lat": 20.9963762,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-031",
+      "name": "Tiện ích HT2",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5084447,
+      "lat": 20.9995231,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-032",
+      "name": "Tiện ích HT1",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5080232,
+      "lat": 20.9983874,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-033",
+      "name": "Coffee 17",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5073633,
+      "lat": 20.9988321,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-034",
+      "name": "Tiện ích HT3",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5052743,
+      "lat": 20.9991337,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-035",
+      "name": "Tiện ích HT4",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5054927,
+      "lat": 20.998331,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-036",
+      "name": "Coffee Zone 3",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.506016,
+      "lat": 20.9989323,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-037",
+      "name": "Tiện ích Giảng đường 2",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5129648,
+      "lat": 20.995374,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-038",
+      "name": "Tiện ích Giảng đường 1",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5124605,
+      "lat": 20.9946258,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-039",
+      "name": "Tiện ích Nhà Khách",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5142667,
+      "lat": 20.9960186,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-040",
+      "name": "Cây bán hàng tự động",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5140702,
+      "lat": 20.9955575,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-041",
+      "name": "Cây bán hàng tự động",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.51782,
+      "lat": 20.9909068,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-042",
+      "name": "Cây bán hàng tự động",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5136717,
+      "lat": 20.9957386,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-043",
+      "name": "Cây bán hàng tự động",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.512344,
+      "lat": 20.9971057,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-044",
+      "name": "Cây bán hàng tự động",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.4988398,
+      "lat": 20.9945093,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-045",
+      "name": "Cây bán hàng tự động",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.4993009,
+      "lat": 20.9943646,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-046",
+      "name": "Cây bán hàng tự động",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.49855,
+      "lat": 21.0004246,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-047",
+      "name": "Cây bán hàng tự động",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5189757,
+      "lat": 20.9986878,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-048",
+      "name": "Cây bán hàng tự động",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5191464,
+      "lat": 20.9989157,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-049",
+      "name": "Cây bán hàng tự động",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5218421,
+      "lat": 20.9988419,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-050",
+      "name": "Dịch vụ tiện ích TTGDTC&TT",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5085372,
+      "lat": 20.9940612,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-051",
+      "name": "Cây bán hàng tự động",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.491591,
+      "lat": 21.001354,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-052",
+      "name": "Cây bán hàng tự động",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.4918289,
+      "lat": 21.0014572,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-053",
+      "name": "Cây bán hàng tự động",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5048369,
+      "lat": 20.9997005,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-054",
+      "name": "Cây bán hàng tự động",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5085818,
+      "lat": 20.9984098,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-055",
+      "name": "Cây bán hàng tự động",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5147912,
+      "lat": 21.0037116,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-056",
+      "name": "Cây bán hàng tự động",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5150714,
+      "lat": 21.0033272,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-057",
+      "name": "Cây bán hàng tự động",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5181022,
+      "lat": 21.000481,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-058",
+      "name": "Tiện ích Hồ Núi Múc",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5159441,
+      "lat": 20.9945131,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-059",
+      "name": "Tiện ích ĐHCN",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.499577,
+      "lat": 20.995809,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-060",
+      "name": "Tiện ích QGHN04",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.4916942,
+      "lat": 21.0020021,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-061",
+      "name": "Tiện ích KTX B.C",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5154515,
+      "lat": 21.0032918,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-062",
+      "name": "Tiện ích Công viên",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5117947,
+      "lat": 20.9955419,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-063",
+      "name": "Tiện ích Nhà đa năng",
+      "category": "Dịch vụ tiện ích",
+      "lon": 105.5113137,
+      "lat": 20.9942302,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-064",
+      "name": "Khu thể thao VNC2",
+      "category": "Thể chất, Thể thao",
+      "lon": 105.5114249,
+      "lat": 20.9941603,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-065",
+      "name": "Khu thể thao QGHN04",
+      "category": "Thể chất, Thể thao",
+      "lon": 105.4912058,
+      "lat": 21.0021166,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-066",
+      "name": "Khu thể thao QGHN07",
+      "category": "Thể chất, Thể thao",
+      "lon": 105.5082066,
+      "lat": 20.9948935,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-067",
+      "name": "Khu thể thao zone 3",
+      "category": "Thể chất, Thể thao",
+      "lon": 105.5085754,
+      "lat": 21.0001503,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-068",
+      "name": "Bể bơi Nhà công vụ",
+      "category": "Thể chất, Thể thao",
+      "lon": 105.5152997,
+      "lat": 20.9974553,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-069",
+      "name": "Pickleball Nhà công vụ",
+      "category": "Thể chất, Thể thao",
+      "lon": 105.515079,
+      "lat": 20.9968554,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-070",
+      "name": "Trường Đại học Việt Nhật",
+      "category": "Các vị trí đón tiếp sinh viên nhập học",
+      "lon": 105.490228,
+      "lat": 21.001962,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-071",
+      "name": "Trường Đại học Kinh tế",
+      "category": "Các vị trí đón tiếp sinh viên nhập học",
+      "lon": 105.4908129,
+      "lat": 21.0016908,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-072",
+      "name": "Trường Đại học Công nghệ",
+      "category": "Các vị trí đón tiếp sinh viên nhập học",
+      "lon": 105.4982586,
+      "lat": 20.9968848,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-073",
+      "name": "Khu vực đỗ xe ô tô",
+      "category": "Các vị trí đón tiếp sinh viên nhập học",
+      "lon": 105.4915292,
+      "lat": 21.004217,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-074",
+      "name": "Khu vực đỗ xe ô tô",
+      "category": "Các vị trí đón tiếp sinh viên nhập học",
+      "lon": 105.4915036,
+      "lat": 21.0022174,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-075",
+      "name": "Khu vực đỗ xe máy",
+      "category": "Các vị trí đón tiếp sinh viên nhập học",
+      "lon": 105.4914907,
+      "lat": 21.0008796,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-076",
+      "name": "Khu vực đỗ xe máy",
+      "category": "Các vị trí đón tiếp sinh viên nhập học",
+      "lon": 105.4976115,
+      "lat": 20.9954442,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-077",
+      "name": "Khu vực đỗ xe máy",
+      "category": "Các vị trí đón tiếp sinh viên nhập học",
+      "lon": 105.4980379,
+      "lat": 20.9953165,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-078",
+      "name": "Khu vực đỗ ô tô",
+      "category": "Các vị trí đón tiếp sinh viên nhập học",
+      "lon": 105.4990648,
+      "lat": 20.9947492,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-079",
+      "name": "Khu vực đỗ ô tô",
+      "category": "Các vị trí đón tiếp sinh viên nhập học",
+      "lon": 105.4989441,
+      "lat": 20.9942909,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-080",
+      "name": "Khu vực đỗ ô tô",
+      "category": "Các vị trí đón tiếp sinh viên nhập học",
+      "lon": 105.4986866,
+      "lat": 20.9936098,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-081",
+      "name": "Khu vực đỗ xe máy",
+      "category": "Các vị trí đón tiếp sinh viên nhập học",
+      "lon": 105.508662,
+      "lat": 20.9993458,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-082",
+      "name": "Khu vực đỗ xe máy",
+      "category": "Các vị trí đón tiếp sinh viên nhập học",
+      "lon": 105.5084957,
+      "lat": 20.9986973,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-083",
+      "name": "Khu vực đỗ ô tô",
+      "category": "Các vị trí đón tiếp sinh viên nhập học",
+      "lon": 105.5090697,
+      "lat": 20.9996012,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-084",
+      "name": "Khu vực đỗ ô tô",
+      "category": "Các vị trí đón tiếp sinh viên nhập học",
+      "lon": 105.5083133,
+      "lat": 20.9979711,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-085",
+      "name": "Khu vực đỗ ô tô",
+      "category": "Các vị trí đón tiếp sinh viên nhập học",
+      "lon": 105.5059562,
+      "lat": 20.9971584,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-086",
+      "name": "Khu vực đỗ xe máy",
+      "category": "Các vị trí đón tiếp sinh viên nhập học",
+      "lon": 105.5055228,
+      "lat": 20.9980296,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    },
+    {
+      "id": "poi:vnu-087",
+      "name": "Khu vực đỗ ô tô",
+      "category": "Các vị trí đón tiếp sinh viên nhập học",
+      "lon": 105.5042059,
+      "lat": 20.9984077,
+      "source": "vnu-green-smart-campus-map.kml",
+      "evidence_status": "vnu_current_map"
+    }
+  ]
+}
