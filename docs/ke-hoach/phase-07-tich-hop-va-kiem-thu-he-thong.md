@@ -1,9 +1,9 @@
 # Phase 7 — Tích hợp và kiểm thử toàn hệ thống
 
-> **Trạng thái:** Chưa bắt đầu  
+> **Trạng thái:** Đang thực hiện  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 11/12/2026
+> **Ngày cập nhật:** 24/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -11,7 +11,7 @@ Chứng minh các phần dữ liệu, graph, engine, API và UI hoạt động �
 
 ## 2. Điều kiện đầu vào và phụ thuộc
 
-API và UI kết nối được; graph/snapshot/POI test set đã khóa.
+Phase 6 đã hợp nhất vào `main` (**PR #45**, `f0a9e48`, `Go có điều kiện`). API (`api/`), lõi (`engine/`), dữ liệu bản đồ (`data/derived/map-layers/`, `data/derived/osm-hoa-lac-enrichment.geojson`, `data/derived/osm-hoa-lac-bus-routes.json`, 87 POI KML) và UI (`web/`) đã kết nối end-to-end. Điều kiện mang sang Phase 7: 5.394 dòng `access-decisions.csv` vẫn giữ `unknown` (fail-closed) chờ bằng chứng E2/VNU; GTFS World Bank 2018 có sẵn tại `data/raw-repo/data/raw/gtfs/` nhưng chưa nạp vào runtime API; UI chưa nối lớp `avoid_area` (`F3`), `search_trace` (`F4`) và lớp OSM enrichment.
 
 Không được coi kế hoạch của phase trước là đầu ra đã nghiệm thu. Nếu đầu vào thiếu, chuyển task sang **Chờ đầu vào** hoặc **Cần xác minh** và ghi rõ phần việc bị ảnh hưởng.
 

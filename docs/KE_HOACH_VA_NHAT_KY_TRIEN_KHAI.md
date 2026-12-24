@@ -5,7 +5,7 @@
 > **Hồ sơ nguồn và công nghệ:** [Nguồn dữ liệu và tech stack](NGUON_DU_LIEU_VA_TECH_STACK.md). Các đề xuất stack chỉ thành quyết định sau review và thử nghiệm.  
 > **Nhánh gốc:** `main`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
-> **Ngày cập nhật:** 17/12/2026
+> **Ngày cập nhật:** 24/12/2026
 
 ## 1. Tầm nhìn
 
@@ -39,8 +39,8 @@ Xem bảng trạng thái chi tiết và checklist từng phase tại [Bộ kế 
 - **Phase 3:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 4 — xem `docs/ke-hoach/phase-03-mo-hinh-do-thi-da-phuong-tien.md`).
 - **Phase 4:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 5 — xem `docs/ke-hoach/phase-04-thuat-toan-tim-duong.md`).
 - **Phase 5:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 6 — xem `docs/ke-hoach/phase-05-dich-vu-dinh-tuyen-api.md`).
-- **Phase 6:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 7 — xem `docs/ke-hoach/phase-06-giao-dien-ban-do.md`).
-- **Phase 7:** Phase hoạt động (sẵn sàng bắt đầu).
+- **Phase 6:** Hoàn thành có điều kiện (`f0a9e48`, PR #45 — xem `docs/ke-hoach/phase-06-giao-dien-ban-do.md`).
+- **Phase 7:** Đang thực hiện (xem `docs/ke-hoach/phase-07-tich-hop-va-kiem-thu-he-thong.md`).
 - **Phase 8–9:** Chưa bắt đầu. **Phase 10:** Mở rộng tùy chọn.
 
 ## 4. Đường găng và quan hệ phụ thuộc
@@ -102,6 +102,7 @@ Git/PR/CI chỉ phục vụ yêu cầu `R9` và quản lý đóng góp của ba 
 | 24/12/2026 | 6 | Khởi tạo nhánh `phase-6` từ `main` (`feb42a0`) và kích hoạt kế hoạch Phase 6 (giao diện bản đồ `web/`). | `docs/ke-hoach/phase-06-giao-dien-ban-do.md` |
 | 24/12/2026 | 6 | Hợp nhất cả 4 PR (**#46** `web/` MapLibre `v6.23.1` + OpenFreeMap `bright` + 87/87 POI, **#47** nguồn 2026 + Overpass audit, **#48** `map-layer-readiness.md`, **#49** CORS dev + `F4` `search_trace`); `npm run build` pass, `mypy` 0 lỗi/42 file, `pytest tests/api tests/routing` 22 passed; chốt **Go có điều kiện sang Phase 7**. | PR #46, #47, #48, #49, `web/`, `docs/reports/ui-review.md` |
 | 24/12/2026 | 6 | Trí: CORS allowlist dev local + field `search_trace` F4 (`expanded`/`settled`, tọa độ hoặc `null`) + schema OpenAPI; `mypy` 0 lỗi/42 file, `pytest tests/api tests/routing` 22 passed, coverage API 93% branch; review typed client nhánh `phase-6-thanh-web` (ghi 1 lỗi cao xử lý 503, thiếu type F4, lệch hợp đồng) và smoke HTTP thật CORS/fail-closed. Chưa chạy E2E trình duyệt; cần gộp CORS/F4 vào `web/` và bổ sung tọa độ node cho package khi mở access. | `api/main.py`, `api/schemas.py`, `engine/routing/`, `tests/api/test_api.py`, `docs/reports/phase-6-api-support-report.md` |
+| 24/12/2026 | 7 | Merge PR #45 (`phase-6` -> `main`, `f0a9e48`, gồm `export_map_layers.py`, `osm-hoa-lac-enrichment.geojson`, 18 tuyến buýt `osm-hoa-lac-bus-routes.json`, fix `503`/type `search_trace`); khởi tạo nhánh `phase-7` và kích hoạt kế hoạch tích hợp & kiểm thử toàn hệ thống. | PR #45, `docs/ke-hoach/phase-07-tich-hop-va-kiem-thu-he-thong.md` |
 
 ## 10. Cách cập nhật sau mỗi phiên
 
