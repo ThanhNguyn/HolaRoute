@@ -1,6 +1,34 @@
 export type RoadMode = "foot" | "motorcycle" | "motorcar";
 export type UIMode = RoadMode | "transit";
 export type Objective = "shortest" | "fastest";
+export type AlgorithmName =
+  | "dijkstra"
+  | "astar"
+  | "bidirectional"
+  | "alt"
+  | "ch"
+  | "yen"
+  | "time_dependent";
+
+export interface AvoidArea {
+  type: "Polygon";
+  coordinates: number[][][];
+}
+
+export interface SearchTraceVertex {
+  node_id: string;
+  phase: string;
+  order: number;
+  lon: number | null;
+  lat: number | null;
+}
+
+export interface SearchTraceResponse {
+  algorithm: string;
+  objective: string;
+  expanded: SearchTraceVertex[];
+  settled: SearchTraceVertex[];
+}
 
 export interface Coord {
   lon: number;
@@ -45,6 +73,7 @@ export interface POISearchResponse {
 export interface RouteItem {
   nodes: string[];
   edges: string[];
+  edge_details?: Record<string, unknown>[];
   cost: number;
   cost_unit: string;
   distance_m: number;
@@ -67,6 +96,7 @@ export interface RouteAPIResponse {
   schema_version: string;
   routes: RouteItem[];
   search_stats: Record<string, number | null>;
+  search_trace: SearchTraceResponse | null;
   warnings: string[];
   assumptions: string[];
   timing_ms: Record<string, number>;
@@ -105,7 +135,7 @@ async function fetchJSON<T>(path: string, init?: RequestInit): Promise<T> {
       ...(init?.headers ?? {}),
     },
   });
-  if (!res.ok && res.status !== 503) {
+  if (!res.ok) {
     throw new Error(`HTTP ${res.status}`);
   }
   return (await res.json()) as T;
@@ -131,9 +161,12 @@ export function postRoute(
     destination: Coord;
     mode: RoadMode;
     objective: Objective;
-    algorithm: string;
+    algorithm: AlgorithmName;
     departure_time?: string | null;
     k?: number;
+    max_overlap?: number | null;
+    avoid_area?: AvoidArea | null;
+    max_snap_m?: number;
   },
   signal?: AbortSignal,
 ): Promise<RouteAPIResponse> {
@@ -149,6 +182,7 @@ export function postTransit(
     source: string;
     target: string;
     departure_time: string;
+    service_date?: string;
   },
   signal?: AbortSignal,
 ): Promise<TransitAPIResponse> {
