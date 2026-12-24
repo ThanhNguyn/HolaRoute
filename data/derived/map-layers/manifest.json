@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "generator": "scripts/export_map_layers.py",
+  "deterministic": true,
+  "crs": "WGS84 / EPSG:4326 ([lon, lat])",
+  "sources": {
+    "valid_geojson": {
+      "path": "data/processed/hoa-lac-valid.geojson",
+      "sha256": "8e637b8a0c7c8eba5b14fdb34ec0051e2b905241068e73746df8713590110df1"
+    },
+    "access_decisions_csv": {
+      "path": "data/derived/access-decisions.csv",
+      "sha256": "af51e3c1f333a8e6c4428a3cfae85f6bb80f76e974ea3073f3c038e2e5374c75"
+    },
+    "roads_inventory_csv": {
+      "path": "data/derived/roads-inventory.csv",
+      "sha256": "066bd9c732b86e739d107be4765fc6d9307e6c98454351dedc95d1c67edf2952"
+    },
+    "barriers_inventory_csv": {
+      "path": "data/derived/barriers-inventory.csv",
+      "sha256": "7282cfee811413a274fef359c1e41331139db41e6d45878481f597469d6f9e54"
+    }
+  },
+  "outputs": {
+    "roads": {
+      "path": "roads.geojson",
+      "sha256": "e730f9ff10a4864253d4ba80b2f3199da98783f6f76e3f58949c45e3cfe90e59",
+      "feature_count": 944
+    },
+    "barriers": {
+      "path": "barriers.geojson",
+      "sha256": "2815add2a72b146de3a722ed380fdde73678fb7078424621210ae6eb322b1cad",
+      "feature_count": 1704
+    }
+  },
+  "roads": {
+    "feature_count": 944,
+    "unique_osm_way_ids": 923,
+    "zone_feature_counts": {
+      "buffer": 40,
+      "core": 904
+    },
+    "features_with_access_records": 917,
+    "features_without_access_records": 27,
+    "ways_with_access_records": 899,
+    "ways_without_access_records": 24,
+    "access_record_status_counts": {
+      "records_joined": 917,
+      "no_decision": 27
+    },
+    "decision_counts": {
+      "foot": {
+        "forward": {
+          "no_decision": 27,
+          "unknown": 917
+        },
+        "backward": {
+          "no_decision": 27,
+          "unknown": 917
+        }
+      },
+      "motorcycle": {
+        "forward": {
+          "no_decision": 27,
+          "unknown": 917
+        },
+        "backward": {
+          "no_decision": 27,
+          "unknown": 917
+        }
+      },
+      "motorcar": {
+        "forward": {
+          "no_decision": 27,
+          "unknown": 917
+        },
+        "backward": {
+          "no_decision": 27,
+          "unknown": 917
+        }
+      }
+    }
+  },
+  "barriers": {
+    "feature_count": 1704,
+    "unique_barrier_ids": 1704,
+    "by_osm_type": {
+      "node": 20,
+      "way": 1684
+    },
+    "by_geometry_kind": {
+      "node": 20,
+      "way_centroid": 1684
+    },
+    "by_barrier_type": {
+      "block": 1,
+      "bollard": 1,
+      "fence": 4,
+      "gate": 12,
+      "kerb": 1679,
+      "lift_gate": 6,
+      "wall": 1
+    },
+    "by_in_study_polygon": {
+      "false": 107,
+      "true": 1597
+    },
+    "by_access_status": {
+      "unknown": 1704
+    },
+    "by_verification_status": {
+      "osm_tag_spatial_link_unverified": 1704
+    },
+    "by_field_verification_priority": {
+      "P1": 22,
+      "P2": 207,
+      "P3": 1475
+    },
+    "by_relation_class": {
+      "crossing": 136,
+      "crossing_on_highway": 18,
+      "endpoint_touch": 8,
+      "longitudinal": 1478,
+      "near_adjacent_not_crossing": 62,
+      "not_on_highway": 2
+    }
+  }
+}
