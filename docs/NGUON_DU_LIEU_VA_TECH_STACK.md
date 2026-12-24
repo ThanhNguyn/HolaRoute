@@ -294,6 +294,9 @@ Không dùng bài tổng hợp SEO làm căn cứ duy nhất cho version/API/ben
   - **Overture Maps (`2026-12-16.0`, schema `v2.1.0`):** chuẩn GeoParquet 1.1, ứng viên đối chiếu lớp công trình/POI Hòa Lạc (không thay thế kiểm định `access`).
   - **Ứng viên GTFS Hà Nội cần kiểm tra license/validator:** BusMaps (`gtfs.pro`, bản xử lý `hanoi-gtfs` có buýt + metro), [Mobility Database](https://mobilitydatabase.org/) và repo nghiên cứu `LinhLTP/Uneven-Accessibility-Services` (nguồn gốc TUMI Data Hub).
   - **MapLibre GL JS v6** (mới tới `v6.20` tháng 12/2026, bỏ WebGL1, chuyển ESM): `web/` hiện chạy ổn với `^5.0.0`, chưa cần nâng cấp gấp.
+- **Kiểm tra live Overpass API (`24/12/2026`, HTTP `200`, bbox `[20.991172, 105.484228, 21.021979, 105.521789]`):**
+  - Tổng **1.058** `way[highway]`; chỉ có **11** way sửa/thêm sau `2026-12-14T21:21:21Z` (đều ngày `2026-12-16T14:06:17Z`): **3** way `trunk` (`Đường Làng Văn Hóa`: `501175768`, `1569002548`, `1576300208`) và **8** way `construction` (`1594936413`, `1594936415`–`1594936421`, loại khỏi graph hiện trạng theo luật dự án).
+  - **Kết luận:** mạng đường nội khu ĐHQGHN Hòa Lạc **không có thay đổi** kể từ snapshot `2026-12-14`; giữ nguyên bộ snapshot đã khóa SHA-256 để bảo toàn khả năng tái lập.
 
 ---
 
