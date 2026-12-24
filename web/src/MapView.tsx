@@ -50,25 +50,7 @@ export function MapView({
       minZoom: 11,
       maxZoom: 19,
       attributionControl: false,
-      style: {
-        version: 8,
-        sources: {
-          osm: {
-            type: "raster",
-            tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-            tileSize: 256,
-            attribution:
-              '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors',
-          },
-        },
-        layers: [
-          {
-            id: "osm-tiles",
-            type: "raster",
-            source: "osm",
-          },
-        ],
-      },
+      style: "https://tiles.openfreemap.org/styles/liberty",
     });
 
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
