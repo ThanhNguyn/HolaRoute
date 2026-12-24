@@ -1,5 +1,13 @@
 import { useEffect, useRef } from "react";
-import maplibregl, { Map as MapLibreMap, Marker } from "maplibre-gl";
+import {
+  AttributionControl,
+  Map as MapLibreMap,
+  Marker,
+  NavigationControl,
+  type GeoJSONSource,
+  type MapLayerMouseEvent,
+  type MapMouseEvent,
+} from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Coord, POIItem, RouteItem } from "./api";
 
@@ -43,7 +51,7 @@ export function MapView({
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
-    const map = new maplibregl.Map({
+    const map = new MapLibreMap({
       container: containerRef.current,
       center: HOA_LAC_CENTER,
       zoom: 14,
@@ -53,8 +61,8 @@ export function MapView({
       style: "https://tiles.openfreemap.org/styles/liberty",
     });
 
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
-    map.addControl(new maplibregl.AttributionControl({ compact: false }), "bottom-right");
+    map.addControl(new NavigationControl({ showCompass: false }), "bottom-right");
+    map.addControl(new AttributionControl({ compact: false }), "bottom-right");
 
     map.on("load", () => {
       map.addSource("boundary", {
@@ -132,7 +140,7 @@ export function MapView({
       map.on("mouseleave", "pois-circle", () => {
         map.getCanvas().style.cursor = pickingRef.current ? "crosshair" : "";
       });
-      map.on("click", "pois-circle", (e) => {
+      map.on("click", "pois-circle", (e: MapLayerMouseEvent) => {
         const feat = e.features?.[0];
         if (!feat || !feat.properties) return;
         const p = feat.properties;
@@ -149,7 +157,7 @@ export function MapView({
       });
     });
 
-    map.on("click", (e) => {
+    map.on("click", (e: MapMouseEvent) => {
       if (!pickingRef.current) return;
       onPickCoordRef.current({
         lon: Number(e.lngLat.lng.toFixed(6)),
@@ -174,7 +182,7 @@ export function MapView({
     const map = mapRef.current;
     if (!map) return;
     const apply = () => {
-      const src = map.getSource("pois") as maplibregl.GeoJSONSource | undefined;
+      const src = map.getSource("pois") as GeoJSONSource | undefined;
       if (!src) return;
       src.setData({
         type: "FeatureCollection",
@@ -199,7 +207,7 @@ export function MapView({
     const map = mapRef.current;
     if (!map) return;
     const apply = () => {
-      const src = map.getSource("routes") as maplibregl.GeoJSONSource | undefined;
+      const src = map.getSource("routes") as GeoJSONSource | undefined;
       if (!src) return;
       const features = routes
         .filter((r) => r.geometry && r.geometry.coordinates.length >= 2)
@@ -219,7 +227,7 @@ export function MapView({
     if (!map) return;
     if (origin) {
       if (!originMarkerRef.current) {
-        originMarkerRef.current = new maplibregl.Marker({ color: "#0f6b4b" })
+        originMarkerRef.current = new Marker({ color: "#0f6b4b" })
           .setLngLat([origin.lon, origin.lat])
           .addTo(map);
       } else {
@@ -236,7 +244,7 @@ export function MapView({
     if (!map) return;
     if (destination) {
       if (!destMarkerRef.current) {
-        destMarkerRef.current = new maplibregl.Marker({ color: "#b91c1c" })
+        destMarkerRef.current = new Marker({ color: "#b91c1c" })
           .setLngLat([destination.lon, destination.lat])
           .addTo(map);
       } else {
