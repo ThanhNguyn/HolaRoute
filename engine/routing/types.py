@@ -126,6 +126,35 @@ class RouteItem:
 
 
 @dataclass(frozen=True)
+class SearchTraceEvent:
+    """One vertex expanded (popped) or settled during a search (F4)."""
+
+    node_id: str
+    phase: str = "forward"
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"node_id": self.node_id, "phase": self.phase}
+
+
+@dataclass(frozen=True)
+class SearchTrace:
+    """Ordered search events for F4 visualization; coordinates added by API layer."""
+
+    algorithm: str
+    objective: str
+    expanded: tuple[SearchTraceEvent, ...] = ()
+    settled: tuple[SearchTraceEvent, ...] = ()
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "algorithm": self.algorithm,
+            "objective": self.objective,
+            "expanded": [event.to_dict() for event in self.expanded],
+            "settled": [event.to_dict() for event in self.settled],
+        }
+
+
+@dataclass(frozen=True)
 class SearchStats:
     nodes_popped: int = 0
     nodes_settled: int = 0
@@ -134,8 +163,12 @@ class SearchStats:
     forward_popped: int = 0
     backward_popped: int = 0
     preprocessing_elapsed_ms: float | None = None
+    expanded: tuple[SearchTraceEvent, ...] = ()
+    settled: tuple[SearchTraceEvent, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
+        # Keep the Phase 4 benchmark/stats schema stable; F4 trace is exposed
+        # separately through RouteResult.search_trace.
         return {
             "nodes_popped": self.nodes_popped,
             "nodes_settled": self.nodes_settled,
@@ -159,6 +192,7 @@ class RouteResult:
     search_stats: SearchStats = field(default_factory=SearchStats)
     warnings: tuple[str, ...] = ()
     schema_version: str = SCHEMA_VERSION
+    search_trace: SearchTrace | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -171,6 +205,7 @@ class RouteResult:
             "schema_version": self.schema_version,
             "routes": [r.to_dict() for r in self.routes],
             "search_stats": self.search_stats.to_dict(),
+            "search_trace": self.search_trace.to_dict() if self.search_trace is not None else None,
             "warnings": list(self.warnings),
         }
 

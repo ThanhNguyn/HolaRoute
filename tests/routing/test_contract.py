@@ -195,6 +195,63 @@ def test_t6_csa_earliest_arrival_fixture() -> None:
     assert miss.found is False and miss.arrival_sec is None
 
 
+def test_search_trace_matches_stats_for_all_algorithms() -> None:
+    graph = graph_from_weight_edges(
+        nodes=["A", "B", "C", "D"],
+        edges=[
+            {"id": "ab", "from": "A", "to": "B", "length_m": 100.0, "time_s": 10.0},
+            {"id": "bc", "from": "B", "to": "C", "length_m": 100.0, "time_s": 10.0},
+            {"id": "ad", "from": "A", "to": "D", "length_m": 150.0, "time_s": 30.0},
+            {"id": "dc", "from": "D", "to": "C", "length_m": 150.0, "time_s": 30.0},
+            {"id": "ac", "from": "A", "to": "C", "length_m": 400.0, "time_s": 5.0},
+        ],
+        coords={"A": (105.0, 21.0), "B": (105.001, 21.0), "C": (105.002, 21.0), "D": (105.001, 21.001)},
+        crs="EPSG:4326",
+    )
+    alt = build_alt_index(graph, "shortest", landmark_count=2)
+    ch = build_ch_index(graph, "shortest")
+    for algo in ("dijkstra", "astar", "bidirectional", "alt", "ch"):
+        res = route(graph, RouteRequest(source="A", target="C", objective="shortest"), algorithm=algo, alt_index=alt, ch_index=ch)
+        assert res.status == "ok", algo
+        payload = res.to_dict()
+        trace = payload["search_trace"]
+        assert trace is not None
+        assert trace["algorithm"] == algo and trace["objective"] == "shortest"
+        assert len(trace["expanded"]) == payload["search_stats"]["nodes_popped"]
+        assert len(trace["settled"]) == payload["search_stats"]["nodes_settled"]
+        if algo in ("bidirectional", "ch"):
+            assert {e["phase"] for e in trace["expanded"]} <= {"forward", "backward"}
+        else:
+            assert all(e["phase"] == "forward" for e in trace["expanded"])
+
+    yen = route(graph, RouteRequest(source="A", target="C", k=2), algorithm="yen")
+    yen_trace = yen.to_dict()["search_trace"]
+    assert yen_trace is not None and yen_trace["algorithm"] == "yen"
+    assert len(yen_trace["expanded"]) == yen.search_stats.nodes_popped
+    assert len(yen_trace["settled"]) == yen.search_stats.nodes_settled
+
+    td = route(
+        graph,
+        RouteRequest(source="A", target="C", objective="fastest", departure_time="2026-01-01T07:00:00"),
+        algorithm="time_dependent",
+    )
+    assert td.status == "ok"
+    td_trace = td.to_dict()["search_trace"]
+    assert td_trace is not None and td_trace["algorithm"] == "time_dependent"
+    assert len(td_trace["expanded"]) == td.search_stats.nodes_popped
+    assert len(td_trace["settled"]) == td.search_stats.nodes_settled
+
+    unreachable = graph_from_weight_edges(
+        nodes=["S", "T", "U"],
+        edges=[{"id": "st", "from": "S", "to": "T", "weight": 1.0}],
+    )
+    miss = route(unreachable, RouteRequest(source="S", target="U"))
+    miss_trace = miss.to_dict()["search_trace"]
+    assert miss.status == "no_route"
+    assert miss_trace is not None and [e["node_id"] for e in miss_trace["settled"]] == ["S", "T"]
+    assert route(unreachable, RouteRequest(source="S", target="U", mode="transit")).to_dict()["search_trace"] is None
+
+
 def test_random_directed_graphs_all_algorithms_match_dijkstra() -> None:
     rng = random.Random(42)
     nodes = [f"n{i}" for i in range(12)]
