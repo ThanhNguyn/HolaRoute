@@ -187,6 +187,7 @@ result = route(graph, request, algorithm="ch", ch_index=ch)
 | `routes[].objective` | string | `shortest` hoặc `fastest` |
 | `routes[].legs` | list | Chỉ xuất hiện khi có (đường bộ thường rỗng) |
 | `search_stats` | object | `nodes_popped`, `nodes_settled`, `edges_relaxed`, `elapsed_ms`, `forward_popped`, `backward_popped`, `preprocessing_elapsed_ms` |
+| `search_trace` | object \| null | Trace F4: `{algorithm, objective, expanded[], settled[]}`; mỗi event `{node_id, phase}` (API bổ sung `order`, `lon`, `lat`); `null` khi không chạy tìm kiếm |
 | `warnings` | list[string] | Cảnh báo giả định/chính sách (xem §6) |
 
 - `source == target` (node hợp lệ, graph không rỗng): `status="ok"`, một route `nodes=[source]`, `edges=[]`, `cost=0.0`, `distance_m=0.0`, `estimated_time_s=0.0`.

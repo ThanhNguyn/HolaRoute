@@ -1,0 +1,1206 @@
+{
+  "type": "FeatureCollection",
+  "name": "osm-hoa-lac-enrichment",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "node/13430306194",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5188703,
+          20.9999851
+        ]
+      },
+      "properties": {
+        "osm_id": "node/13430306194",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Trung tâm Giáo dục Quốc phòng và An ninh",
+        "kind": "amenity:school",
+        "in_study_polygon": true,
+        "osm_version": 1,
+        "osm_timestamp": "2026-01-04T13:21:23Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/13430306194",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1582893822",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.4976535,
+          20.9964587
+        ]
+      },
+      "properties": {
+        "osm_id": "way/1582893822",
+        "osm_type": "way",
+        "geometry_kind": "way_centroid",
+        "name": "Trường Đại học Công nghệ",
+        "kind": "amenity:university",
+        "in_study_polygon": true,
+        "osm_version": 1,
+        "osm_timestamp": "2026-11-21T19:48:14Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/1582893822",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/923220611",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5035141,
+          21.0057193
+        ]
+      },
+      "properties": {
+        "osm_id": "way/923220611",
+        "osm_type": "way",
+        "geometry_kind": "way_centroid",
+        "name": "Đại học Quốc gia Hà Nội tại Hòa Lạc",
+        "kind": "amenity:university",
+        "in_study_polygon": true,
+        "osm_version": 19,
+        "osm_timestamp": "2026-11-21T19:48:14Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/923220611",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1078183549",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5188551,
+          20.9997412
+        ]
+      },
+      "properties": {
+        "osm_id": "way/1078183549",
+        "osm_type": "way",
+        "geometry_kind": "way_centroid",
+        "name": "D3",
+        "kind": "building:dormitory",
+        "in_study_polygon": true,
+        "osm_version": 4,
+        "osm_timestamp": "2024-06-03T09:12:13Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/1078183549",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1446456736",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.515863,
+          21.004304
+        ]
+      },
+      "properties": {
+        "osm_id": "way/1446456736",
+        "osm_type": "way",
+        "geometry_kind": "way_centroid",
+        "name": "C1",
+        "kind": "building:dormitory",
+        "in_study_polygon": true,
+        "osm_version": 2,
+        "osm_timestamp": "2025-11-04T05:30:49Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/1446456736",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1446456737",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5141485,
+          21.0046729
+        ]
+      },
+      "properties": {
+        "osm_id": "way/1446456737",
+        "osm_type": "way",
+        "geometry_kind": "way_centroid",
+        "name": "B1",
+        "kind": "building:dormitory",
+        "in_study_polygon": true,
+        "osm_version": 2,
+        "osm_timestamp": "2025-11-04T05:30:49Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/1446456737",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1446456757",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5198413,
+          21.000402
+        ]
+      },
+      "properties": {
+        "osm_id": "way/1446456757",
+        "osm_type": "way",
+        "geometry_kind": "way_centroid",
+        "name": "D1",
+        "kind": "building:dormitory",
+        "in_study_polygon": true,
+        "osm_version": 1,
+        "osm_timestamp": "2025-10-31T07:55:03Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/1446456757",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1078183550",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5195221,
+          21.0009539
+        ]
+      },
+      "properties": {
+        "osm_id": "way/1078183550",
+        "osm_type": "way",
+        "geometry_kind": "way_centroid",
+        "name": "D4",
+        "kind": "building:retail",
+        "in_study_polygon": true,
+        "osm_version": 5,
+        "osm_timestamp": "2025-10-31T07:55:03Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/1078183550",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1433296648",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5165564,
+          21.0040523
+        ]
+      },
+      "properties": {
+        "osm_id": "way/1433296648",
+        "osm_type": "way",
+        "geometry_kind": "way_centroid",
+        "name": "C4",
+        "kind": "building:retail",
+        "in_study_polygon": true,
+        "osm_version": 2,
+        "osm_timestamp": "2025-11-04T05:30:49Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/1433296648",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1433296649",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5149458,
+          21.0045047
+        ]
+      },
+      "properties": {
+        "osm_id": "way/1433296649",
+        "osm_type": "way",
+        "geometry_kind": "way_centroid",
+        "name": "B4",
+        "kind": "building:retail",
+        "in_study_polygon": true,
+        "osm_version": 2,
+        "osm_timestamp": "2025-11-04T05:30:49Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/1433296649",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1582893825",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5074311,
+          20.9996189
+        ]
+      },
+      "properties": {
+        "osm_id": "way/1582893825",
+        "osm_type": "way",
+        "geometry_kind": "way_centroid",
+        "name": "HT2A",
+        "kind": "building:university",
+        "in_study_polygon": true,
+        "osm_version": 1,
+        "osm_timestamp": "2026-11-21T19:48:14Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/1582893825",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1078183544",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5142517,
+          20.9961811
+        ]
+      },
+      "properties": {
+        "osm_id": "way/1078183544",
+        "osm_type": "way",
+        "geometry_kind": "way_centroid",
+        "name": "Nhà khách Đại học Quốc gia Hà Nội",
+        "kind": "building:yes",
+        "in_study_polygon": true,
+        "osm_version": 2,
+        "osm_timestamp": "2022-07-13T11:45:10Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/1078183544",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1433296670",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.4905711,
+          21.0015959
+        ]
+      },
+      "properties": {
+        "osm_id": "way/1433296670",
+        "osm_type": "way",
+        "geometry_kind": "way_centroid",
+        "name": "Hội trường",
+        "kind": "building:yes",
+        "in_study_polygon": true,
+        "osm_version": 2,
+        "osm_timestamp": "2025-09-27T04:08:42Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/1433296670",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/11534004845",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5141559,
+          20.995493
+        ]
+      },
+      "properties": {
+        "osm_id": "node/11534004845",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Qua vòng xuyến gần KTX ĐHQG Hà Nội",
+        "kind": "bus_stop",
+        "in_study_polygon": true,
+        "osm_version": 5,
+        "osm_timestamp": "2024-07-21T09:11:45Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/11534004845",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/11534004846",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5192975,
+          20.9986594
+        ]
+      },
+      "properties": {
+        "osm_id": "node/11534004846",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Đối diện Ban Quản lý Dự án ĐHQG Hà Nội",
+        "kind": "bus_stop",
+        "in_study_polygon": true,
+        "osm_version": 5,
+        "osm_timestamp": "2024-07-21T09:13:21Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/11534004846",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/11534004851",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5193466,
+          20.9987859
+        ]
+      },
+      "properties": {
+        "osm_id": "node/11534004851",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Vòng xuyến gần KTX ĐHQG Hà Nội",
+        "kind": "bus_stop",
+        "in_study_polygon": true,
+        "osm_version": 5,
+        "osm_timestamp": "2024-07-21T09:13:23Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/11534004851",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/11534004852",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5137332,
+          20.9956952
+        ]
+      },
+      "properties": {
+        "osm_id": "node/11534004852",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Vòng xuyến gần Ban Quản lý Dự án ĐHQG Hà Nội",
+        "kind": "bus_stop",
+        "in_study_polygon": true,
+        "osm_version": 5,
+        "osm_timestamp": "2024-07-21T09:11:06Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/11534004852",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/12265521355",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5085312,
+          20.9982784
+        ]
+      },
+      "properties": {
+        "osm_id": "node/12265521355",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Tòa nhà HT1, HT2 (ĐHQGHN)",
+        "kind": "bus_stop",
+        "in_study_polygon": true,
+        "osm_version": 2,
+        "osm_timestamp": "2026-07-01T00:09:37Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/12265521355",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/12265521356",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.4915092,
+          21.0026237
+        ]
+      },
+      "properties": {
+        "osm_id": "node/12265521356",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Đại học Quốc gia Hà Nội (Hòa Lạc)",
+        "kind": "bus_stop",
+        "in_study_polygon": true,
+        "osm_version": 1,
+        "osm_timestamp": "2024-10-19T05:01:59Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/12265521356",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/12265521364",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5085921,
+          20.9981927
+        ]
+      },
+      "properties": {
+        "osm_id": "node/12265521364",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Tòa nhà HT1, HT2 (ĐHQGHN)",
+        "kind": "bus_stop",
+        "in_study_polygon": true,
+        "osm_version": 2,
+        "osm_timestamp": "2026-07-01T00:09:37Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/12265521364",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/14301375880",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.4916354,
+          21.0026363
+        ]
+      },
+      "properties": {
+        "osm_id": "node/14301375880",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Đại học Quốc gia Hà Nội (Hòa Lạc)",
+        "kind": "bus_stop",
+        "in_study_polygon": true,
+        "osm_version": 1,
+        "osm_timestamp": "2026-10-20T03:17:06Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/14301375880",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/14125862766",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5047469,
+          21.0045141
+        ]
+      },
+      "properties": {
+        "osm_id": "node/14125862766",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Thạch Hòa",
+        "kind": "named_poi",
+        "in_study_polygon": true,
+        "osm_version": 3,
+        "osm_timestamp": "2026-11-26T13:45:36Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/14125862766",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4849841521",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5213894,
+          20.9942189
+        ]
+      },
+      "properties": {
+        "osm_id": "node/4849841521",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Khách Sạn Mig21",
+        "kind": "named_poi",
+        "in_study_polygon": true,
+        "osm_version": 3,
+        "osm_timestamp": "2022-06-16T09:01:21Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/4849841521",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9637037670",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5177821,
+          20.9998268
+        ]
+      },
+      "properties": {
+        "osm_id": "node/9637037670",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Xưởng Sản xuất Thực nghiệm",
+        "kind": "named_poi",
+        "in_study_polygon": true,
+        "osm_version": 3,
+        "osm_timestamp": "2025-03-03T19:27:41Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/9637037670",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/13778682314",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5030091,
+          21.0149036
+        ]
+      },
+      "properties": {
+        "osm_id": "node/13778682314",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Hoà Lạc",
+        "kind": "place:town",
+        "in_study_polygon": true,
+        "osm_version": 1,
+        "osm_timestamp": "2026-04-30T03:58:53Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/13778682314",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/11546585359",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5186625,
+          21.0111661
+        ]
+      },
+      "properties": {
+        "osm_id": "node/11546585359",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Thôn 8 Thạch Hòa Hòa Lạc",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 1,
+        "osm_timestamp": "2024-01-24T15:21:33Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/11546585359",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/11546585360",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5198575,
+          21.0171541
+        ]
+      },
+      "properties": {
+        "osm_id": "node/11546585360",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Đối diện 354 Thạch Hòa Thạch Thất",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 1,
+        "osm_timestamp": "2024-01-24T15:21:33Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/11546585360",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/11546611495",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5197689,
+          21.0172689
+        ]
+      },
+      "properties": {
+        "osm_id": "node/11546611495",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Số 344 Thạch Hòa Thạch Thất",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 1,
+        "osm_timestamp": "2024-01-24T15:21:33Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/11546611495",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/11546611496",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5184006,
+          21.0106399
+        ]
+      },
+      "properties": {
+        "osm_id": "node/11546611496",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Thôn 3 Thạch Hòa Hòa Lạc",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 1,
+        "osm_timestamp": "2024-01-24T15:21:33Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/11546611496",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/8946031027",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5182554,
+          21.0064986
+        ]
+      },
+      "properties": {
+        "osm_id": "node/8946031027",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Công ty TNHH Xây dựng Sungeun Plant",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 9,
+        "osm_timestamp": "2024-07-21T09:17:11Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/8946031027",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/8946031028",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5220177,
+          21.0000595
+        ]
+      },
+      "properties": {
+        "osm_id": "node/8946031028",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Công ty Cổ phần Dịch vụ Bảo vệ Khu công nghệ cao Hòa Lạc",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 7,
+        "osm_timestamp": "2024-07-21T09:15:36Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/8946031028",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/8946656565",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5233321,
+          20.9964943
+        ]
+      },
+      "properties": {
+        "osm_id": "node/8946656565",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Đối diện cửa hàng điện nước Tuấn Bình",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 3,
+        "osm_timestamp": "2022-09-29T15:28:49Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/8946656565",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/8946656566",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.52226,
+          20.999864
+        ]
+      },
+      "properties": {
+        "osm_id": "node/8946656566",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Qua 30m đối diện Công ty Cổ phần Dịch vụ Bảo vệ Khu công nghệ cao Hòa Lạc",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 7,
+        "osm_timestamp": "2024-07-21T09:15:35Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/8946656566",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/8946656567",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5186578,
+          21.0061145
+        ]
+      },
+      "properties": {
+        "osm_id": "node/8946656567",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Quầy thuốc số 15 - thôn 7 xã Thạch Hòa",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 7,
+        "osm_timestamp": "2024-07-21T09:16:55Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/8946656567",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9010637659",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5229378,
+          21.0097244
+        ]
+      },
+      "properties": {
+        "osm_id": "node/9010637659",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Qua vòng xuyến đường vào trường Đại học FPT 50m",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 1,
+        "osm_timestamp": "2021-08-16T16:23:19Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/9010637659",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9010637660",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5229889,
+          21.0094838
+        ]
+      },
+      "properties": {
+        "osm_id": "node/9010637660",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Trước vòng xuyến đường vào trường Đại học FPT 70m",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 1,
+        "osm_timestamp": "2021-08-16T16:23:19Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/9010637660",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9010637661",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5162732,
+          20.9903179
+        ]
+      },
+      "properties": {
+        "osm_id": "node/9010637661",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Qua lối vào Đại học Quốc gia Hà Nội 150m",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 2,
+        "osm_timestamp": "2026-02-02T03:09:03Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/9010637661",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9010637662",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.515353,
+          20.990072
+        ]
+      },
+      "properties": {
+        "osm_id": "node/9010637662",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Đại lý sữa Lan Anh",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 4,
+        "osm_timestamp": "2026-02-02T03:09:14Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/9010637662",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9010637663",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5118201,
+          20.9899233
+        ]
+      },
+      "properties": {
+        "osm_id": "node/9010637663",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Nhà hàng 5 Cửa Ô",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 2,
+        "osm_timestamp": "2026-02-02T03:09:47Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/9010637663",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9010637664",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5109747,
+          20.9896629
+        ]
+      },
+      "properties": {
+        "osm_id": "node/9010637664",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Công ty Cổ phần Xây dựng Tiến An",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 4,
+        "osm_timestamp": "2026-02-02T03:09:57Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/9010637664",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9010637665",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5040825,
+          20.989658
+        ]
+      },
+      "properties": {
+        "osm_id": "node/9010637665",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Qua 50m đối diện đường vào thôn Trại mới",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 2,
+        "osm_timestamp": "2026-02-02T03:11:51Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/9010637665",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9010637666",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5044301,
+          20.9894176
+        ]
+      },
+      "properties": {
+        "osm_id": "node/9010637666",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Trước 30m đường vào thôn Trại Mới",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 3,
+        "osm_timestamp": "2026-02-02T03:11:59Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/9010637666",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9010637667",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.4951206,
+          20.9917283
+        ]
+      },
+      "properties": {
+        "osm_id": "node/9010637667",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Đại lý sữa 379 Minh Nguyệt",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 3,
+        "osm_timestamp": "2022-09-29T15:28:49Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/9010637667",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9010637668",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.4952107,
+          20.9914999
+        ]
+      },
+      "properties": {
+        "osm_id": "node/9010637668",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Đại lý sữa Ất Thảo",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 3,
+        "osm_timestamp": "2022-09-29T15:28:49Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/9010637668",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9010637669",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.4879063,
+          20.9957271
+        ]
+      },
+      "properties": {
+        "osm_id": "node/9010637669",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Đối diện Công ty Cổ phần An Thinh Group",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 3,
+        "osm_timestamp": "2022-09-29T15:28:49Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/9010637669",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9010637670",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.4881066,
+          20.9953843
+        ]
+      },
+      "properties": {
+        "osm_id": "node/9010637670",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "Qua 30m Công ty Cổ phần An Thinh Group",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 3,
+        "osm_timestamp": "2022-09-29T15:28:49Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/9010637670",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9025164772",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5206031,
+          21.0213164
+        ]
+      },
+      "properties": {
+        "osm_id": "node/9025164772",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "231 Thạch Hòa, Thạch Thất",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 2,
+        "osm_timestamp": "2024-01-20T14:50:06Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/9025164772",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9025164773",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5203058,
+          21.0204491
+        ]
+      },
+      "properties": {
+        "osm_id": "node/9025164773",
+        "osm_type": "node",
+        "geometry_kind": "node",
+        "name": "232 Thạch Hòa Thạch Thất",
+        "kind": "bus_stop",
+        "in_study_polygon": false,
+        "osm_version": 4,
+        "osm_timestamp": "2024-01-20T14:50:06Z",
+        "source": "OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/node/9025164773",
+        "evidence_status": "osm_only",
+        "access_rights_inferred": false
+      }
+    }
+  ]
+}

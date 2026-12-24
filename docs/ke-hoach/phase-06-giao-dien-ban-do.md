@@ -1,6 +1,6 @@
 # Phase 6 — Xây dựng giao diện bản đồ
 
-> **Trạng thái:** Phase hoạt động (đang thực hiện)  
+> **Trạng thái:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 7 — xem mục 5)  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
 > **Ngày cập nhật:** 24/12/2026
@@ -154,15 +154,26 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - [ ] Người dùng hiểu rõ thời gian là estimate nếu không có realtime feed.
 - [ ] Có screenshot trạng thái thành công và lỗi.
 
-## 4. Cổng nghiệm thu phase
+## 4. Phân công bổ sung API/review Phase 6 (Trí)
 
-Có thể chọn điểm, mode, objective và xem kết quả thật; mọi trạng thái lỗi/không hỗ trợ thể hiện rõ trên desktop/mobile.
+**Đầu ra:** hỗ trợ API CORS/F4 (`search_trace`) và review typed client.
 
-Trước khi đóng phase:
-- [ ] Các gói việc có trạng thái rõ ràng.
-- [ ] Tất cả đầu ra cần thiết tồn tại và có link.
-- [ ] Test/phương pháp kiểm tra đã chạy và có kết quả lưu lại.
-- [ ] Các lỗi còn lại được phân loại theo mức độ/ảnh hưởng.
-- [ ] Không có giả định chưa xác minh bị trình bày thành sự thật.
-- [ ] File phase và kế hoạch tổng thể đã cập nhật.
-- [ ] Có quyết định Go / Go có điều kiện / No-Go.
+- [x] CORS allowlist origin dev local, cấu hình qua `HOLAROUTE_CORS_ORIGINS`, cấm `*`, giữ `X-Request-ID` cho cả preflight.
+- [x] `POST /route` trả `search_trace` (`expanded`/`settled`, có tọa độ hoặc `null`), OpenAPI schema cho typed client.
+- [x] Review `web/src/api.ts` trên nhánh `phase-6-thanh-web` theo `docs/architecture/api-contract.md`.
+- [ ] Đồng bộ CORS và bổ sung type/UI F4 vào `web/` sau khi gộp với nhánh web; chạy lại E2E trình duyệt.
+
+Chi tiết kiểm chứng và phát hiện: [`docs/reports/phase-6-api-support-report.md`](../reports/phase-6-api-support-report.md).
+
+## 5. Cổng nghiệm thu phase
+
+**Quyết định: `Go có điều kiện` sang Phase 7 (24/12/2026).**
+
+- [x] Đã hợp nhất đủ cả 4 PR vào `phase-6` (`ba694ef`): **PR #46** (`web/` React 19 + TS + MapLibre GL JS `v6.23.1` + OpenFreeMap `bright`, đủ 87/87 POI), **PR #47** (cập nhật nguồn 2026 + Overpass diff audit `24/12/2026`), **PR #48** ([`map-layer-readiness.md`](../reports/map-layer-readiness.md)), **PR #49** (CORS dev local cấu hình + `F4` `search_trace`).
+- [x] Kiểm chứng: `cd web && npm run build` (0 lỗi TS, `✓ built in 6.65s`), `mypy scripts engine api` (0 lỗi / 42 file), `pytest tests/api tests/routing -q` (22 passed), kiểm tra trực tiếp trên trình duyệt thật desktop (`1280×800`) + mobile (`390×844`) với 0 console error.
+- [x] Điều kiện / giới hạn còn mở:
+  1. Dữ liệu `access` Hòa Lạc vẫn giữ `unknown` (5.394 dòng fail-closed) chờ bằng chứng E2/VNU; `/route` trả `no_allowed_edges` trung thực, không vẽ tuyến giả.
+  2. Chưa có công cụ vẽ polygon `avoid_area` (`F3`) và lớp vẽ `search_trace` (`F4`) trên UI.
+  3. Đối chiếu sơ đồ infographic VNU (`01–12`): còn thiếu 4 tên riêng trong KML (`01` TT Giáo dục QPAN, `03`/`09` TT Thư viện & Tri thức số tạm/chính, `12` Khu QG-04) — không lấy tọa độ từ Google Maps hay đoán từ ảnh vẽ.
+  4. Bundle JS `dist` hiện `1.264 kB` do MapLibre GL JS (có thể code-split ở Phase 7–9).
+- [x] File phase và kế hoạch tổng thể đã cập nhật; quyết định **Go có điều kiện** sang Phase 7.

@@ -22,6 +22,8 @@ from .types import (
     RoutingEdge,
     RoutingGraph,
     SearchStats,
+    SearchTrace,
+    SearchTraceEvent,
     graph_from_package,
 )
 
@@ -124,6 +126,15 @@ def _reconstruct(prev_node: dict[str, str], prev_edge: dict[str, str], source: s
     return nodes, edges
 
 
+def _trace(algorithm: str, objective: str, stats: SearchStats) -> SearchTrace:
+    return SearchTrace(
+        algorithm=algorithm,
+        objective=objective,
+        expanded=stats.expanded,
+        settled=stats.settled,
+    )
+
+
 def _dijkstra_raw(
     graph: RoutingGraph,
     source: str,
@@ -142,13 +153,18 @@ def _dijkstra_raw(
     heap: list[tuple[float, str]] = [(0.0, source)]
     popped = relaxed = 0
     adj = graph.incoming if reverse else graph.outgoing
+    phase = "backward" if reverse else "forward"
+    expanded_events: list[SearchTraceEvent] = []
+    settled_events: list[SearchTraceEvent] = []
 
     while heap:
         d, u = heapq.heappop(heap)
         popped += 1
+        expanded_events.append(SearchTraceEvent(u, phase))
         if u in settled:
             continue
         settled.add(u)
+        settled_events.append(SearchTraceEvent(u, phase))
         if target is not None and u == target:
             break
         for e in adj.get(u, ()):
@@ -166,7 +182,14 @@ def _dijkstra_raw(
                 heapq.heappush(heap, (nd, nxt))
 
     elapsed = (time.perf_counter() - t0) * 1000.0
-    return dist, prev_node, prev_edge, SearchStats(nodes_popped=popped, nodes_settled=len(settled), edges_relaxed=relaxed, elapsed_ms=elapsed)
+    return dist, prev_node, prev_edge, SearchStats(
+        nodes_popped=popped,
+        nodes_settled=len(settled),
+        edges_relaxed=relaxed,
+        elapsed_ms=elapsed,
+        expanded=tuple(expanded_events),
+        settled=tuple(settled_events),
+    )
 
 
 def _astar_raw(
@@ -183,16 +206,27 @@ def _astar_raw(
     settled: set[str] = set()
     heap: list[tuple[float, float, str]] = [(heuristic(source, target), 0.0, source)]
     popped = relaxed = 0
+    expanded_events: list[SearchTraceEvent] = []
+    settled_events: list[SearchTraceEvent] = []
 
     while heap:
         _f, d, u = heapq.heappop(heap)
         popped += 1
+        expanded_events.append(SearchTraceEvent(u, "forward"))
         if u in settled:
             continue
         settled.add(u)
+        settled_events.append(SearchTraceEvent(u, "forward"))
         if u == target:
             nodes, edges = _reconstruct(prev_node, prev_edge, source, target)
-            return nodes, edges, d, SearchStats(nodes_popped=popped, nodes_settled=len(settled), edges_relaxed=relaxed, elapsed_ms=(time.perf_counter() - t0) * 1000.0)
+            return nodes, edges, d, SearchStats(
+                nodes_popped=popped,
+                nodes_settled=len(settled),
+                edges_relaxed=relaxed,
+                elapsed_ms=(time.perf_counter() - t0) * 1000.0,
+                expanded=tuple(expanded_events),
+                settled=tuple(settled_events),
+            )
         for e in graph.outgoing.get(u, ()):
             relaxed += 1
             nd = d + e.weight(objective)
@@ -203,7 +237,14 @@ def _astar_raw(
                 prev_edge[v] = e.edge_id
                 heapq.heappush(heap, (nd + heuristic(v, target), nd, v))
 
-    return None, None, math.inf, SearchStats(nodes_popped=popped, nodes_settled=len(settled), edges_relaxed=relaxed, elapsed_ms=(time.perf_counter() - t0) * 1000.0)
+    return None, None, math.inf, SearchStats(
+        nodes_popped=popped,
+        nodes_settled=len(settled),
+        edges_relaxed=relaxed,
+        elapsed_ms=(time.perf_counter() - t0) * 1000.0,
+        expanded=tuple(expanded_events),
+        settled=tuple(settled_events),
+    )
 
 
 def _bidirectional_raw(
@@ -223,6 +264,8 @@ def _bidirectional_raw(
     best = math.inf
     meet: str | None = None
     f_pop = b_pop = relaxed = 0
+    expanded_events: list[SearchTraceEvent] = []
+    settled_events: list[SearchTraceEvent] = []
 
     while hf or hb:
         top_f = hf[0][0] if hf else math.inf
@@ -232,9 +275,11 @@ def _bidirectional_raw(
         if top_f <= top_b:
             d, u = heapq.heappop(hf)
             f_pop += 1
+            expanded_events.append(SearchTraceEvent(u, "forward"))
             if u in sf:
                 continue
             sf.add(u)
+            settled_events.append(SearchTraceEvent(u, "forward"))
             if u in db and d + db[u] < best:
                 best, meet = d + db[u], u
             for e in graph.outgoing.get(u, ()):
@@ -249,9 +294,11 @@ def _bidirectional_raw(
         else:
             d, u = heapq.heappop(hb)
             b_pop += 1
+            expanded_events.append(SearchTraceEvent(u, "backward"))
             if u in sb:
                 continue
             sb.add(u)
+            settled_events.append(SearchTraceEvent(u, "backward"))
             if u in df and df[u] + d < best:
                 best, meet = df[u] + d, u
             for e in graph.incoming.get(u, ()):
@@ -265,7 +312,16 @@ def _bidirectional_raw(
                         best, meet = df[v] + nd, v
 
     elapsed = (time.perf_counter() - t0) * 1000.0
-    stats = SearchStats(nodes_popped=f_pop + b_pop, nodes_settled=len(sf) + len(sb), edges_relaxed=relaxed, elapsed_ms=elapsed, forward_popped=f_pop, backward_popped=b_pop)
+    stats = SearchStats(
+        nodes_popped=f_pop + b_pop,
+        nodes_settled=len(sf) + len(sb),
+        edges_relaxed=relaxed,
+        elapsed_ms=elapsed,
+        forward_popped=f_pop,
+        backward_popped=b_pop,
+        expanded=tuple(expanded_events),
+        settled=tuple(settled_events),
+    )
     if meet is None:
         return None, None, math.inf, stats
     fn, fe = _reconstruct(pf_n, pf_e, source, meet)
@@ -416,13 +472,17 @@ def _ch_query(
     best = math.inf
     meet: str | None = None
     f_pop = b_pop = relaxed = 0
+    expanded_events: list[SearchTraceEvent] = []
+    settled_events: list[SearchTraceEvent] = []
 
     while hf or hb:
         if hf:
             d, u = heapq.heappop(hf)
             f_pop += 1
+            expanded_events.append(SearchTraceEvent(u, "forward"))
             if u not in sf:
                 sf.add(u)
+                settled_events.append(SearchTraceEvent(u, "forward"))
                 if d <= best:
                     if u in db and d + db[u] < best:
                         best, meet = d + db[u], u
@@ -438,8 +498,10 @@ def _ch_query(
         if hb:
             d, u = heapq.heappop(hb)
             b_pop += 1
+            expanded_events.append(SearchTraceEvent(u, "backward"))
             if u not in sb:
                 sb.add(u)
+                settled_events.append(SearchTraceEvent(u, "backward"))
                 if d <= best:
                     if u in df and df[u] + d < best:
                         best, meet = df[u] + d, u
@@ -461,6 +523,8 @@ def _ch_query(
         forward_popped=f_pop,
         backward_popped=b_pop,
         preprocessing_elapsed_ms=ch.preprocessing_elapsed_ms,
+        expanded=tuple(expanded_events),
+        settled=tuple(settled_events),
     )
     if meet is None:
         return None, math.inf, stats
@@ -544,6 +608,8 @@ def _yen_k_shortest(
         nodes_settled=st0.nodes_settled,
         edges_relaxed=st0.edges_relaxed,
         elapsed_ms=(time.perf_counter() - t0) * 1000.0,
+        expanded=st0.expanded,
+        settled=st0.settled,
     )
     return accepted[:k], stats
 
@@ -598,16 +664,27 @@ def time_dependent_search(
     settled: set[str] = set()
     heap: list[tuple[float, str]] = [(depart_sec, source)]
     popped = relaxed = 0
+    expanded_events: list[SearchTraceEvent] = []
+    settled_events: list[SearchTraceEvent] = []
 
     while heap:
         cur_t, u = heapq.heappop(heap)
         popped += 1
+        expanded_events.append(SearchTraceEvent(u, "forward"))
         if u in settled:
             continue
         settled.add(u)
+        settled_events.append(SearchTraceEvent(u, "forward"))
         if u == target:
             nodes, edges = _reconstruct(prev_node, prev_edge, source, target)
-            return nodes, edges, cur_t - depart_sec, True, SearchStats(nodes_popped=popped, nodes_settled=len(settled), edges_relaxed=relaxed, elapsed_ms=(time.perf_counter() - t0) * 1000.0)
+            return nodes, edges, cur_t - depart_sec, True, SearchStats(
+                nodes_popped=popped,
+                nodes_settled=len(settled),
+                edges_relaxed=relaxed,
+                elapsed_ms=(time.perf_counter() - t0) * 1000.0,
+                expanded=tuple(expanded_events),
+                settled=tuple(settled_events),
+            )
         for e in graph.outgoing.get(u, ()):
             relaxed += 1
             if edge_travel_times is not None and e.edge_id in edge_travel_times:
@@ -620,10 +697,26 @@ def time_dependent_search(
                 arr[v], prev_node[v], prev_edge[v] = nxt_t, u, e.edge_id
                 heapq.heappush(heap, (nxt_t, v))
 
-    return None, None, math.inf, True, SearchStats(nodes_popped=popped, nodes_settled=len(settled), edges_relaxed=relaxed, elapsed_ms=(time.perf_counter() - t0) * 1000.0)
+    return None, None, math.inf, True, SearchStats(
+        nodes_popped=popped,
+        nodes_settled=len(settled),
+        edges_relaxed=relaxed,
+        elapsed_ms=(time.perf_counter() - t0) * 1000.0,
+        expanded=tuple(expanded_events),
+        settled=tuple(settled_events),
+    )
 
 
-def _fail(graph: RoutingGraph, algorithm: str, status: str, reason: str, message: str, warnings: tuple[str, ...] = ()) -> RouteResult:
+def _fail(
+    graph: RoutingGraph,
+    algorithm: str,
+    status: str,
+    reason: str,
+    message: str,
+    warnings: tuple[str, ...] = (),
+    *,
+    search_trace: SearchTrace | None = None,
+) -> RouteResult:
     return RouteResult(
         status=status,
         reason=reason,
@@ -632,6 +725,7 @@ def _fail(graph: RoutingGraph, algorithm: str, status: str, reason: str, message
         graph_version=graph.graph_version,
         snapshot_id=graph.snapshot_id,
         warnings=warnings,
+        search_trace=search_trace,
     )
 
 
@@ -685,14 +779,16 @@ def route(
             snapshot_id=graph.snapshot_id,
             routes=(item,),
             warnings=tuple(warnings),
+            search_trace=_trace(effective_algo, request.objective, SearchStats()),
         )
 
     if effective_algo == "dijkstra":
         dist, pn, pe, stats = _dijkstra_raw(graph, request.source, request.target, request.objective)
+        trace = _trace(effective_algo, request.objective, stats)
         if request.target not in dist:
-            return _fail(graph, effective_algo, "no_route", "unreachable", "no directed path from source to target", tuple(warnings))
+            return _fail(graph, effective_algo, "no_route", "unreachable", "no directed path from source to target", tuple(warnings), search_trace=trace)
         n, e = _reconstruct(pn, pe, request.source, request.target)
-        return RouteResult("ok", "", "", effective_algo, graph.graph_version, graph.snapshot_id, (_make_route_item(graph, n, e, request.objective),), stats, tuple(warnings))
+        return RouteResult("ok", "", "", effective_algo, graph.graph_version, graph.snapshot_id, (_make_route_item(graph, n, e, request.objective),), stats, tuple(warnings), search_trace=trace)
 
     if effective_algo == "astar":
         h = heuristic
@@ -707,43 +803,58 @@ def route(
                 warnings.append("heuristic_fallback: missing EPSG:4326 coords; using h=0")
                 h = lambda _u, _t: 0.0
         n_opt, e_opt, _cost, stats = _astar_raw(graph, request.source, request.target, request.objective, h)
+        trace = _trace(effective_algo, request.objective, stats)
         if n_opt is None or e_opt is None:
-            return _fail(graph, effective_algo, "no_route", "unreachable", "no directed path from source to target", tuple(warnings))
-        return RouteResult("ok", "", "", effective_algo, graph.graph_version, graph.snapshot_id, (_make_route_item(graph, n_opt, e_opt, request.objective),), stats, tuple(warnings))
+            return _fail(graph, effective_algo, "no_route", "unreachable", "no directed path from source to target", tuple(warnings), search_trace=trace)
+        return RouteResult("ok", "", "", effective_algo, graph.graph_version, graph.snapshot_id, (_make_route_item(graph, n_opt, e_opt, request.objective),), stats, tuple(warnings), search_trace=trace)
 
     if effective_algo == "bidirectional":
         n_opt, e_opt, _cost, stats = _bidirectional_raw(graph, request.source, request.target, request.objective)
+        trace = _trace(effective_algo, request.objective, stats)
         if n_opt is None or e_opt is None:
-            return _fail(graph, effective_algo, "no_route", "unreachable", "no directed path from source to target", tuple(warnings))
-        return RouteResult("ok", "", "", effective_algo, graph.graph_version, graph.snapshot_id, (_make_route_item(graph, n_opt, e_opt, request.objective),), stats, tuple(warnings))
+            return _fail(graph, effective_algo, "no_route", "unreachable", "no directed path from source to target", tuple(warnings), search_trace=trace)
+        return RouteResult("ok", "", "", effective_algo, graph.graph_version, graph.snapshot_id, (_make_route_item(graph, n_opt, e_opt, request.objective),), stats, tuple(warnings), search_trace=trace)
 
     if effective_algo == "alt":
         idx = alt_index if (alt_index and alt_index.graph_version == graph.graph_version and alt_index.objective == request.objective) else build_alt_index(graph, request.objective, landmark_count=int(request.options.get("landmark_count", 4)), landmarks=request.options.get("landmarks"))
         n_opt, e_opt, _cost, stats = _astar_raw(graph, request.source, request.target, request.objective, _alt_heuristic(idx))
-        stats = SearchStats(stats.nodes_popped, stats.nodes_settled, stats.edges_relaxed, stats.elapsed_ms, 0, 0, idx.preprocessing_elapsed_ms)
+        stats = SearchStats(
+            stats.nodes_popped,
+            stats.nodes_settled,
+            stats.edges_relaxed,
+            stats.elapsed_ms,
+            0,
+            0,
+            idx.preprocessing_elapsed_ms,
+            stats.expanded,
+            stats.settled,
+        )
+        trace = _trace(effective_algo, request.objective, stats)
         if n_opt is None or e_opt is None:
-            return _fail(graph, effective_algo, "no_route", "unreachable", "no directed path from source to target", tuple(warnings))
-        return RouteResult("ok", "", "", effective_algo, graph.graph_version, graph.snapshot_id, (_make_route_item(graph, n_opt, e_opt, request.objective),), stats, tuple(warnings))
+            return _fail(graph, effective_algo, "no_route", "unreachable", "no directed path from source to target", tuple(warnings), search_trace=trace)
+        return RouteResult("ok", "", "", effective_algo, graph.graph_version, graph.snapshot_id, (_make_route_item(graph, n_opt, e_opt, request.objective),), stats, tuple(warnings), search_trace=trace)
 
     if effective_algo == "ch":
         ch = ch_index if (ch_index and ch_index.graph_version == graph.graph_version and ch_index.objective == request.objective) else build_ch_index(graph, request.objective)
         edges, _cost, stats = _ch_query(ch, request.source, request.target)
+        trace = _trace(effective_algo, request.objective, stats)
         if edges is None:
-            return _fail(graph, effective_algo, "no_route", "unreachable", "no directed path from source to target", tuple(warnings))
+            return _fail(graph, effective_algo, "no_route", "unreachable", "no directed path from source to target", tuple(warnings), search_trace=trace)
         nodes = [request.source] + [graph.edges[eid].to_node for eid in edges]
-        return RouteResult("ok", "", "", effective_algo, graph.graph_version, graph.snapshot_id, (_make_route_item(graph, nodes, edges, request.objective),), stats, tuple(warnings))
+        return RouteResult("ok", "", "", effective_algo, graph.graph_version, graph.snapshot_id, (_make_route_item(graph, nodes, edges, request.objective),), stats, tuple(warnings), search_trace=trace)
 
     if effective_algo == "yen":
         max_ov = request.options.get("max_overlap", DEFAULT_MAX_OVERLAP if request.k > 1 else None)
         if max_ov is not None:
             warnings.append(f"f6_overlap_filter: max_overlap={max_ov} (deterministic policy threshold)")
         paths, stats = _yen_k_shortest(graph, request.source, request.target, request.objective, request.k, max_overlap=max_ov, pool_factor=int(request.options.get("pool_factor", 3)))
+        trace = _trace(effective_algo, request.objective, stats)
         if not paths:
-            return _fail(graph, effective_algo, "no_route", "unreachable", "no directed path from source to target", tuple(warnings))
+            return _fail(graph, effective_algo, "no_route", "unreachable", "no directed path from source to target", tuple(warnings), search_trace=trace)
         if len(paths) < request.k:
             warnings.append(f"k_greater_than_available: requested k={request.k}, found {len(paths)}")
         items = tuple(_make_route_item(graph, pn, pe, request.objective) for pn, pe, _ in paths)
-        return RouteResult("ok", "", "", effective_algo, graph.graph_version, graph.snapshot_id, items, stats, tuple(warnings))
+        return RouteResult("ok", "", "", effective_algo, graph.graph_version, graph.snapshot_id, items, stats, tuple(warnings), search_trace=trace)
 
     # time_dependent (T4)
     if request.objective != "fastest":
@@ -767,11 +878,12 @@ def route(
         edge_travel_times=request.options.get("edge_travel_times"),
         time_factor=prof["factor"],
     )
+    trace = _trace(effective_algo, request.objective, stats)
     if not fifo_ok:
-        return _fail(graph, effective_algo, "fifo_violation", "FIFO_VIOLATION", "edge travel time violates FIFO assumption", tuple(warnings))
+        return _fail(graph, effective_algo, "fifo_violation", "FIFO_VIOLATION", "edge travel time violates FIFO assumption", tuple(warnings), search_trace=trace)
     if n_opt is None or e_opt is None:
-        return _fail(graph, effective_algo, "no_route", "unreachable", "no directed path from source to target", tuple(warnings))
-    return RouteResult("ok", "", "", effective_algo, graph.graph_version, graph.snapshot_id, (_make_route_item(graph, n_opt, e_opt, request.objective, cost_override=travel_s),), stats, tuple(warnings))
+        return _fail(graph, effective_algo, "no_route", "unreachable", "no directed path from source to target", tuple(warnings), search_trace=trace)
+    return RouteResult("ok", "", "", effective_algo, graph.graph_version, graph.snapshot_id, (_make_route_item(graph, n_opt, e_opt, request.objective, cost_override=travel_s),), stats, tuple(warnings), search_trace=trace)
 
 
 def route_from_package(loaded: Any, request: RouteRequest, **kwargs: Any) -> RouteResult:
