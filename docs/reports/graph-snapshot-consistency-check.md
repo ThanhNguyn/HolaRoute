@@ -42,11 +42,11 @@
 | `roads_output_feature_count` | `checksum` | `PASS` | có | roads.geojson: feature count matches manifest (944) |
 | `barriers_output_feature_count` | `checksum` | `PASS` | có | barriers.geojson: feature count matches manifest (1704) |
 | `inventory_way_ids` | `id_scope` | `PASS` | có | Inventory có 899 way duy nhất, không trùng |
-| `valid_geojson_way_ids_and_features` | `id_scope` | `PASS` | có | valid.geojson có 923 way duy nhất và 944 feature (không đồng nhất số feature với số way) |
+| `valid_geojson_way_ids_and_features` | `id_scope` | `PASS` | có | valid.geojson lệch kỳ vọng:  |
 | `inventory_valid_overlap` | `id_scope` | `PASS` | có | Toàn bộ 899 way inventory có trong valid.geojson; 24 way còn lại là buffer-only |
 | `buffer_only_ways` | `id_scope` | `PASS` | có | Có đúng 24 way buffer-only, chỉ xuất hiện ở zone buffer |
 | `noncurrent_ways_excluded_from_graph` | `id_scope` | `PASS` | có | 16 way construction/proposed bị loại khỏi graph với reason HIGHWAY_NOT_CURRENT |
-| `graph_current_ways` | `id_scope` | `PASS` | có | Graph có 883 way hiện trạng (899 inventory − 16 noncurrent), không có buffer-only |
+| `graph_scope_expected_from_manifest` | `id_scope` | `PASS` | có | Phạm vi graph dự kiến suy ra từ manifest/inventory: 883 way hiện trạng (899 inventory − 16 dropped_source_ways), không có buffer-only; chưa đọc/xác minh trực tiếp nội dung binary .hrag |
 | `split_and_multizone_features` | `id_scope` | `PASS` | có | 17 way bị split thành nhiều part; 9 way xuất hiện cả core và buffer (944 feature ≠ 923 way) |
 | `access_coverage` | `access` | `PASS` | có | 899 way inventory có đủ 5.394 quyết định = 899 × 3 mode × 2 direction |
 | `access_fail_closed_unknown` | `access` | `PASS` | có | Không có unknown nào bị đổi thành allowed; no_decision không phải quyết định access |
@@ -54,7 +54,7 @@
 | `map_roads_access_propagation` | `access` | `PASS` | có | roads.geojson giữ nguyên quyết định access (917 feature records_joined, 27 no_decision) |
 | `lineage_graph_source` | `lineage` | `PASS` | có | Graph dùng inventory từ OSM API XML 2026-12-13 (snapshot_id=osm-hoa-lac-2026-12-13) |
 | `lineage_map_source` | `lineage` | `PASS` | có | GIS/map dựa PBF replication 2026-12-14T21:21:21Z (sequence 5000) |
-| `lineage_cross_source` | `lineage` | `WARN` | có | Khác mốc nguồn đã biết: graph dùng XML API 2026-12-13, GIS/map dùng PBF replication 2026-12-14T21:21:21Z (seq 5000); không coi là cùng một snapshot nguyên tử; scope khác core/buffer (graph 883 way hiện trạng, map 923 way / 944 feature gồm 24 buffer-only) |
+| `lineage_cross_source` | `lineage` | `WARN` | có | Khác mốc nguồn đã biết: graph dùng XML API 2026-12-13, GIS/map dùng PBF replication 2026-12-14T21:21:21Z (seq 5000); không coi là cùng một snapshot nguyên tử; scope khác core/buffer (graph 883 way hiện trạng dự kiến suy ra từ manifest, chưa giải mã .hrag; map 923 way / 944 feature gồm 24 buffer-only) |
 | `raw_xml_sha256` | `raw_source` | `PASS` | có | Raw OSM API XML: SHA-256 matches manifest |
 | `raw_pbf_source_sha256` | `raw_source` | `PASS` | có | Raw PBF Vietnam nguồn: SHA-256 matches manifest |
 | `raw_pbf_extract_sha256` | `raw_source` | `PASS` | có | PBF bbox extract: SHA-256 matches manifest |
@@ -69,8 +69,10 @@
 | Valid GeoJSON unique ways | 923 |
 | Buffer-only ways | 24 |
 | Construction/proposed bị loại khỏi graph | 16 |
-| Graph way hiện trạng | 883 |
+| Graph way hiện trạng (dự kiến, suy ra từ manifest) | 883 |
 | Way bị split thành nhiều part | 17 |
+
+Lưu ý mức độ xác minh graph: `inferred_from_manifest_inventory_minus_dropped_source_ways`; `binary_hrag_decoded=False`. 883 way là phạm vi dự kiến suy ra từ inventory − `dropped_source_ways`, **chưa xác minh trực tiếp nội dung binary `.hrag`**.
 
 Zone feature counts: `buffer`=40, `core`=904
 
@@ -125,9 +127,13 @@ Way bị split thành nhiều feature:
 | Cùng ngày lịch? | `False` |
 | Tuyên bố cùng snapshot nguyên tử? | `False` |
 
-Khác biệt scope: graph 883 way hiện trạng trên 899 way inventory; map 923 way / 944 feature gồm 24 way buffer-only.
+Khác biệt scope: graph 883 way hiện trạng dự kiến (suy ra từ manifest, chưa giải mã .hrag) trên 899 way inventory; map 923 way / 944 feature gồm 24 way buffer-only.
 
 ## Nguồn raw (gitignored) và giới hạn
+
+- Chế độ nguồn raw: `local_raw_files_available` (3/3 file có trên máy; 0 kiểm tra `NOT_CHECKED`).
+- Tất cả raw XML/PBF có trên máy và đã được kiểm tra SHA-256 trực tiếp.
+- Phân biệt lần chạy: có raw files → checksum raw được kiểm tra trực tiếp; clean checkout không có `data/raw` → raw checks `NOT_CHECKED` và kết luận toàn bộ không thể là `PASS`.
 
 | Kiểm tra | Trạng thái | Ghi chú |
 |---|---|---|
@@ -139,7 +145,8 @@ Không tự động hóa trong công cụ này (giữ ở báo cáo điều tra 
 
 - Đối chiếu từng object XML/PBF ↔ inventory (cần raw source; công cụ chỉ xác minh hash raw khi có file).
 - Đọc trực tiếp header PBF bằng pyosmium để tái xác minh replication timestamp/sequence (hiện đọc từ manifest; raw PBF không có trong Git).
-- Kiểm tra chi tiết nội dung geometry sau clip/split bằng shapely và giải mã nhị phân `.hrag`.
+- Kiểm tra chi tiết nội dung geometry sau clip/split bằng shapely.
+- Giải mã nhị phân `.hrag`: phạm vi 883 way hiện trạng chỉ được suy ra gián tiếp từ `roads-inventory.csv` − `dropped_source_ways`, chưa xác minh trực tiếp nội dung artifact graph.
 - `docs/reports/route-validity-audit.md` (chưa tồn tại trong repo).
 
 ## Chạy lại

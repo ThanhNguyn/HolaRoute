@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import json
 import shutil
 import subprocess
@@ -148,6 +149,112 @@ class GraphSnapshotConsistencyAuditTests(unittest.TestCase):
         )
         self.assertEqual(self.check_by_id(report, "inventory_valid_overlap")["status"], "FAIL")
         self.assertEqual(report["overall"]["status"], "FAIL")
+
+    def test_part_id_null_or_invalid_fails_without_crash(self):
+        valid_rel = "data/processed/hoa-lac-valid.geojson"
+        original = (self.base / valid_rel).read_text(encoding="utf-8")
+        for value, label in ((None, "null"), ("not-an-int", "string"), (-1, "negative")):
+            with self.subTest(part_id=value):
+                valid = json.loads(original)
+                valid["features"][0]["properties"]["part_id"] = value
+                self.write_json(valid_rel, valid)
+                report, _, _ = self.run_audit(f"part-{label}")
+                item = self.check_by_id(report, "valid_geojson_way_ids_and_features")
+                self.assertEqual(item["status"], "FAIL")
+                self.assertTrue(
+                    any("part_id" in error for error in item["details"]["malformed_errors"])
+                )
+                self.assertEqual(
+                    self.check_by_id(report, "split_and_multizone_features")["status"], "FAIL"
+                )
+                self.assertEqual(report["overall"]["status"], "FAIL")
+                (self.base / valid_rel).write_text(original, encoding="utf-8", newline="\n")
+
+    def test_malformed_access_structure_fails_without_crash(self):
+        roads_rel = "data/derived/map-layers/roads.geojson"
+        roads = self.load_json(roads_rel)
+        buffer_feature = next(
+            f
+            for f in roads["features"]
+            if f["properties"]["access_record_status"] == "no_decision"
+        )
+        buffer_feature["properties"]["access"] = "not-an-object"
+        joined_feature = next(
+            f
+            for f in roads["features"]
+            if f["properties"]["access_record_status"] == "records_joined"
+        )
+        joined_feature["properties"]["access"]["foot"] = "not-an-object"
+        joined_feature["properties"]["access"]["motorcycle"] = {"forward": "not-an-object"}
+        joined_feature["properties"]["access"]["motorcar"] = {"forward": {}, "backward": []}
+        self.write_json(roads_rel, roads)
+        report, _, _ = self.run_audit()
+        buffer_item = self.check_by_id(report, "buffer_only_no_decision_distinction")
+        self.assertEqual(buffer_item["status"], "FAIL")
+        self.assertIn("access has type str", " ".join(buffer_item["details"]["errors"]))
+        propagation_item = self.check_by_id(report, "map_roads_access_propagation")
+        self.assertEqual(propagation_item["status"], "FAIL")
+        errors = " ".join(propagation_item["details"]["errors"])
+        self.assertIn("access['foot'] has type str", errors)
+        self.assertIn("access['motorcycle']['forward'] has type str", errors)
+        self.assertIn("access['motorcar']['backward'] has type list", errors)
+        self.assertEqual(report["overall"]["status"], "FAIL")
+
+    def test_graph_scope_is_explicitly_inferred_not_binary_verified(self):
+        report, _, _ = self.run_audit()
+        item = self.check_by_id(report, "graph_scope_expected_from_manifest")
+        self.assertEqual(item["status"], "PASS")
+        self.assertEqual(
+            item["details"]["verification_method"],
+            "inferred_from_manifest_inventory_minus_dropped_source_ways",
+        )
+        self.assertFalse(item["details"]["binary_hrag_decoded"])
+        self.assertFalse(item["details"]["direct_artifact_verification"])
+        self.assertIn("chưa đọc/xác minh trực tiếp", item["message"])
+        verification = report["scope"]["graph_scope_verification"]
+        self.assertFalse(verification["binary_hrag_decoded"])
+        self.assertFalse(verification["direct_artifact_verification"])
+        lineage_scope = report["lineage"]["scope_differences"]
+        self.assertFalse(lineage_scope["graph_binary_hrag_decoded"])
+
+    def test_raw_source_modes_distinguish_clean_checkout_and_local_files(self):
+        clean_report, _, _ = self.run_audit("clean")
+        self.assertEqual(clean_report["raw_sources"]["mode"], "clean_checkout_raw_not_available")
+        self.assertEqual(clean_report["raw_sources"]["raw_checks_not_checked"], 3)
+        self.assertEqual(len(clean_report["raw_sources"]["missing_files"]), 3)
+        self.assertEqual(clean_report["overall"]["status"], "NOT_CHECKED")
+
+        xml_rel = "data/raw/osm-hoa-lac-osm-api-map.xml"
+        pbf_in_rel = "data/raw/vietnam-261214.osm.pbf"
+        pbf_ext_rel = "data/processed/osm/hoa-lac-bbox-extract.osm.pbf"
+        raw_contents = {
+            xml_rel: b"<osm version=\"0.6\"/>",
+            pbf_in_rel: b"dummy-pbf-source",
+            pbf_ext_rel: b"dummy-pbf-extract",
+        }
+        for rel, content in raw_contents.items():
+            target = self.base / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+        snapshot_rel = "data/manifests/osm-hoa-lac-snapshot.json"
+        snapshot = self.load_json(snapshot_rel)
+        snapshot["sha256"] = hashlib.sha256(raw_contents[xml_rel]).hexdigest()
+        self.write_json(snapshot_rel, snapshot)
+        bbox_rel = "data/manifests/osm-hoa-lac-bbox-extract.json"
+        bbox = self.load_json(bbox_rel)
+        bbox["input"]["sha256"] = hashlib.sha256(raw_contents[pbf_in_rel]).hexdigest()
+        bbox["output"]["sha256"] = hashlib.sha256(raw_contents[pbf_ext_rel]).hexdigest()
+        self.write_json(bbox_rel, bbox)
+
+        local_report, _, _ = self.run_audit("local")
+        self.assertEqual(local_report["raw_sources"]["mode"], "local_raw_files_available")
+        self.assertEqual(local_report["raw_sources"]["raw_checks_not_checked"], 0)
+        self.assertEqual(local_report["raw_sources"]["raw_checks_passed_or_failed"], 3)
+        self.assertEqual(local_report["raw_sources"]["missing_files"], [])
+        for check_id in ("raw_xml_sha256", "raw_pbf_source_sha256", "raw_pbf_extract_sha256"):
+            self.assertEqual(self.check_by_id(local_report, check_id)["status"], "PASS")
+        self.assertNotEqual(local_report["overall"]["status"], "NOT_CHECKED")
+        self.assertNotEqual(local_report["overall"]["status"], "PASS")
 
     def test_split_way_multiple_parts_is_reported(self):
         valid_rel = "data/processed/hoa-lac-valid.geojson"

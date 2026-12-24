@@ -212,13 +212,14 @@
       "category": "id_scope",
       "status": "PASS",
       "important": true,
-      "message": "valid.geojson có 923 way duy nhất và 944 feature (không đồng nhất số feature với số way)",
+      "message": "valid.geojson lệch kỳ vọng: ",
       "details": {
         "features": 944,
         "unique_ways": 923,
         "expected_features": 944,
         "expected_unique_ways": 923,
         "invalid_osm_ids": [],
+        "malformed_errors": [],
         "zone_feature_counts": {
           "buffer": 40,
           "core": 904
@@ -311,16 +312,19 @@
       }
     },
     {
-      "id": "graph_current_ways",
+      "id": "graph_scope_expected_from_manifest",
       "category": "id_scope",
       "status": "PASS",
       "important": true,
-      "message": "Graph có 883 way hiện trạng (899 inventory − 16 noncurrent), không có buffer-only",
+      "message": "Phạm vi graph dự kiến suy ra từ manifest/inventory: 883 way hiện trạng (899 inventory − 16 dropped_source_ways), không có buffer-only; chưa đọc/xác minh trực tiếp nội dung binary .hrag",
       "details": {
+        "verification_method": "inferred_from_manifest_inventory_minus_dropped_source_ways",
+        "binary_hrag_decoded": false,
+        "direct_artifact_verification": false,
         "inventory_way_count": 899,
         "dropped_noncurrent_count": 16,
-        "graph_current_way_count": 883,
-        "expected_graph_current_way_count": 883,
+        "expected_graph_way_count": 883,
+        "expected_graph_way_count_baseline": 883,
         "buffer_only_in_graph": 0,
         "errors": []
       }
@@ -766,7 +770,7 @@
       "category": "lineage",
       "status": "WARN",
       "important": true,
-      "message": "Khác mốc nguồn đã biết: graph dùng XML API 2026-12-13, GIS/map dùng PBF replication 2026-12-14T21:21:21Z (seq 5000); không coi là cùng một snapshot nguyên tử; scope khác core/buffer (graph 883 way hiện trạng, map 923 way / 944 feature gồm 24 buffer-only)",
+      "message": "Khác mốc nguồn đã biết: graph dùng XML API 2026-12-13, GIS/map dùng PBF replication 2026-12-14T21:21:21Z (seq 5000); không coi là cùng một snapshot nguyên tử; scope khác core/buffer (graph 883 way hiện trạng dự kiến suy ra từ manifest, chưa giải mã .hrag; map 923 way / 944 feature gồm 24 buffer-only)",
       "details": {
         "graph_xml_retrieved_at_utc": "2026-12-13T14:44:51Z",
         "graph_xml_date": "2026-12-13",
@@ -781,6 +785,8 @@
         "scope_differences": {
           "graph_inventory_source_ways": 899,
           "graph_current_ways": 883,
+          "graph_scope_verification_method": "inferred_from_manifest_inventory_minus_dropped_source_ways",
+          "graph_binary_hrag_decoded": false,
           "graph_dropped_noncurrent_ways": 16,
           "map_valid_unique_ways": 923,
           "map_valid_features": 944,
@@ -881,6 +887,12 @@
       "1570327495"
     ],
     "graph_current_way_count": 883,
+    "graph_scope_verification": {
+      "method": "inferred_from_manifest_inventory_minus_dropped_source_ways",
+      "binary_hrag_decoded": false,
+      "direct_artifact_verification": false,
+      "note": "883 way hiện trạng là phạm vi graph dự kiến suy ra từ manifest/inventory (899 inventory − 16 dropped_source_ways); chưa đọc trực tiếp binary .hrag và không tuyên bố đã xác minh 883 way trong artifact thực tế."
+    },
     "split_ways": [
       {
         "osm_way_id": "640496776",
@@ -1202,6 +1214,20 @@
       "core": 904
     }
   },
+  "raw_sources": {
+    "mode": "local_raw_files_available",
+    "raw_checks_total": 3,
+    "raw_checks_passed_or_failed": 3,
+    "raw_checks_not_checked": 0,
+    "available_check_ids": [
+      "raw_xml_sha256",
+      "raw_pbf_source_sha256",
+      "raw_pbf_extract_sha256"
+    ],
+    "not_checked_check_ids": [],
+    "missing_files": [],
+    "note": "Tất cả raw XML/PBF có trên máy và đã được kiểm tra SHA-256 trực tiếp."
+  },
   "access": {
     "rows": 5394,
     "ways_with_records": 899,
@@ -1231,6 +1257,8 @@
     "scope_differences": {
       "graph_inventory_source_ways": 899,
       "graph_current_ways": 883,
+      "graph_scope_verification_method": "inferred_from_manifest_inventory_minus_dropped_source_ways",
+      "graph_binary_hrag_decoded": false,
       "graph_dropped_noncurrent_ways": 16,
       "map_valid_unique_ways": 923,
       "map_valid_features": 944,

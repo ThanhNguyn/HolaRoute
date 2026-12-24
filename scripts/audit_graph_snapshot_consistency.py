@@ -89,6 +89,34 @@ def normalize_way_id(raw: Any) -> str:
     return value
 
 
+def access_slot(
+    access: Any, mode: str, direction: str
+) -> tuple[dict[str, Any] | None, str | None]:
+    """Safely fetch access[mode][direction], returning a structural error instead of raising."""
+    if not isinstance(access, dict):
+        return None, f"access has type {type(access).__name__}, expected object"
+    mode_value = access.get(mode)
+    if not isinstance(mode_value, dict):
+        return (
+            None,
+            f"access[{mode!r}] has type {type(mode_value).__name__}, expected object",
+        )
+    slot = mode_value.get(direction)
+    if not isinstance(slot, dict):
+        return (
+            None,
+            f"access[{mode!r}][{direction!r}] has type {type(slot).__name__}, expected object",
+        )
+    return slot, None
+
+
+def part_sort_key(item: dict[str, Any]) -> tuple[str, int, int, str]:
+    part = item.get("part_id")
+    if isinstance(part, int) and not isinstance(part, bool):
+        return (str(item.get("zone", "")), 0, part, "")
+    return (str(item.get("zone", "")), 1, 0, str(part))
+
+
 def sorted_ids(ids: set[str] | list[str]) -> list[str]:
     def key(value: str) -> tuple[int, int | str]:
         return (0, int(value)) if value.isdigit() else (1, value)
@@ -471,7 +499,7 @@ def run_audit(paths: dict[str, Path], base_dir: Path) -> dict[str, Any]:
     way_features: dict[str, list[dict[str, Any]]] = {}
     way_zones: dict[str, set[str]] = {}
     zone_feature_counts: Counter[str] = Counter()
-    part_counter: Counter[str] = Counter()
+    malformed_valid_errors: list[str] = []
     invalid_feature_ids: list[str] = []
     if valid_features is not None:
         for feature in valid_features:
@@ -485,10 +513,25 @@ def run_audit(paths: dict[str, Path], base_dir: Path) -> dict[str, Any]:
                 invalid_feature_ids.append(raw_id)
             valid_feature_way_ids.append(way_id)
             valid_way_ids.add(way_id)
-            zone = str(props.get("zone", ""))
+            raw_zone = props.get("zone")
+            if not isinstance(raw_zone, str) or not raw_zone:
+                malformed_valid_errors.append(
+                    f"way {way_id}: invalid zone {raw_zone!r} (expected non-empty string)"
+                )
+            zone = str(raw_zone) if raw_zone is not None else ""
             zone_feature_counts[zone] += 1
-            part = int(props.get("part_id", 0))
-            part_counter[f"{way_id}:{zone}:{part}"] += 1
+            raw_part_id = props.get("part_id", 0)
+            if (
+                isinstance(raw_part_id, int)
+                and not isinstance(raw_part_id, bool)
+                and raw_part_id >= 0
+            ):
+                part: int | None = raw_part_id
+            else:
+                part = None
+                malformed_valid_errors.append(
+                    f"way {way_id}: invalid part_id {raw_part_id!r} (expected non-negative integer)"
+                )
             way_features.setdefault(way_id, []).append({"zone": zone, "part_id": part})
             way_zones.setdefault(way_id, set()).add(zone)
 
@@ -497,26 +540,39 @@ def run_audit(paths: dict[str, Path], base_dir: Path) -> dict[str, Any]:
         and len(valid_features) == EXPECTED_VALID_FEATURES
         and len(valid_way_ids) == EXPECTED_VALID_UNIQUE_WAYS
         and not invalid_feature_ids
+        and not malformed_valid_errors
     )
+    valid_error_parts: list[str] = []
+    if valid_features is not None:
+        if len(valid_features) != EXPECTED_VALID_FEATURES:
+            valid_error_parts.append(
+                f"features={len(valid_features)} expected={EXPECTED_VALID_FEATURES}"
+            )
+        if len(valid_way_ids) != EXPECTED_VALID_UNIQUE_WAYS:
+            valid_error_parts.append(
+                f"unique_ways={len(valid_way_ids)} expected={EXPECTED_VALID_UNIQUE_WAYS}"
+            )
+        if invalid_feature_ids:
+            valid_error_parts.append(f"invalid_ids={len(invalid_feature_ids)}")
+        if malformed_valid_errors:
+            valid_error_parts.append(f"malformed_fields={len(malformed_valid_errors)}")
     checks.append(
         check(
             "valid_geojson_way_ids_and_features",
             "id_scope",
             PASS if valid_ok else FAIL,
             (
-                f"valid.geojson lệch kỳ vọng: features={len(valid_features or [])}, "
-                f"unique_ways={len(valid_way_ids)}, invalid_ids={len(invalid_feature_ids)}"
-                if valid_features is not None
-                else f"valid.geojson không đọc được: {valid_f_err}"
-            )
-            if not valid_ok
-            else "valid.geojson có 923 way duy nhất và 944 feature (không đồng nhất số feature với số way)",
+                f"valid.geojson không đọc được: {valid_f_err}"
+                if valid_features is None
+                else "valid.geojson lệch kỳ vọng: " + "; ".join(valid_error_parts)
+            ),
             {
                 "features": len(valid_features or []),
                 "unique_ways": len(valid_way_ids),
                 "expected_features": EXPECTED_VALID_FEATURES,
                 "expected_unique_ways": EXPECTED_VALID_UNIQUE_WAYS,
                 "invalid_osm_ids": sorted(invalid_feature_ids)[:20],
+                "malformed_errors": malformed_valid_errors[:50],
                 "zone_feature_counts": {key: zone_feature_counts[key] for key in sorted(zone_feature_counts)},
             },
         )
@@ -660,17 +716,24 @@ def run_audit(paths: dict[str, Path], base_dir: Path) -> dict[str, Any]:
             )
     checks.append(
         check(
-            "graph_current_ways",
+            "graph_scope_expected_from_manifest",
             "id_scope",
             FAIL if graph_scope_errors else PASS,
-            "Phạm vi way hiện trạng trong graph lệch: " + "; ".join(graph_scope_errors)
+            "Phạm vi graph dự kiến suy ra từ manifest lệch: " + "; ".join(graph_scope_errors)
             if graph_scope_errors
-            else "Graph có 883 way hiện trạng (899 inventory − 16 noncurrent), không có buffer-only",
+            else (
+                "Phạm vi graph dự kiến suy ra từ manifest/inventory: 883 way hiện trạng "
+                "(899 inventory − 16 dropped_source_ways), không có buffer-only; "
+                "chưa đọc/xác minh trực tiếp nội dung binary .hrag"
+            ),
             {
+                "verification_method": "inferred_from_manifest_inventory_minus_dropped_source_ways",
+                "binary_hrag_decoded": False,
+                "direct_artifact_verification": False,
                 "inventory_way_count": len(inventory_ids),
                 "dropped_noncurrent_count": len(dropped_ids),
-                "graph_current_way_count": len(graph_current_way_ids),
-                "expected_graph_current_way_count": EXPECTED_GRAPH_CURRENT_WAYS,
+                "expected_graph_way_count": len(graph_current_way_ids),
+                "expected_graph_way_count_baseline": EXPECTED_GRAPH_CURRENT_WAYS,
                 "buffer_only_in_graph": 0,
                 "errors": graph_scope_errors,
             },
@@ -682,7 +745,7 @@ def run_audit(paths: dict[str, Path], base_dir: Path) -> dict[str, Any]:
     buffer_only_split = sorted_ids(buffer_only_ids & split_way_ids)
     split_details = []
     for way_id in sorted_ids(split_way_ids):
-        parts = sorted(way_features[way_id], key=lambda item: (item["zone"], item["part_id"]))
+        parts = sorted(way_features[way_id], key=part_sort_key)
         split_details.append(
             {
                 "osm_way_id": way_id,
@@ -691,7 +754,7 @@ def run_audit(paths: dict[str, Path], base_dir: Path) -> dict[str, Any]:
                 "parts": parts,
             }
         )
-    split_errors: list[str] = []
+    split_errors: list[str] = list(malformed_valid_errors)
     if len(split_way_ids) != EXPECTED_SPLIT_WAYS:
         split_errors.append(f"split ways={len(split_way_ids)} expected={EXPECTED_SPLIT_WAYS}")
     if len(multizone_way_ids) != EXPECTED_MULTIZONE_WAYS:
@@ -904,14 +967,21 @@ def run_audit(paths: dict[str, Path], base_dir: Path) -> dict[str, Any]:
                     buffer_access_errors.append(f"{way_id}: buffer-only feature with zone={entry.get('zone')}")
                 access = entry.get("access")
                 if not isinstance(access, dict):
-                    buffer_access_errors.append(f"{way_id}: missing access object")
+                    buffer_access_errors.append(
+                        f"{way_id}: access has type {type(access).__name__}, expected object"
+                    )
                     continue
                 for mode in MODE_ORDER:
                     for direction in DIRECTION_ORDER:
-                        slot = (access.get(mode) or {}).get(direction) or {}
-                        if slot.get("decision") != "no_decision":
+                        buffer_slot, slot_error = access_slot(access, mode, direction)
+                        if slot_error is not None:
+                            buffer_access_errors.append(f"{way_id}: {slot_error}")
+                            continue
+                        assert buffer_slot is not None
+                        buffer_decision = buffer_slot.get("decision")
+                        if buffer_decision != "no_decision":
                             buffer_access_errors.append(
-                                f"{way_id}:{mode}:{direction}: expected no_decision, got {slot.get('decision')}"
+                                f"{way_id}:{mode}:{direction}: expected no_decision, got {buffer_decision!r}"
                             )
         if roads_way_access_statuses:
             wrong_statuses = {
@@ -980,18 +1050,24 @@ def run_audit(paths: dict[str, Path], base_dir: Path) -> dict[str, Any]:
             for feature in features:
                 access = feature.get("access")
                 if not isinstance(access, dict):
-                    propagation_errors.append(f"{way_id}: missing access object")
+                    propagation_errors.append(
+                        f"{way_id}: access has type {type(access).__name__}, expected object"
+                    )
                     continue
                 for mode in MODE_ORDER:
                     for direction in DIRECTION_ORDER:
                         source_decision = (
                             source_modes.get(mode, {}).get(direction, {}).get("decision")
                         )
-                        map_slot = (access.get(mode) or {}).get(direction) or {}
+                        map_slot, slot_error = access_slot(access, mode, direction)
+                        if slot_error is not None:
+                            propagation_errors.append(f"{way_id}: {slot_error}")
+                            continue
+                        assert map_slot is not None
                         map_decision = map_slot.get("decision")
                         if map_decision != source_decision:
                             propagation_errors.append(
-                                f"{way_id}:{mode}:{direction}: map={map_decision} source={source_decision}"
+                                f"{way_id}:{mode}:{direction}: map={map_decision!r} source={source_decision!r}"
                             )
     # Cross-check map manifest access summary when present.
     if map_manifest is not None:
@@ -1024,7 +1100,12 @@ def run_audit(paths: dict[str, Path], base_dir: Path) -> dict[str, Any]:
         if get_nested(map_manifest, "roads.decision_counts"):
             for mode in MODE_ORDER:
                 for direction in DIRECTION_ORDER:
-                    counts = get_nested(map_manifest, f"roads.decision_counts.{mode}.{direction}") or {}
+                    counts = get_nested(map_manifest, f"roads.decision_counts.{mode}.{direction}")
+                    if not isinstance(counts, dict):
+                        propagation_errors.append(
+                            f"map manifest decision_counts.{mode}.{direction} is not an object"
+                        )
+                        continue
                     if counts.get("no_decision") != EXPECTED_MAP_NO_DECISION_FEATURES:
                         propagation_errors.append(
                             f"map manifest decision_counts.{mode}.{direction}.no_decision="
@@ -1152,6 +1233,8 @@ def run_audit(paths: dict[str, Path], base_dir: Path) -> dict[str, Any]:
         "scope_differences": {
             "graph_inventory_source_ways": EXPECTED_INVENTORY_WAYS,
             "graph_current_ways": len(graph_current_way_ids),
+            "graph_scope_verification_method": "inferred_from_manifest_inventory_minus_dropped_source_ways",
+            "graph_binary_hrag_decoded": False,
             "graph_dropped_noncurrent_ways": len(dropped_ids),
             "map_valid_unique_ways": len(valid_way_ids),
             "map_valid_features": len(valid_features or []),
@@ -1167,8 +1250,9 @@ def run_audit(paths: dict[str, Path], base_dir: Path) -> dict[str, Any]:
         lineage_message = (
             f"Khác mốc nguồn đã biết: graph dùng XML API {xml_date}, GIS/map dùng PBF replication "
             f"{replication_timestamp} (seq {replication_sequence}); không coi là cùng một snapshot nguyên tử; "
-            f"scope khác core/buffer (graph {len(graph_current_way_ids)} way hiện trạng, map "
-            f"{len(valid_way_ids)} way / {len(valid_features or [])} feature gồm {len(buffer_only_ids)} buffer-only)"
+            f"scope khác core/buffer (graph {len(graph_current_way_ids)} way hiện trạng dự kiến suy ra từ manifest, "
+            f"chưa giải mã .hrag; map {len(valid_way_ids)} way / {len(valid_features or [])} feature "
+            f"gồm {len(buffer_only_ids)} buffer-only)"
         )
     else:
         lineage_status = PASS
@@ -1260,6 +1344,36 @@ def run_audit(paths: dict[str, Path], base_dir: Path) -> dict[str, Any]:
             )
         )
 
+    raw_checks = [item for item in checks if item["category"] == "raw_source"]
+    raw_not_checked = [item for item in raw_checks if item["status"] == NOT_CHECKED]
+    raw_available = [item for item in raw_checks if item["status"] != NOT_CHECKED]
+    if not raw_not_checked:
+        raw_mode = "local_raw_files_available"
+        raw_note = "Tất cả raw XML/PBF có trên máy và đã được kiểm tra SHA-256 trực tiếp."
+    elif raw_available:
+        raw_mode = "partial_raw_available"
+        raw_note = "Một phần raw XML/PBF có trên máy; các file thiếu được đánh NOT_CHECKED, không giả PASS."
+    else:
+        raw_mode = "clean_checkout_raw_not_available"
+        raw_note = (
+            "Không có raw XML/PBF trên máy (thường gặp trên clean checkout vì data/raw bị gitignore); "
+            "các kiểm tra raw là NOT_CHECKED và kết luận toàn bộ không thể là PASS."
+        )
+    raw_sources_summary = {
+        "mode": raw_mode,
+        "raw_checks_total": len(raw_checks),
+        "raw_checks_passed_or_failed": len(raw_available),
+        "raw_checks_not_checked": len(raw_not_checked),
+        "available_check_ids": [item["id"] for item in raw_available],
+        "not_checked_check_ids": [item["id"] for item in raw_not_checked],
+        "missing_files": [
+            item["details"].get("file")
+            for item in raw_not_checked
+            if isinstance(item.get("details"), dict)
+        ],
+        "note": raw_note,
+    }
+
     status_counts = {PASS: 0, FAIL: 0, WARN: 0, NOT_CHECKED: 0}
     for item in checks:
         status_counts[item["status"]] += 1
@@ -1318,11 +1432,22 @@ def run_audit(paths: dict[str, Path], base_dir: Path) -> dict[str, Any]:
             "buffer_only_ways": sorted_ids(buffer_only_ids),
             "dropped_noncurrent_ways": sorted_ids(dropped_ids),
             "graph_current_way_count": len(graph_current_way_ids),
+            "graph_scope_verification": {
+                "method": "inferred_from_manifest_inventory_minus_dropped_source_ways",
+                "binary_hrag_decoded": False,
+                "direct_artifact_verification": False,
+                "note": (
+                    "883 way hiện trạng là phạm vi graph dự kiến suy ra từ manifest/inventory "
+                    "(899 inventory − 16 dropped_source_ways); chưa đọc trực tiếp binary .hrag "
+                    "và không tuyên bố đã xác minh 883 way trong artifact thực tế."
+                ),
+            },
             "split_ways": split_details,
             "zone_feature_counts": {
                 key: zone_feature_counts[key] for key in sorted(zone_feature_counts)
             },
         },
+        "raw_sources": raw_sources_summary,
         "access": {
             "rows": len(access_rows or []),
             "ways_with_records": len(access_by_way),
@@ -1357,6 +1482,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     scope = report["scope"]
     access = report["access"]
     lineage = report["lineage"]
+    raw_sources = report["raw_sources"]
     lines = [
         "# Kiểm tra nhất quán Graph/GIS snapshot (tự động)",
         "",
@@ -1410,8 +1536,14 @@ def render_markdown(report: dict[str, Any]) -> str:
             f"| Valid GeoJSON unique ways | {scope['valid_unique_ways']} |",
             f"| Buffer-only ways | {len(scope['buffer_only_ways'])} |",
             f"| Construction/proposed bị loại khỏi graph | {len(scope['dropped_noncurrent_ways'])} |",
-            f"| Graph way hiện trạng | {scope['graph_current_way_count']} |",
+            f"| Graph way hiện trạng (dự kiến, suy ra từ manifest) | {scope['graph_current_way_count']} |",
             f"| Way bị split thành nhiều part | {len(scope['split_ways'])} |",
+            "",
+            "Lưu ý mức độ xác minh graph: "
+            f"`{scope['graph_scope_verification']['method']}`; "
+            f"`binary_hrag_decoded={scope['graph_scope_verification']['binary_hrag_decoded']}`. "
+            "883 way là phạm vi dự kiến suy ra từ inventory − `dropped_source_ways`, "
+            "**chưa xác minh trực tiếp nội dung binary `.hrag`**.",
             "",
             "Zone feature counts: "
             + ", ".join(f"`{key}`={value}" for key, value in scope["zone_feature_counts"].items()),
@@ -1477,16 +1609,32 @@ def render_markdown(report: dict[str, Any]) -> str:
             f"| Tuyên bố cùng snapshot nguyên tử? | `{lineage.get('atomic_single_snapshot_claimed')}` |",
             "",
             "Khác biệt scope: "
-            f"graph {lineage['scope_differences']['graph_current_ways']} way hiện trạng "
-            f"trên {lineage['scope_differences']['graph_inventory_source_ways']} way inventory; "
+            f"graph {lineage['scope_differences']['graph_current_ways']} way hiện trạng dự kiến "
+            f"(suy ra từ manifest, chưa giải mã .hrag) trên "
+            f"{lineage['scope_differences']['graph_inventory_source_ways']} way inventory; "
             f"map {lineage['scope_differences']['map_valid_unique_ways']} way / "
             f"{lineage['scope_differences']['map_valid_features']} feature gồm "
             f"{lineage['scope_differences']['map_buffer_only_ways']} way buffer-only.",
             "",
             "## Nguồn raw (gitignored) và giới hạn",
             "",
+            f"- Chế độ nguồn raw: `{raw_sources['mode']}` "
+            f"({raw_sources['raw_checks_passed_or_failed']}/{raw_sources['raw_checks_total']} file có trên máy; "
+            f"{raw_sources['raw_checks_not_checked']} kiểm tra `NOT_CHECKED`).",
+            f"- {raw_sources['note']}",
+            "- Phân biệt lần chạy: có raw files → checksum raw được kiểm tra trực tiếp; "
+            "clean checkout không có `data/raw` → raw checks `NOT_CHECKED` và kết luận toàn bộ "
+            "không thể là `PASS`.",
+            "",
         ]
     )
+    missing_raw_files = raw_sources.get("missing_files") or []
+    if missing_raw_files:
+        lines.append(
+            "- File raw thiếu: "
+            + ", ".join(f"`{_cell(path)}`" for path in missing_raw_files)
+        )
+        lines.append("")
     raw_checks = [item for item in checks if item["category"] == "raw_source"]
     if raw_checks:
         lines.extend(["| Kiểm tra | Trạng thái | Ghi chú |", "|---|---|---|"])
@@ -1500,7 +1648,9 @@ def render_markdown(report: dict[str, Any]) -> str:
             "- Đối chiếu từng object XML/PBF ↔ inventory (cần raw source; công cụ chỉ xác minh hash raw khi có file).",
             "- Đọc trực tiếp header PBF bằng pyosmium để tái xác minh replication timestamp/sequence "
             "(hiện đọc từ manifest; raw PBF không có trong Git).",
-            "- Kiểm tra chi tiết nội dung geometry sau clip/split bằng shapely và giải mã nhị phân `.hrag`.",
+            "- Kiểm tra chi tiết nội dung geometry sau clip/split bằng shapely.",
+            "- Giải mã nhị phân `.hrag`: phạm vi 883 way hiện trạng chỉ được suy ra gián tiếp từ "
+            "`roads-inventory.csv` − `dropped_source_ways`, chưa xác minh trực tiếp nội dung artifact graph.",
             "- `docs/reports/route-validity-audit.md` (chưa tồn tại trong repo).",
             "",
             "## Chạy lại",
