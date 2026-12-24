@@ -1,6 +1,6 @@
 # Audit tính hợp lệ dữ liệu định tuyến — Hòa Lạc (Phase 7.3 / Task 4)
 
-> **Phạm vi:** Chỉ Task 4 (audit tĩnh dữ liệu nguồn + kiểm tra route execution có điều kiện), chưa làm Task 5.
+> **Phạm vi:** Task 4 (audit tĩnh dữ liệu nguồn + kiểm tra route execution có điều kiện) và bổ sung regression tests Task 5 (§9), không sửa nguồn dữ liệu/graph/map/engine/API/UI.
 > **Đầu ra kèm theo:** [`route-audit-matrix.csv`](route-audit-matrix.csv) — 372 dòng, 31 way mẫu.
 > **Nguyên tắc:** Không giả lập route thành công, không tạo edge/route ID, không suy luận access từ OSM tags/geometry, không coi `unknown` là `allowed` hoặc `prohibited`.
 
@@ -139,7 +139,7 @@ Theo chiều (trên toàn bộ 372 dòng): `forward` = 186, `backward` = 186; tr
 4. **Snapshot/source chưa thống nhất:** cần chốt canonical snapshot cho graph (API 2026-12-13) và map/buffer (PBF 2026-12-14) theo đề xuất của audit snapshot trước; chưa sửa manifest/rebuild trong Task 4.
 5. **Buffer-only ngoài graph/inventory/access:** 7 way buffer-only mẫu (và tổng 24 way buffer-only) không có access record, map gắn `no_decision`; cần quyết định scope buffer và quy trình access riêng, không suy luận allowed.
 6. **Per-edge access state không được expose trong profile artifact:** manifest chỉ có aggregate states; profile `.hrag` 0 edge. Audit chỉ xác minh được access decision ở cấp way×mode×direction và edge tồn tại ở candidate graph, chưa xác minh được state per-edge trong graph engine.
-7. **Đề xuất cho Task 5 (chưa thực hiện):** thêm regression test cho fail-closed `blocked_no_allowed_edges` khi `allowed_edges=0`; test `unknown`/`osm_only` không bao giờ thành `allowed`; test way `HIGHWAY_NOT_CURRENT` vắng khỏi graph; test barrier crossing vẫn `unknown`; test buffer-only `no_decision`; và test lineage/snapshot khi có thay đổi dữ liệu.
+7. **Regression tests cho Task 5:** đã bổ sung ở [`tests/test_data_regression.py`](../../tests/test_data_regression.py) và [`tests/test_graph_snapshot_consistency.py`](../../tests/test_graph_snapshot_consistency.py); xem chi tiết §9.
 
 ### Kiểm tra đã chạy
 
@@ -148,5 +148,26 @@ Theo chiều (trên toàn bộ 372 dòng): `forward` = 186, `backward` = 186; tr
 | Sinh matrix 372 dòng từ nguồn thực tế, đọc candidate `.hrag` bằng `engine.formats.adjacency.read_adjacency` | 31 way, 372 case_id duy nhất, 186 static + 186 route_execution |
 | Validation chéo CSV ↔ inventory/access/valid GeoJSON/barriers/candidate `.hrag` (Python inline) | `errors=0`; mọi `edge_id` khớp đúng `way_id` và chiều; không có `allowed`/`prohibited`; tất cả highway class inventory có mặt; tất cả 31 way đủ 12 tổ hợp (3 mode × 2 direction × 2 check_type); file LF, không CRLF |
 | Đối chiếu thống kê CSV với báo cáo | static: `foot/motorcycle/motorcar` = 62/62/62; route blocked = 62/62/62 (tổng 186); direction 93/93 mỗi check type |
-| `python -m pytest tests/test_graph_snapshot_consistency.py -q` | `17 passed` |
-| `git status --short` | Chỉ có file mới trong `docs/reports/` (Task 4 không sửa nguồn/graph/map/engine/API/UI) |
+| `python -m pytest tests/test_graph_snapshot_consistency.py -q` | `17 passed` (Task 4 baseline; sau Task 5: 23 test trong file, tổng 47 passed khi chạy cùng `test_data_regression.py`) |
+| `git status --short` | Task 4 chỉ có file mới trong `docs/reports/`; Task 5 chỉ thêm/sửa test + cập nhật báo cáo này |
+
+## 9. Regression tests (Task 5)
+
+Bổ sung 17 test trong `tests/test_data_regression.py` (gồm 8 ca parametrized cho geometry) và 6 test trong `tests/test_graph_snapshot_consistency.py`, không sửa mã nguồn sản xuất hay dữ liệu nguồn. Các test kiểm tra trực tiếp hành vi production (`build_roads`, `validate_gis`, `clip_study_area`, graph builder/engine, `audit_graph_snapshot_consistency`) trên dữ liệu thật hoặc fixture tạm:
+
+| Nhóm | Nội dung kiểm tra | Test tiêu biểu |
+|---|---|---|
+| A. Snapshot/provenance | Inventory đổi nhưng manifest chưa cập nhật → fail cả 3 checksum inventory; manifest trỏ sai file/path; boundary checksum lệch giữa snapshot và KML manifest; lệch version inventory giữa map và graph manifest; `snapshot_id` graph lệch → fail lineage; raw content đổi → fail checksum nhưng khác ngày API/PBF vẫn là `WARN`, không claim single atomic snapshot | `test_inventory_change_without_manifest_update_fails_all_inventory_checks`, `test_manifest_reference_wrong_file_or_wrong_path_fails`, `test_boundary_checksum_disagreement_between_manifests_fails`, `test_inventory_version_mismatch_between_map_and_graph_manifest_fails`, `test_graph_snapshot_id_mismatch_fails_lineage_not_warn`, `test_raw_content_mismatch_fails_checksums_but_date_difference_stays_warn` |
+| B. ID join/data integrity | Join prefix `way/` giữ đúng `osm_id`/`osm_way_id`; reject `osm:way/`, `way/abc`, thiếu prefix; thiếu access record → `no_decision` (khác `unknown`, kể cả way buffer-only); record thiếu slot hoặc trùng `way×mode×direction` bị reject; way không có inventory → `inventory_matched=False`; orphan access bị reject; trùng feature key `(osm_id, part_id, zone)` bị reject trong khi nhiều part của cùng way vẫn là 1 unique way | `test_way_prefix_joins_valid_access_and_inventory`, `test_namespaced_and_malformed_way_ids_are_rejected`, `test_missing_access_record_stays_no_decision_and_incomplete_record_fails`, `test_duplicate_access_and_inventory_rows_are_rejected`, `test_way_without_inventory_is_not_matched_and_orphan_access_is_rejected`, `test_duplicate_feature_key_rejected_while_split_parts_stay_one_way`, `test_buffer_only_without_access_record_gets_no_decision` |
+| C. Geometry/topology data validation | Reject geometry thiếu/rỗng/sai kiểu/ít điểm/`NaN`/`Infinity`/ngoài WGS84/trùng điểm liền kề; `clip_way` tách core+buffer và multi-part cùng zone với `osm_id`, `part_id`, `zone`, `orig_wkt`, `inside_core`, `inside_buffer`, `is_clipped` ổn định; nhiều feature cùng OSM way vẫn tách part/edge identity; hai way cắt nhau không có endpoint chung vẫn rời nhau (không tạo node/connection giả) | `test_validate_gis_reports_missing_malformed_and_invalid_coordinates`, `test_export_map_layers_rejects_malformed_geometry`, `test_clip_way_multizone_keeps_source_provenance`, `test_clip_way_multipart_same_zone_keeps_identity_and_distinct_part_ids`, `test_clip_way_inside_core_is_not_clipped`, `test_graph_feature_parts_and_edges_are_distinct_identities`, `test_crossing_features_without_shared_endpoint_stay_disconnected` |
+| D. Lifecycle/graph inclusion | Trên inventory thật: 16 way `construction`/`proposed` bị loại khỏi graph với `HIGHWAY_NOT_CURRENT`, 883 way hiện trạng còn trong candidate và khớp manifest; rebuild access decisions thật ra byte-identical, toàn bộ `unknown`/`osm_only`/`pending`, barrier crossing vẫn `unknown`; cả 3 profile thật có `allowed_edges=0`, không có trạng thái `allowed`, route trả `no_allowed_edges`/`EVIDENCE_UNVERIFIED` | `test_real_inventory_graph_excludes_construction_and_proposed_and_matches_manifest`, `test_real_access_decisions_rebuild_is_byte_identical_and_fail_closed`, `test_real_graph_profiles_have_no_allowed_edges_and_route_fails_closed` |
+
+### Kiểm tra đã chạy (Task 5)
+
+| Lệnh | Kết quả |
+|---|---|
+| `python -m pytest tests/test_data_regression.py tests/test_graph_snapshot_consistency.py -q` | `47 passed` (1 warning shapely khi tạo fixture `NaN` trong test, không phải lỗi sản xuất) |
+| `python -m pytest -q` | `235 passed` toàn bộ test suite |
+| `python -m pytest --collect-only -q` | 235 test được thu thập |
+
+**Giới hạn còn lại:** các test không chạy lại pipeline rebuild graph/map từ raw OSM; không xác minh evidence E2/VNU; không giải quyết khác biệt snapshot API 2026-12-13 và PBF 2026-12-14; warning shapely đến từ fixture test.

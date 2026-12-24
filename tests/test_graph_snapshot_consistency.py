@@ -358,6 +358,143 @@ class GraphSnapshotConsistencyAuditTests(unittest.TestCase):
         self.assertTrue(item["details"]["same_calendar_date"])
         self.assertFalse(item["details"]["atomic_single_snapshot_claimed"])
 
+    def test_inventory_change_without_manifest_update_fails_all_inventory_checks(self):
+        inv_rel = "data/derived/roads-inventory.csv"
+        inv_path = self.base / inv_rel
+        original = inv_path.read_bytes()
+        changed = original + b"\n"
+        inv_path.write_bytes(changed)
+        report, _, _ = self.run_audit()
+        for check_id in (
+            "inventory_sha_snapshot_manifest",
+            "inventory_sha_graph_manifest",
+            "inventory_sha_map_manifest",
+        ):
+            item = self.check_by_id(report, check_id)
+            self.assertEqual(item["status"], "FAIL", check_id)
+            self.assertEqual(
+                item["details"]["expected_sha256"],
+                hashlib.sha256(original).hexdigest(),
+            )
+            self.assertEqual(
+                item["details"]["actual_sha256"],
+                hashlib.sha256(changed).hexdigest(),
+            )
+        self.assertEqual(report["overall"]["status"], "FAIL")
+
+    def test_manifest_reference_wrong_file_or_wrong_path_fails(self):
+        graph_rel = "data/processed/graphs/manifest.json"
+        graph = self.load_json(graph_rel)
+        graph["source"]["inventory_file"] = "data/derived/access-decisions.csv"
+        self.write_json(graph_rel, graph)
+        report, _, _ = self.run_audit("wrong-source")
+        item = self.check_by_id(report, "manifest_reference_paths")
+        self.assertEqual(item["status"], "FAIL")
+        self.assertTrue(
+            any("graph_manifest.source.inventory_file" in err for err in item["details"]["errors"])
+        )
+
+        graph["source"]["inventory_file"] = "data/derived/roads-inventory.csv"
+        self.write_json(graph_rel, graph)
+        snapshot_rel = "data/manifests/osm-hoa-lac-snapshot.json"
+        snapshot = self.load_json(snapshot_rel)
+        snapshot["derived_artifacts"][0]["file"] = "data/derived/other-inventory.csv"
+        self.write_json(snapshot_rel, snapshot)
+        report, _, _ = self.run_audit("wrong-derived")
+        item = self.check_by_id(report, "manifest_reference_paths")
+        self.assertEqual(item["status"], "FAIL")
+        self.assertTrue(
+            any("derived_artifacts" in err for err in item["details"]["errors"])
+        )
+
+    def test_boundary_checksum_disagreement_between_manifests_fails(self):
+        snapshot_rel = "data/manifests/osm-hoa-lac-snapshot.json"
+        snapshot = self.load_json(snapshot_rel)
+        snapshot["bbox_or_boundary_id"]["boundary_sha256"] = "0" * 64
+        self.write_json(snapshot_rel, snapshot)
+        report, _, _ = self.run_audit()
+        snap_item = self.check_by_id(report, "boundary_sha_snapshot_manifest")
+        kml_item = self.check_by_id(report, "boundary_sha_kml_manifest")
+        self.assertEqual(snap_item["status"], "FAIL")
+        self.assertEqual(kml_item["status"], "PASS")
+        self.assertEqual(snap_item["details"]["expected_sha256"], "0" * 64)
+        self.assertEqual(
+            snap_item["details"]["actual_sha256"],
+            kml_item["details"]["expected_sha256"],
+        )
+        self.assertEqual(report["overall"]["status"], "FAIL")
+
+    def test_inventory_version_mismatch_between_map_and_graph_manifest_fails(self):
+        inv_rel = "data/derived/roads-inventory.csv"
+        inv_path = self.base / inv_rel
+        original_sha = hashlib.sha256(inv_path.read_bytes()).hexdigest()
+        inv_path.write_bytes(inv_path.read_bytes() + b"\n")
+        new_sha = hashlib.sha256(inv_path.read_bytes()).hexdigest()
+
+        snapshot_rel = "data/manifests/osm-hoa-lac-snapshot.json"
+        snapshot = self.load_json(snapshot_rel)
+        snapshot["derived_artifacts"][0]["sha256"] = new_sha.upper()
+        self.write_json(snapshot_rel, snapshot)
+        map_rel = "data/derived/map-layers/manifest.json"
+        map_manifest = self.load_json(map_rel)
+        map_manifest["sources"]["roads_inventory_csv"]["sha256"] = new_sha
+        self.write_json(map_rel, map_manifest)
+
+        report, _, _ = self.run_audit()
+        self.assertEqual(
+            self.check_by_id(report, "inventory_sha_snapshot_manifest")["status"], "PASS"
+        )
+        self.assertEqual(
+            self.check_by_id(report, "inventory_sha_map_manifest")["status"], "PASS"
+        )
+        graph_item = self.check_by_id(report, "inventory_sha_graph_manifest")
+        self.assertEqual(graph_item["status"], "FAIL")
+        self.assertEqual(graph_item["details"]["expected_sha256"], original_sha)
+        self.assertEqual(graph_item["details"]["actual_sha256"], new_sha)
+        self.assertEqual(report["overall"]["status"], "FAIL")
+
+    def test_graph_snapshot_id_mismatch_fails_lineage_not_warn(self):
+        graph_rel = "data/processed/graphs/manifest.json"
+        graph = self.load_json(graph_rel)
+        graph["snapshot_id"] = "osm-hoa-lac-2026-12-20"
+        self.write_json(graph_rel, graph)
+        report, _, _ = self.run_audit()
+        self.assertEqual(
+            self.check_by_id(report, "lineage_graph_source")["status"], "FAIL"
+        )
+        self.assertEqual(
+            self.check_by_id(report, "lineage_cross_source")["status"], "FAIL"
+        )
+        self.assertEqual(report["overall"]["status"], "FAIL")
+
+    def test_raw_content_mismatch_fails_checksums_but_date_difference_stays_warn(self):
+        raw_files = {
+            "data/raw/osm-hoa-lac-osm-api-map.xml": b"tampered xml",
+            "data/raw/vietnam-261214.osm.pbf": b"tampered source pbf",
+            "data/processed/osm/hoa-lac-bbox-extract.osm.pbf": b"tampered extract",
+        }
+        for rel, content in raw_files.items():
+            target = self.base / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+        report, _, _ = self.run_audit("tampered-raw")
+        for check_id in (
+            "raw_xml_sha256",
+            "raw_pbf_source_sha256",
+            "raw_pbf_extract_sha256",
+        ):
+            item = self.check_by_id(report, check_id)
+            self.assertEqual(item["status"], "FAIL", check_id)
+            self.assertNotEqual(
+                item["details"]["expected_sha256"], item["details"]["actual_sha256"]
+            )
+        lineage = self.check_by_id(report, "lineage_cross_source")
+        self.assertEqual(lineage["status"], "WARN")
+        self.assertEqual(lineage["details"]["graph_xml_date"], "2026-12-13")
+        self.assertEqual(lineage["details"]["gis_pbf_replication_date"], "2026-12-14")
+        self.assertFalse(lineage["details"]["atomic_single_snapshot_claimed"])
+        self.assertEqual(report["overall"]["status"], "FAIL")
+
     def test_output_is_deterministic(self):
         report_a, json_a, md_a = self.run_audit("run-a")
         report_b, json_b, md_b = self.run_audit("run-b")
