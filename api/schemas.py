@@ -88,6 +88,21 @@ class RouteAPIRequest(BaseModel):
     max_snap_m: float = Field(default=100.0, gt=0.0, le=500.0)
 
 
+class SearchTraceVertex(BaseModel):
+    node_id: str
+    phase: str = "forward"
+    order: int = 0
+    lon: float | None = None
+    lat: float | None = None
+
+
+class SearchTraceResponse(BaseModel):
+    algorithm: str
+    objective: str = ""
+    expanded: list[SearchTraceVertex] = Field(default_factory=list)
+    settled: list[SearchTraceVertex] = Field(default_factory=list)
+
+
 class RouteAPIResponse(BaseModel):
     request_id: str
     status: str
@@ -99,6 +114,7 @@ class RouteAPIResponse(BaseModel):
     schema_version: str
     routes: list[dict[str, Any]]
     search_stats: dict[str, Any]
+    search_trace: SearchTraceResponse | None = None
     warnings: list[str]
     assumptions: list[str]
     timing_ms: dict[str, float]

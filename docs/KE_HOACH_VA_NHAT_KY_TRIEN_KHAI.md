@@ -99,6 +99,7 @@ Git/PR/CI chỉ phục vụ yêu cầu `R9` và quản lý đóng góp của ba 
 | 21/12/2026 | 5 | Khởi tạo nhánh `phase-5` từ `main` (`0c15dc7`) và kích hoạt kế hoạch Phase 5 (API `FastAPI`). | `docs/ke-hoach/phase-05-dich-vu-dinh-tuyen-api.md` |
 | 24/12/2026 | 5 | Hoàn tất `api/` (6 endpoint + `api/snapping.py` 5.3 + `data/derived/pois-catalogue.json` 87 POI thật từ KML VNU), `mypy` 0 lỗi/42 file, `pytest tests/api` 8 passed/93% branch coverage; chốt **Go có điều kiện sang Phase 6**. | PR #42, `api/`, `data/derived/pois-catalogue.json`, `docs/reports/api-test-report.md` |
 | 24/12/2026 | 6 | Khởi tạo nhánh `phase-6` từ `main` (`feb42a0`) và kích hoạt kế hoạch Phase 6 (giao diện bản đồ `web/`). | `docs/ke-hoach/phase-06-giao-dien-ban-do.md` |
+| 24/12/2026 | 6 | Trí: CORS allowlist dev local + field `search_trace` F4 (`expanded`/`settled`, tọa độ hoặc `null`) + schema OpenAPI; `mypy` 0 lỗi/42 file, `pytest tests/api tests/routing` 22 passed, coverage API 93% branch; review typed client nhánh `phase-6-thanh-web` (ghi 1 lỗi cao xử lý 503, thiếu type F4, lệch hợp đồng) và smoke HTTP thật CORS/fail-closed. Chưa chạy E2E trình duyệt; cần gộp CORS/F4 vào `web/` và bổ sung tọa độ node cho package khi mở access. | `api/main.py`, `api/schemas.py`, `engine/routing/`, `tests/api/test_api.py`, `docs/reports/phase-6-api-support-report.md` |
 
 ## 10. Cách cập nhật sau mỗi phiên
 

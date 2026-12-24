@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, AsyncIterator, Sequence
 
 from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from engine.graph.packaging import LoadedPackage, load_package
@@ -34,6 +35,8 @@ from .schemas import (
     ReadyResponse,
     RouteAPIRequest,
     RouteAPIResponse,
+    SearchTraceResponse,
+    SearchTraceVertex,
     TransitAPIRequest,
     TransitAPIResponse,
 )
@@ -42,6 +45,11 @@ from .snapping import snap_point_to_graph
 LOGGER = logging.getLogger("holaroute.api")
 DEFAULT_GRAPH_DIR = Path("data/processed/graphs")
 DEFAULT_POIS_FILE = Path("data/derived/pois-catalogue.json")
+CORS_ENV_VAR = "HOLAROUTE_CORS_ORIGINS"
+DEFAULT_CORS_ORIGINS = (
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+)
 DEFAULT_LIMITATIONS = [
     "Toàn bộ 5.394 dòng access hiện ở trạng thái unknown (fail-closed) chờ bằng chứng E2/VNU.",
     "Tốc độ và hệ số theo giờ (F5) là giả định mô hình chưa hiệu chuẩn, không phải traffic realtime.",
@@ -52,6 +60,49 @@ DEFAULT_LIMITATIONS = [
 def _normalize_vi(text: str) -> str:
     decomposed = unicodedata.normalize("NFD", text.lower().replace("đ", "d"))
     return "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn").strip()
+
+
+def _resolve_cors_origins(cors_origins: Sequence[str] | None) -> list[str]:
+    """Resolve explicit CORS allowlist; never allow wildcard origins."""
+    if cors_origins is not None:
+        raw = [str(origin).strip() for origin in cors_origins]
+    else:
+        env_value = os.environ.get(CORS_ENV_VAR, "").strip()
+        raw = [item.strip() for item in env_value.split(",")] if env_value else list(DEFAULT_CORS_ORIGINS)
+    origins = [origin for origin in raw if origin]
+    if "*" in origins:
+        raise ValueError(f"{CORS_ENV_VAR} must list explicit origins, not '*'")
+    return origins
+
+
+def _enrich_search_trace(trace: dict[str, Any] | None, graph: RoutingGraph | None) -> SearchTraceResponse | None:
+    """Attach graph coordinates to engine F4 events; missing coords stay null."""
+    if trace is None:
+        return None
+    coords = graph.coords if graph is not None else {}
+
+    def _events(key: str) -> list[SearchTraceVertex]:
+        enriched: list[SearchTraceVertex] = []
+        for order, event in enumerate(trace.get(key) or ()):
+            node_id = str(event.get("node_id", ""))
+            coord = coords.get(node_id)
+            enriched.append(
+                SearchTraceVertex(
+                    node_id=node_id,
+                    phase=str(event.get("phase", "forward")),
+                    order=order,
+                    lon=coord[0] if coord is not None else None,
+                    lat=coord[1] if coord is not None else None,
+                )
+            )
+        return enriched
+
+    return SearchTraceResponse(
+        algorithm=str(trace.get("algorithm", "")),
+        objective=str(trace.get("objective", "")),
+        expanded=_events("expanded"),
+        settled=_events("settled"),
+    )
 
 
 @dataclass
@@ -128,8 +179,11 @@ def create_app(
     routing_graphs: dict[str, RoutingGraph] | None = None,
     pois: Sequence[POIItem] | None = None,
     transit_network: Any = None,
+    cors_origins: Sequence[str] | None = None,
 ) -> FastAPI:
     """Create configured FastAPI app; loads graph artifacts once during lifespan."""
+
+    resolved_cors_origins = _resolve_cors_origins(cors_origins)
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
@@ -149,6 +203,16 @@ def create_app(
         version="0.1.0",
         description="REST API định tuyến đa phương tiện cho khu đô thị ĐHQGHN tại Hòa Lạc.",
         lifespan=lifespan,
+    )
+    # Register CORS before the request-id middleware so every response
+    # (including preflight OPTIONS) still receives X-Request-ID.
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=resolved_cors_origins,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type", "X-Request-ID"],
+        expose_headers=["X-Request-ID"],
+        max_age=600,
     )
 
     @application.middleware("http")
@@ -333,6 +397,7 @@ def create_app(
             schema_version=payload["schema_version"],
             routes=payload["routes"],
             search_stats=payload["search_stats"],
+            search_trace=_enrich_search_trace(payload.get("search_trace"), graph),
             warnings=[*snap_warnings, *payload["warnings"]],
             assumptions=DEFAULT_LIMITATIONS,
             timing_ms={"total_ms": elapsed, "snap_ms": snap_ms, "engine_ms": engine_ms},

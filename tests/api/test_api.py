@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 from api.main import create_app
@@ -197,3 +198,169 @@ def test_transit_no_service_and_happy_path() -> None:
         assert r2.json()["status"] == "ok"
         assert r2.json()["found"] is True
         assert r2.json()["journey"]["arrival_sec"] == 25500.0
+
+
+def test_cors_default_local_origin_and_request_id() -> None:
+    app = create_app(routing_graphs={"foot": _sample_graph()})
+    with TestClient(app) as client:
+        preflight = client.options(
+            "/route",
+            headers={
+                "Origin": "http://localhost:5173",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type,x-request-id",
+            },
+        )
+        assert preflight.status_code == 200
+        assert preflight.headers["access-control-allow-origin"] == "http://localhost:5173"
+        assert "POST" in preflight.headers["access-control-allow-methods"]
+        allowed_headers = preflight.headers["access-control-allow-headers"].lower()
+        assert "content-type" in allowed_headers
+        assert "x-request-id" in allowed_headers
+        assert "X-Request-ID" in preflight.headers
+
+        posted = client.post(
+            "/route",
+            headers={"Origin": "http://127.0.0.1:5173"},
+            json={
+                "origin": {"lon": 105.510, "lat": 21.000},
+                "destination": {"lon": 105.512, "lat": 21.000},
+                "mode": "foot",
+            },
+        )
+        assert posted.status_code == 200
+        assert posted.headers["access-control-allow-origin"] == "http://127.0.0.1:5173"
+        assert posted.headers["access-control-expose-headers"] == "X-Request-ID"
+        assert "X-Request-ID" in posted.headers
+
+        blocked = client.get("/health", headers={"Origin": "http://evil.example"})
+        assert blocked.status_code == 200
+        assert "access-control-allow-origin" not in blocked.headers
+
+
+def test_cors_env_override_and_rejects_wildcard(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("HOLAROUTE_CORS_ORIGINS", "http://localhost:3000, http://127.0.0.1:3000")
+    app = create_app(routing_graphs={"foot": _sample_graph()})
+    with TestClient(app) as client:
+        allowed = client.options(
+            "/route",
+            headers={
+                "Origin": "http://localhost:3000",
+                "Access-Control-Request-Method": "POST",
+            },
+        )
+        assert allowed.headers["access-control-allow-origin"] == "http://localhost:3000"
+        blocked = client.options(
+            "/route",
+            headers={
+                "Origin": "http://localhost:5173",
+                "Access-Control-Request-Method": "POST",
+            },
+        )
+        assert "access-control-allow-origin" not in blocked.headers
+
+    monkeypatch.setenv("HOLAROUTE_CORS_ORIGINS", "*")
+    with pytest.raises(ValueError, match="must list explicit origins"):
+        create_app(routing_graphs={"foot": _sample_graph()})
+
+
+def test_route_search_trace_f4_vertices_and_coords() -> None:
+    app = create_app(routing_graphs={"foot": _sample_graph()})
+    with TestClient(app) as client:
+        base = {
+            "origin": {"lon": 105.510, "lat": 21.000},
+            "destination": {"lon": 105.512, "lat": 21.000},
+            "mode": "foot",
+        }
+        shortest = client.post("/route", json={**base, "objective": "shortest"})
+        assert shortest.status_code == 200
+        trace = shortest.json()["search_trace"]
+        assert trace is not None
+        assert trace["algorithm"] == "dijkstra"
+        assert trace["objective"] == "shortest"
+        assert [v["node_id"] for v in trace["expanded"]] == ["A", "B", "C"]
+        assert [v["node_id"] for v in trace["settled"]] == ["A", "B", "C"]
+        assert trace["settled"][0] == {
+            "node_id": "A",
+            "phase": "forward",
+            "order": 0,
+            "lon": 105.510,
+            "lat": 21.000,
+        }
+
+        fastest = client.post("/route", json={**base, "objective": "fastest"})
+        assert fastest.status_code == 200
+        assert [v["node_id"] for v in fastest.json()["search_trace"]["settled"]] == ["A", "C"]
+
+        yen = client.post("/route", json={**base, "algorithm": "yen", "k": 2})
+        assert yen.status_code == 200
+        assert len(yen.json()["routes"]) == 2
+        assert yen.json()["search_trace"]["algorithm"] == "yen"
+
+        far = client.post(
+            "/route",
+            json={**base, "origin": {"lon": 105.600, "lat": 21.100}, "max_snap_m": 50.0},
+        )
+        assert far.json()["status"] == "snap_failed"
+        assert far.json()["search_trace"] is None
+
+    real_app = create_app(graph_dir=Path("data/processed/graphs"), pois=_sample_pois())
+    with TestClient(real_app) as client:
+        res = client.post(
+            "/route",
+            json={
+                "origin": {"lon": 105.51, "lat": 21.00},
+                "destination": {"lon": 105.52, "lat": 21.01},
+            },
+        )
+        assert res.json()["status"] == "no_allowed_edges"
+        assert res.json()["search_trace"] is None
+
+
+def test_route_search_trace_keeps_events_on_no_route() -> None:
+    graph = graph_from_weight_edges(
+        nodes=["A", "B", "D", "E"],
+        edges=[
+            {"id": "ab", "from": "A", "to": "B", "length_m": 10.0, "time_s": 10.0},
+            {"id": "de", "from": "D", "to": "E", "length_m": 10.0, "time_s": 10.0},
+        ],
+        coords={"A": (105.510, 21.000), "B": (105.511, 21.000), "D": (105.520, 21.000), "E": (105.521, 21.000)},
+        crs="EPSG:4326",
+    )
+    app = create_app(routing_graphs={"foot": graph})
+    with TestClient(app) as client:
+        res = client.post(
+            "/route",
+            json={
+                "origin": {"lon": 105.510, "lat": 21.000},
+                "destination": {"lon": 105.521, "lat": 21.000},
+                "mode": "foot",
+            },
+        )
+        assert res.status_code == 200
+        body = res.json()
+        assert body["status"] == "no_route"
+        assert body["routes"] == []
+        assert [v["node_id"] for v in body["search_trace"]["settled"]] == ["A", "B"]
+
+
+def test_openapi_exposes_f4_trace_schema_for_typed_clients() -> None:
+    app = create_app(routing_graphs={"foot": _sample_graph()})
+    with TestClient(app) as client:
+        spec = client.get("/openapi.json").json()
+        schemas = spec["components"]["schemas"]
+        route_props = schemas["RouteAPIResponse"]["properties"]
+        assert "search_trace" in route_props
+        assert set(schemas["SearchTraceResponse"]["properties"]) == {
+            "algorithm",
+            "objective",
+            "expanded",
+            "settled",
+        }
+        assert set(schemas["SearchTraceVertex"]["properties"]) == {
+            "node_id",
+            "phase",
+            "order",
+            "lon",
+            "lat",
+        }
