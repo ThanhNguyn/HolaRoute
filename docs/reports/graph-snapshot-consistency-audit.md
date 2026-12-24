@@ -1,6 +1,6 @@
 # Audit tính nhất quán snapshot Graph và GIS — Hòa Lạc
 
-> **Phạm vi:** Task 1, branch `phase-7`, read-only trên dữ liệu/manifest/code hiện có.
+> **Phạm vi:** Task 1 audit read-only trên dữ liệu/manifest/code hiện có; Task 2 (cùng ngày) chỉ reconcile checksum boundary và provenance trong manifest/tài liệu/test, không rebuild artifact.
 > **Ngày audit:** 2026-12-24.
 > **Nguồn đối chiếu:** `data/processed/graphs/manifest.json`, `data/manifests/osm-hoa-lac-snapshot.json`, `data/manifests/osm-hoa-lac-bbox-extract.json`, `data/derived/roads-inventory.csv`, `data/derived/access-decisions.csv`, `data/processed/hoa-lac-valid.geojson`, `data/derived/map-layers/manifest.json`, `docs/reports/data-quality-report.md`, `docs/reports/graph-build-report.md`, cùng script lineage.
 > **Lưu ý thiếu file bắt buộc:** `docs/reports/route-validity-audit.md` **không tồn tại** trong repo tại thời điểm audit; tên này chỉ xuất hiện như đầu ra tương lai trong `docs/ke-hoach/phase-07-tich-hop-va-kiem-thu-he-thong.md`. Không có nội dung để đọc/đối chiếu.
@@ -39,7 +39,7 @@ Phân biệt rõ: **thời điểm tải API**, **replication timestamp của PB
 3. **Kiểm chứng độc lập nội dung nguồn:** parse lại XML API và PBF extract bằng script audit:
    - XML → inventory: 899/899 khớp `version`, `timestamp`, toàn bộ tags (`raw_tags_json`), `node_ids`, `geometry_wgs84`; cột `highway`/`name` cũng khớp raw tags. Không có node ref thiếu.
    - PBF extract → inventory: 899/899 khớp `version`, `timestamp`, tags, node refs, tọa độ. Khác biệt duy nhất là PBF không lưu metadata `changeset`/`uid`/`user` (PBF trả changeset rỗng/0), nên không thể đối chiếu `changeset` từ PBF; không phải khác biệt dữ liệu way.
-4. **Cảnh báo checksum boundary trong manifest Phase 1:** `osm-hoa-lac-snapshot.json` ghi `boundary_sha256=68c4a837...` nhưng file boundary hiện tại có SHA `7a4a3799...` (đúng như `data-quality-report.md` ghi). `68c4a837...` khớp phiên bản boundary cũ ở commit `459b06f` khi hash với CRLF; boundary hiện tại (từ `e16fec1`) là LF và hash `7a4a3799...`. Đây là **checksum provenance cũ/lệch chuẩn hóa line-ending**, không phải thay đổi geometry trong phạm vi audit này, nhưng cần sửa khi chốt lại manifest canonical. `docs/data-reproducibility.md` cũng đang lặp lại hash cũ `68c4a837...`.
+4. **Checksum boundary trong manifest Phase 1 (đã reconcile ở Task 2):** `osm-hoa-lac-snapshot.json` từng ghi `boundary_sha256=68c4a837...` nhưng file boundary hiện tại có SHA `7a4a3799...` (đúng như `data-quality-report.md` ghi). `68c4a837...` khớp phiên bản boundary cũ ở commit `459b06f` khi hash với CRLF; boundary hiện tại (từ `e16fec1`) là LF và hash `7a4a3799...`. Kiểm tra Task 2 xác nhận geometry/tọa độ hai phiên bản giống hệt nhau; khác biệt chỉ là metadata properties và line-ending chuẩn hóa. Manifest `osm-hoa-lac-snapshot.json` và `docs/data-reproducibility.md` đã cập nhật sang `7A4A3799...F4816B`; chi tiết ở mục 5.1.1.
 5. **Thời điểm xử lý không phải thời điểm dữ liệu:** `clip_study_area.py` chạy 2026-12-17; PBF có replication 2026-12-14; API tải 2026-12-13. Không được gộp các mốc này thành một "snapshot date".
 
 ## 3. Đối chiếu tập OSM way ID
@@ -104,7 +104,7 @@ Không có mismatch nội dung nào trên 899 way chung. Các khác biệt phạ
 | Buffer-only (không thuộc core, chỉ vào map) | 24 ID tại mục 3.1 | PBF extract, valid GeoJSON, map roads | Inventory XML, graph package, access-decisions | Khác phạm vi có chủ đích (buffer provisional); **chưa phải mismatch nội dung** |
 | `construction` (11) + `proposed` (5) bị graph loại hiện trạng | `1109241087, 1180134706, 1188624810, 1188624818, 1188624820, 1193924626, 1193924634, 1193924635, 1193924636, 1193924637, 1318794024, 1364735061, 1364735062, 1364735070, 1565093178, 1570327495` | Inventory, valid GeoJSON, map roads (hiển thị để audit) | Graph package (`dropped_source_ways`, reason `HIGHWAY_NOT_CURRENT`) | Khác policy hiển thị vs định tuyến; đúng quy tắc fail-closed |
 | Clip tạo nhiều feature / nhiều zone | 17 way tại mục 3.2 (56 way clip tại mục 3.2) | Valid GeoJSON, map roads (dạng part) | Inventory (1 row/way, geometry đầy đủ) | Xử lý hình học có chủ đích, đã chứng minh bảo toàn geometry |
-| Boundary hash stale trong manifest | Không áp dụng way ID | File boundary thực tế `7a4a3799...` | Giá trị `68c4a837...` trong `osm-hoa-lac-snapshot.json` | Lỗi provenance/checksum cần cập nhật, không phải mismatch OSM way |
+| Boundary hash stale trong manifest | Không áp dụng way ID | File boundary thực tế `7a4a3799...` | Giá trị cũ `68c4a837...` trong `osm-hoa-lac-snapshot.json` | Đã cập nhật ở Task 2 sang `7a4a3799...`; lỗi provenance/checksum, không phải mismatch OSM way |
 | Graph snapshot_id vs map lineage | Không áp dụng way ID | Graph ghi `osm-hoa-lac-2026-12-13` | Map dựa PBF replication `2026-12-14T21:21:21Z` | Chưa có snapshot_id thống nhất giữa graph và map manifest |
 
 ## 5. Kiểm tra SHA-256, manifest và graph package
@@ -117,7 +117,8 @@ Không có mismatch nội dung nào trên 899 way chung. Các khác biệt phạ
 | `roads-inventory.csv` ↔ graph manifest `inventory_sha256` | `066bd9c7...f2952` | khớp file hiện tại | PASS |
 | `roads-inventory.csv` ↔ map manifest `roads_inventory_csv` | `066bd9c7...f2952` | khớp | PASS |
 | `hoa-lac-osm-api-map.xml` ↔ snapshot manifest | `af4756db...ca92a` | khớp | PASS |
-| Boundary core ↔ snapshot manifest | `68c4a837...87f1c` | file hiện tại `7a4a3799...f4816b` (khớp `data-quality-report.md`) | **FAIL (stale hash; khớp bản cũ CRLF commit `459b06f`)** |
+| Boundary core ↔ snapshot manifest (trước Task 2) | `68c4a837...87f1c` | file hiện tại `7a4a3799...f4816b` (khớp `data-quality-report.md`) | **FAIL (stale hash; khớp bản cũ CRLF commit `459b06f`)** |
+| Boundary core ↔ snapshot manifest (sau Task 2) | `7a4a3799...f4816b` | file hiện tại `7a4a3799...f4816b` | **PASS** |
 | PBF extract ↔ bbox-extract manifest output | `a847f6b2...be7500` | khớp | PASS |
 | PBF Vietnam nguồn ↔ bbox-extract manifest input | `b61c94ba...8a33ae` | khớp | PASS |
 | `valid.geojson` ↔ map manifest `valid_geojson` | `8e637b8a...110df1` | khớp | PASS |
@@ -130,6 +131,17 @@ Không có mismatch nội dung nào trên 899 way chung. Các khác biệt phạ
 | Graph profile `motorcycle` `.hrag` + `.hrw` | `aca13cc7...a9766` / `e413c619...c195b` | khớp hash, byte; 0/0 | PASS |
 | Graph profile `motorcar` `.hrag` + `.hrw` | `496c875b...f02de` / `e413c619...c195b` | khớp hash, byte; 0/0 | PASS |
 | Manifest `osm-hoa-lac-bbox-extract.json` ↔ data-quality-report | `36c387fe...303de` | khớp | PASS |
+
+### 5.1.1. Reconcile checksum boundary (Task 2)
+
+- **Giá trị trước:** `68C4A83722287928A91530DF930AAF7D7BFB906FF641FDB8E89291BD24187F1C` trong `data/manifests/osm-hoa-lac-snapshot.json` và `docs/data-reproducibility.md`.
+- **Giá trị sau:** `7A4A3799608F3A99C259C2B9F0E5EAD334D4D4FE82CC0A2E183EDCE368F4816B` (SHA-256 thực tế của `data/boundary/hoa-lac-study-area.geojson` hiện tại, 11,857 B, LF, 561 dòng).
+- **Đối chiếu lịch sử:**
+  - Commit `459b06f`: raw SHA-256 `46422ec5cf10f543ce2f303e730b47c325abaa6134e018159110214cc61a1e15` (11,725 B, LF, 559 dòng). Nếu chuyển sang CRLF thì SHA-256 là `68c4a83722287928a91530df930aaf7d7bfb906ff641fdb8e89291bd24187f1c` — đúng hash cũ trong manifest. Vậy hash cũ là hash của bản cũ với biểu diễn CRLF, không phải hash file hiện tại.
+  - Commit `e16fec1` (và hiện tại): raw SHA-256 `7a4a3799608f3a99c259c2b9f0e5ead334d4d4fe82cc0a2e183edce368f4816b`, LF; nếu chuyển sang CRLF sẽ là `b7b6c07c280810e284190337f0a2796f0312747ad153e153ddcf428b850e5faa`.
+- **So sánh geometry/tọa độ:** `features[0].geometry` của `459b06f` và hiện tại giống hệt nhau (`Polygon`, 1 ring, 131 tọa độ; SHA-256 của mảng tọa độ JSON là `7ea41dc15d9a8860d749ace04393d166bde34f13d2565a73f4bf8dbcf2e45e51` ở cả hai). Khác biệt duy nhất giữa hai file là properties: thêm `source_geometry_type` và `geometry_conversion`, và đổi `generated_at_utc`; ngoài ra khác line-ending khi so hash cũ. **Không có thay đổi geometry.**
+- **Lý do cập nhật:** đồng bộ trường checksum với bytes hiện có trong Git và loại bỏ hash CRLF không còn đại diện cho artifact; giữ nguyên các hash lịch sử (`46422ec5...`, `68c4a837...`) khi chúng mô tả đúng phiên bản cũ.
+- **Kiểm tra tự động:** `tests/test_boundary_provenance.py` xác minh `boundary_sha256` trong manifest snapshot và `output_sha256` trong manifest VNU KML khớp SHA-256 file boundary hiện tại.
 
 ### 5.2. Graph package và quan hệ với nguồn
 
