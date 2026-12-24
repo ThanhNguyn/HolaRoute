@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, AsyncIterator, Sequence
 
 from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from engine.graph.packaging import LoadedPackage, load_package
@@ -149,6 +150,12 @@ def create_app(
         version="0.1.0",
         description="REST API định tuyến đa phương tiện cho khu đô thị ĐHQGHN tại Hòa Lạc.",
         lifespan=lifespan,
+    )
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type", "X-Request-ID"],
     )
 
     @application.middleware("http")
