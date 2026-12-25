@@ -38,7 +38,7 @@ Lưu ý Windows: phải chạy qua console script `mutmut.exe`; `python -m mutmu
 
 Quá trình 3 lượt:
 1. **Lượt 1** (bộ test ban đầu): 636 killed / 176 survived → xem survivor diff, phân loại.
-2. **Lọt 2** (bổ sung 5 test normalization/stats/validation): 797 killed / 17 survived / 2 timeout.
+2. **Lượt 2** (bổ sung 5 test normalization/stats/validation): 797 killed / 17 survived / 2 timeout.
 3. **Lượt 3** (bổ sung test object-model thiếu attribute + zoneinfo dispatch, chạy nhắm 17 survivors): 8 killed thêm, còn **9 survived**.
 
 ## 4. 9 mutants còn sống — đều là mutant tương đương (equivalent)
