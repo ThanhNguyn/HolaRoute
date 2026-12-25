@@ -1,19 +1,24 @@
 {
-  "generated_at_utc": "2026-12-25T08:25:51.167665+00:00",
-  "commit": "28cdd77",
+  "generated_at_utc": "2026-12-25T11:06:42.273991+00:00",
+  "commit": "387b1a6+dirty",
+  "working_tree_note": "Measured on branch phase-8-tri-followup before committing benchmarks/run.py and engine/routing/algorithms.py; committed files are identical.",
   "seed": 20261225,
   "warmup": 50,
   "environment": {
-    "os": "Windows-11-10.0.26300-SP0",
-    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
-    "python": "3.12.10"
+    "os": "Windows-10-10.0.19045-SP0",
+    "processor": "Intel64 Family 6 Model 126 Stepping 5, GenuineIntel",
+    "cpu_model": "Intel(R) Core(TM) i5-1035G1 CPU @ 1.00GHz",
+    "logical_cores": 8,
+    "ram_gb": 7.77,
+    "python": "3.14.3",
+    "python_implementation": "CPython"
   },
   "dataset": {
     "id": "synthetic-grid-25x25",
     "kind": "synthetic_grid",
     "nodes": 625,
     "edges": 2400,
-    "build_ms": 24.701
+    "build_ms": 18.687
   },
   "summary": [
     {
@@ -23,12 +28,12 @@
       "queries": 10000,
       "algorithm": "dijkstra",
       "preprocess_ms": 0.0,
-      "median_ms": 0.9714,
-      "iqr_ms": 1.4845,
-      "p90_ms": 3.8777,
-      "p95_ms": 5.1434,
-      "min_ms": 0.0162,
-      "max_ms": 53.2497,
+      "median_ms": 1.913,
+      "iqr_ms": 1.991,
+      "p90_ms": 3.7076,
+      "p95_ms": 4.1506,
+      "min_ms": 0.0401,
+      "max_ms": 11.1932,
       "median_nodes_popped": 362.0,
       "mismatches_vs_dijkstra": 0,
       "speedup_vs_dijkstra": 1.0
@@ -40,15 +45,15 @@
       "queries": 10000,
       "algorithm": "astar",
       "preprocess_ms": 0.0,
-      "median_ms": 0.2752,
-      "iqr_ms": 0.3869,
-      "p90_ms": 0.8589,
-      "p95_ms": 1.111,
-      "min_ms": 0.0136,
-      "max_ms": 82.3033,
+      "median_ms": 1.0838,
+      "iqr_ms": 1.4515,
+      "p90_ms": 3.1033,
+      "p95_ms": 3.9128,
+      "min_ms": 0.0265,
+      "max_ms": 11.5584,
       "median_nodes_popped": 126.0,
       "mismatches_vs_dijkstra": 0,
-      "speedup_vs_dijkstra": 3.53
+      "speedup_vs_dijkstra": 1.765
     },
     {
       "dataset": "synthetic-grid-25x25",
@@ -57,15 +62,15 @@
       "queries": 10000,
       "algorithm": "bidirectional",
       "preprocess_ms": 0.0,
-      "median_ms": 0.4588,
-      "iqr_ms": 0.5423,
-      "p90_ms": 1.0238,
-      "p95_ms": 1.2256,
-      "min_ms": 0.0132,
-      "max_ms": 5.5582,
+      "median_ms": 1.7586,
+      "iqr_ms": 1.9561,
+      "p90_ms": 3.7485,
+      "p95_ms": 4.3321,
+      "min_ms": 0.0467,
+      "max_ms": 17.4715,
       "median_nodes_popped": 232.0,
       "mismatches_vs_dijkstra": 0,
-      "speedup_vs_dijkstra": 2.117
+      "speedup_vs_dijkstra": 1.088
     },
     {
       "dataset": "synthetic-grid-25x25",
@@ -73,16 +78,16 @@
       "edges": 2400,
       "queries": 10000,
       "algorithm": "alt",
-      "preprocess_ms": 42.513,
-      "median_ms": 0.3591,
-      "iqr_ms": 0.6143,
-      "p90_ms": 1.3463,
-      "p95_ms": 1.6817,
-      "min_ms": 0.0134,
-      "max_ms": 5.6168,
+      "preprocess_ms": 18.558,
+      "median_ms": 1.5241,
+      "iqr_ms": 2.4709,
+      "p90_ms": 5.4891,
+      "p95_ms": 6.7574,
+      "min_ms": 0.0464,
+      "max_ms": 29.706,
       "median_nodes_popped": 65.5,
       "mismatches_vs_dijkstra": 0,
-      "speedup_vs_dijkstra": 2.705
+      "speedup_vs_dijkstra": 1.255
     },
     {
       "dataset": "synthetic-grid-25x25",
@@ -90,35 +95,50 @@
       "edges": 2400,
       "queries": 10000,
       "algorithm": "ch",
-      "preprocess_ms": 2935.544,
-      "median_ms": 13.1377,
-      "iqr_ms": 18.5578,
-      "p90_ms": 39.936,
-      "p95_ms": 50.7946,
-      "min_ms": 0.0615,
-      "max_ms": 226.6583,
+      "preprocess_ms": 1584.01,
+      "median_ms": 13.2257,
+      "iqr_ms": 14.9751,
+      "p90_ms": 31.0102,
+      "p95_ms": 37.0618,
+      "min_ms": 0.1018,
+      "max_ms": 85.9402,
       "median_nodes_popped": 1337.0,
       "mismatches_vs_dijkstra": 0,
-      "speedup_vs_dijkstra": 0.074
+      "speedup_vs_dijkstra": 0.145
     }
   ],
+  "query_evidence_csv": "benchmarks/results/raw/n1-synthetic-25x25-queries.csv",
   "r8_alt_index_reuse_100_queries": {
-    "before_rebuild_per_query_ms": 6702.153,
-    "after_reuse_prebuilt_ms": 322.544,
-    "speedup": 20.78
+    "repeats": 3,
+    "queries_per_repeat": 100,
+    "before_rebuild_per_query_runs_ms": [
+      4795.159,
+      4829.304,
+      4927.029
+    ],
+    "after_reuse_prebuilt_runs_ms": [
+      222.914,
+      222.737,
+      217.979
+    ],
+    "before_rebuild_per_query_median_ms": 4829.304,
+    "after_reuse_prebuilt_median_ms": 222.737,
+    "before_iqr_ms": 65.935,
+    "after_iqr_ms": 2.4675,
+    "speedup": 21.68
   },
   "cprofile_dijkstra_200_queries_top": [
-    "         1265262 function calls (1264862 primitive calls) in 1.628 seconds",
+    "         844145 function calls (843745 primitive calls) in 1.240 seconds",
     "   Ordered by: internal time",
-    "   List reduced from 29 to 8 due to restriction <8>",
+    "   List reduced from 28 to 8 due to restriction <8>",
     "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
-    "      200    0.909    0.005    1.568    0.008 D:\\25112107_NguyenTuanThanh\\HolaRoute\\engine\\routing\\algorithms.py:138(_dijkstra_raw)",
-    "   485949    0.234    0.000    0.234    0.000 {method 'get' of 'dict' objects}",
-    "   140374    0.159    0.000    0.159    0.000 <string>:2(__init__)",
-    "   251107    0.085    0.000    0.085    0.000 D:\\25112107_NguyenTuanThanh\\HolaRoute\\engine\\routing\\types.py:42(weight)",
-    "   147236    0.064    0.000    0.064    0.000 {method 'append' of 'list' objects}",
-    "    75542    0.054    0.000    0.054    0.000 {built-in method _heapq.heappop}",
-    "    81097    0.034    0.000    0.034    0.000 {built-in method _heapq.heappush}",
-    "    64832    0.031    0.000    0.031    0.000 {method 'add' of 'set' objects}"
+    "      200    0.675    0.003    1.181    0.006 C:\\Users\\ADMIN\\DuLieu_DaPhanLoai\\HolaRoute-phase8\\engine\\routing\\algorithms.py:138(_dijkstra_raw)",
+    "   140374    0.180    0.000    0.180    0.000 <string>:2(__init__)",
+    "   315939    0.132    0.000    0.132    0.000 {method 'get' of 'dict' objects}",
+    "   147236    0.063    0.000    0.063    0.000 {method 'append' of 'list' objects}",
+    "    75542    0.063    0.000    0.063    0.000 {built-in method _heapq.heappop}",
+    "    81097    0.037    0.000    0.037    0.000 {built-in method _heapq.heappush}",
+    "    64832    0.032    0.000    0.032    0.000 {method 'add' of 'set' objects}",
+    "      200    0.011    0.000    1.264    0.006 C:\\Users\\ADMIN\\DuLieu_DaPhanLoai\\HolaRoute-phase8\\engine\\routing\\algorithms.py:741(route)"
   ]
 }
