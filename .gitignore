@@ -14,8 +14,10 @@ __pycache__/
 .venv/
 .pytest_cache/
 .mypy_cache/
+.hypothesis/
 .coverage
 htmlcov/
+mutants/
 
 # C++ / Build
 build/
