@@ -5,6 +5,9 @@ data/raw/
 *.pbf
 *.gr.gz
 *.co.gz
+# Phase 8 benchmark compact binaries (kept outside Git; manifest/report tracked)
+data/processed/benchmarks/**/*.hrag
+data/processed/benchmarks/**/*.hrwd
 DANH SÁCH BÀI TẬP LỚN.pdf
 
 # Python
