@@ -19,6 +19,7 @@ dev = [
   "hypothesis>=6.100",
   "mypy>=1.13",
   "httpx>=0.27",
+  "mutmut>=3.10",
 ]
 
 [tool.setuptools.packages.find]
@@ -34,3 +35,8 @@ addopts = "-ra -q"
 python_version = "3.12"
 ignore_missing_imports = true
 warn_unused_ignores = true
+
+[tool.mutmut]
+source_paths = ["engine"]
+only_mutate = ["engine/routing/transit.py"]
+pytest_add_cli_args_test_selection = ["tests/routing/test_phase7_transit.py"]

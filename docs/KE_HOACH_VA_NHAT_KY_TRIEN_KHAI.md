@@ -5,7 +5,7 @@
 > **Hồ sơ nguồn và công nghệ:** [Nguồn dữ liệu và tech stack](NGUON_DU_LIEU_VA_TECH_STACK.md). Các đề xuất stack chỉ thành quyết định sau review và thử nghiệm.  
 > **Nhánh gốc:** `main`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
-> **Ngày cập nhật:** 17/12/2026
+> **Ngày cập nhật:** 24/12/2026
 
 ## 1. Tầm nhìn
 
@@ -39,9 +39,9 @@ Xem bảng trạng thái chi tiết và checklist từng phase tại [Bộ kế 
 - **Phase 3:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 4 — xem `docs/ke-hoach/phase-03-mo-hinh-do-thi-da-phuong-tien.md`).
 - **Phase 4:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 5 — xem `docs/ke-hoach/phase-04-thuat-toan-tim-duong.md`).
 - **Phase 5:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 6 — xem `docs/ke-hoach/phase-05-dich-vu-dinh-tuyen-api.md`).
-- **Phase 6:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 7 — xem `docs/ke-hoach/phase-06-giao-dien-ban-do.md`).
-- **Phase 7:** Phase hoạt động (sẵn sàng bắt đầu).
-- **Phase 8–9:** Chưa bắt đầu. **Phase 10:** Mở rộng tùy chọn.
+- **Phase 6:** Hoàn thành có điều kiện (`f0a9e48`, PR #45 — xem `docs/ke-hoach/phase-06-giao-dien-ban-do.md`).
+- **Phase 7:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 8 — xem `docs/ke-hoach/phase-07-tich-hop-va-kiem-thu-he-thong.md`).
+- **Phase 8:** Phase hoạt động (sẵn sàng bắt đầu). **Phase 9:** Chưa bắt đầu. **Phase 10:** Mở rộng tùy chọn.
 
 ## 4. Đường găng và quan hệ phụ thuộc
 
@@ -102,6 +102,9 @@ Git/PR/CI chỉ phục vụ yêu cầu `R9` và quản lý đóng góp của ba 
 | 24/12/2026 | 6 | Khởi tạo nhánh `phase-6` từ `main` (`feb42a0`) và kích hoạt kế hoạch Phase 6 (giao diện bản đồ `web/`). | `docs/ke-hoach/phase-06-giao-dien-ban-do.md` |
 | 24/12/2026 | 6 | Hợp nhất cả 4 PR (**#46** `web/` MapLibre `v6.23.1` + OpenFreeMap `bright` + 87/87 POI, **#47** nguồn 2026 + Overpass audit, **#48** `map-layer-readiness.md`, **#49** CORS dev + `F4` `search_trace`); `npm run build` pass, `mypy` 0 lỗi/42 file, `pytest tests/api tests/routing` 22 passed; chốt **Go có điều kiện sang Phase 7**. | PR #46, #47, #48, #49, `web/`, `docs/reports/ui-review.md` |
 | 24/12/2026 | 6 | Trí: CORS allowlist dev local + field `search_trace` F4 (`expanded`/`settled`, tọa độ hoặc `null`) + schema OpenAPI; `mypy` 0 lỗi/42 file, `pytest tests/api tests/routing` 22 passed, coverage API 93% branch; review typed client nhánh `phase-6-thanh-web` (ghi 1 lỗi cao xử lý 503, thiếu type F4, lệch hợp đồng) và smoke HTTP thật CORS/fail-closed. Chưa chạy E2E trình duyệt; cần gộp CORS/F4 vào `web/` và bổ sung tọa độ node cho package khi mở access. | `api/main.py`, `api/schemas.py`, `engine/routing/`, `tests/api/test_api.py`, `docs/reports/phase-6-api-support-report.md` |
+| 24/12/2026 | 7 | Merge PR #45 (`phase-6` -> `main`, `f0a9e48`, gồm `export_map_layers.py`, `osm-hoa-lac-enrichment.geojson`, 18 tuyến buýt `osm-hoa-lac-bus-routes.json`, fix `503`/type `search_trace`); khởi tạo nhánh `phase-7` và kích hoạt kế hoạch tích hợp & kiểm thử toàn hệ thống. | PR #45, `docs/ke-hoach/phase-07-tich-hop-va-kiem-thu-he-thong.md` |
+| 24/12/2026 | 7 | Sửa 2 lỗi tích hợp thật (`transit.py` `from_stop_id`/`to_stop_id` đã test 97.093 connections `hanoi_gtfs_am`; `algorithms.py` `avoid_area` `F3`), thêm `HOLAROUTE_GTFS_DIR` vào `api/main.py`; hoàn tất `7.1–7.4` (`test-matrix.md`, `tests/e2e/test_system_integration.py`, 4 báo cáo `docs/reports/`). `pytest` **46/46 passed, 91% branch coverage**, `mypy` **0 lỗi / 44 file**. Chốt **Go có điều kiện sang Phase 8**. | PR #51, `tests/e2e/test_system_integration.py`, `docs/reports/system-test-report.md` |
+| 24/12/2026 | 7 | Trí: hoàn tất gói `7.5` trên nhánh `phase-7-tri-core-tests` — thêm 55 test mới (`test_phase7_f3_f5_f6.py` 26, `test_phase7_transit.py` 22, `test_phase7_properties.py` 7) phủ matrix F3/F5/F6, GTFS `F7`/`N4` với CSA vs time-expanded oracle (fixture + synthetic + Hypothesis), property/differential cho `R3`; viết lại `engine/routing/transit.py` (fallback tz `Asia/Ho_Chi_Minh`, access/egress road legs, merge transfer rules `max`); CI thêm coverage `--cov-fail-under=85` + artifact `coverage-xml` + bước Lean 4. Kiểm chứng: **153 passed/388 subtests, branch coverage lõi 97%** (`transit.py` 100%), `mypy` 0 lỗi/44 file, `mutmut` 814 mutants **805 killed (98.9%)**, 9 equivalent survivors. Cập nhật `test-matrix.md` + 2 báo cáo coverage/mutation. Chưa chạy: Lean 4 local/CI, tải đồng thời, CVE, 4 file test GIS cũ (thiếu `networkx`/`geopandas`). | `docs/reports/coverage-report.md`, `docs/reports/mutation-test-report.md`, `tests/routing/test_phase7_*.py`, `.github/workflows/ci.yml` |
 
 ## 10. Cách cập nhật sau mỗi phiên
 

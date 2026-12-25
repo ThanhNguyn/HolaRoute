@@ -1,9 +1,9 @@
 # Phase 7 — Tích hợp và kiểm thử toàn hệ thống
 
-> **Trạng thái:** Chưa bắt đầu  
+> **Trạng thái:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 8 — xem mục 4)  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 11/12/2026
+> **Ngày cập nhật:** 24/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -11,7 +11,7 @@ Chứng minh các phần dữ liệu, graph, engine, API và UI hoạt động �
 
 ## 2. Điều kiện đầu vào và phụ thuộc
 
-API và UI kết nối được; graph/snapshot/POI test set đã khóa.
+Phase 6 đã hợp nhất vào `main` (**PR #45**, `f0a9e48`, `Go có điều kiện`). API (`api/`), lõi (`engine/`), dữ liệu bản đồ (`data/derived/map-layers/`, `data/derived/osm-hoa-lac-enrichment.geojson`, `data/derived/osm-hoa-lac-bus-routes.json`, 87 POI KML) và UI (`web/`) đã kết nối end-to-end. Điều kiện mang sang Phase 7: 5.394 dòng `access-decisions.csv` vẫn giữ `unknown` (fail-closed) chờ bằng chứng E2/VNU; GTFS World Bank 2018 có sẵn tại `data/raw-repo/data/raw/gtfs/` nhưng chưa nạp vào runtime API; UI chưa nối lớp `avoid_area` (`F3`), `search_trace` (`F4`) và lớp OSM enrichment.
 
 Không được coi kế hoạch của phase trước là đầu ra đã nghiệm thu. Nếu đầu vào thiếu, chuyển task sang **Chờ đầu vào** hoặc **Cần xác minh** và ghi rõ phần việc bị ảnh hưởng.
 
@@ -123,20 +123,19 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 7. R9: CI chạy tests, coverage, static type và Lean; thay đổi vào main qua PR có ít nhất một thành viên khác review.
 
 **Tiêu chí đạt**
-- [ ] Không có ca F3/F5/F6/F7 quan trọng bị thiếu test.
-- [ ] N4 được test đối chiếu tự động.
-- [ ] Coverage và mutation reports được lưu.
-- [ ] CI evidence được gắn với commit.
+- [x] Không có ca F3/F5/F6/F7 quan trọng bị thiếu test — `tests/routing/test_phase7_f3_f5_f6.py` (26), `tests/routing/test_phase7_transit.py` (22), `tests/routing/test_phase7_properties.py` (7), cập nhật [`tests/test-matrix.md`](../../tests/test-matrix.md).
+- [x] N4 được test đối chiếu tự động — CSA vs time-expanded oracle (fixture GTFS, synthetic, 60 ví dụ Hypothesis) trong `tests/routing/test_phase7_transit.py`.
+- [x] Coverage và mutation reports được lưu — [`docs/reports/coverage-report.md`](../reports/coverage-report.md) (branch **97%**, `transit.py` 100%, 153 passed/388 subtests) và [`docs/reports/mutation-test-report.md`](../reports/mutation-test-report.md) (`mutmut` `engine/routing/transit.py`: 814 mutants, **805 killed = 98.9%**, 9 equivalent survivors).
+- [ ] CI evidence được gắn với commit — `.github/workflows/ci.yml` đã thêm coverage `--cov-fail-under=85` + artifact `coverage-xml` + bước Lean 4; chờ chạy thực tế trên PR/CI cho commit của nhánh `phase-7-tri-core-tests`.
 
 ## 4. Cổng nghiệm thu phase
 
-E2E cover ba road modes và F3/F5/F6/F7; R3 đạt branch coverage lõi tối thiểu 85%, differential/property/mutation tests; R9 có CI test/coverage/type/Lean và PR review nội bộ.
+**Quyết định: `Go có điều kiện` sang Phase 8 (24/12/2026).**
 
-Trước khi đóng phase:
-- [ ] Các gói việc có trạng thái rõ ràng.
-- [ ] Tất cả đầu ra cần thiết tồn tại và có link.
-- [ ] Test/phương pháp kiểm tra đã chạy và có kết quả lưu lại.
-- [ ] Các lỗi còn lại được phân loại theo mức độ/ảnh hưởng.
-- [ ] Không có giả định chưa xác minh bị trình bày thành sự thật.
-- [ ] File phase và kế hoạch tổng thể đã cập nhật.
-- [ ] Có quyết định Go / Go có điều kiện / No-Go.
+- [x] Đầu ra `7.1–7.4` đã tạo đủ: [`tests/test-matrix.md`](../../tests/test-matrix.md), [`tests/e2e/test_system_integration.py`](../../tests/e2e/test_system_integration.py), [`docs/reports/e2e-test-report.md`](../reports/e2e-test-report.md), [`docs/reports/route-validity-audit.md`](../reports/route-validity-audit.md), [`docs/reports/system-test-report.md`](../reports/system-test-report.md), [`docs/reports/security-and-licensing-review.md`](../reports/security-and-licensing-review.md).
+- [x] Phát hiện & sửa 2 lỗi tích hợp thật: `engine/routing/transit.py` (`from_stop_id`/`to_stop_id`, kiểm chứng thật **97.093 connections** `hanoi_gtfs_am` trả `FOUND: True`) và `engine/routing/algorithms.py` (`avoid_area` `F3` ray-casting filter thuần stdlib). Thêm biến môi trường `HOLAROUTE_GTFS_DIR` trong `api/main.py`.
+- [x] Kiểm chứng: `pytest tests/e2e tests/api tests/routing tests/test_phase3_transit.py tests/test_export_map_layers.py --cov=api --cov=engine/routing --cov-branch` → **46/46 passed, 91% branch coverage** (`R3` ≥ 85%); `mypy scripts engine api` → **0 lỗi / 44 file**.
+- [ ] Điều kiện mở chuyển sang Phase 8:
+  1. Đã chạy mutation testing (`mutmut`) và lưu báo cáo (`docs/reports/mutation-test-report.md`); **chưa** chạy tải đồng thời (`locust`/`k6`), chưa quét CVE (`pip-audit`/`npm audit`) và chưa chạy lại Lean 4 (`M6`) local/CI ở Phase 7 (CI mới cấu hình bước Lean).
+  2. Chưa có E2E UI vẽ `avoid_area` (`F3`) và overlay `search_trace` (`F4`); chưa nạp `graph.coords` vào `graph_from_package`.
+  3. 5.394 dòng `access-decisions.csv` vẫn giữ `unknown` (fail-closed) chờ E2/VNU; 4 file test GIS cũ cần `networkx`/`geopandas`.

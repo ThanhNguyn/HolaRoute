@@ -766,6 +766,59 @@ def route(
     if request.objective == "fastest":
         warnings.append(FASTEST_WARNING)
 
+    avoid_area = request.options.get("avoid_area")
+    if isinstance(avoid_area, Mapping) and avoid_area.get("type") == "Polygon":
+        coords_rings = avoid_area.get("coordinates")
+        if isinstance(coords_rings, Sequence) and coords_rings and len(coords_rings[0]) >= 4:
+            ring = [(float(pt[0]), float(pt[1])) for pt in coords_rings[0]]
+
+            def _in_ring(lon: float, lat: float) -> bool:
+                inside = False
+                n = len(ring)
+                j = n - 1
+                for i in range(n):
+                    xi, yi = ring[i]
+                    xj, yj = ring[j]
+                    if ((yi > lat) != (yj > lat)) and (lon < (xj - xi) * (lat - yi) / ((yj - yi) or 1e-18) + xi):
+                        inside = not inside
+                    j = i
+                return inside
+
+            kept_edges = {}
+            removed = 0
+            for eid, edge in graph.edges.items():
+                cu = graph.coords.get(edge.from_node)
+                cv = graph.coords.get(edge.to_node)
+                blocked = False
+                if cu is not None and _in_ring(cu[0], cu[1]):
+                    blocked = True
+                elif cv is not None and _in_ring(cv[0], cv[1]):
+                    blocked = True
+                elif cu is not None and cv is not None and _in_ring((cu[0] + cv[0]) / 2.0, (cu[1] + cv[1]) / 2.0):
+                    blocked = True
+                if blocked:
+                    removed += 1
+                else:
+                    kept_edges[eid] = edge
+            if removed:
+                out_map: dict[str, list[RoutingEdge]] = {nid: [] for nid in graph.nodes}
+                in_map: dict[str, list[RoutingEdge]] = {nid: [] for nid in graph.nodes}
+                for edge in kept_edges.values():
+                    out_map.setdefault(edge.from_node, []).append(edge)
+                    in_map.setdefault(edge.to_node, []).append(edge)
+                graph = RoutingGraph(
+                    dataset_id=graph.dataset_id,
+                    snapshot_id=graph.snapshot_id,
+                    nodes=graph.nodes,
+                    edges=kept_edges,
+                    outgoing={k: tuple(v) for k, v in out_map.items()},
+                    incoming={k: tuple(v) for k, v in in_map.items()},
+                    coords=graph.coords,
+                    crs=graph.crs,
+                    mode=graph.mode,
+                )
+                warnings.append(f"f3_avoid_area: excluded {removed} edges")
+
     effective_algo = "yen" if (request.k > 1 and algorithm == "dijkstra") else algorithm
 
     if request.source == request.target:

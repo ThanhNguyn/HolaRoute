@@ -7,7 +7,7 @@
 | Nguồn | Vai trò | File / Artifact | SHA-256 | Trạng thái |
 |---|---|---|---|---|
 | Geofabrik Vietnam | Raw PBF nguồn (`2026-12-14T21:21:21Z`, seq `5000`) | `data/raw/vietnam-261214.osm.pbf` | `b61c94ba2913d718c45e41ca277e36def350d280f29ce0337912601b9e8a33ae` | Ngoài Git (`.gitignore`) |
-| VNU Campus Map | Core boundary Hòa Lạc (`RG 1000 ha`) | `data/boundary/hoa-lac-study-area.geojson` | `68C4A83722287928A91530DF930AAF7D7BFB906FF641FDB8E89291BD24187F1C` | Trong Git |
+| VNU Campus Map | Core boundary Hòa Lạc (`RG 1000 ha`) | `data/boundary/hoa-lac-study-area.geojson` | `7A4A3799608F3A99C259C2B9F0E5EAD334D4D4FE82CC0A2E183EDCE368F4816B` | Trong Git |
 | OSM Hòa Lạc (Phase 1) | Inventory đường hiện trạng (`899` ways) | `data/derived/roads-inventory.csv` | `066BD9C732B86E739D107BE4765FC6D9307E6C98454351DEDC95D1C67EDF2952` | Trong Git |
 | OSM Hòa Lạc (Phase 2) | Bbox extract (`smart`, `25.061` nodes / `5.001` ways) | `data/processed/osm/hoa-lac-bbox-extract.osm.pbf` | `a847f6b21aa204f258752d1eedf7f6efe10adedd8030bf30fd83b6ce55be7500` | Ngoài Git (`*.osm.pbf`) |
 | OSM Hà Nội (`F1/N2`) | Boundary hành chính `relation/1903516` | `data/boundary/hanoi-citywide-boundary.geojson` | `2e48e2ae6b2eae99c450033d8284f3949ed958a546f09a76f785727ca9b877b1` | Trong Git |

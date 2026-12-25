@@ -17,11 +17,25 @@ jobs:
           cache: "pip"
       - name: Install dependencies
         run: pip install -e ".[dev]"
-      - name: Run pytest
-        run: pytest
+      - name: Run pytest with core coverage
+        run: |
+          pytest --cov=engine/routing --cov=engine/graph/transit --cov=api \
+            --cov-branch --cov-report=term-missing --cov-report=xml:coverage.xml \
+            --cov-fail-under=85
+      - name: Upload coverage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-xml
+          path: coverage.xml
       - name: Run topology & fixture checks
         run: |
           python scripts/topology/audit_topology.py --self-test
           python scripts/topology/check_algorithm_inputs.py
       - name: Run mypy
         run: mypy scripts engine api
+      - name: Install Lean 4 (elan)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain stable
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check Lean proof (M6)
+        run: lean engine/lean/AStarConsistency.lean
