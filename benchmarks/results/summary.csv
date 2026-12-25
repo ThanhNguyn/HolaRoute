@@ -1,0 +1,6 @@
+dataset,nodes,edges,queries,algorithm,preprocess_ms,median_ms,iqr_ms,p90_ms,p95_ms,min_ms,max_ms,median_nodes_popped,mismatches_vs_dijkstra,speedup_vs_dijkstra
+synthetic-grid-25x25,625,2400,10000,dijkstra,0.0,0.9714,1.4845,3.8777,5.1434,0.0162,53.2497,362.0,0,1.0
+synthetic-grid-25x25,625,2400,10000,astar,0.0,0.2752,0.3869,0.8589,1.111,0.0136,82.3033,126.0,0,3.53
+synthetic-grid-25x25,625,2400,10000,bidirectional,0.0,0.4588,0.5423,1.0238,1.2256,0.0132,5.5582,232.0,0,2.117
+synthetic-grid-25x25,625,2400,10000,alt,42.513,0.3591,0.6143,1.3463,1.6817,0.0134,5.6168,65.5,0,2.705
+synthetic-grid-25x25,625,2400,10000,ch,2935.544,13.1377,18.5578,39.936,50.7946,0.0615,226.6583,1337.0,0,0.074
