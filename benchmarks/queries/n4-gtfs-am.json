@@ -1,6 +1,75 @@
 {
   "manifest_schema_version": "n4-gtfs-queries-1",
   "dataset_id": "worldbank-hanoi-gtfs-am-normalized",
+  "dataset_fingerprint": {
+    "schema_version": "n4-gtfs-dataset-fingerprint-1",
+    "sha256": "4acd1c4c15e14b631c3b7782756b8e125dc9db3047af49f88ee8995182b42a74",
+    "inputs": {
+      "counts": {
+        "agencies": 1,
+        "calendar_dates": 0,
+        "calendar_services": 1,
+        "connections": 97093,
+        "routes": 224,
+        "service_exceptions": 0,
+        "shapes": 0,
+        "stop_times": 100117,
+        "stops": 7670,
+        "transfers": 0,
+        "trips": 3024
+      },
+      "dataset_id": "worldbank-hanoi-gtfs-am-normalized",
+      "dataset_schema_version": "gtfs-hanoi-am-normalized-manifest-1",
+      "fingerprint_schema_version": "n4-gtfs-dataset-fingerprint-1",
+      "normalized_tables": [
+        {
+          "bytes": 109,
+          "path": "agency.txt",
+          "rows": 1,
+          "sha256": "eca6559236f20f0c0764cf4ad0e6efd84aebe188977a3c2f97610af1d0ecdb06"
+        },
+        {
+          "bytes": 126,
+          "path": "calendar.txt",
+          "rows": 1,
+          "sha256": "358c3692e7fb5c68ea65940c044f3ef2b6811fbdaab0301127014741ca738e0a"
+        },
+        {
+          "bytes": 5665,
+          "path": "routes.txt",
+          "rows": 224,
+          "sha256": "0cf4ec4347d42c56d6c1a2f9814ed9fe0fa42197e5aecc49369a7cefba9a5261"
+        },
+        {
+          "bytes": 5473271,
+          "path": "stop_times.txt",
+          "rows": 100117,
+          "sha256": "7ceb25a1ca6d071254d8699cd22c101206ee80ba28ec9031f009c053916bb02d"
+        },
+        {
+          "bytes": 375899,
+          "path": "stops.txt",
+          "rows": 7670,
+          "sha256": "dc250a3da198ad30030b604fede6a447a51d492be627019e5fb7221a4a3d9417"
+        },
+        {
+          "bytes": 79049,
+          "path": "trips.txt",
+          "rows": 3024,
+          "sha256": "b65bdb1fe9e8495d3d2e9060f25567837fc710046cc9c8764aa778d8efb2042c"
+        }
+      ],
+      "service_window": {
+        "active_dates": 365,
+        "current_service": false,
+        "end_date": "20181231",
+        "historical_year": 2018,
+        "start_date": "20180101"
+      },
+      "source_sha256": "94830c2e6b9e1c02a3f6f5bf425fece776dd654b3483609ef3f492fdb64c46b8",
+      "timezone": "Asia/Ho_Chi_Minh"
+    }
+  },
   "feed_id": "worldbank-hanoi-gtfs-am",
   "role": "N4 GTFS transit benchmark query set (historical 2018 AM snapshot)",
   "historical_snapshot": true,
@@ -26,7 +95,6 @@
     "sha256": "94830C2E6B9E1C02A3F6F5BF425FECE776DD654B3483609EF3F492FDB64C46B8",
     "sha256_matches_manifest": true,
     "manifest_path": "data/processed/gtfs/hanoi-am/manifest.json",
-    "manifest_sha256": "99debef08afb354ecfc3500d50eec856061a635f7db0b587b3030a59cfe784ed",
     "source_sha256": "94830C2E6B9E1C02A3F6F5BF425FECE776DD654B3483609EF3F492FDB64C46B8",
     "source_bytes": 769151,
     "license": "CC BY 4.0",
@@ -109,6 +177,7 @@
     "checks": {
       "seed_fixed": true,
       "source_sha256_matches_manifest": true,
+      "dataset_fingerprint_computed": true,
       "service_window_2018_valid": true,
       "timezone_asia_ho_chi_minh": true,
       "query_count_at_least_1000": true,

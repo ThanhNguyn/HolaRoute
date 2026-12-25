@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import copy
 import json
+import shutil
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -59,6 +60,30 @@ def test_query_manifest_metadata_and_validation(
     assert payload["source"]["sha256"] == manifest["source"]["sha256"]
     source_archive = ROOT / manifest["source"]["local_file"]
     assert gen.sha256_file(source_archive) == manifest["source"]["sha256"].lower()
+
+    fingerprint = gen.compute_dataset_fingerprint(manifest, NORMALIZED_DIR)
+    assert payload["dataset_fingerprint"] == fingerprint
+    assert (
+        payload["dataset_fingerprint"]["schema_version"]
+        == gen.DATASET_FINGERPRINT_SCHEMA_VERSION
+    )
+    fingerprint_inputs = payload["dataset_fingerprint"]["inputs"]
+    assert fingerprint_inputs["dataset_schema_version"] == manifest["manifest_schema_version"]
+    assert fingerprint_inputs["source_sha256"] == manifest["source"]["sha256"].lower()
+    assert fingerprint_inputs["timezone"] == manifest["timezone"]
+    assert fingerprint_inputs["service_window"] == manifest["service_window"]
+    assert fingerprint_inputs["counts"] == manifest["counts"]
+    expected_tables = sorted(
+        entry["path"] for entry in manifest["outputs"] if entry["path"].endswith(".txt")
+    )
+    assert [table["path"] for table in fingerprint_inputs["normalized_tables"]] == expected_tables
+    for table in fingerprint_inputs["normalized_tables"]:
+        table_path = NORMALIZED_DIR / table["path"]
+        assert table["sha256"] == gen.sha256_file(table_path)
+        assert table["bytes"] == table_path.stat().st_size
+    assert "manifest_sha256" not in payload["source"]
+    assert "tool_versions" not in payload
+    assert manifest["tool_versions"]["python"]
 
     window = payload["service_window"]
     assert window["start_date"] == "20180101"
@@ -260,6 +285,38 @@ def test_validation_rejects_bad_query_records(
         gen.validate_queries([bad_category], network, service_window, window)
 
 
+def test_dataset_fingerprint_ignores_runtime_metadata_and_tracks_data(
+    tmp_path: Path, manifest: dict[str, Any]
+) -> None:
+    baseline = gen.compute_dataset_fingerprint(manifest, NORMALIZED_DIR)
+
+    runtime_changed = copy.deepcopy(manifest)
+    runtime_changed["tool_versions"]["python"] = "9.99.99"
+    runtime_changed["outputs"] = [
+        {**entry, "sha256": "0" * 64}
+        if entry["path"] == "validation-report.md"
+        else entry
+        for entry in runtime_changed["outputs"]
+    ]
+    assert gen.compute_dataset_fingerprint(runtime_changed, NORMALIZED_DIR) == baseline
+
+    semantic_changed = copy.deepcopy(manifest)
+    semantic_changed["counts"]["trips"] = int(manifest["counts"]["trips"]) + 1
+    assert (
+        gen.compute_dataset_fingerprint(semantic_changed, NORMALIZED_DIR)["sha256"]
+        != baseline["sha256"]
+    )
+
+    tampered_dir = tmp_path / "gtfs"
+    tampered_dir.mkdir()
+    for entry in manifest["outputs"]:
+        if entry["path"].endswith(".txt"):
+            shutil.copy2(NORMALIZED_DIR / entry["path"], tampered_dir / entry["path"])
+    (tampered_dir / "agency.txt").write_text("tampered\n", encoding="utf-8", newline="\n")
+    with pytest.raises(ValueError, match="normalized table SHA-256 mismatch"):
+        gen.compute_dataset_fingerprint(manifest, tampered_dir)
+
+
 def test_source_checksum_validation(tmp_path: Path) -> None:
     archive = tmp_path / "feed.zip"
     archive.write_bytes(b"gtfs-fixture")
@@ -274,6 +331,7 @@ def test_source_checksum_validation(tmp_path: Path) -> None:
     }
     info = gen._verify_source_archive(good_manifest, manifest_path)
     assert info["sha256_matches_manifest"] is True
+    assert "manifest_sha256" not in info
     bad_manifest = {
         "source": {
             "local_file": str(archive),

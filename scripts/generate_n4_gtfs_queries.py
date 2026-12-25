@@ -39,6 +39,7 @@ EXPECTED_TIMEZONE = "Asia/Ho_Chi_Minh"
 HISTORICAL_YEAR = 2018
 MIN_TRANSFER_GAP_S = 60
 MANIFEST_SCHEMA_VERSION = "n4-gtfs-queries-1"
+DATASET_FINGERPRINT_SCHEMA_VERSION = "n4-gtfs-dataset-fingerprint-1"
 
 CATEGORY_ORDER = (
     "direct",
@@ -270,7 +271,95 @@ def _verify_source_archive(
         "sha256": expected_sha,
         "sha256_matches_manifest": True,
         "manifest_path": _display_path(manifest_path),
-        "manifest_sha256": sha256_file(manifest_path),
+    }
+
+
+def compute_dataset_fingerprint(
+    manifest: Mapping[str, Any], normalized_dir: Path
+) -> dict[str, Any]:
+    """Return a stable dataset fingerprint independent of runtime metadata.
+
+    The fingerprint covers the source ZIP checksum, actual normalized GTFS
+    table checksums, dataset schema version, service window, timezone, and
+    counts. Execution-environment fields such as ``tool_versions.python`` and
+    the manifest file checksum are intentionally excluded.
+    """
+    manifest_schema = str(manifest.get("manifest_schema_version", "")).strip()
+    if not manifest_schema:
+        raise ValueError("normalized manifest is missing manifest_schema_version")
+    source = manifest.get("source")
+    if not isinstance(source, Mapping):
+        raise ValueError("normalized manifest is missing source metadata")
+    source_sha = str(source.get("sha256", "")).strip().lower()
+    if not source_sha:
+        raise ValueError("normalized manifest is missing source SHA-256")
+    timezone = manifest.get("timezone")
+    service_window = manifest.get("service_window")
+    counts = manifest.get("counts")
+    if not isinstance(service_window, Mapping):
+        raise ValueError("normalized manifest is missing service_window")
+    if not isinstance(counts, Mapping):
+        raise ValueError("normalized manifest is missing counts")
+
+    outputs = manifest.get("outputs")
+    if not isinstance(outputs, list) or not outputs:
+        raise ValueError("normalized manifest is missing outputs")
+    normalized_tables: list[dict[str, Any]] = []
+    for entry in outputs:
+        if not isinstance(entry, Mapping):
+            raise ValueError("normalized manifest outputs entries must be objects")
+        table_path = str(entry.get("path", "")).strip()
+        if not table_path.endswith(".txt"):
+            continue
+        table_file = normalized_dir / table_path
+        if not table_file.is_file():
+            raise ValueError(f"normalized GTFS table not found: {table_file}")
+        actual_sha = sha256_file(table_file).lower()
+        declared_sha = str(entry.get("sha256", "")).strip().lower()
+        if declared_sha and actual_sha != declared_sha:
+            raise ValueError(
+                f"normalized table SHA-256 mismatch for {table_path}: "
+                f"expected {declared_sha}, got {actual_sha}"
+            )
+        actual_bytes = table_file.stat().st_size
+        declared_bytes = entry.get("bytes")
+        if declared_bytes is not None and int(declared_bytes) != actual_bytes:
+            raise ValueError(
+                f"normalized table byte size mismatch for {table_path}: "
+                f"expected {declared_bytes}, got {actual_bytes}"
+            )
+        normalized_tables.append(
+            {
+                "path": table_path,
+                "bytes": actual_bytes,
+                "sha256": actual_sha,
+                "rows": entry.get("rows"),
+            }
+        )
+    if not normalized_tables:
+        raise ValueError("normalized manifest lists no GTFS .txt tables")
+    normalized_tables.sort(key=lambda item: str(item["path"]))
+
+    inputs: dict[str, Any] = {
+        "fingerprint_schema_version": DATASET_FINGERPRINT_SCHEMA_VERSION,
+        "dataset_schema_version": manifest_schema,
+        "dataset_id": manifest.get("dataset_id"),
+        "source_sha256": source_sha,
+        "timezone": timezone,
+        "service_window": dict(service_window),
+        "counts": dict(counts),
+        "normalized_tables": normalized_tables,
+    }
+    canonical = json.dumps(
+        inputs,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return {
+        "schema_version": DATASET_FINGERPRINT_SCHEMA_VERSION,
+        "sha256": hashlib.sha256(canonical).hexdigest(),
+        "inputs": json.loads(canonical.decode("utf-8")),
     }
 
 
@@ -701,6 +790,7 @@ def generate_n4_gtfs_queries(
     normalized_path = Path(normalized_dir)
     manifest, network, manifest_path = _load_validated_feed(normalized_path)
     source_info = _verify_source_archive(manifest, manifest_path)
+    dataset_fingerprint = compute_dataset_fingerprint(manifest, normalized_path)
     service_window = manifest["service_window"]
     start = _parse_date(str(service_window["start_date"]))
     end = _parse_date(str(service_window["end_date"]))
@@ -753,6 +843,10 @@ def generate_n4_gtfs_queries(
     checks = {
         "seed_fixed": seed == DEFAULT_SEED,
         "source_sha256_matches_manifest": bool(source_info["sha256_matches_manifest"]),
+        "dataset_fingerprint_computed": (
+            dataset_fingerprint["schema_version"] == DATASET_FINGERPRINT_SCHEMA_VERSION
+            and len(str(dataset_fingerprint["sha256"])) == 64
+        ),
         "service_window_2018_valid": (
             start.year == HISTORICAL_YEAR
             and end.year == HISTORICAL_YEAR
@@ -829,6 +923,7 @@ def generate_n4_gtfs_queries(
     payload: dict[str, Any] = {
         "manifest_schema_version": MANIFEST_SCHEMA_VERSION,
         "dataset_id": manifest.get("dataset_id"),
+        "dataset_fingerprint": dataset_fingerprint,
         "feed_id": str(manifest.get("network", {}).get("feed_id", network.feed_id)),
         "role": "N4 GTFS transit benchmark query set (historical 2018 AM snapshot)",
         "historical_snapshot": True,
