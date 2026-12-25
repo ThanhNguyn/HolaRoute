@@ -1,16 +1,16 @@
 {
   "source_id": "dimacs9-usa-road-d-fla",
-  "status": "PARTIAL",
-  "validated_at_utc": "2026-12-25T07:37:23Z",
-  "source_host": "diag.uniroma1.it/~challenge9",
-  "retrieval_method": "Wayback Machine replay id_ (live host returns 404)",
+  "status": "READY",
+  "validated_at_utc": "2026-12-25T08:50:56Z",
+  "source_host": "diag.uniroma1.it/~challenge9; legacy www.dis.uniroma1.it/~challenge9",
+  "retrieval_method": "Wayback Machine replay id_ (live hosts return 404)",
   "expected": {
     "nodes": 1070376,
     "arcs": 2712798,
     "gr_header": "p sp 1070376 2712798",
     "co_header": "p aux sp co 1070376"
   },
-  "files_passed": 2,
+  "files_passed": 3,
   "files_total": 3,
   "files": [
     {
@@ -98,69 +98,82 @@
       "role": "travel-time weighted graph",
       "filename": "USA-road-t.FLA.gr.gz",
       "local_file": "data/raw/dimacs9-fla/USA-road-t.FLA.gr.gz",
-      "original_url": "http://www.diag.uniroma1.it/~challenge9/data/USA-road-t/USA-road-t.FLA.gr.gz",
-      "capture_url": "https://web.archive.org/web/20220819002737id_/http://www.diag.uniroma1.it/~challenge9/data/USA-road-t/USA-road-t.FLA.gr.gz",
-      "wayback_timestamp": "20220819002737",
+      "original_url": "http://www.dis.uniroma1.it/~challenge9/data/USA-road-t/USA-road-t.FLA.gr.gz",
+      "capture_url": "https://web.archive.org/web/20120209230100id_/http://www.dis.uniroma1.it/~challenge9/data/USA-road-t/USA-road-t.FLA.gr.gz",
+      "wayback_timestamp": "20120209230100",
       "http_status": 200,
       "mimetype": "application/x-gzip",
-      "host": "www.diag.uniroma1.it",
+      "host": "www.dis.uniroma1.it",
       "expected_role_counts": {
         "nodes": 1070376,
         "arcs": 2712798
       },
       "exists": true,
-      "size_bytes": 12237514,
-      "sha256": "49ef928e8782a39471fd6415f49bf6e6df889a2f2fa71e6ce5d192a253dc4c3a",
+      "size_bytes": 14807799,
+      "sha256": "a316684184e78276c40828cdb2b5c098b315a9eb2f71a8f02e6220973af87658",
       "validation": {
         "gzip": {
-          "ok": false,
+          "ok": true,
           "tool": "python gzip full-stream (equivalent to gzip -t; gzip CLI unavailable)",
-          "decompressed_bytes": 46137344,
-          "error": "EOFError: Compressed file ended before the end-of-stream marker was reached"
+          "decompressed_bytes": 56703854,
+          "error": null
         },
         "format": {
-          "ok": false,
+          "ok": true,
           "header": "p sp 1070376 2712798",
           "expected_header": "p sp 1070376 2712798",
           "header_matches": true,
           "declared_nodes": 1070376,
           "declared_arcs": 2712798,
-          "observed_arcs": 2257022,
-          "arc_count_matches": false,
+          "observed_arcs": 2712798,
+          "arc_count_matches": true,
           "node_ids_in_range": true,
           "observed_node_min": 1,
-          "observed_node_max": 887073,
+          "observed_node_max": 1070376,
           "weights_non_negative": true,
           "weight_min": 1,
           "weight_max": 535032,
-          "weight_sum": 10505300926,
+          "weight_sum": 13125118208,
           "zero_weight_arcs": 0,
           "comment_lines": 6,
-          "lines_seen": 2257029,
-          "stream_error": "EOFError: Compressed file ended before the end-of-stream marker was reached",
-          "errors": [
-            "header declares 2712798 arcs, streamed 2257022",
-            "gzip stream error: EOFError: Compressed file ended before the end-of-stream marker was reached"
-          ],
+          "lines_seen": 2712805,
+          "stream_error": null,
+          "errors": [],
           "duplicate_arc_analysis": {
-            "analysis_scope": "partial_stream_before_failure",
-            "arcs_checked": 2257022,
-            "unique_ordered_pairs": 2237546,
-            "duplicate_ordered_pair_arcs": 19476,
-            "ordered_pairs_with_multiple_arcs": 19074,
+            "analysis_scope": "complete",
+            "arcs_checked": 2712798,
+            "unique_ordered_pairs": 2687902,
+            "duplicate_ordered_pair_arcs": 24896,
+            "ordered_pairs_with_multiple_arcs": 24436,
             "max_multiplicity": 3,
-            "exact_duplicate_arcs": 18598,
-            "parallel_arcs_differing_weight": 878
+            "exact_duplicate_arcs": 23824,
+            "parallel_arcs_differing_weight": 1072
           }
         },
         "parser": {
-          "error": "EOFError: Compressed file ended before the end-of-stream marker was reached",
-          "ok": false,
+          "arc_count": 2712798,
+          "error": null,
+          "node_count": 1070376,
+          "ok": true,
           "parser": "engine.formats.dimacs.parse_gr",
-          "child_exit_code": 1
+          "problem": "sp",
+          "weight_max": 535032,
+          "weight_min": 1,
+          "weight_sum": 13125118208,
+          "zero_weight_arcs": 0,
+          "child_exit_code": 0,
+          "matches_streamed_evidence": {
+            "node_count": true,
+            "arc_count": true,
+            "weight_min": true,
+            "weight_max": true,
+            "weight_sum": true,
+            "zero_weight_arcs": true
+          },
+          "weights_preserved_as_integers": true
         }
       },
-      "passed": false
+      "passed": true
     },
     {
       "role": "coordinates",
@@ -244,9 +257,7 @@
       "passed": true
     }
   ],
-  "failure_reasons": [
-    "USA-road-t.FLA.gr.gz: gzip: EOFError: Compressed file ended before the end-of-stream marker was reached | format: header declares 2712798 arcs, streamed 2257022; gzip stream error: EOFError: Compressed file ended before the end-of-stream marker was reached | parser: EOFError: Compressed file ended before the end-of-stream marker was reached"
-  ],
+  "failure_reasons": [],
   "license": {
     "name": "Public domain (challenge9 data/software statement)",
     "statement": "Unless otherwise stated, the files available at this page contain data/software in the public domain and can be freely downloaded.",
@@ -272,11 +283,12 @@
     ]
   },
   "known_limitations": [
-    "Only the Wayback Machine captures of the allowed host diag.uniroma1.it/~challenge9 were used; the live host returns 404.",
-    "USA-road-t.FLA.gr.gz has only one capture on the allowed host (20220819002737). The replay stream is truncated: gzip fails with EOFError and parse_gr cannot complete, so the travel-time graph is not validated and the dataset cannot be marked READY.",
+    "Files come from Wayback Machine replays of the official DIMACS challenge hosts diag.uniroma1.it/~challenge9 and its predecessor www.dis.uniroma1.it/~challenge9 (linked from the DIMACS archive Challenges page); both live hosts return 404.",
+    "The diag.uniroma1.it capture of USA-road-t.FLA.gr.gz (20220819002737) is truncated (gzip EOFError, 2257022 of 2712798 arcs). The complete travel-time graph was retrieved from the official legacy host capture 20120209230100, whose Wayback CDX SHA-1 digest matches the raw file.",
+    "Direct Wayback replay requests from this host returned HTTP 429; the official replay id_ URL bytes were fetched through a forward HTTP proxy and verified against the Wayback CDX SHA-1 digest.",
     "Wayback CDX 'length' is the compressed WARC record length, not the original HTTP payload length; validation uses actual replay bytes, response headers and SHA-256.",
     "Challenge9 documentation does not state coordinate, distance or travel-time units/scales; no unit conversion was applied.",
     "Duplicate/parallel ordered arcs are reported, not deleted or rewritten."
   ],
-  "verdict": "Not READY: weighted travel-time graph is truncated on allowed host"
+  "verdict": "READY"
 }

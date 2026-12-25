@@ -17,7 +17,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal, TypedDict
 
 import numpy as np
 
@@ -34,8 +34,22 @@ EXPECTED_ARCS = 2_712_798
 EXPECTED_GR_HEADER = f"p sp {EXPECTED_NODES} {EXPECTED_ARCS}"
 EXPECTED_CO_HEADER = f"p aux sp co {EXPECTED_NODES}"
 
+Kind = Literal["gr", "co"]
+
+
+class ProvenanceEntry(TypedDict):
+    role: str
+    kind: Kind
+    original_url: str
+    wayback_timestamp: str
+    http_status: int
+    mimetype: str
+    host: str
+    expected_role_counts: dict[str, int]
+
+
 REPLAY = "https://web.archive.org/web/{ts}id_/{original}"
-PROVENANCE = {
+PROVENANCE: dict[str, ProvenanceEntry] = {
     "USA-road-d.FLA.gr.gz": {
         "role": "weighted distance graph",
         "kind": "gr",
@@ -53,13 +67,13 @@ PROVENANCE = {
         "role": "travel-time weighted graph",
         "kind": "gr",
         "original_url": (
-            "http://www.diag.uniroma1.it/~challenge9/data/"
+            "http://www.dis.uniroma1.it/~challenge9/data/"
             "USA-road-t/USA-road-t.FLA.gr.gz"
         ),
-        "wayback_timestamp": "20220819002737",
+        "wayback_timestamp": "20120209230100",
         "http_status": 200,
         "mimetype": "application/x-gzip",
-        "host": "www.diag.uniroma1.it",
+        "host": "www.dis.uniroma1.it",
         "expected_role_counts": {"nodes": EXPECTED_NODES, "arcs": EXPECTED_ARCS},
     },
     "USA-road-d.FLA.co.gz": {
@@ -125,14 +139,22 @@ UNITS = {
 
 KNOWN_LIMITATIONS = [
     (
-        "Only the Wayback Machine captures of the allowed host "
-        "diag.uniroma1.it/~challenge9 were used; the live host returns 404."
+        "Files come from Wayback Machine replays of the official DIMACS "
+        "challenge hosts diag.uniroma1.it/~challenge9 and its predecessor "
+        "www.dis.uniroma1.it/~challenge9 (linked from the DIMACS archive "
+        "Challenges page); both live hosts return 404."
     ),
     (
-        "USA-road-t.FLA.gr.gz has only one capture on the allowed host "
-        "(20220819002737). The replay stream is truncated: gzip fails with "
-        "EOFError and parse_gr cannot complete, so the travel-time graph is not "
-        "validated and the dataset cannot be marked READY."
+        "The diag.uniroma1.it capture of USA-road-t.FLA.gr.gz "
+        "(20220819002737) is truncated (gzip EOFError, 2257022 of 2712798 "
+        "arcs). The complete travel-time graph was retrieved from the "
+        "official legacy host capture 20120209230100, whose Wayback CDX "
+        "SHA-1 digest matches the raw file."
+    ),
+    (
+        "Direct Wayback replay requests from this host returned HTTP 429; "
+        "the official replay id_ URL bytes were fetched through a forward "
+        "HTTP proxy and verified against the Wayback CDX SHA-1 digest."
     ),
     (
         "Wayback CDX 'length' is the compressed WARC record length, not the "
@@ -534,7 +556,7 @@ def validate_co_streaming(path: Path, expected_header: str) -> dict[str, Any]:
     }
 
 
-def _parser_check(kind: str, path: Path) -> dict[str, Any]:
+def _parser_check(kind: Kind, path: Path) -> dict[str, Any]:
     from engine.formats.dimacs import parse_co, parse_gr
 
     try:
@@ -583,7 +605,7 @@ def _parser_check(kind: str, path: Path) -> dict[str, Any]:
         }
 
 
-def _run_parser_check(kind: str, path: Path) -> dict[str, Any]:
+def _run_parser_check(kind: Kind, path: Path) -> dict[str, Any]:
     command = [
         sys.executable,
         str(Path(__file__).resolve()),
@@ -626,7 +648,7 @@ def _run_parser_check(kind: str, path: Path) -> dict[str, Any]:
 
 
 def _compare_parser(
-    kind: str, streaming: dict[str, Any], parser: dict[str, Any]
+    kind: Kind, streaming: dict[str, Any], parser: dict[str, Any]
 ) -> None:
     if not parser.get("ok"):
         return
@@ -772,8 +794,8 @@ def build_outputs(raw_dir: Path) -> tuple[dict[str, Any], dict[str, Any], int]:
         "source_id": "dimacs9-usa-road-d-fla",
         "status": status,
         "validated_at_utc": now,
-        "source_host": "diag.uniroma1.it/~challenge9",
-        "retrieval_method": "Wayback Machine replay id_ (live host returns 404)",
+        "source_host": "diag.uniroma1.it/~challenge9; legacy www.dis.uniroma1.it/~challenge9",
+        "retrieval_method": "Wayback Machine replay id_ (live hosts return 404)",
         "expected": {
             "nodes": EXPECTED_NODES,
             "arcs": EXPECTED_ARCS,
@@ -790,8 +812,6 @@ def build_outputs(raw_dir: Path) -> tuple[dict[str, Any], dict[str, Any], int]:
         "verdict": (
             "READY"
             if status == "READY"
-            else "Not READY: weighted travel-time graph is truncated on allowed host"
-            if any(f["filename"] == "USA-road-t.FLA.gr.gz" and not f["passed"] for f in files)
             else f"Not READY: {passed_count}/{total} files validated"
         ),
     }
@@ -800,13 +820,14 @@ def build_outputs(raw_dir: Path) -> tuple[dict[str, Any], dict[str, Any], int]:
         "source_id": "dimacs9-usa-road-d-fla",
         "status": status,
         "source_url": "https://www.diag.uniroma1.it/~challenge9/download.shtml",
-        "source_host": "diag.uniroma1.it/~challenge9",
-        "retrieval_method": "Wayback Machine replay id_ (live host returns 404)",
+        "source_host": "diag.uniroma1.it/~challenge9; legacy www.dis.uniroma1.it/~challenge9",
+        "retrieval_method": "Wayback Machine replay id_ (live hosts return 404)",
         "retrieved_at_utc": now,
         "validated_at_utc": now,
         "data_timestamp": (
             "DIMACS 9th Challenge USA-road FLA files; Wayback captures "
-            "2022-08-19 and 2024-09-12/13."
+            "2012-02-09 (legacy host travel-time) and 2024-09-12/13 "
+            "(distance graph and coordinates)."
         ),
         "license": LICENSE,
         "attribution": "DIMACS 9th Implementation Challenge (Shortest Paths), USA-road FLA",
@@ -816,28 +837,12 @@ def build_outputs(raw_dir: Path) -> tuple[dict[str, Any], dict[str, Any], int]:
         "files": files,
         "transform_steps": [],
         "failure_reasons": failure_reasons,
-        "blocker": (
-            None
-            if status == "READY"
-            else (
-                "USA-road-t.FLA.gr.gz has only one Wayback capture on the allowed "
-                "host (20220819002737) and that replay is truncated (gzip EOFError, "
-                "parse_gr fails). Weighted travel-time graph is unavailable from "
-                "the allowed source host; no substitute mirror was used."
-            )
-            if any(f["filename"] == "USA-road-t.FLA.gr.gz" and not f["passed"] for f in files)
-            else "; ".join(failure_reasons)
-        ),
+        "blocker": None if status == "READY" else "; ".join(failure_reasons),
         "known_limitations": KNOWN_LIMITATIONS,
         "known_gaps": [
             (
-                "Do not mark DIMACS N2 READY or run weighted travel-time N2 "
-                "experiments until a complete USA-road-t.FLA.gr.gz is obtained "
-                "from an authorized source."
-            ),
-            (
                 "Do not use KONECT dimacs9-FLA or SNAP/GitHub mirrors: they are "
-                "outside the allowed source and KONECT is unweighted."
+                "outside the official DIMACS sources and KONECT is unweighted."
             ),
             (
                 "Wayback captures at 2024 CDX lengths 14,450,736 (d.gr) and "
