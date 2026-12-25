@@ -123,10 +123,10 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 7. R9: CI chạy tests, coverage, static type và Lean; thay đổi vào main qua PR có ít nhất một thành viên khác review.
 
 **Tiêu chí đạt**
-- [ ] Không có ca F3/F5/F6/F7 quan trọng bị thiếu test.
-- [ ] N4 được test đối chiếu tự động.
-- [ ] Coverage và mutation reports được lưu.
-- [ ] CI evidence được gắn với commit.
+- [x] Không có ca F3/F5/F6/F7 quan trọng bị thiếu test — `tests/routing/test_phase7_f3_f5_f6.py` (26), `tests/routing/test_phase7_transit.py` (22), `tests/routing/test_phase7_properties.py` (7), cập nhật [`tests/test-matrix.md`](../../tests/test-matrix.md).
+- [x] N4 được test đối chiếu tự động — CSA vs time-expanded oracle (fixture GTFS, synthetic, 60 ví dụ Hypothesis) trong `tests/routing/test_phase7_transit.py`.
+- [x] Coverage và mutation reports được lưu — [`docs/reports/coverage-report.md`](../reports/coverage-report.md) (branch **97%**, `transit.py` 100%, 153 passed/388 subtests) và [`docs/reports/mutation-test-report.md`](../reports/mutation-test-report.md) (`mutmut` `engine/routing/transit.py`: 814 mutants, **805 killed = 98.9%**, 9 equivalent survivors).
+- [ ] CI evidence được gắn với commit — `.github/workflows/ci.yml` đã thêm coverage `--cov-fail-under=85` + artifact `coverage-xml` + bước Lean 4; chờ chạy thực tế trên PR/CI cho commit của nhánh `phase-7-tri-core-tests`.
 
 ## 4. Cổng nghiệm thu phase
 
@@ -136,6 +136,6 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - [x] Phát hiện & sửa 2 lỗi tích hợp thật: `engine/routing/transit.py` (`from_stop_id`/`to_stop_id`, kiểm chứng thật **97.093 connections** `hanoi_gtfs_am` trả `FOUND: True`) và `engine/routing/algorithms.py` (`avoid_area` `F3` ray-casting filter thuần stdlib). Thêm biến môi trường `HOLAROUTE_GTFS_DIR` trong `api/main.py`.
 - [x] Kiểm chứng: `pytest tests/e2e tests/api tests/routing tests/test_phase3_transit.py tests/test_export_map_layers.py --cov=api --cov=engine/routing --cov-branch` → **46/46 passed, 91% branch coverage** (`R3` ≥ 85%); `mypy scripts engine api` → **0 lỗi / 44 file**.
 - [ ] Điều kiện mở chuyển sang Phase 8:
-  1. Chưa chạy mutation testing (`mutmut`), chưa chạy tải đồng thời (`locust`/`k6`), chưa quét CVE (`pip-audit`/`npm audit`) và chưa chạy lại Lean 4 (`M6`) ở Phase 7.
+  1. Đã chạy mutation testing (`mutmut`) và lưu báo cáo (`docs/reports/mutation-test-report.md`); **chưa** chạy tải đồng thời (`locust`/`k6`), chưa quét CVE (`pip-audit`/`npm audit`) và chưa chạy lại Lean 4 (`M6`) local/CI ở Phase 7 (CI mới cấu hình bước Lean).
   2. Chưa có E2E UI vẽ `avoid_area` (`F3`) và overlay `search_trace` (`F4`); chưa nạp `graph.coords` vào `graph_from_package`.
   3. 5.394 dòng `access-decisions.csv` vẫn giữ `unknown` (fail-closed) chờ E2/VNU; 4 file test GIS cũ cần `networkx`/`geopandas`.
