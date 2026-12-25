@@ -8,6 +8,8 @@ data/raw/
 # Phase 8 benchmark compact binaries (kept outside Git; manifest/report tracked)
 data/processed/benchmarks/**/*.hrag
 data/processed/benchmarks/**/*.hrwd
+data/processed/benchmarks/**/*.dcsr
+data/processed/benchmarks/**/*.dmap
 # Phase 8 normalized GTFS tables (regenerate from data/raw/gtfs/*.zip; manifest/report tracked)
 data/processed/gtfs/**/*.txt
 DANH SÁCH BÀI TẬP LỚN.pdf
