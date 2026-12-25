@@ -8,7 +8,7 @@
   "bbox_or_boundary_id": {
     "bbox_wgs84": [105.484228, 20.991172, 105.521789, 21.021979],
     "study_boundary": "data/boundary/hoa-lac-study-area.geojson",
-    "boundary_sha256": "68C4A83722287928A91530DF930AAF7D7BFB906FF641FDB8E89291BD24187F1C"
+    "boundary_sha256": "7A4A3799608F3A99C259C2B9F0E5EAD334D4D4FE82CC0A2E183EDCE368F4816B"
   },
   "query_or_extract": "OpenStreetMap API 0.6 GET /map for the boundary bounding box; derived inventory retains highway ways whose complete LineString intersects the study polygon.",
   "license": "ODbL 1.0",

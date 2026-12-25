@@ -1,0 +1,1269 @@
+{
+  "schema_version": 1,
+  "generator": "scripts/audit_graph_snapshot_consistency.py",
+  "deterministic": true,
+  "inputs": {
+    "access_decisions": "data/derived/access-decisions.csv",
+    "barriers_geojson": "data/derived/map-layers/barriers.geojson",
+    "barriers_inventory": "data/derived/barriers-inventory.csv",
+    "bbox_manifest": "data/manifests/osm-hoa-lac-bbox-extract.json",
+    "boundary": "data/boundary/hoa-lac-study-area.geojson",
+    "graph_manifest": "data/processed/graphs/manifest.json",
+    "inventory": "data/derived/roads-inventory.csv",
+    "kml_manifest": "data/manifests/vnu-campus-map-kml.json",
+    "map_manifest": "data/derived/map-layers/manifest.json",
+    "roads_geojson": "data/derived/map-layers/roads.geojson",
+    "snapshot_manifest": "data/manifests/osm-hoa-lac-snapshot.json",
+    "valid_geojson": "data/processed/hoa-lac-valid.geojson"
+  },
+  "overall": {
+    "status": "WARN",
+    "message": "WARN: 1 khác biệt đã biết được giải thích; không có FAIL/NOT_CHECKED",
+    "status_counts": {
+      "PASS": 30,
+      "FAIL": 0,
+      "WARN": 1,
+      "NOT_CHECKED": 0
+    },
+    "important_failed_checks": [],
+    "important_not_checked_checks": []
+  },
+  "checks": [
+    {
+      "id": "required_inputs_present",
+      "category": "provenance",
+      "status": "PASS",
+      "important": true,
+      "message": "Đủ file đầu vào bắt buộc (không tính raw gitignored)",
+      "details": {
+        "missing": {}
+      }
+    },
+    {
+      "id": "manifest_reference_paths",
+      "category": "provenance",
+      "status": "PASS",
+      "important": true,
+      "message": "Các đường dẫn trong manifest khớp convention và tồn tại",
+      "details": {
+        "errors": []
+      }
+    },
+    {
+      "id": "boundary_sha_snapshot_manifest",
+      "category": "checksum",
+      "status": "PASS",
+      "important": true,
+      "message": "Boundary core vs osm-hoa-lac-snapshot.json: SHA-256 matches manifest",
+      "details": {
+        "file": "data/boundary/hoa-lac-study-area.geojson",
+        "expected_sha256": "7a4a3799608f3a99c259c2b9f0e5ead334d4d4fe82cc0a2e183edce368f4816b",
+        "actual_sha256": "7a4a3799608f3a99c259c2b9f0e5ead334d4d4fe82cc0a2e183edce368f4816b"
+      }
+    },
+    {
+      "id": "boundary_sha_kml_manifest",
+      "category": "checksum",
+      "status": "PASS",
+      "important": true,
+      "message": "Boundary core vs vnu-campus-map-kml.json: SHA-256 matches manifest",
+      "details": {
+        "file": "data/boundary/hoa-lac-study-area.geojson",
+        "expected_sha256": "7a4a3799608f3a99c259c2b9f0e5ead334d4d4fe82cc0a2e183edce368f4816b",
+        "actual_sha256": "7a4a3799608f3a99c259c2b9f0e5ead334d4d4fe82cc0a2e183edce368f4816b"
+      }
+    },
+    {
+      "id": "inventory_sha_snapshot_manifest",
+      "category": "checksum",
+      "status": "PASS",
+      "important": true,
+      "message": "Inventory vs osm-hoa-lac-snapshot.json: SHA-256 matches manifest",
+      "details": {
+        "file": "data/derived/roads-inventory.csv",
+        "expected_sha256": "066bd9c732b86e739d107be4765fc6d9307e6c98454351dedc95d1c67edf2952",
+        "actual_sha256": "066bd9c732b86e739d107be4765fc6d9307e6c98454351dedc95d1c67edf2952"
+      }
+    },
+    {
+      "id": "inventory_sha_graph_manifest",
+      "category": "checksum",
+      "status": "PASS",
+      "important": true,
+      "message": "Inventory vs graph manifest: SHA-256 matches manifest",
+      "details": {
+        "file": "data/derived/roads-inventory.csv",
+        "expected_sha256": "066bd9c732b86e739d107be4765fc6d9307e6c98454351dedc95d1c67edf2952",
+        "actual_sha256": "066bd9c732b86e739d107be4765fc6d9307e6c98454351dedc95d1c67edf2952"
+      }
+    },
+    {
+      "id": "inventory_sha_map_manifest",
+      "category": "checksum",
+      "status": "PASS",
+      "important": true,
+      "message": "Inventory vs map-layer manifest: SHA-256 matches manifest",
+      "details": {
+        "file": "data/derived/roads-inventory.csv",
+        "expected_sha256": "066bd9c732b86e739d107be4765fc6d9307e6c98454351dedc95d1c67edf2952",
+        "actual_sha256": "066bd9c732b86e739d107be4765fc6d9307e6c98454351dedc95d1c67edf2952"
+      }
+    },
+    {
+      "id": "valid_sha_map_manifest",
+      "category": "checksum",
+      "status": "PASS",
+      "important": true,
+      "message": "valid.geojson vs map-layer manifest: SHA-256 matches manifest",
+      "details": {
+        "file": "data/processed/hoa-lac-valid.geojson",
+        "expected_sha256": "8e637b8a0c7c8eba5b14fdb34ec0051e2b905241068e73746df8713590110df1",
+        "actual_sha256": "8e637b8a0c7c8eba5b14fdb34ec0051e2b905241068e73746df8713590110df1"
+      }
+    },
+    {
+      "id": "access_sha_map_manifest",
+      "category": "checksum",
+      "status": "PASS",
+      "important": true,
+      "message": "access-decisions.csv vs map-layer manifest: SHA-256 matches manifest",
+      "details": {
+        "file": "data/derived/access-decisions.csv",
+        "expected_sha256": "af51e3c1f333a8e6c4428a3cfae85f6bb80f76e974ea3073f3c038e2e5374c75",
+        "actual_sha256": "af51e3c1f333a8e6c4428a3cfae85f6bb80f76e974ea3073f3c038e2e5374c75"
+      }
+    },
+    {
+      "id": "barriers_inventory_sha_map_manifest",
+      "category": "checksum",
+      "status": "PASS",
+      "important": true,
+      "message": "barriers-inventory.csv vs map-layer manifest: SHA-256 matches manifest",
+      "details": {
+        "file": "data/derived/barriers-inventory.csv",
+        "expected_sha256": "7282cfee811413a274fef359c1e41331139db41e6d45878481f597469d6f9e54",
+        "actual_sha256": "7282cfee811413a274fef359c1e41331139db41e6d45878481f597469d6f9e54"
+      }
+    },
+    {
+      "id": "roads_output_sha_map_manifest",
+      "category": "checksum",
+      "status": "PASS",
+      "important": true,
+      "message": "roads.geojson output vs map-layer manifest: SHA-256 matches manifest",
+      "details": {
+        "file": "data/derived/map-layers/roads.geojson",
+        "expected_sha256": "e730f9ff10a4864253d4ba80b2f3199da98783f6f76e3f58949c45e3cfe90e59",
+        "actual_sha256": "e730f9ff10a4864253d4ba80b2f3199da98783f6f76e3f58949c45e3cfe90e59"
+      }
+    },
+    {
+      "id": "barriers_output_sha_map_manifest",
+      "category": "checksum",
+      "status": "PASS",
+      "important": true,
+      "message": "barriers.geojson output vs map-layer manifest: SHA-256 matches manifest",
+      "details": {
+        "file": "data/derived/map-layers/barriers.geojson",
+        "expected_sha256": "2815add2a72b146de3a722ed380fdde73678fb7078424621210ae6eb322b1cad",
+        "actual_sha256": "2815add2a72b146de3a722ed380fdde73678fb7078424621210ae6eb322b1cad"
+      }
+    },
+    {
+      "id": "roads_output_feature_count",
+      "category": "checksum",
+      "status": "PASS",
+      "important": true,
+      "message": "roads.geojson: feature count matches manifest (944)",
+      "details": {
+        "expected_feature_count": 944,
+        "actual_feature_count": 944,
+        "manifest_section_feature_count": 944
+      }
+    },
+    {
+      "id": "barriers_output_feature_count",
+      "category": "checksum",
+      "status": "PASS",
+      "important": true,
+      "message": "barriers.geojson: feature count matches manifest (1704)",
+      "details": {
+        "expected_feature_count": 1704,
+        "actual_feature_count": 1704,
+        "manifest_section_feature_count": 1704
+      }
+    },
+    {
+      "id": "inventory_way_ids",
+      "category": "id_scope",
+      "status": "PASS",
+      "important": true,
+      "message": "Inventory có 899 way duy nhất, không trùng",
+      "details": {
+        "rows": 899,
+        "unique_ways": 899,
+        "duplicates": [],
+        "expected_rows": 899,
+        "expected_unique_ways": 899
+      }
+    },
+    {
+      "id": "valid_geojson_way_ids_and_features",
+      "category": "id_scope",
+      "status": "PASS",
+      "important": true,
+      "message": "valid.geojson lệch kỳ vọng: ",
+      "details": {
+        "features": 944,
+        "unique_ways": 923,
+        "expected_features": 944,
+        "expected_unique_ways": 923,
+        "invalid_osm_ids": [],
+        "malformed_errors": [],
+        "zone_feature_counts": {
+          "buffer": 40,
+          "core": 904
+        }
+      }
+    },
+    {
+      "id": "inventory_valid_overlap",
+      "category": "id_scope",
+      "status": "PASS",
+      "important": true,
+      "message": "Toàn bộ 899 way inventory có trong valid.geojson; 24 way còn lại là buffer-only",
+      "details": {
+        "inventory_count": 899,
+        "valid_unique_way_count": 923,
+        "overlap_count": 899,
+        "missing_from_valid": [],
+        "extra_in_valid_count": 24
+      }
+    },
+    {
+      "id": "buffer_only_ways",
+      "category": "id_scope",
+      "status": "PASS",
+      "important": true,
+      "message": "Có đúng 24 way buffer-only, chỉ xuất hiện ở zone buffer",
+      "details": {
+        "count": 24,
+        "expected_count": 24,
+        "way_ids": [
+          "896412980",
+          "1213862157",
+          "1213862160",
+          "1241374528",
+          "1242183438",
+          "1551903470",
+          "1569001130",
+          "1569001131",
+          "1569001132",
+          "1569001133",
+          "1569001134",
+          "1569907114",
+          "1569960905",
+          "1569960906",
+          "1569960910",
+          "1570281036",
+          "1570306250",
+          "1570306256",
+          "1570306273",
+          "1570311895",
+          "1570311896",
+          "1570311897",
+          "1570311898",
+          "1570314316"
+        ],
+        "non_buffer_only_zone": []
+      }
+    },
+    {
+      "id": "noncurrent_ways_excluded_from_graph",
+      "category": "id_scope",
+      "status": "PASS",
+      "important": true,
+      "message": "16 way construction/proposed bị loại khỏi graph với reason HIGHWAY_NOT_CURRENT",
+      "details": {
+        "dropped_count": 16,
+        "expected_count": 16,
+        "reason_counts": {
+          "HIGHWAY_NOT_CURRENT": 16
+        },
+        "dropped_way_ids": [
+          "1109241087",
+          "1180134706",
+          "1188624810",
+          "1188624818",
+          "1188624820",
+          "1193924626",
+          "1193924634",
+          "1193924635",
+          "1193924636",
+          "1193924637",
+          "1318794024",
+          "1364735061",
+          "1364735062",
+          "1364735070",
+          "1565093178",
+          "1570327495"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "id": "graph_scope_expected_from_manifest",
+      "category": "id_scope",
+      "status": "PASS",
+      "important": true,
+      "message": "Phạm vi graph dự kiến suy ra từ manifest/inventory: 883 way hiện trạng (899 inventory − 16 dropped_source_ways), không có buffer-only; chưa đọc/xác minh trực tiếp nội dung binary .hrag",
+      "details": {
+        "verification_method": "inferred_from_manifest_inventory_minus_dropped_source_ways",
+        "binary_hrag_decoded": false,
+        "direct_artifact_verification": false,
+        "inventory_way_count": 899,
+        "dropped_noncurrent_count": 16,
+        "expected_graph_way_count": 883,
+        "expected_graph_way_count_baseline": 883,
+        "buffer_only_in_graph": 0,
+        "errors": []
+      }
+    },
+    {
+      "id": "split_and_multizone_features",
+      "category": "id_scope",
+      "status": "PASS",
+      "important": true,
+      "message": "17 way bị split thành nhiều part; 9 way xuất hiện cả core và buffer (944 feature ≠ 923 way)",
+      "details": {
+        "unique_ways": 923,
+        "features": 944,
+        "extra_features_from_splits": 21,
+        "split_way_count": 17,
+        "multizone_way_count": 9,
+        "buffer_only_split_way_ids": [
+          "1213862160",
+          "1570311898",
+          "1570314316"
+        ],
+        "split_ways": [
+          {
+            "osm_way_id": "640496776",
+            "feature_count": 2,
+            "zones": [
+              "buffer",
+              "core"
+            ],
+            "parts": [
+              {
+                "zone": "buffer",
+                "part_id": 1
+              },
+              {
+                "zone": "core",
+                "part_id": 0
+              }
+            ]
+          },
+          {
+            "osm_way_id": "952579890",
+            "feature_count": 2,
+            "zones": [
+              "core"
+            ],
+            "parts": [
+              {
+                "zone": "core",
+                "part_id": 0
+              },
+              {
+                "zone": "core",
+                "part_id": 1
+              }
+            ]
+          },
+          {
+            "osm_way_id": "957752518",
+            "feature_count": 2,
+            "zones": [
+              "core"
+            ],
+            "parts": [
+              {
+                "zone": "core",
+                "part_id": 0
+              },
+              {
+                "zone": "core",
+                "part_id": 1
+              }
+            ]
+          },
+          {
+            "osm_way_id": "1213862160",
+            "feature_count": 2,
+            "zones": [
+              "buffer"
+            ],
+            "parts": [
+              {
+                "zone": "buffer",
+                "part_id": 0
+              },
+              {
+                "zone": "buffer",
+                "part_id": 1
+              }
+            ]
+          },
+          {
+            "osm_way_id": "1216158205",
+            "feature_count": 2,
+            "zones": [
+              "buffer",
+              "core"
+            ],
+            "parts": [
+              {
+                "zone": "buffer",
+                "part_id": 1
+              },
+              {
+                "zone": "core",
+                "part_id": 0
+              }
+            ]
+          },
+          {
+            "osm_way_id": "1289075474",
+            "feature_count": 4,
+            "zones": [
+              "buffer",
+              "core"
+            ],
+            "parts": [
+              {
+                "zone": "buffer",
+                "part_id": 1
+              },
+              {
+                "zone": "buffer",
+                "part_id": 2
+              },
+              {
+                "zone": "buffer",
+                "part_id": 3
+              },
+              {
+                "zone": "core",
+                "part_id": 0
+              }
+            ]
+          },
+          {
+            "osm_way_id": "1318794023",
+            "feature_count": 2,
+            "zones": [
+              "core"
+            ],
+            "parts": [
+              {
+                "zone": "core",
+                "part_id": 0
+              },
+              {
+                "zone": "core",
+                "part_id": 1
+              }
+            ]
+          },
+          {
+            "osm_way_id": "1433296678",
+            "feature_count": 2,
+            "zones": [
+              "core"
+            ],
+            "parts": [
+              {
+                "zone": "core",
+                "part_id": 0
+              },
+              {
+                "zone": "core",
+                "part_id": 1
+              }
+            ]
+          },
+          {
+            "osm_way_id": "1446456740",
+            "feature_count": 2,
+            "zones": [
+              "core"
+            ],
+            "parts": [
+              {
+                "zone": "core",
+                "part_id": 0
+              },
+              {
+                "zone": "core",
+                "part_id": 1
+              }
+            ]
+          },
+          {
+            "osm_way_id": "1569609412",
+            "feature_count": 2,
+            "zones": [
+              "buffer",
+              "core"
+            ],
+            "parts": [
+              {
+                "zone": "buffer",
+                "part_id": 1
+              },
+              {
+                "zone": "core",
+                "part_id": 0
+              }
+            ]
+          },
+          {
+            "osm_way_id": "1569958643",
+            "feature_count": 3,
+            "zones": [
+              "buffer",
+              "core"
+            ],
+            "parts": [
+              {
+                "zone": "buffer",
+                "part_id": 1
+              },
+              {
+                "zone": "buffer",
+                "part_id": 2
+              },
+              {
+                "zone": "core",
+                "part_id": 0
+              }
+            ]
+          },
+          {
+            "osm_way_id": "1569958645",
+            "feature_count": 2,
+            "zones": [
+              "buffer",
+              "core"
+            ],
+            "parts": [
+              {
+                "zone": "buffer",
+                "part_id": 1
+              },
+              {
+                "zone": "core",
+                "part_id": 0
+              }
+            ]
+          },
+          {
+            "osm_way_id": "1570280676",
+            "feature_count": 2,
+            "zones": [
+              "buffer",
+              "core"
+            ],
+            "parts": [
+              {
+                "zone": "buffer",
+                "part_id": 1
+              },
+              {
+                "zone": "core",
+                "part_id": 0
+              }
+            ]
+          },
+          {
+            "osm_way_id": "1570306257",
+            "feature_count": 3,
+            "zones": [
+              "buffer",
+              "core"
+            ],
+            "parts": [
+              {
+                "zone": "buffer",
+                "part_id": 1
+              },
+              {
+                "zone": "buffer",
+                "part_id": 2
+              },
+              {
+                "zone": "core",
+                "part_id": 0
+              }
+            ]
+          },
+          {
+            "osm_way_id": "1570306259",
+            "feature_count": 2,
+            "zones": [
+              "buffer",
+              "core"
+            ],
+            "parts": [
+              {
+                "zone": "buffer",
+                "part_id": 1
+              },
+              {
+                "zone": "core",
+                "part_id": 0
+              }
+            ]
+          },
+          {
+            "osm_way_id": "1570311898",
+            "feature_count": 2,
+            "zones": [
+              "buffer"
+            ],
+            "parts": [
+              {
+                "zone": "buffer",
+                "part_id": 0
+              },
+              {
+                "zone": "buffer",
+                "part_id": 1
+              }
+            ]
+          },
+          {
+            "osm_way_id": "1570314316",
+            "feature_count": 2,
+            "zones": [
+              "buffer"
+            ],
+            "parts": [
+              {
+                "zone": "buffer",
+                "part_id": 0
+              },
+              {
+                "zone": "buffer",
+                "part_id": 1
+              }
+            ]
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "id": "access_coverage",
+      "category": "access",
+      "status": "PASS",
+      "important": true,
+      "message": "899 way inventory có đủ 5.394 quyết định = 899 × 3 mode × 2 direction",
+      "details": {
+        "rows": 5394,
+        "expected_rows": 5394,
+        "ways_with_records": 899,
+        "expected_ways_with_records": 899,
+        "missing_record_count": 0,
+        "missing_record_sample": [],
+        "duplicate_count": 0,
+        "duplicate_sample": [],
+        "extra_way_ids": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "access_fail_closed_unknown",
+      "category": "access",
+      "status": "PASS",
+      "important": true,
+      "message": "Không có unknown nào bị đổi thành allowed; no_decision không phải quyết định access",
+      "details": {
+        "decision_counts": {
+          "unknown": 5394
+        },
+        "inventory_access_status_unknown_ways": 899,
+        "unknown_to_allowed_violations": [],
+        "no_decision_rows_in_access_csv": [],
+        "invalid_decision_rows": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "buffer_only_no_decision_distinction",
+      "category": "access",
+      "status": "PASS",
+      "important": true,
+      "message": "24 buffer-only way không có access record; 27 feature map là no_decision (không phải unknown)",
+      "details": {
+        "buffer_only_way_count": 24,
+        "buffer_only_ways_with_access_records": 0,
+        "buffer_only_features_expected": 27,
+        "roads_access_record_status_counts": {
+          "no_decision": 27,
+          "records_joined": 917
+        },
+        "errors": []
+      }
+    },
+    {
+      "id": "map_roads_access_propagation",
+      "category": "access",
+      "status": "PASS",
+      "important": true,
+      "message": "roads.geojson giữ nguyên quyết định access (917 feature records_joined, 27 no_decision)",
+      "details": {
+        "roads_feature_count": 944,
+        "roads_unique_way_count": 923,
+        "roads_access_record_status_counts": {
+          "no_decision": 27,
+          "records_joined": 917
+        },
+        "errors": []
+      }
+    },
+    {
+      "id": "lineage_graph_source",
+      "category": "lineage",
+      "status": "PASS",
+      "important": true,
+      "message": "Graph dùng inventory từ OSM API XML 2026-12-13 (snapshot_id=osm-hoa-lac-2026-12-13)",
+      "details": {
+        "graph_snapshot_id": "osm-hoa-lac-2026-12-13",
+        "expected_graph_snapshot_id": "osm-hoa-lac-2026-12-13",
+        "xml_source_id": "osm-hoa-lac-study-area",
+        "xml_retrieved_at_utc": "2026-12-13T14:44:51Z",
+        "graph_inventory_source": "data/derived/roads-inventory.csv",
+        "errors": []
+      }
+    },
+    {
+      "id": "lineage_map_source",
+      "category": "lineage",
+      "status": "PASS",
+      "important": true,
+      "message": "GIS/map dựa PBF replication 2026-12-14T21:21:21Z (sequence 5000)",
+      "details": {
+        "pbf_source_id": "osm-hoa-lac-bbox-extract",
+        "pbf_replication_timestamp_utc": "2026-12-14T21:21:21Z",
+        "pbf_replication_sequence_number": 5000,
+        "pbf_input": "data/raw/vietnam-261214.osm.pbf",
+        "pbf_extract": "data/processed/osm/hoa-lac-bbox-extract.osm.pbf",
+        "valid_geojson_sha256": "8e637b8a0c7c8eba5b14fdb34ec0051e2b905241068e73746df8713590110df1",
+        "errors": []
+      }
+    },
+    {
+      "id": "lineage_cross_source",
+      "category": "lineage",
+      "status": "WARN",
+      "important": true,
+      "message": "Khác mốc nguồn đã biết: graph dùng XML API 2026-12-13, GIS/map dùng PBF replication 2026-12-14T21:21:21Z (seq 5000); không coi là cùng một snapshot nguyên tử; scope khác core/buffer (graph 883 way hiện trạng dự kiến suy ra từ manifest, chưa giải mã .hrag; map 923 way / 944 feature gồm 24 buffer-only)",
+      "details": {
+        "graph_xml_retrieved_at_utc": "2026-12-13T14:44:51Z",
+        "graph_xml_date": "2026-12-13",
+        "graph_snapshot_id": "osm-hoa-lac-2026-12-13",
+        "gis_pbf_replication_timestamp_utc": "2026-12-14T21:21:21Z",
+        "gis_pbf_replication_date": "2026-12-14",
+        "gis_pbf_replication_sequence_number": 5000,
+        "boundary_sha256": "7a4a3799608f3a99c259c2b9f0e5ead334d4d4fe82cc0a2e183edce368f4816b",
+        "boundary_sha256_snapshot_manifest": "7A4A3799608F3A99C259C2B9F0E5EAD334D4D4FE82CC0A2E183EDCE368F4816B",
+        "boundary_sha256_kml_manifest": "7a4a3799608f3a99c259c2b9f0e5ead334d4d4fe82cc0a2e183edce368f4816b",
+        "same_calendar_date": false,
+        "scope_differences": {
+          "graph_inventory_source_ways": 899,
+          "graph_current_ways": 883,
+          "graph_scope_verification_method": "inferred_from_manifest_inventory_minus_dropped_source_ways",
+          "graph_binary_hrag_decoded": false,
+          "graph_dropped_noncurrent_ways": 16,
+          "map_valid_unique_ways": 923,
+          "map_valid_features": 944,
+          "map_buffer_only_ways": 24
+        },
+        "atomic_single_snapshot_claimed": false
+      }
+    },
+    {
+      "id": "raw_xml_sha256",
+      "category": "raw_source",
+      "status": "PASS",
+      "important": true,
+      "message": "Raw OSM API XML: SHA-256 matches manifest",
+      "details": {
+        "file": "data/raw/osm-hoa-lac-osm-api-map.xml",
+        "expected_sha256": "af4756db412ebc38fc1d208f5d1dd88af170b3d3be2103aa2ba09fbe643ca92a",
+        "actual_sha256": "af4756db412ebc38fc1d208f5d1dd88af170b3d3be2103aa2ba09fbe643ca92a"
+      }
+    },
+    {
+      "id": "raw_pbf_source_sha256",
+      "category": "raw_source",
+      "status": "PASS",
+      "important": true,
+      "message": "Raw PBF Vietnam nguồn: SHA-256 matches manifest",
+      "details": {
+        "file": "data/raw/vietnam-261214.osm.pbf",
+        "expected_sha256": "b61c94ba2913d718c45e41ca277e36def350d280f29ce0337912601b9e8a33ae",
+        "actual_sha256": "b61c94ba2913d718c45e41ca277e36def350d280f29ce0337912601b9e8a33ae"
+      }
+    },
+    {
+      "id": "raw_pbf_extract_sha256",
+      "category": "raw_source",
+      "status": "PASS",
+      "important": true,
+      "message": "PBF bbox extract: SHA-256 matches manifest",
+      "details": {
+        "file": "data/processed/osm/hoa-lac-bbox-extract.osm.pbf",
+        "expected_sha256": "a847f6b21aa204f258752d1eedf7f6efe10adedd8030bf30fd83b6ce55be7500",
+        "actual_sha256": "a847f6b21aa204f258752d1eedf7f6efe10adedd8030bf30fd83b6ce55be7500"
+      }
+    }
+  ],
+  "provenance": {
+    "boundary_sha256_actual": "7a4a3799608f3a99c259c2b9f0e5ead334d4d4fe82cc0a2e183edce368f4816b",
+    "boundary_sha256_snapshot_manifest": "7A4A3799608F3A99C259C2B9F0E5EAD334D4D4FE82CC0A2E183EDCE368F4816B",
+    "boundary_sha256_kml_manifest": "7a4a3799608f3a99c259c2b9f0e5ead334d4d4fe82cc0a2e183edce368f4816b"
+  },
+  "scope": {
+    "inventory_rows": 899,
+    "inventory_unique_ways": 899,
+    "valid_features": 944,
+    "valid_unique_ways": 923,
+    "buffer_only_ways": [
+      "896412980",
+      "1213862157",
+      "1213862160",
+      "1241374528",
+      "1242183438",
+      "1551903470",
+      "1569001130",
+      "1569001131",
+      "1569001132",
+      "1569001133",
+      "1569001134",
+      "1569907114",
+      "1569960905",
+      "1569960906",
+      "1569960910",
+      "1570281036",
+      "1570306250",
+      "1570306256",
+      "1570306273",
+      "1570311895",
+      "1570311896",
+      "1570311897",
+      "1570311898",
+      "1570314316"
+    ],
+    "dropped_noncurrent_ways": [
+      "1109241087",
+      "1180134706",
+      "1188624810",
+      "1188624818",
+      "1188624820",
+      "1193924626",
+      "1193924634",
+      "1193924635",
+      "1193924636",
+      "1193924637",
+      "1318794024",
+      "1364735061",
+      "1364735062",
+      "1364735070",
+      "1565093178",
+      "1570327495"
+    ],
+    "graph_current_way_count": 883,
+    "graph_scope_verification": {
+      "method": "inferred_from_manifest_inventory_minus_dropped_source_ways",
+      "binary_hrag_decoded": false,
+      "direct_artifact_verification": false,
+      "note": "883 way hiện trạng là phạm vi graph dự kiến suy ra từ manifest/inventory (899 inventory − 16 dropped_source_ways); chưa đọc trực tiếp binary .hrag và không tuyên bố đã xác minh 883 way trong artifact thực tế."
+    },
+    "split_ways": [
+      {
+        "osm_way_id": "640496776",
+        "feature_count": 2,
+        "zones": [
+          "buffer",
+          "core"
+        ],
+        "parts": [
+          {
+            "zone": "buffer",
+            "part_id": 1
+          },
+          {
+            "zone": "core",
+            "part_id": 0
+          }
+        ]
+      },
+      {
+        "osm_way_id": "952579890",
+        "feature_count": 2,
+        "zones": [
+          "core"
+        ],
+        "parts": [
+          {
+            "zone": "core",
+            "part_id": 0
+          },
+          {
+            "zone": "core",
+            "part_id": 1
+          }
+        ]
+      },
+      {
+        "osm_way_id": "957752518",
+        "feature_count": 2,
+        "zones": [
+          "core"
+        ],
+        "parts": [
+          {
+            "zone": "core",
+            "part_id": 0
+          },
+          {
+            "zone": "core",
+            "part_id": 1
+          }
+        ]
+      },
+      {
+        "osm_way_id": "1213862160",
+        "feature_count": 2,
+        "zones": [
+          "buffer"
+        ],
+        "parts": [
+          {
+            "zone": "buffer",
+            "part_id": 0
+          },
+          {
+            "zone": "buffer",
+            "part_id": 1
+          }
+        ]
+      },
+      {
+        "osm_way_id": "1216158205",
+        "feature_count": 2,
+        "zones": [
+          "buffer",
+          "core"
+        ],
+        "parts": [
+          {
+            "zone": "buffer",
+            "part_id": 1
+          },
+          {
+            "zone": "core",
+            "part_id": 0
+          }
+        ]
+      },
+      {
+        "osm_way_id": "1289075474",
+        "feature_count": 4,
+        "zones": [
+          "buffer",
+          "core"
+        ],
+        "parts": [
+          {
+            "zone": "buffer",
+            "part_id": 1
+          },
+          {
+            "zone": "buffer",
+            "part_id": 2
+          },
+          {
+            "zone": "buffer",
+            "part_id": 3
+          },
+          {
+            "zone": "core",
+            "part_id": 0
+          }
+        ]
+      },
+      {
+        "osm_way_id": "1318794023",
+        "feature_count": 2,
+        "zones": [
+          "core"
+        ],
+        "parts": [
+          {
+            "zone": "core",
+            "part_id": 0
+          },
+          {
+            "zone": "core",
+            "part_id": 1
+          }
+        ]
+      },
+      {
+        "osm_way_id": "1433296678",
+        "feature_count": 2,
+        "zones": [
+          "core"
+        ],
+        "parts": [
+          {
+            "zone": "core",
+            "part_id": 0
+          },
+          {
+            "zone": "core",
+            "part_id": 1
+          }
+        ]
+      },
+      {
+        "osm_way_id": "1446456740",
+        "feature_count": 2,
+        "zones": [
+          "core"
+        ],
+        "parts": [
+          {
+            "zone": "core",
+            "part_id": 0
+          },
+          {
+            "zone": "core",
+            "part_id": 1
+          }
+        ]
+      },
+      {
+        "osm_way_id": "1569609412",
+        "feature_count": 2,
+        "zones": [
+          "buffer",
+          "core"
+        ],
+        "parts": [
+          {
+            "zone": "buffer",
+            "part_id": 1
+          },
+          {
+            "zone": "core",
+            "part_id": 0
+          }
+        ]
+      },
+      {
+        "osm_way_id": "1569958643",
+        "feature_count": 3,
+        "zones": [
+          "buffer",
+          "core"
+        ],
+        "parts": [
+          {
+            "zone": "buffer",
+            "part_id": 1
+          },
+          {
+            "zone": "buffer",
+            "part_id": 2
+          },
+          {
+            "zone": "core",
+            "part_id": 0
+          }
+        ]
+      },
+      {
+        "osm_way_id": "1569958645",
+        "feature_count": 2,
+        "zones": [
+          "buffer",
+          "core"
+        ],
+        "parts": [
+          {
+            "zone": "buffer",
+            "part_id": 1
+          },
+          {
+            "zone": "core",
+            "part_id": 0
+          }
+        ]
+      },
+      {
+        "osm_way_id": "1570280676",
+        "feature_count": 2,
+        "zones": [
+          "buffer",
+          "core"
+        ],
+        "parts": [
+          {
+            "zone": "buffer",
+            "part_id": 1
+          },
+          {
+            "zone": "core",
+            "part_id": 0
+          }
+        ]
+      },
+      {
+        "osm_way_id": "1570306257",
+        "feature_count": 3,
+        "zones": [
+          "buffer",
+          "core"
+        ],
+        "parts": [
+          {
+            "zone": "buffer",
+            "part_id": 1
+          },
+          {
+            "zone": "buffer",
+            "part_id": 2
+          },
+          {
+            "zone": "core",
+            "part_id": 0
+          }
+        ]
+      },
+      {
+        "osm_way_id": "1570306259",
+        "feature_count": 2,
+        "zones": [
+          "buffer",
+          "core"
+        ],
+        "parts": [
+          {
+            "zone": "buffer",
+            "part_id": 1
+          },
+          {
+            "zone": "core",
+            "part_id": 0
+          }
+        ]
+      },
+      {
+        "osm_way_id": "1570311898",
+        "feature_count": 2,
+        "zones": [
+          "buffer"
+        ],
+        "parts": [
+          {
+            "zone": "buffer",
+            "part_id": 0
+          },
+          {
+            "zone": "buffer",
+            "part_id": 1
+          }
+        ]
+      },
+      {
+        "osm_way_id": "1570314316",
+        "feature_count": 2,
+        "zones": [
+          "buffer"
+        ],
+        "parts": [
+          {
+            "zone": "buffer",
+            "part_id": 0
+          },
+          {
+            "zone": "buffer",
+            "part_id": 1
+          }
+        ]
+      }
+    ],
+    "zone_feature_counts": {
+      "buffer": 40,
+      "core": 904
+    }
+  },
+  "raw_sources": {
+    "mode": "local_raw_files_available",
+    "raw_checks_total": 3,
+    "raw_checks_passed_or_failed": 3,
+    "raw_checks_not_checked": 0,
+    "available_check_ids": [
+      "raw_xml_sha256",
+      "raw_pbf_source_sha256",
+      "raw_pbf_extract_sha256"
+    ],
+    "not_checked_check_ids": [],
+    "missing_files": [],
+    "note": "Tất cả raw XML/PBF có trên máy và đã được kiểm tra SHA-256 trực tiếp."
+  },
+  "access": {
+    "rows": 5394,
+    "ways_with_records": 899,
+    "decision_counts": {
+      "unknown": 5394
+    },
+    "inventory_access_status_counts": {
+      "unknown": 899
+    },
+    "buffer_only_ways_with_access_records": [],
+    "map_access_record_status_counts": {
+      "no_decision": 27,
+      "records_joined": 917
+    }
+  },
+  "lineage": {
+    "graph_xml_retrieved_at_utc": "2026-12-13T14:44:51Z",
+    "graph_xml_date": "2026-12-13",
+    "graph_snapshot_id": "osm-hoa-lac-2026-12-13",
+    "gis_pbf_replication_timestamp_utc": "2026-12-14T21:21:21Z",
+    "gis_pbf_replication_date": "2026-12-14",
+    "gis_pbf_replication_sequence_number": 5000,
+    "boundary_sha256": "7a4a3799608f3a99c259c2b9f0e5ead334d4d4fe82cc0a2e183edce368f4816b",
+    "boundary_sha256_snapshot_manifest": "7A4A3799608F3A99C259C2B9F0E5EAD334D4D4FE82CC0A2E183EDCE368F4816B",
+    "boundary_sha256_kml_manifest": "7a4a3799608f3a99c259c2b9f0e5ead334d4d4fe82cc0a2e183edce368f4816b",
+    "same_calendar_date": false,
+    "scope_differences": {
+      "graph_inventory_source_ways": 899,
+      "graph_current_ways": 883,
+      "graph_scope_verification_method": "inferred_from_manifest_inventory_minus_dropped_source_ways",
+      "graph_binary_hrag_decoded": false,
+      "graph_dropped_noncurrent_ways": 16,
+      "map_valid_unique_ways": 923,
+      "map_valid_features": 944,
+      "map_buffer_only_ways": 24
+    },
+    "atomic_single_snapshot_claimed": false
+  }
+}
