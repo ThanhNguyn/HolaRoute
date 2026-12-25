@@ -1,9 +1,9 @@
 # Phase 8 — Đánh giá thực nghiệm và hoàn thiện học thuật
 
-> **Trạng thái:** Chưa bắt đầu  
+> **Trạng thái:** Đang thực hiện  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 12/12/2026
+> **Ngày cập nhật:** 25/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -11,7 +11,7 @@ Tạo kết quả có thể tái lập về tính đúng đắn, chất lượng
 
 ## 2. Điều kiện đầu vào và phụ thuộc
 
-Thuật toán ổn định, hệ thống qua test chính, rubric và snapshot/query set rõ.
+Phase 7 đã hợp nhất vào `main` (**PR #51**, `8d800e9`, `APPROVED`, `Go có điều kiện`). Gồm đủ: tích hợp GTFS `HOLAROUTE_GTFS_DIR`, `avoid_area` (`F3`), E2E (`tests/e2e/test_system_integration.py`), audit snapshot graph↔GIS của Thịnh (`route-validity-audit.md`, `graph-snapshot-consistency-audit.md`, `data/derived/snapshot-audit/`), và bộ `7.5` (`R3`) của Trí (`97%` branch coverage lõi, `mutmut` `98.9%` trên `transit.py`). Lưu ý đầu vào: `access-decisions.csv` vẫn giữ `unknown` (fail-closed), DIMACS 9th FLA URL gốc HTTP 404 (cần ghi rõ hoặc dùng mirror hợp lệ nếu có), OSRM chưa cài local.
 
 Không được coi kế hoạch của phase trước là đầu ra đã nghiệm thu. Nếu đầu vào thiếu, chuyển task sang **Chờ đầu vào** hoặc **Cần xác minh** và ghi rõ phần việc bị ảnh hưởng.
 
