@@ -14,19 +14,27 @@ from __future__ import annotations
 import argparse
 import cProfile
 import csv
+import ctypes
+import importlib
 import io
 import json
 import math
+import os
 import platform
 import pstats
 import random
 import subprocess
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from engine.routing import (
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from engine.routing import (  # noqa: E402
     RouteRequest,
     RoutingGraph,
     build_alt_index,
@@ -35,11 +43,11 @@ from engine.routing import (
     route,
 )
 
-ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = ROOT / "benchmarks" / "results"
 RAW_DIR = RESULTS_DIR / "raw"
 SUMMARY_CSV = RESULTS_DIR / "summary.csv"
 RAW_JSON = RAW_DIR / "n1-synthetic-25x25-summary.json"
+QUERY_CSV = RAW_DIR / "n1-synthetic-25x25-queries.csv"
 TOL = 1e-6
 
 
@@ -50,6 +58,52 @@ def _git_commit() -> str:
         ).strip()
     except Exception:  # noqa: BLE001
         return "unknown"
+
+
+def _cpu_model() -> str:
+    if platform.system() == "Windows":
+        try:
+            winreg = importlib.import_module("winreg")
+            with winreg.OpenKey(
+                winreg.HKEY_LOCAL_MACHINE,
+                r"HARDWARE\DESCRIPTION\System\CentralProcessor\0",
+            ) as key:
+                return str(winreg.QueryValueEx(key, "ProcessorNameString")[0]).strip()
+        except Exception:  # noqa: BLE001
+            pass
+    return platform.processor() or "unknown"
+
+
+def _ram_gb() -> float | None:
+    try:
+        if sys.platform != "win32":
+            pages = os.sysconf("SC_PHYS_PAGES")
+            size = os.sysconf("SC_PAGE_SIZE")
+            return round(pages * size / (1024**3), 2)
+        windll = getattr(ctypes, "windll", None)
+        if windll is None:
+            return None
+
+        class _MemoryStatusEx(ctypes.Structure):
+            _fields_ = [
+                ("dwLength", ctypes.c_ulong),
+                ("dwMemoryLoad", ctypes.c_ulong),
+                ("ullTotalPhys", ctypes.c_ulonglong),
+                ("ullAvailPhys", ctypes.c_ulonglong),
+                ("ullTotalPageFile", ctypes.c_ulonglong),
+                ("ullAvailPageFile", ctypes.c_ulonglong),
+                ("ullTotalVirtual", ctypes.c_ulonglong),
+                ("ullAvailVirtual", ctypes.c_ulonglong),
+                ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+            ]
+
+        status = _MemoryStatusEx()
+        status.dwLength = ctypes.sizeof(_MemoryStatusEx)
+        if windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+            return round(status.ullTotalPhys / (1024**3), 2)
+    except Exception:  # noqa: BLE001
+        return None
+    return None
 
 
 def build_synthetic_grid(size: int, seed: int) -> RoutingGraph:
@@ -155,6 +209,7 @@ def run_benchmark(size: int, num_queries: int, seed: int, warmup: int) -> dict[s
 
     algos = ("dijkstra", "astar", "bidirectional", "alt", "ch")
     summary_rows: list[dict[str, Any]] = []
+    query_rows: list[dict[str, Any]] = []
     dijkstra_median = 0.0
 
     astar_h = _euclidean_heuristic(graph)
@@ -190,9 +245,27 @@ def run_benchmark(size: int, num_queries: int, seed: int, warmup: int) -> dict[s
             cost = res.routes[0].cost if res.routes else math.inf
             if algo == "dijkstra":
                 baseline_costs.append(cost)
+                is_mismatch = False
             else:
-                if abs(cost - baseline_costs[idx]) > TOL:
+                is_mismatch = abs(cost - baseline_costs[idx]) > TOL
+                if is_mismatch:
                     mismatches += 1
+            query_rows.append(
+                {
+                    "algorithm": algo,
+                    "source": src,
+                    "target": dst,
+                    "mode": "foot",
+                    "objective": "shortest",
+                    "status": res.status,
+                    "cost": cost,
+                    "nodes_popped": res.search_stats.nodes_popped,
+                    "nodes_settled": res.search_stats.nodes_settled,
+                    "edges_relaxed": res.search_stats.edges_relaxed,
+                    "elapsed_ms": round(elapsed_ms, 4),
+                    "mismatch_vs_dijkstra": int(is_mismatch),
+                }
+            )
 
         lat_stats = _summarize(latencies)
         pop_stats = _summarize(popped_list)
@@ -219,18 +292,25 @@ def run_benchmark(size: int, num_queries: int, seed: int, warmup: int) -> dict[s
             }
         )
 
-    # R8 before/after: rebuilding ALT index per query vs reusing prebuilt ALT index (100 queries)
+    # R8 before/after: rebuilding ALT index per query vs reusing prebuilt ALT index (100 queries x 3 repeats)
     sample_pairs = pairs[:100]
-    t_before0 = time.perf_counter()
-    for src, dst in sample_pairs:
-        tmp_alt = build_alt_index(graph, "shortest", landmark_count=4)
-        route(graph, RouteRequest(source=src, target=dst, mode="foot", objective="shortest"), algorithm="alt", alt_index=tmp_alt)
-    before_ms = round((time.perf_counter() - t_before0) * 1000.0, 3)
+    before_runs: list[float] = []
+    after_runs: list[float] = []
+    for _ in range(3):
+        t_before0 = time.perf_counter()
+        for src, dst in sample_pairs:
+            tmp_alt = build_alt_index(graph, "shortest", landmark_count=4)
+            route(graph, RouteRequest(source=src, target=dst, mode="foot", objective="shortest"), algorithm="alt", alt_index=tmp_alt)
+        before_runs.append(round((time.perf_counter() - t_before0) * 1000.0, 3))
 
-    t_after0 = time.perf_counter()
-    for src, dst in sample_pairs:
-        route(graph, RouteRequest(source=src, target=dst, mode="foot", objective="shortest"), algorithm="alt", alt_index=alt_idx)
-    after_ms = round((time.perf_counter() - t_after0) * 1000.0, 3)
+        t_after0 = time.perf_counter()
+        for src, dst in sample_pairs:
+            route(graph, RouteRequest(source=src, target=dst, mode="foot", objective="shortest"), algorithm="alt", alt_index=alt_idx)
+        after_runs.append(round((time.perf_counter() - t_after0) * 1000.0, 3))
+    before_stats = _summarize(before_runs)
+    after_stats = _summarize(after_runs)
+    before_median = before_stats["median"]
+    after_median = after_stats["median"]
 
     # cProfile snapshot on 200 Dijkstra queries
     profiler = cProfile.Profile()
@@ -250,7 +330,11 @@ def run_benchmark(size: int, num_queries: int, seed: int, warmup: int) -> dict[s
         "environment": {
             "os": platform.platform(),
             "processor": platform.processor(),
+            "cpu_model": _cpu_model(),
+            "logical_cores": os.cpu_count(),
+            "ram_gb": _ram_gb(),
             "python": platform.python_version(),
+            "python_implementation": platform.python_implementation(),
         },
         "dataset": {
             "id": graph.dataset_id,
@@ -260,10 +344,17 @@ def run_benchmark(size: int, num_queries: int, seed: int, warmup: int) -> dict[s
             "build_ms": build_ms,
         },
         "summary": summary_rows,
+        "query_evidence_csv": str(QUERY_CSV.relative_to(ROOT)).replace("\\", "/"),
         "r8_alt_index_reuse_100_queries": {
-            "before_rebuild_per_query_ms": before_ms,
-            "after_reuse_prebuilt_ms": after_ms,
-            "speedup": round(before_ms / after_ms, 2) if after_ms > 0 else 0.0,
+            "repeats": 3,
+            "queries_per_repeat": len(sample_pairs),
+            "before_rebuild_per_query_runs_ms": before_runs,
+            "after_reuse_prebuilt_runs_ms": after_runs,
+            "before_rebuild_per_query_median_ms": before_median,
+            "after_reuse_prebuilt_median_ms": after_median,
+            "before_iqr_ms": before_stats["iqr"],
+            "after_iqr_ms": after_stats["iqr"],
+            "speedup": round(before_median / after_median, 2) if after_median > 0 else 0.0,
         },
         "cprofile_dijkstra_200_queries_top": profile_top,
     }
@@ -275,6 +366,10 @@ def run_benchmark(size: int, num_queries: int, seed: int, warmup: int) -> dict[s
         writer = csv.DictWriter(fh, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(summary_rows)
+    with QUERY_CSV.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(query_rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(query_rows)
     return payload
 
 
@@ -295,7 +390,10 @@ def main() -> int:
             f"speedup={row['speedup_vs_dijkstra']:5.2f}x"
         )
     r8 = payload["r8_alt_index_reuse_100_queries"]
-    print(f"R8 ALT reuse (100q): {r8['before_rebuild_per_query_ms']}ms -> {r8['after_reuse_prebuilt_ms']}ms ({r8['speedup']}x)")
+    print(
+        f"R8 ALT reuse (100q x 3): {r8['before_rebuild_per_query_median_ms']}ms -> "
+        f"{r8['after_reuse_prebuilt_median_ms']}ms ({r8['speedup']}x)"
+    )
     return 0
 
 
