@@ -34,7 +34,7 @@
 - **`N1` (≥ `10^4` queries khớp Dijkstra):** **ĐÃ CHẠY** trên `synthetic-grid-25x25` (`50.000/50.000` dòng raw, **`0` mismatch**, `seed=20261225`, máy `i5-1035G1` / `Python 3.14.3`): `astar` `1.77×` (`1.084 ms`), `bidirectional` `1.09×` (`1.759 ms`), `alt` `1.26×` (`1.524 ms`, `65.5` nodes popped), `ch` Python thuần `0.15×` (`13.226 ms`) — [`algorithm-benchmark.md`](algorithm-benchmark.md).
 - **`N2` (OSM Hà Nội + DIMACS FLA, CH `< 15 min`, `< 5 ms`, `≥ 100×`):** **Dataset CSR đã sẵn sàng** (`data/processed/benchmarks/{osm-hanoi-citywide,dimacs9-fla}/`); **chưa chạy đo C++20 CH** nên **chưa đạt ngưỡng**.
 - **`N3` (OSRM so sánh trên cùng OSM snapshot):** `[CHỜ MÔI TRƯỜNG OSRM / SỐ LIỆU RAW]`
-- **`N4` (≥ `10^3` GTFS queries CSA vs time-expanded):** **Query set & feed đã sẵn sàng** (`benchmarks/queries/n4-gtfs-am.json`, `data/processed/gtfs/hanoi-am/`); **chưa chạy đo đầy đủ 1.000 queries**.
+- **`N4` (≥ `10^3` GTFS queries CSA vs time-expanded):** **ĐÃ ĐẠT (`1.000/1.000`)** trên World Bank Hanoi GTFS 2018 AM (`7.670` stops, `97.093` connections, `found=500`, `unreachable=500`, **`reach_mismatch=0`**, **`oracle_mismatch=0`** vs time-expanded Dijkstra): `median=459.41 ms`, `IQR=27.99 ms`, `p90=496.45 ms`, `p95=1180.15 ms`, `load=1567.32 ms` — [`n4-gtfs-am-summary.json`](../../benchmarks/results/raw/n4-gtfs-am-summary.json).
 - **`R8` (median/IQR, profiler, before/after optimization):** **ĐÃ CHẠY** — tái sử dụng `ALTIndex` (`4829.304 → 222.737 ms`, **`21.68×`**) + tối ưu hot-path `_dijkstra_raw` (`1227.393 → 999.495 ms`, **`1.23×`**, `1.265.262 → 844.145` calls); **Lean 4 `M6`** chạy lại `LEAN_EXIT=0` (`Lean 4.37.1`, không `sorry`).
 
 ## 7. Hạn chế & hướng phát triển

@@ -147,5 +147,5 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 - [ ] Điều kiện mở (KHÔNG tuyên bố đạt ngưỡng trước khi đo xong):
   1. **`N2`:** đã có CSR `osm-hanoi-citywide` và `dimacs9-fla`, nhưng chưa chạy đo C++20 CH (bản CH Python thuần đạt `0.15×` trên lưới tổng hợp).
   2. **`N3`:** chưa cài/chạy OSRM đối chứng.
-  3. **`N4`:** đã có `n4-gtfs-am.json` + feed `hanoi-am`, chưa chạy đủ `1.000` truy vấn CSA vs time-expanded.
+  3. **`N4`:** **ĐÃ ĐẠT (`1.000/1.000`)** trên `wb-hanoi-2018-am` (`97.093` connections, `found=500`, `unreachable=500`, `reach_mismatch=0`, `oracle_mismatch=0`, `median=459.41 ms`, `IQR=27.99 ms`, `p95=1180.15 ms`) — xem `benchmarks/results/raw/n4-gtfs-am-summary.json`.
   4. **`5.394` dòng `access-decisions.csv`** vẫn giữ `unknown` (fail-closed) chờ E2/VNU.
