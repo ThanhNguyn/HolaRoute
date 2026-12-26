@@ -32,7 +32,10 @@
 ## 6. Thực nghiệm `N1–N4` & tối ưu `R8`
 - Thiết kế thí nghiệm & hardware: [`benchmark-methodology.md`](benchmark-methodology.md).
 - **`N1` (≥ `10^4` queries khớp Dijkstra):** **ĐÃ CHẠY** trên `synthetic-grid-25x25` (`50.000/50.000` dòng raw, **`0` mismatch**, `seed=20261225`, máy `i5-1035G1` / `Python 3.14.3`): `astar` `1.77×` (`1.084 ms`), `bidirectional` `1.09×` (`1.759 ms`), `alt` `1.26×` (`1.524 ms`, `65.5` nodes popped), `ch` Python thuần `0.15×` (`13.226 ms`) — [`algorithm-benchmark.md`](algorithm-benchmark.md).
-- **`N2` (OSM Hà Nội + DIMACS FLA, CH `< 15 min`, `< 5 ms`, `≥ 100×`):** **Dataset CSR đã sẵn sàng** (`data/processed/benchmarks/{osm-hanoi-citywide,dimacs9-fla}/`); **chưa chạy đo C++20 CH** nên **chưa đạt ngưỡng**.
+- **`N2` (OSM Hà Nội + DIMACS FLA, CH `< 15 min`, `< 5 ms`, `≥ 100×`):**
+  - **DIMACS 9th FLA `distance` (`1.070.376` nodes / `2.712.798` edges, C++20):** **ĐẠT CẢ 3 NGƯỠNG** — CH preprocess `140.12 s` (`2.34 phút`), CH median `1.1269 ms` (`p95=2.3586 ms`), speedup **`115.66×`**, `3.000/3.000` **`0` mismatch** (`n2-dimacs9-fla-summary.json`).
+  - **DIMACS 9th FLA `travel-time` (C++20, `i5-13420H`):** **ĐẠT CẢ 3 NGƯỠNG** — CH preprocess `56.35 s` (`0.94 phút`), CH median `0.3446 ms` (`p95=1.0007 ms`), speedup **`326.28×`**, `3.000/3.000` **`0` mismatch** (`n2-dimacs9-fla-travel-time-meta.json`).
+  - **OSM Hà Nội city-wide:** file binary `.hrag`/`.hrwd` đã kéo về `data/raw-repo/`; engine C++ hiện đọc `DCSR` (chưa đo `HRAG`).
 - **`N3` (OSRM so sánh trên cùng OSM snapshot):** `[CHỜ MÔI TRƯỜNG OSRM / SỐ LIỆU RAW]`
 - **`N4` (≥ `10^3` GTFS queries CSA vs time-expanded):** **ĐÃ ĐẠT (`1.000/1.000`)** trên World Bank Hanoi GTFS 2018 AM (`7.670` stops, `97.093` connections, `found=500`, `unreachable=500`, **`reach_mismatch=0`**, **`oracle_mismatch=0`** vs time-expanded Dijkstra): `median=459.41 ms`, `IQR=27.99 ms`, `p90=496.45 ms`, `p95=1180.15 ms`, `load=1567.32 ms` — [`n4-gtfs-am-summary.json`](../../benchmarks/results/raw/n4-gtfs-am-summary.json).
 - **`R8` (median/IQR, profiler, before/after optimization):** **ĐÃ CHẠY** — tái sử dụng `ALTIndex` (`4829.304 → 222.737 ms`, **`21.68×`**) + tối ưu hot-path `_dijkstra_raw` (`1227.393 → 999.495 ms`, **`1.23×`**, `1.265.262 → 844.145` calls); **Lean 4 `M6`** chạy lại `LEAN_EXIT=0` (`Lean 4.37.1`, không `sorry`).

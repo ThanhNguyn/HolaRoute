@@ -77,7 +77,7 @@
   - **Trường hợp chưa đạt theo nhóm:** nhóm `near` chỉ đạt `49.37×` (`< 100×`), vì Dijkstra một chiều dừng sớm trên cặp gần trong khi CH vẫn tốn ~`1.330` popped; ngưỡng tổng thể `≥ 100×` đạt được nhờ nhóm `medium`/`far`. Có `max CH = 6.4009 ms > 5 ms` ở outlier nhưng median `< 5 ms`; tất cả được giữ trong raw CSV.
 - **Giới hạn & việc chưa chạy:**
   - **Chưa chạy nửa OSM Hà Nội city-wide của `N2`:** file binary `hanoi-citywide.hrag`/`.hrwd` không có trong worktree này (bị ignore, ngoài Git) và engine C++ hiện chỉ đọc `DCSR`; do đó **chưa tuyên bố `N2` hoàn tất cho cả hai dataset**.
-  - Chưa chạy riêng graph DIMACS travel-time (cùng topology, trọng số khác); mới đo graph distance.
+  - **Đã chạy bổ sung graph DIMACS travel-time (26/12/2026, máy `i5-13420H` / `15.7 GB RAM` / `MSYS2 g++ -O3 -std=c++20`, cùng `n2-dimacs9-fla.json` `1.000 × 3` repeats):** `load=65.155 ms`, `CH preprocess=56.349 s` (`0.94 phút` `< 15 phút`), `Dijkstra median=112.4356 ms` (`IQR=138.5175 ms`, `p95=276.9080 ms`), `CH median=0.3446 ms` (`IQR=0.3955 ms`, `p95=1.0007 ms` `< 5 ms`), **`speedup=326.28×`** (`≥ 100×`), **`0` mismatch**, `index=78.971.924 B`, `peak RSS=465.09 MB` — raw tại [`n2-dimacs9-fla-travel-time-meta.json`](../../benchmarks/results/raw/n2-dimacs9-fla-travel-time-meta.json) & [`n2-dimacs9-fla-travel-time-queries.csv`](../../benchmarks/results/raw/n2-dimacs9-fla-travel-time-queries.csv).
   - `N3` (OSRM) chưa chạy; `N4` do Thành chạy riêng tại `benchmarks/run_n4.py` (`1.000/1.000`, xem journal/phase 8), không nằm trong harness này.
 
 ## 5. Lean 4 (`M6`) — chạy lại Phase 8
