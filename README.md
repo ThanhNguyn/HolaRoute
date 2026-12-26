@@ -1,3 +1,7 @@
+<p>
+  <img src="web/public/holaroute-logo.svg" alt="HolaRoute" height="52" />
+</p>
+
 # HolaRoute
 
 **Nền tảng định tuyến đa phương tiện cho khu đô thị ĐHQGHN tại Hòa Lạc**
