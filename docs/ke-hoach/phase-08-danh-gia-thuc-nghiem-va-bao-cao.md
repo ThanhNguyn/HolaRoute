@@ -145,7 +145,7 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
   - **PR #58 & #59** (Trí): `benchmarks/run.py`, `N1` (`50.000/50.000` raw queries, `0` mismatch), `R8` (`ALTIndex reuse 21.68×`, `Dijkstra hot-path 1.23×`, `cProfile`), **Lean 4 `M6` (`LEAN_EXIT=0`, `Lean 4.37.1`, không `sorry`)**.
 - [x] Kiểm chứng trên `phase-8` (`f523f6f`): `mypy scripts engine api benchmarks/run.py` (**0 lỗi / 52 file**), CI GitHub xanh ở tất cả PR #56/#57/#58/#59.
 - [ ] Điều kiện mở (KHÔNG tuyên bố đạt ngưỡng trước khi đo xong):
-  1. **`N2`:** đã có CSR `osm-hanoi-citywide` và `dimacs9-fla`, nhưng chưa chạy đo C++20 CH (bản CH Python thuần đạt `0.15×` trên lưới tổng hợp).
+  1. **`N2`:** **DIMACS 9th FLA distance ĐẠT đủ 3 ngưỡng nguyên văn** bằng engine C++20 `engine/native/n2_bench.cpp` (`1.070.376` nodes / `2.712.798` arcs; `seed=20261225`; `1.000` queries × `3` repeats; `0` mismatch; preprocess `140.117 s ≈ 2.34 phút < 15 phút`; median CH `1.1269 ms < 5 ms`; speedup `115.66× ≥ 100×` — nhóm `near` chỉ `49.37×`, `max=6.4009 ms`). **Còn mở:** OSM Hà Nội city-wide chưa chạy vì thiếu binary `hanoi-citywide.hrag`/`.hrwd` và engine C++ hiện chỉ đọc `DCSR`. Xem `benchmarks/results/raw/n2-dimacs9-fla-summary.json`, `docs/reports/algorithm-benchmark.md` §4.
   2. **`N3`:** chưa cài/chạy OSRM đối chứng.
   3. **`N4`:** **ĐÃ ĐẠT (`1.000/1.000`)** trên `wb-hanoi-2018-am` (`97.093` connections, `found=500`, `unreachable=500`, `reach_mismatch=0`, `oracle_mismatch=0`, `median=459.41 ms`, `IQR=27.99 ms`, `p95=1180.15 ms`) — xem `benchmarks/results/raw/n4-gtfs-am-summary.json`.
   4. **`5.394` dòng `access-decisions.csv`** vẫn giữ `unknown` (fail-closed) chờ E2/VNU.
