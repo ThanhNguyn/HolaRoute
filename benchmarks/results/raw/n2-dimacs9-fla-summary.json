@@ -1,0 +1,188 @@
+{
+  "generated_at_utc": "2026-12-26T09:34:14.708698+00:00",
+  "commit": "fab58ab",
+  "dataset": {
+    "id": "dimacs9-usa-road-fla-distance",
+    "graph_path": "data/processed/benchmarks/dimacs9-fla/dimacs9-fla-distance.dcsr",
+    "graph_sha256": "396cee049ab6c6fed682ea0d3dd7657864fa568a1aab2480aae6f03fc93b4d17",
+    "graph_bytes": 41116862,
+    "nodes": 1070376,
+    "edges": 2712798,
+    "weight_semantics": "original DIMACS signed integer weights (distance); units not inferred",
+    "snapshot_id": "dimacs9-usa-road-fla-wayback-2012-2024",
+    "source_manifest": "data/processed/benchmarks/dimacs9-fla/manifest.json"
+  },
+  "environment": {
+    "os": "Windows-10-10.0.19045-SP0",
+    "cpu_model": "Intel(R) Core(TM) i5-1035G1 CPU @ 1.00GHz",
+    "logical_cores": 8,
+    "ram_gb": 7.77,
+    "compiler": "g++ (Rev8, Built by MSYS2 project) 15.2.0",
+    "compile_command": "g++ -O3 -std=c++20 -Wall -Wextra -o C:\\Users\\ADMIN\\DuLieu_DaPhanLoai\\HolaRoute-phase8\\build\\n2_bench.exe C:\\Users\\ADMIN\\DuLieu_DaPhanLoai\\HolaRoute-phase8\\engine\\native\\n2_bench.cpp -lpsapi",
+    "binary": "build/n2_bench.exe",
+    "binary_sha256": "38770e72b07144e066b078f61777dc91c0d0e8a4a2e13119f3e112809e1b9905",
+    "python": "3.14.3",
+    "python_implementation": "CPython"
+  },
+  "queries": {
+    "path": "benchmarks/queries/n2-dimacs9-fla.json",
+    "sha256": "51d697779bfd361db9ef300f93a0d24feb3157e97b211c82651b04644c3fb6bf",
+    "seed": 20261225,
+    "warmup": 20,
+    "repeats": 3,
+    "requested_queries": 1000,
+    "tier_counts": {
+      "far": 333,
+      "medium": 333,
+      "near": 334
+    },
+    "tier_thresholds_raw_euclid": {
+      "q33": 1693035.729996,
+      "q67": 3213499.519312,
+      "pool_size": 4000
+    },
+    "reachability": {
+      "start_csr_index": 0,
+      "forward_reachable_nodes": 1070376,
+      "reverse_reachable_nodes": 1070376,
+      "strongly_connected": true,
+      "unreachable_queries": 0,
+      "note": "Forward and reverse BFS from CSR node 0 reach all nodes: every ordered pair is reachable; no unreachable query pair exists in this dataset."
+    }
+  },
+  "engine": {
+    "load_ms": 64.313,
+    "ch_preprocess_ms": 140117.311,
+    "ch_preprocess_s": 140.117,
+    "ch_shortcuts_added": 3598523,
+    "ch_witness_searches": 3145181,
+    "ch_lazy_reinsertions": 25859,
+    "ch_upward_edges": 6273331,
+    "witness_settle_limit": 200,
+    "index_bytes": 83842988,
+    "index_mb": 79.959,
+    "csr_bytes": 41116592,
+    "peak_memory_mb": 466.54
+  },
+  "summary": [
+    {
+      "dataset": "dimacs9-usa-road-fla-distance",
+      "nodes": 1070376,
+      "edges": 2712798,
+      "queries": 1000,
+      "algorithm": "dijkstra",
+      "preprocess_ms": 0.0,
+      "median_ms": 130.3313,
+      "iqr_ms": 138.2943,
+      "p90_ms": 239.3785,
+      "p95_ms": 260.4627,
+      "min_ms": 0.0345,
+      "max_ms": 474.8815,
+      "median_nodes_popped": 512218.0,
+      "mismatches_vs_dijkstra": 0,
+      "speedup_vs_dijkstra": 1.0
+    },
+    {
+      "dataset": "dimacs9-usa-road-fla-distance",
+      "nodes": 1070376,
+      "edges": 2712798,
+      "queries": 1000,
+      "algorithm": "ch",
+      "preprocess_ms": 140117.311,
+      "median_ms": 1.1269,
+      "iqr_ms": 0.5856,
+      "p90_ms": 1.8886,
+      "p95_ms": 2.3586,
+      "min_ms": 0.2675,
+      "max_ms": 6.4009,
+      "median_nodes_popped": 1522.5,
+      "mismatches_vs_dijkstra": 0,
+      "speedup_vs_dijkstra": 115.655
+    }
+  ],
+  "per_tier": {
+    "far": {
+      "dijkstra": {
+        "samples": 999,
+        "median_ms": 214.4095,
+        "p95_ms": 295.2372,
+        "median_nodes_popped": 893126.0
+      },
+      "ch": {
+        "samples": 999,
+        "median_ms": 1.2442,
+        "p95_ms": 2.4574,
+        "median_nodes_popped": 1631.0
+      },
+      "speedup_vs_dijkstra": 172.327
+    },
+    "medium": {
+      "dijkstra": {
+        "samples": 999,
+        "median_ms": 146.492,
+        "p95_ms": 234.3939,
+        "median_nodes_popped": 569085.0
+      },
+      "ch": {
+        "samples": 999,
+        "median_ms": 1.1721,
+        "p95_ms": 2.6236,
+        "median_nodes_popped": 1554.0
+      },
+      "speedup_vs_dijkstra": 124.983
+    },
+    "near": {
+      "dijkstra": {
+        "samples": 1002,
+        "median_ms": 47.3837,
+        "p95_ms": 130.2408,
+        "median_nodes_popped": 197122.5
+      },
+      "ch": {
+        "samples": 1002,
+        "median_ms": 0.9598,
+        "p95_ms": 1.9364,
+        "median_nodes_popped": 1330.5
+      },
+      "speedup_vs_dijkstra": 49.368
+    }
+  },
+  "per_repeat": {
+    "dijkstra_median_ms": [
+      133.9414,
+      127.9738,
+      128.5281
+    ],
+    "ch_median_ms": [
+      1.1955,
+      1.0454,
+      1.1568
+    ],
+    "speedup_vs_dijkstra": [
+      112.038,
+      122.416,
+      111.107
+    ],
+    "dijkstra_median_iqr_ms": 2.9838,
+    "ch_median_iqr_ms": 0.075
+  },
+  "correctness": {
+    "queries_per_repeat": 1000,
+    "repeats": 3,
+    "compared_rows": 3000,
+    "mismatches_vs_dijkstra": 0,
+    "tolerance": "exact integer equality"
+  },
+  "thresholds": {
+    "ch_preprocess_ms_lt_900000": true,
+    "ch_median_query_ms_lt_5": true,
+    "ch_speedup_vs_dijkstra_ge_100": true,
+    "all_met": true
+  },
+  "query_evidence_csv": "benchmarks/results/raw/n2-dimacs9-fla-queries.csv",
+  "limitations": [
+    "N2 dataset half: DIMACS 9th FLA distance graph only; OSM Hanoi city-wide graph file is not present in this worktree, so N2 is not claimed complete.",
+    "DIMACS travel-time graph was not benchmarked separately in this run.",
+    "OSRM N3 requires an external OSRM installation and is not covered here."
+  ]
+}

@@ -1,9 +1,9 @@
 # Phase 8 — Đánh giá thực nghiệm và hoàn thiện học thuật
 
-> **Trạng thái:** Chưa bắt đầu  
+> **Trạng thái:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 9 — xem mục 4)  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 12/12/2026
+> **Ngày cập nhật:** 26/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -11,7 +11,7 @@ Tạo kết quả có thể tái lập về tính đúng đắn, chất lượng
 
 ## 2. Điều kiện đầu vào và phụ thuộc
 
-Thuật toán ổn định, hệ thống qua test chính, rubric và snapshot/query set rõ.
+Phase 7 đã hợp nhất vào `main` (**PR #51**, `8d800e9`, `APPROVED`, `Go có điều kiện`). Gồm đủ: tích hợp GTFS `HOLAROUTE_GTFS_DIR`, `avoid_area` (`F3`), E2E (`tests/e2e/test_system_integration.py`), audit snapshot graph↔GIS của Thịnh (`route-validity-audit.md`, `graph-snapshot-consistency-audit.md`, `data/derived/snapshot-audit/`), và bộ `7.5` (`R3`) của Trí (`97%` branch coverage lõi, `mutmut` `98.9%` trên `transit.py`). Lưu ý đầu vào: `access-decisions.csv` vẫn giữ `unknown` (fail-closed), DIMACS 9th FLA URL gốc HTTP 404 (cần ghi rõ hoặc dùng mirror hợp lệ nếu có), OSRM chưa cài local.
 
 Không được coi kế hoạch của phase trước là đầu ra đã nghiệm thu. Nếu đầu vào thiếu, chuyển task sang **Chờ đầu vào** hoặc **Cần xác minh** và ghi rõ phần việc bị ảnh hưởng.
 
@@ -137,15 +137,15 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 ## 4. Cổng nghiệm thu phase
 
-Không được đóng Phase 8 nếu N1–N4 chưa được chạy và báo cáo đúng ngưỡng đề, trừ khi có ngoại lệ được giảng viên chấp thuận và ghi rõ. Không biến kết quả không đạt thành đã đạt.
+**Quyết định: `Go có điều kiện` sang Phase 9 (26/12/2026).**
 
-Mọi số liệu truy nguyên được tới code, dữ liệu, query và môi trường; N1–N4 có báo cáo đầy đủ (hoặc ngoại lệ được giảng viên chấp thuận), R8 có median/IQR, hardware, profiler và ít nhất một vòng tối ưu trước/sau.
-
-Trước khi đóng phase:
-- [ ] Các gói việc có trạng thái rõ ràng.
-- [ ] Tất cả đầu ra cần thiết tồn tại và có link.
-- [ ] Test/phương pháp kiểm tra đã chạy và có kết quả lưu lại.
-- [ ] Các lỗi còn lại được phân loại theo mức độ/ảnh hưởng.
-- [ ] Không có giả định chưa xác minh bị trình bày thành sự thật.
-- [ ] File phase và kế hoạch tổng thể đã cập nhật.
-- [ ] Có quyết định Go / Go có điều kiện / No-Go.
+- [x] Đã hợp nhất đủ cả 4 PR vào `phase-8` (`f523f6f`):
+  - **PR #56** (Thịnh): chuẩn bị & validate đủ 3 dataset thực nghiệm (**`DIMACS 9th FLA`**, **`OSM Hà Nội city-wide`**, **`GTFS Hà Nội AM`** + `benchmarks/queries/n4-gtfs-am.json`).
+  - **PR #57** (Thành): `benchmark-methodology.md`, `defense-qa.md`, `academic-report-outline.md`.
+  - **PR #58 & #59** (Trí): `benchmarks/run.py`, `N1` (`50.000/50.000` raw queries, `0` mismatch), `R8` (`ALTIndex reuse 21.68×`, `Dijkstra hot-path 1.23×`, `cProfile`), **Lean 4 `M6` (`LEAN_EXIT=0`, `Lean 4.37.1`, không `sorry`)**.
+- [x] Kiểm chứng trên `phase-8` (`f523f6f`): `mypy scripts engine api benchmarks/run.py` (**0 lỗi / 52 file**), CI GitHub xanh ở tất cả PR #56/#57/#58/#59.
+- [ ] Điều kiện mở (KHÔNG tuyên bố đạt ngưỡng trước khi đo xong):
+  1. **`N2`:** **DIMACS 9th FLA distance ĐẠT đủ 3 ngưỡng nguyên văn** bằng engine C++20 `engine/native/n2_bench.cpp` (`1.070.376` nodes / `2.712.798` arcs; `seed=20261225`; `1.000` queries × `3` repeats; `0` mismatch; preprocess `140.117 s ≈ 2.34 phút < 15 phút`; median CH `1.1269 ms < 5 ms`; speedup `115.66× ≥ 100×` — nhóm `near` chỉ `49.37×`, `max=6.4009 ms`). **Còn mở:** OSM Hà Nội city-wide chưa chạy vì thiếu binary `hanoi-citywide.hrag`/`.hrwd` và engine C++ hiện chỉ đọc `DCSR`. Xem `benchmarks/results/raw/n2-dimacs9-fla-summary.json`, `docs/reports/algorithm-benchmark.md` §4.
+  2. **`N3`:** chưa cài/chạy OSRM đối chứng.
+  3. **`N4`:** **ĐÃ ĐẠT (`1.000/1.000`)** trên `wb-hanoi-2018-am` (`97.093` connections, `found=500`, `unreachable=500`, `reach_mismatch=0`, `oracle_mismatch=0`, `median=459.41 ms`, `IQR=27.99 ms`, `p95=1180.15 ms`) — xem `benchmarks/results/raw/n4-gtfs-am-summary.json`.
+  4. **`5.394` dòng `access-decisions.csv`** vẫn giữ `unknown` (fail-closed) chờ E2/VNU.

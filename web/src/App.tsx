@@ -210,9 +210,12 @@ export function App() {
     <div className="app-shell">
       <aside className={`sidebar ${mobileOpen ? "is-open" : "is-collapsed"}`} aria-label="Bảng tìm đường">
         <header className="brand-header">
-          <div>
-            <h1 className="brand-title">HolaRoute</h1>
-            <p className="brand-sub">ĐHQGHN tại Hòa Lạc</p>
+          <div className="brand-identity">
+            <img src="/holaroute-mark.svg" alt="" width={36} height={36} className="brand-logo" />
+            <div>
+              <h1 className="brand-title">HolaRoute</h1>
+              <p className="brand-sub">ĐHQGHN tại Hòa Lạc</p>
+            </div>
           </div>
           <button
             type="button"

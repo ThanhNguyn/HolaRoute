@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="title desc">
+  <title id="title">HolaRoute symbol</title>
+  <desc id="desc">A geometric H monogram built from a connected route network, with origin, junction and destination nodes.</desc>
+  <defs>
+    <style>
+      .keyline { fill: none; stroke: #E9F4EF; stroke-linecap: round; stroke-linejoin: round; }
+      .route { fill: none; stroke: #0F6B4B; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <!-- Outer keyline keeps the mark legible over detailed map tiles. -->
+  <g class="keyline" stroke-width="132">
+    <path d="M250 230 V820"/>
+    <path d="M750 230 V820"/>
+    <path d="M250 545 H390 C485 545 485 445 575 445 C665 445 665 545 750 545"/>
+  </g>
+
+  <!-- The two graph corridors and the curved route form a custom H. -->
+  <g class="route" stroke-width="88">
+    <path d="M250 230 V820"/>
+    <path d="M750 230 V820"/>
+    <path d="M250 545 H390 C485 545 485 445 575 445 C665 445 665 545 750 545"/>
+  </g>
+
+  <!-- Route nodes: origin, transfer junction, destination. -->
+  <g>
+    <circle cx="250" cy="545" r="67" fill="#E9F4EF" stroke="#0F6B4B" stroke-width="20"/>
+    <circle cx="250" cy="545" r="22" fill="#0F6B4B"/>
+
+    <circle cx="575" cy="445" r="68" fill="#111827" stroke="#E9F4EF" stroke-width="18"/>
+    <circle cx="575" cy="445" r="20" fill="#E9F4EF"/>
+
+    <circle cx="750" cy="545" r="67" fill="#E9F4EF" stroke="#0F6B4B" stroke-width="20"/>
+    <circle cx="750" cy="545" r="22" fill="#0F6B4B"/>
+  </g>
+
+  <!-- Forward direction is integrated into the destination, not a separate pin. -->
+  <path d="M812 493 L884 545 L812 597" fill="none" stroke="#E9F4EF" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M812 493 L884 545 L812 597" fill="none" stroke="#0F6B4B" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

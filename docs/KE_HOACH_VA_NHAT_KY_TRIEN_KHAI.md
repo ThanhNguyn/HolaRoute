@@ -5,7 +5,7 @@
 > **Hồ sơ nguồn và công nghệ:** [Nguồn dữ liệu và tech stack](NGUON_DU_LIEU_VA_TECH_STACK.md). Các đề xuất stack chỉ thành quyết định sau review và thử nghiệm.  
 > **Nhánh gốc:** `main`  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
-> **Ngày cập nhật:** 24/12/2026
+> **Ngày cập nhật:** 26/12/2026
 
 ## 1. Tầm nhìn
 
@@ -40,8 +40,9 @@ Xem bảng trạng thái chi tiết và checklist từng phase tại [Bộ kế 
 - **Phase 4:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 5 — xem `docs/ke-hoach/phase-04-thuat-toan-tim-duong.md`).
 - **Phase 5:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 6 — xem `docs/ke-hoach/phase-05-dich-vu-dinh-tuyen-api.md`).
 - **Phase 6:** Hoàn thành có điều kiện (`f0a9e48`, PR #45 — xem `docs/ke-hoach/phase-06-giao-dien-ban-do.md`).
-- **Phase 7:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 8 — xem `docs/ke-hoach/phase-07-tich-hop-va-kiem-thu-he-thong.md`).
-- **Phase 8:** Phase hoạt động (sẵn sàng bắt đầu). **Phase 9:** Chưa bắt đầu. **Phase 10:** Mở rộng tùy chọn.
+- **Phase 7:** Hoàn thành có điều kiện (`8d800e9`, PR #51 — xem `docs/ke-hoach/phase-07-tich-hop-va-kiem-thu-he-thong.md`).
+- **Phase 8:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 9 — xem `docs/ke-hoach/phase-08-danh-gia-thuc-nghiem-va-bao-cao.md`).
+- **Phase 9:** Phase hoạt động (sẵn sàng bắt đầu). **Phase 10:** Mở rộng tùy chọn.
 
 ## 4. Đường găng và quan hệ phụ thuộc
 
@@ -105,6 +106,10 @@ Git/PR/CI chỉ phục vụ yêu cầu `R9` và quản lý đóng góp của ba 
 | 24/12/2026 | 7 | Merge PR #45 (`phase-6` -> `main`, `f0a9e48`, gồm `export_map_layers.py`, `osm-hoa-lac-enrichment.geojson`, 18 tuyến buýt `osm-hoa-lac-bus-routes.json`, fix `503`/type `search_trace`); khởi tạo nhánh `phase-7` và kích hoạt kế hoạch tích hợp & kiểm thử toàn hệ thống. | PR #45, `docs/ke-hoach/phase-07-tich-hop-va-kiem-thu-he-thong.md` |
 | 24/12/2026 | 7 | Sửa 2 lỗi tích hợp thật (`transit.py` `from_stop_id`/`to_stop_id` đã test 97.093 connections `hanoi_gtfs_am`; `algorithms.py` `avoid_area` `F3`), thêm `HOLAROUTE_GTFS_DIR` vào `api/main.py`; hoàn tất `7.1–7.4` (`test-matrix.md`, `tests/e2e/test_system_integration.py`, 4 báo cáo `docs/reports/`). `pytest` **46/46 passed, 91% branch coverage**, `mypy` **0 lỗi / 44 file**. Chốt **Go có điều kiện sang Phase 8**. | PR #51, `tests/e2e/test_system_integration.py`, `docs/reports/system-test-report.md` |
 | 24/12/2026 | 7 | Trí: hoàn tất gói `7.5` trên nhánh `phase-7-tri-core-tests` — thêm 55 test mới (`test_phase7_f3_f5_f6.py` 26, `test_phase7_transit.py` 22, `test_phase7_properties.py` 7) phủ matrix F3/F5/F6, GTFS `F7`/`N4` với CSA vs time-expanded oracle (fixture + synthetic + Hypothesis), property/differential cho `R3`; viết lại `engine/routing/transit.py` (fallback tz `Asia/Ho_Chi_Minh`, access/egress road legs, merge transfer rules `max`); CI thêm coverage `--cov-fail-under=85` + artifact `coverage-xml` + bước Lean 4. Kiểm chứng: **153 passed/388 subtests, branch coverage lõi 97%** (`transit.py` 100%), `mypy` 0 lỗi/44 file, `mutmut` 814 mutants **805 killed (98.9%)**, 9 equivalent survivors. Cập nhật `test-matrix.md` + 2 báo cáo coverage/mutation. Chưa chạy: Lean 4 local/CI, tải đồng thời, CVE, 4 file test GIS cũ (thiếu `networkx`/`geopandas`). | `docs/reports/coverage-report.md`, `docs/reports/mutation-test-report.md`, `tests/routing/test_phase7_*.py`, `.github/workflows/ci.yml` |
+| 26/12/2026 | 8 | Hợp nhất đủ cả 4 PR vào `phase-8` (`f523f6f`): PR #56 (Thịnh: CSR `dimacs9-fla`, `osm-hanoi-citywide`, `gtfs/hanoi-am` + `n4-gtfs-am.json`), PR #57 (Thành: methodology/QA/report outline), PR #58/#59 (Trí: `N1` 50k raw `0` mismatch, `R8` `ALTIndex reuse 21.68×` + `Dijkstra hot-path 1.23×`, Lean 4 `M6` `LEAN_EXIT=0`). `mypy` 0 lỗi/52 file. Chốt **Go có điều kiện sang Phase 9** (còn mở: đo CH C++20 `N2`, OSRM `N3`, chạy `1.000` queries `N4`). | PR #55, #56, #57, #58, #59, `docs/reports/algorithm-benchmark.md` |
+| 26/12/2026 | 8 | Chạy đủ **`N4` (1.000/1.000 queries)** trên `wb-hanoi-2018-am` (`7.670` stops, `97.093` connections) bằng `benchmarks/run_n4.py`: `found=500`, `unreachable=500`, **`reach_mismatch=0`**, **`oracle_mismatch=0`** vs time-expanded Dijkstra, `median=459.41 ms`, `IQR=27.99 ms`, `p95=1180.15 ms`, `load=1567.32 ms`. | `benchmarks/run_n4.py`, `benchmarks/results/raw/n4-gtfs-am-{summary.json,queries.csv}` |
+| 25/12/2026 | 8 | Trí: follow-up `8.2/8.3/8.5` trên nhánh `phase-8-tri-followup` (`da66f06`) — tối ưu hot-path `_dijkstra_raw` (`1.23×` median trên 1.000 truy vấn × 3 lần lặp), mở rộng harness ghi raw từng truy vấn + lặp `R8` 3 lần + metadata máy, chạy lại `N1` 10.000 truy vấn (50.000 dòng, 0 mismatch), `R8` ALT reuse `21.68×`; chạy lại Lean 4 `M6` (`LEAN_EXIT=0`, Lean 4.37.1, không `sorry`/`axiom`); `mypy` 0 lỗi/46 file, `pytest tests/routing tests/api` 77 passed. **Chưa chạy `N2/N3/N4`** trong harness này và chưa đạt ngưỡng N2. | `benchmarks/run.py`, `engine/routing/algorithms.py`, `benchmarks/results/raw/`, `docs/reports/algorithm-benchmark.md` |
+| 26/12/2026 | 8 | Trí: `N2` nửa **DIMACS 9th FLA distance** trên nhánh `phase-8-tri-n2` — engine C++20 `engine/native/n2_bench.cpp` (Dijkstra một chiều + CH lazy-priority/witness bounded), harness `benchmarks/run_n2.py`, query set cố định `seed=20261225` phân tầng Euclid thô (`near=334`, `medium=333`, `far=333`; graph liên thông mạnh nên không có cặp unreachable); `1.070.376` nodes / `2.712.798` arcs, `1.000` queries × `3` repeats, **`0` mismatch**; preprocess **`140.117 s` (`2.34 phút < 15 phút`)**, median CH **`1.1269 ms < 5 ms`**, speedup **`115.66× ≥ 100×`**; `index=79.96 MiB`, `peak RSS=466.54 MB`, `load=64.31 ms`; `mypy scripts engine api benchmarks` 0 lỗi/54 file, `pytest tests/test_n2_native_bench.py tests/routing tests/api` 79 passed. **Còn mở:** OSM Hà Nội city-wide chưa đo (thiếu `.hrag`/`.hrwd`, engine chỉ đọc DCSR), DIMACS travel-time chưa đo, `N3` OSRM chưa chạy. | `engine/native/n2_bench.cpp`, `benchmarks/run_n2.py`, `benchmarks/queries/n2-dimacs9-fla.json`, `benchmarks/results/raw/n2-dimacs9-fla-summary.json`, `benchmarks/results/raw/n2-dimacs9-fla-queries.csv`, `docs/reports/algorithm-benchmark.md` |
 
 ## 10. Cách cập nhật sau mỗi phiên
 
