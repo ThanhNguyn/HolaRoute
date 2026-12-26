@@ -339,3 +339,23 @@ def test_unreachable_fixture_validation_rejects_mislabel(
             break
     with pytest.raises(ValueError, match="reachable flag disagrees"):
         gen.validate_payload(broken)
+
+
+def test_validation_rejects_missing_required_field_with_extra_field(
+    tmp_path: Path,
+) -> None:
+    graph = _load_dimacs_fixture(tmp_path)
+    payload = gen.generate_queries(
+        graph,
+        query_count=8,
+        seed=gen.DEFAULT_SEED,
+        shares=(0.25, 0.25, 0.25, 0.25),
+        targets_per_source=2,
+        short_max=2,
+        medium_max=5,
+    )
+    broken = json.loads(gen._format_json(payload))
+    del broken["queries"][0]["source_node_id"]
+    broken["queries"][0]["unexpected_field"] = True
+    with pytest.raises(ValueError, match="missing required fields.*source_node_id"):
+        gen.validate_payload(broken)

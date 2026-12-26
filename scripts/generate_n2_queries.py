@@ -773,23 +773,25 @@ def validate_payload(payload: dict[str, Any]) -> None:
     if not short_max < medium_max:
         raise ValueError("distance bands must satisfy short_max < medium_max")
 
+    required_fields = {
+        "id",
+        "source",
+        "target",
+        "source_node_id",
+        "target_node_id",
+        "category",
+        "reachable",
+        "reference_cost",
+        "cost_unit",
+    }
     ids: set[str] = set()
     pairs: set[tuple[int, int]] = set()
     previous_id = ""
     category_counts = {category: 0 for category in CATEGORY_ORDER}
     for query in queries:
-        if set(query) < {
-            "id",
-            "source",
-            "target",
-            "source_node_id",
-            "target_node_id",
-            "category",
-            "reachable",
-            "reference_cost",
-            "cost_unit",
-        }:
-            raise ValueError("query is missing required fields")
+        if not required_fields.issubset(query):
+            missing = sorted(required_fields - set(query))
+            raise ValueError(f"query is missing required fields: {missing}")
         query_id = query["id"]
         if not isinstance(query_id, str) or query_id in ids or query_id < previous_id:
             raise ValueError("query ids must be unique and sorted")
