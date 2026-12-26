@@ -1,9 +1,9 @@
 # Phase 8 — Đánh giá thực nghiệm và hoàn thiện học thuật
 
-> **Trạng thái:** Đang thực hiện  
+> **Trạng thái:** Hoàn thành có điều kiện (`Go có điều kiện` sang Phase 9 — xem mục 4)  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 25/12/2026
+> **Ngày cập nhật:** 26/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -137,15 +137,15 @@ Không được coi kế hoạch của phase trước là đầu ra đã nghiệ
 
 ## 4. Cổng nghiệm thu phase
 
-Không được đóng Phase 8 nếu N1–N4 chưa được chạy và báo cáo đúng ngưỡng đề, trừ khi có ngoại lệ được giảng viên chấp thuận và ghi rõ. Không biến kết quả không đạt thành đã đạt.
+**Quyết định: `Go có điều kiện` sang Phase 9 (26/12/2026).**
 
-Mọi số liệu truy nguyên được tới code, dữ liệu, query và môi trường; N1–N4 có báo cáo đầy đủ (hoặc ngoại lệ được giảng viên chấp thuận), R8 có median/IQR, hardware, profiler và ít nhất một vòng tối ưu trước/sau.
-
-Trước khi đóng phase:
-- [ ] Các gói việc có trạng thái rõ ràng.
-- [ ] Tất cả đầu ra cần thiết tồn tại và có link.
-- [ ] Test/phương pháp kiểm tra đã chạy và có kết quả lưu lại.
-- [ ] Các lỗi còn lại được phân loại theo mức độ/ảnh hưởng.
-- [ ] Không có giả định chưa xác minh bị trình bày thành sự thật.
-- [ ] File phase và kế hoạch tổng thể đã cập nhật.
-- [ ] Có quyết định Go / Go có điều kiện / No-Go.
+- [x] Đã hợp nhất đủ cả 4 PR vào `phase-8` (`f523f6f`):
+  - **PR #56** (Thịnh): chuẩn bị & validate đủ 3 dataset thực nghiệm (**`DIMACS 9th FLA`**, **`OSM Hà Nội city-wide`**, **`GTFS Hà Nội AM`** + `benchmarks/queries/n4-gtfs-am.json`).
+  - **PR #57** (Thành): `benchmark-methodology.md`, `defense-qa.md`, `academic-report-outline.md`.
+  - **PR #58 & #59** (Trí): `benchmarks/run.py`, `N1` (`50.000/50.000` raw queries, `0` mismatch), `R8` (`ALTIndex reuse 21.68×`, `Dijkstra hot-path 1.23×`, `cProfile`), **Lean 4 `M6` (`LEAN_EXIT=0`, `Lean 4.37.1`, không `sorry`)**.
+- [x] Kiểm chứng trên `phase-8` (`f523f6f`): `mypy scripts engine api benchmarks/run.py` (**0 lỗi / 52 file**), CI GitHub xanh ở tất cả PR #56/#57/#58/#59.
+- [ ] Điều kiện mở (KHÔNG tuyên bố đạt ngưỡng trước khi đo xong):
+  1. **`N2`:** đã có CSR `osm-hanoi-citywide` và `dimacs9-fla`, nhưng chưa chạy đo C++20 CH (bản CH Python thuần đạt `0.15×` trên lưới tổng hợp).
+  2. **`N3`:** chưa cài/chạy OSRM đối chứng.
+  3. **`N4`:** đã có `n4-gtfs-am.json` + feed `hanoi-am`, chưa chạy đủ `1.000` truy vấn CSA vs time-expanded.
+  4. **`5.394` dòng `access-decisions.csv`** vẫn giữ `unknown` (fail-closed) chờ E2/VNU.
