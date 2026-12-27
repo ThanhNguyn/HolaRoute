@@ -424,6 +424,18 @@ export function App() {
             <span>{loading ? "Đang tính tuyến..." : "Tìm đường"}</span>
           </button>
 
+          {mode !== "transit" && modeCoverage?.status === "ok_osm_heuristic_demo" && (
+            <div className="notice notice-warning" role="status">
+              <AlertTriangle size={16} aria-hidden="true" />
+              <div>
+                <strong>Chế độ demo (OSM highway default)</strong>
+                <p>
+                  Tuyến minh họa suy từ thẻ <code>highway=</code> OSM (đã loại <code>construction</code>/<code>proposed</code>), <strong>chưa xác minh thực địa E2/VNU</strong>.
+                </p>
+              </div>
+            </div>
+          )}
+
           {modeCoverage && !modeCoverage.routable && (
             <div className="notice notice-warning" role="status">
               <AlertTriangle size={16} aria-hidden="true" />

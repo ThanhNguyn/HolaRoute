@@ -49,6 +49,7 @@ DEFAULT_POIS_FILE = Path("data/derived/pois-catalogue.json")
 DEFAULT_OSM_ENRICHMENT_FILE = Path("data/derived/osm-hoa-lac-enrichment.geojson")
 GTFS_ENV_VAR = "HOLAROUTE_GTFS_DIR"
 OSM_ENRICHMENT_ENV_VAR = "HOLAROUTE_INCLUDE_OSM_ENRICHMENT"
+ACCESS_PROFILE_ENV_VAR = "HOLAROUTE_ACCESS_PROFILE"
 CORS_ENV_VAR = "HOLAROUTE_CORS_ORIGINS"
 DEFAULT_CORS_ORIGINS = (
     "http://localhost:5173",
@@ -116,16 +117,21 @@ class APIRuntime:
     graphs: dict[str, RoutingGraph] | None = None
     pois: tuple[POIItem, ...] = ()
     transit_network: Any = None
+    access_profile: str = "fail_closed"
     error_reason: str = ""
 
     @property
     def dataset_id(self) -> str:
+        if self.access_profile == "osm_heuristic_demo":
+            return "hoa-lac-demo"
         if self.package is None:
             return "unavailable"
         return str(self.package.manifest.get("dataset_id", "hoa-lac"))
 
     @property
     def snapshot_id(self) -> str:
+        if self.access_profile == "osm_heuristic_demo":
+            return "osm-heuristic-2026-12-14"
         if self.package is None:
             return "unavailable"
         return str(self.package.manifest.get("snapshot_id", "unknown"))
@@ -213,6 +219,16 @@ def _build_runtime(
             graphs=dict(routing_graphs),
             pois=resolved_pois,
             transit_network=resolved_transit,
+        )
+    if os.environ.get(ACCESS_PROFILE_ENV_VAR, "").strip() == "osm_heuristic_demo" and loaded_package is None:
+        from .demo_access import load_osm_heuristic_demo_graphs
+
+        return APIRuntime(
+            ready=True,
+            graphs=load_osm_heuristic_demo_graphs(),
+            pois=resolved_pois,
+            transit_network=resolved_transit,
+            access_profile="osm_heuristic_demo",
         )
     pkg = loaded_package
     if pkg is None:
@@ -331,23 +347,45 @@ def create_app(
         for mode in ("foot", "motorcycle", "motorcar"):
             g = rt.graphs.get(mode)
             allowed = len(g.edges) if g is not None else 0
+            is_demo = rt.access_profile == "osm_heuristic_demo"
             modes.append(
                 ModeCoverage(
                     mode=mode,
                     allowed_edges=allowed,
                     routable=allowed > 0,
-                    status="ready" if allowed > 0 else "no_allowed_edges",
+                    status=(
+                        "ok_osm_heuristic_demo"
+                        if (allowed > 0 and is_demo)
+                        else ("ready" if allowed > 0 else "no_allowed_edges")
+                    ),
                 )
             )
-        schema_ver = str(rt.package.manifest.get("schema_version", "phase3-graph-package-1")) if rt.package else "phase4-routing-1"
+        is_demo = rt.access_profile == "osm_heuristic_demo"
+        schema_ver = (
+            "osm-heuristic-demo-1"
+            if is_demo
+            else (str(rt.package.manifest.get("schema_version", "phase3-graph-package-1")) if rt.package else "phase4-routing-1")
+        )
+        limitations = (
+            [
+                "CHẾ ĐỘ DEMO: quyền lưu thông suy từ thẻ highway= OSM mặc định (loại construction/proposed), CHƯA xác minh thực địa E2/VNU.",
+                *DEFAULT_LIMITATIONS[1:],
+            ]
+            if is_demo
+            else DEFAULT_LIMITATIONS
+        )
         return MetadataResponse(
             dataset_id=rt.dataset_id,
             snapshot_id=rt.snapshot_id,
             schema_version=schema_ver,
-            coverage="VNU-HNU Hoa Lac campus (provisional buffer candidate)",
+            coverage=(
+                "VNU-HNU Hoa Lac campus (OSM heuristic demo — NOT field-verified)"
+                if is_demo
+                else "VNU-HNU Hoa Lac campus (provisional buffer candidate)"
+            ),
             modes=modes,
             pois_count=len(rt.pois),
-            limitations=DEFAULT_LIMITATIONS,
+            limitations=limitations,
         )
 
     @application.get("/pois/search", response_model=POISearchResponse)
