@@ -226,6 +226,7 @@ export function App() {
             mode,
             objective,
             algorithm: alternatives > 1 ? "yen" : "dijkstra",
+            max_snap_m: 200,
             departure_time: `${departureTime}:00`,
             k: alternatives,
           },
