@@ -136,7 +136,16 @@ export function App() {
     const timer = window.setTimeout(() => {
       searchPOIs(q, 50, ctrl.signal)
         .then((res) => {
-          setSuggestions(res.items.slice(0, 20));
+          const seen = new Set<string>();
+          const unique: POIItem[] = [];
+          for (const item of res.items) {
+            const key = `${item.name}|${item.category}`;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            unique.push(item);
+            if (unique.length >= 20) break;
+          }
+          setSuggestions(unique);
         })
         .catch(() => setSuggestions([]));
     }, 150);
