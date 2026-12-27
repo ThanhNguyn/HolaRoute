@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AttributionControl,
   Map as MapLibreMap,
@@ -47,6 +47,7 @@ export function MapView({
   const pickingRef = useRef(picking);
   const onPickCoordRef = useRef(onPickCoord);
   const onPickPOIRef = useRef(onPickPOI);
+  const [basemap, setBasemap] = useState<"vector" | "satellite">("vector");
 
   pickingRef.current = picking;
   onPickCoordRef.current = onPickCoord;
@@ -69,6 +70,22 @@ export function MapView({
     map.addControl(new AttributionControl({ compact: false }), "bottom-right");
 
     map.on("load", () => {
+      map.addSource("esri-imagery", {
+        type: "raster",
+        tiles: [
+          "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        ],
+        tileSize: 256,
+        maxzoom: 19,
+        attribution: "Imagery © Esri, Maxar, Earthstar Geographics",
+      });
+      map.addLayer({
+        id: "esri-imagery-layer",
+        type: "raster",
+        source: "esri-imagery",
+        layout: { visibility: "none" },
+      });
+
       map.addSource("boundary", {
         type: "geojson",
         data: "/hoa-lac-study-area.geojson",
@@ -90,6 +107,31 @@ export function MapView({
           "line-color": "#0f6b4b",
           "line-width": 2,
           "line-dasharray": [3, 2],
+        },
+      });
+
+      map.addSource("overture-buildings", {
+        type: "geojson",
+        data: "/overture-buildings.geojson",
+      });
+      map.addLayer({
+        id: "overture-buildings-fill",
+        type: "fill",
+        source: "overture-buildings",
+        minzoom: 13,
+        paint: {
+          "fill-color": "#d8d3c8",
+          "fill-opacity": 0.55,
+        },
+      });
+      map.addLayer({
+        id: "overture-buildings-outline",
+        type: "line",
+        source: "overture-buildings",
+        minzoom: 14,
+        paint: {
+          "line-color": "#c2bbb0",
+          "line-width": 0.6,
         },
       });
 
@@ -246,6 +288,29 @@ export function MapView({
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
+    const apply = () => {
+      if (map.getLayer("esri-imagery-layer")) {
+        map.setLayoutProperty(
+          "esri-imagery-layer",
+          "visibility",
+          basemap === "satellite" ? "visible" : "none",
+        );
+      }
+      if (map.getLayer("overture-buildings-fill")) {
+        map.setPaintProperty(
+          "overture-buildings-fill",
+          "fill-opacity",
+          basemap === "satellite" ? 0.12 : 0.55,
+        );
+      }
+    };
+    if (map.isStyleLoaded()) apply();
+    else map.once("load", apply);
+  }, [basemap]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
     if (destination) {
       if (!destMarkerRef.current) {
         destMarkerRef.current = new Marker({ color: "#b91c1c" })
@@ -263,12 +328,37 @@ export function MapView({
   return (
     <div className="map-stage">
       <div ref={containerRef} className="map-canvas" aria-label="Bản đồ khu đô thị ĐHQGHN Hòa Lạc" />
+      <button
+        type="button"
+        onClick={() => setBasemap((b) => (b === "vector" ? "satellite" : "vector"))}
+        style={{
+          position: "absolute",
+          top: 12,
+          right: 12,
+          zIndex: 10,
+          padding: "6px 12px",
+          borderRadius: 8,
+          border: "1px solid #cbd5e1",
+          background: basemap === "satellite" ? "#0f6b4b" : "#ffffff",
+          color: basemap === "satellite" ? "#ffffff" : "#0f172a",
+          fontSize: 13,
+          fontWeight: 600,
+          cursor: "pointer",
+          boxShadow: "0 1px 4px rgba(15, 23, 42, 0.14)",
+        }}
+        aria-pressed={basemap === "satellite"}
+      >
+        {basemap === "satellite" ? "Bản đồ nền" : "Vệ tinh (Esri)"}
+      </button>
       <div className="map-legend" aria-label="Chú giải lớp bản đồ">
         <span className="legend-item">
-          <span className="legend-swatch legend-boundary" /> Ranh giới VNU (RG 1000 ha)
+          <span className="legend-swatch legend-boundary" /> Phạm vi nghiên cứu tham chiếu (RG 1000 ha; không phải ranh giới pháp lý)
         </span>
         <span className="legend-item">
-          <span className="legend-swatch legend-poi" /> POI từ KML VNU ({pois.length})
+          <span className="legend-swatch legend-poi" /> POI ({pois.length})
+        </span>
+        <span className="legend-item" title="Overture Maps 2026-12-16.0 (Google Open Buildings + Microsoft ML, ODbL/CC BY 4.0)">
+          <span className="legend-swatch" style={{ background: "#d8d3c8", border: "1px solid #c2bbb0" }} /> Công trình bổ sung (Overture)
         </span>
         {routes.length > 0 && (
           <span className="legend-item">

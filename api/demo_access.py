@@ -43,14 +43,29 @@ def _parse_tags(raw: Any) -> dict[str, str]:
     return {str(k): str(v) for k, v in raw.items()}
 
 
+_RESTRICTED_ACCESS_VALUES = frozenset({"no", "private"})
+
+
 def _is_blocked(tags: dict[str, str], mode: str) -> bool:
-    if tags.get("access") == "no":
+    if tags.get("access") in _RESTRICTED_ACCESS_VALUES:
         return True
     if mode == "foot":
-        return tags.get("foot") == "no"
-    if tags.get("motor_vehicle") == "no":
+        return tags.get("foot") in _RESTRICTED_ACCESS_VALUES
+    if tags.get("motor_vehicle") in _RESTRICTED_ACCESS_VALUES:
         return True
-    return tags.get(mode) == "no"
+    return tags.get(mode) in _RESTRICTED_ACCESS_VALUES
+
+
+def _resolve_oneway(tags: dict[str, str], mode: str) -> str:
+    if mode == "foot":
+        return tags.get("oneway:foot", "")
+    specific = tags.get(f"oneway:{mode}")
+    if specific:
+        return specific
+    motor = tags.get("oneway:motor_vehicle")
+    if motor:
+        return motor
+    return tags.get("oneway", "")
 
 
 def load_osm_heuristic_demo_graphs(
@@ -91,7 +106,7 @@ def load_osm_heuristic_demo_graphs(
             time_s = length_m / speed
             osm_id = str(props.get("osm_id", ""))
             part_id = props.get("part_id", 0)
-            oneway = tags.get("oneway", "") if mode != "foot" else ""
+            oneway = _resolve_oneway(tags, mode)
 
             if oneway != "-1":
                 edge_list.append(

@@ -92,6 +92,9 @@ def _field(obj: Any, *names: str, default: Any = None) -> Any:
 
 
 def _extract_connections(network: Any) -> list[dict[str, Any]]:
+    cached = None if isinstance(network, Mapping) else getattr(network, "_holaroute_sorted_conns", None)
+    if cached is not None:
+        return cached
     raw = network.get("connections", ()) if isinstance(network, Mapping) else getattr(network, "connections", ())
     out: list[dict[str, Any]] = []
     for idx, c in enumerate(raw):
@@ -108,7 +111,13 @@ def _extract_connections(network: Any) -> list[dict[str, Any]]:
                 "source_ref": str(_field(c, "source_ref", default="")),
             }
         )
-    return sorted(out, key=lambda x: (x["departure_sec"], x["arrival_sec"], x["connection_id"]))
+    result = sorted(out, key=lambda x: (x["departure_sec"], x["arrival_sec"], x["connection_id"]))
+    if not isinstance(network, Mapping):
+        try:
+            setattr(network, "_holaroute_sorted_conns", result)
+        except Exception:  # noqa: BLE001 - frozen/slotted network objects stay uncached
+            pass
+    return result
 
 
 def _extract_walk_edges(
@@ -146,12 +155,21 @@ def _extract_walk_edges(
         w = float(_field(fp, "walk_time_s", "min_transfer_time_s"))
         add(u, v, w, "footpath", str(_field(fp, "source_ref", default="")))
 
-    # Explicit GTFS transfers (min_transfer_time) enrich transfer durations.
+    # Explicit GTFS transfers (min_transfer_time / transfer_type) govern transfer links.
+    # GTFS spec: 3 = no transfer allowed, 4 = in-seat transfer, 5 = must alight.
+    # Types 4 and 5 cannot be modeled as ordinary walking footpaths.
     network = getattr(transfer_model, "network", None)
     if network is not None:
         for rule in getattr(network, "transfers", ()):
             u = str(_field(rule, "from_stop_id", "from_stop"))
             v = str(_field(rule, "to_stop_id", "to_stop"))
+            t_type = int(_field(rule, "transfer_type", default=0))
+            if t_type == 3:
+                if u in walk:
+                    walk[u] = [item for item in walk[u] if not (item[0] == v and item[2] == "footpath")]
+                continue
+            if t_type in (4, 5):
+                continue
             w = float(_field(rule, "min_transfer_time_s", "min_transfer_time", default=0.0))
             source_ref = str(_field(rule, "source_ref", default=""))
             # Keep the larger of walk link and minimum transfer time for the pair.

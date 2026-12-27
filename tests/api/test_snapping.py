@@ -27,20 +27,28 @@ def test_snap_respects_allowed_layer_and_barriers() -> None:
         },
         crs="EPSG:4326",
     )
-    # Midpoint projection onto edge `ab` without mutating graph.
-    mid = snap_point_to_graph(graph, 105.501, 21.00005, max_snap_m=50.0, allowed_layer=0)
+    # Midpoint projection onto edge `ab` is ~5.5 m perpendicular, but ~104 m to nearest endpoint.
+    # Reject under max_snap_m=50 so routing never silently jumps > max_snap_m from user point.
+    mid_rejected = snap_point_to_graph(graph, 105.501, 21.00005, max_snap_m=50.0, allowed_layer=0)
+    assert mid_rejected.ok is False and mid_rejected.reason == "exceeds_max_snap_distance"
+    assert mid_rejected.snap_distance_m is not None and mid_rejected.snap_distance_m > 100.0
+
+    # With max_snap_m=120, snap succeeds and reports real endpoint distance.
+    mid = snap_point_to_graph(graph, 105.501, 21.00005, max_snap_m=120.0, allowed_layer=0)
     assert mid.ok is True
     assert mid.edge_id == "ab"
     assert mid.target_kind == "edge"
     assert mid.snapped_coord is not None
-    assert mid.snap_distance_m is not None and mid.snap_distance_m < 10.0
+    assert mid.snap_distance_m is not None and 100.0 < mid.snap_distance_m < 110.0
 
-    # Layer filter skips ground edge `ab` and snaps to overpass `bc`.
-    over = snap_point_to_graph(graph, 105.502, 21.0005, max_snap_m=50.0, allowed_layer=1)
+    # Layer filter skips ground edge `ab` and snaps to overpass `bc` (endpoint ~55.6 m away).
+    over = snap_point_to_graph(graph, 105.502, 21.0005, max_snap_m=60.0, allowed_layer=1)
     assert over.ok is True and over.edge_id == "bc"
 
-    # Blocked barrier node forces snapping to the non-blocked endpoint.
-    bar = snap_point_to_graph(graph, 105.500, 21.000, max_snap_m=50.0, allowed_layer=0, blocked_nodes={"A"})
+    # Blocked barrier node forces snapping to the non-blocked endpoint B (~207.6 m away).
+    bar_rejected = snap_point_to_graph(graph, 105.500, 21.000, max_snap_m=50.0, allowed_layer=0, blocked_nodes={"A"})
+    assert bar_rejected.ok is False and bar_rejected.reason == "exceeds_max_snap_distance"
+    bar = snap_point_to_graph(graph, 105.500, 21.000, max_snap_m=220.0, allowed_layer=0, blocked_nodes={"A"})
     assert bar.ok is True and bar.node_id == "B"
 
     # Unknown edge `cd` is never snapped to.

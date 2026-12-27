@@ -82,18 +82,17 @@ def snap_point_to_graph(
 
         proj = _project_point_on_segment(raw, a, b)
         d_edge = haversine_m(raw, proj)
-        if d_edge >= best_dist:
-            continue
 
         # Pick the closest non-blocked endpoint of this allowed edge for routing.
+        # Validate against `ep_dist` (real routing start/end distance), not `d_edge`.
         cand_u = (haversine_m(raw, a), edge.from_node) if u_ok else (math.inf, None)
         cand_v = (haversine_m(raw, b), edge.to_node) if v_ok else (math.inf, None)
         ep_dist, ep_node = cand_u if cand_u[0] <= cand_v[0] else cand_v
-        if ep_node is None:
+        if ep_node is None or ep_dist >= best_dist:
             continue
 
-        best_dist = d_edge
-        best_coord = proj
+        best_dist = ep_dist
+        best_coord = graph.coords[ep_node]
         best_edge = edge.edge_id
         best_node = ep_node
         best_kind = "node" if ep_dist <= d_edge + 1e-6 else "edge"
