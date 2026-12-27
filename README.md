@@ -8,7 +8,12 @@
 
 HolaRoute là sản phẩm bài tập lớn học phần **Toán rời rạc** (Trường Đại học Việt Nhật – ĐHQGHN), thực hiện **Đề tài 18 – ViRoute: Tìm đường đô thị trên dữ liệu OpenStreetMap** (mức độ ★★★★).
 
-> **Trạng thái (27/12/2026):** Đã hoàn thành có điều kiện **Phase 0–8** (`main` `fee6c04`) và đang đóng gói **Phase 9**. Đã đạt **`N1`** (`50.000/50.000`), **`N2` trọn bộ cả 3 đồ thị C++20** (DIMACS `distance` `115.66×`, DIMACS `travel-time` `326.28×`, OSM Hà Nội `161.01×`, `0` mismatch), **`N4`** (`1.000/1.000` GTFS AM), **`R8`** (`21.68×` / `1.23×`), **Lean 4 `M6`** (`LEAN_EXIT=0`). Giới hạn mở: `access` Hòa Lạc giữ `unknown` fail-closed (`5.394` dòng) chờ E2/VNU; `N3` (OSRM) chưa chạy.
+> **Trạng thái (27/12/2026 — `v1.0`):** Đã hoàn thành **Phase 0–9** (`main` @ `c082e6f`, PR #70 merged, CI #248 xanh). **Live:** [https://holaroute.vercel.app/](https://holaroute.vercel.app/) (`135 POI`, lớp công trình Overture `2026-12-16.0`, ảnh nền **`Vệ tinh (Esri)`**). Đã đạt **`N1`** (`50.000/50.000`), **`N2` trọn bộ 3 đồ thị C++20** (DIMACS `distance` `115.66×`, `travel-time` `326.28×`, OSM Hà Nội `161.01×`, `0` mismatch), **`N4`** (`1.000/1.000` GTFS AM), **`R8`** (`21.68×` / `1.23×`), **Lean 4 `M6`** (`LEAN_EXIT=0`, không `sorry`). Giới hạn mở: `access` Hòa Lạc giữ `unknown` fail-closed (`5.394` dòng) chờ E2/VNU; `N3` (OSRM) chưa chạy; `/transit` live để `no_service` do Docker image chưa chứa GTFS.
+
+**Demo & Báo cáo cuối kỳ:** [Xem video demo HD (`29,3 s`)](https://holaroute.vercel.app/demo.mp4) · [Báo cáo PDF (`HolaRoute-BaoCao-CuoiKy.pdf`)](docs/reports/HolaRoute-BaoCao-CuoiKy.pdf) · [Báo cáo Markdown](docs/reports/final-report.md)
+
+[![Demo HolaRoute trên bản live](docs/media/holaroute-demo.gif)](https://holaroute.vercel.app/demo.mp4)
+*Bấm vào ảnh động để mở video MP4 HD trực tiếp trên trình duyệt (không cần tải về).*
 
 ---
 
@@ -99,6 +104,8 @@ Mở **`http://127.0.0.1:5173/`**.
 
 | Tài liệu | Nội dung |
 |---|---|
+| [Báo cáo cuối kỳ (PDF)](docs/reports/HolaRoute-BaoCao-CuoiKy.pdf) | Bản PDF nộp bài chuẩn Phụ lục A (Chương 1–8, IEEE, Phụ lục A–C) |
+| [Video demo (xem trực tiếp)](https://holaroute.vercel.app/demo.mp4) | Demo bản live `1280×720` (`29,3 s`): `135 POI`, tuyến `HT1 → HT3, HT3A`, F5, `Vệ tinh (Esri)` (không cần tải về) |
 | [Kịch bản trình diễn](docs/demo-script.md) | Hướng dẫn demo 5–7 phút khi bảo vệ |
 | [Báo cáo benchmark](docs/reports/algorithm-benchmark.md) | Chi tiết `N1`, `N2` (3 đồ thị C++20), `R8`, Lean 4 `M6` |
 | [Hỏi đáp bảo vệ](docs/reports/defense-qa.md) | Boundary, `access` fail-closed, A*, ODbL/Google Maps |
