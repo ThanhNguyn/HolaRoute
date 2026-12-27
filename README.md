@@ -10,7 +10,10 @@ HolaRoute là sản phẩm bài tập lớn học phần **Toán rời rạc** (
 
 > **Trạng thái (27/12/2026 — `v1.0`):** Đã hoàn thành **Phase 0–9** (`main` @ `c082e6f`, PR #70 merged, CI #248 xanh). **Live:** [https://holaroute.vercel.app/](https://holaroute.vercel.app/) (`135 POI`, lớp công trình Overture `2026-12-16.0`, ảnh nền **`Vệ tinh (Esri)`**). Đã đạt **`N1`** (`50.000/50.000`), **`N2` trọn bộ 3 đồ thị C++20** (DIMACS `distance` `115.66×`, `travel-time` `326.28×`, OSM Hà Nội `161.01×`, `0` mismatch), **`N4`** (`1.000/1.000` GTFS AM), **`R8`** (`21.68×` / `1.23×`), **Lean 4 `M6`** (`LEAN_EXIT=0`, không `sorry`). Giới hạn mở: `access` Hòa Lạc giữ `unknown` fail-closed (`5.394` dòng) chờ E2/VNU; `N3` (OSRM) chưa chạy; `/transit` live để `no_service` do Docker image chưa chứa GTFS.
 
-**Demo & Báo cáo cuối kỳ:** [Xem video demo trực tiếp (`29,3 s`, `1280×720`)](https://holaroute.vercel.app/demo.mp4) · [Báo cáo PDF (`HolaRoute-BaoCao-CuoiKy.pdf`)](docs/reports/HolaRoute-BaoCao-CuoiKy.pdf) · [Báo cáo Markdown](docs/reports/final-report.md)
+**Demo & Báo cáo cuối kỳ:** [Xem video demo HD (`29,3 s`)](https://holaroute.vercel.app/demo.mp4) · [Báo cáo PDF (`HolaRoute-BaoCao-CuoiKy.pdf`)](docs/reports/HolaRoute-BaoCao-CuoiKy.pdf) · [Báo cáo Markdown](docs/reports/final-report.md)
+
+[![Demo HolaRoute trên bản live](docs/media/holaroute-demo.gif)](https://holaroute.vercel.app/demo.mp4)
+*Bấm vào ảnh động để mở video MP4 HD trực tiếp trên trình duyệt (không cần tải về).*
 
 ---
 
