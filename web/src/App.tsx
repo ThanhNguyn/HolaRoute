@@ -120,14 +120,13 @@ export function App() {
         if (seen.has(p.name)) continue;
         seen.add(p.name);
         picked.push(p);
-        if (picked.length >= 10) break;
       }
       setSuggestions(picked);
       return;
     }
     const ctrl = new AbortController();
     const timer = window.setTimeout(() => {
-      searchPOIs(q, 15, ctrl.signal)
+      searchPOIs(q, 50, ctrl.signal)
         .then((res) => {
           const seen = new Set<string>();
           const unique: POIItem[] = [];
@@ -136,7 +135,7 @@ export function App() {
             if (seen.has(key)) continue;
             seen.add(key);
             unique.push(item);
-            if (unique.length >= 8) break;
+            if (unique.length >= 20) break;
           }
           setSuggestions(unique);
         })
@@ -226,6 +225,7 @@ export function App() {
             mode,
             objective,
             algorithm: alternatives > 1 ? "yen" : "dijkstra",
+            max_snap_m: 200,
             departure_time: `${departureTime}:00`,
             k: alternatives,
           },

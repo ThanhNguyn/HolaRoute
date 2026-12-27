@@ -75,8 +75,6 @@ def load_osm_heuristic_demo_graphs(
 
         for idx, feat in enumerate(edges_doc.get("features", ())):
             props = feat["properties"]
-            if props.get("zone") != "core":
-                continue
             hw = str(props.get("highway") or "")
             if hw in EXCLUDED_HIGHWAYS or hw not in allowed_hw:
                 continue
