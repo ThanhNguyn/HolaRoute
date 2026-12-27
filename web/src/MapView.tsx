@@ -4,12 +4,16 @@ import {
   Map as MapLibreMap,
   Marker,
   NavigationControl,
+  setWorkerUrl,
   type GeoJSONSource,
   type MapLayerMouseEvent,
   type MapMouseEvent,
 } from "maplibre-gl";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Coord, POIItem, RouteItem } from "./api";
+
+setWorkerUrl(workerUrl);
 
 const HOA_LAC_CENTER: [number, number] = [105.503, 21.0065];
 const HOA_LAC_BOUNDS: [[number, number], [number, number]] = [
