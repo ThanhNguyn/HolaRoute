@@ -46,7 +46,9 @@ from .snapping import snap_point_to_graph
 LOGGER = logging.getLogger("holaroute.api")
 DEFAULT_GRAPH_DIR = Path("data/processed/graphs")
 DEFAULT_POIS_FILE = Path("data/derived/pois-catalogue.json")
+DEFAULT_OSM_ENRICHMENT_FILE = Path("data/derived/osm-hoa-lac-enrichment.geojson")
 GTFS_ENV_VAR = "HOLAROUTE_GTFS_DIR"
+OSM_ENRICHMENT_ENV_VAR = "HOLAROUTE_INCLUDE_OSM_ENRICHMENT"
 ACCESS_PROFILE_ENV_VAR = "HOLAROUTE_ACCESS_PROFILE"
 CORS_ENV_VAR = "HOLAROUTE_CORS_ORIGINS"
 DEFAULT_CORS_ORIGINS = (
@@ -139,11 +141,42 @@ class APIRuntime:
         return f"{self.dataset_id}@{self.snapshot_id}"
 
 
+def load_osm_enrichment_pois(path: Path = DEFAULT_OSM_ENRICHMENT_FILE) -> tuple[POIItem, ...]:
+    """Load named OSM (ODbL 1.0) POIs and bus stops as clearly tagged supplements."""
+    if not path.is_file():
+        return ()
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    items: list[POIItem] = []
+    for feat in raw.get("features", ()):
+        props = feat.get("properties") or {}
+        name = str(props.get("name") or "").strip()
+        coords = (feat.get("geometry") or {}).get("coordinates") or []
+        if not name or len(coords) < 2:
+            continue
+        kind = str(props.get("kind") or "osm_poi")
+        category = "Điểm dừng xe buýt (OSM)" if kind == "bus_stop" else f"OSM ({kind})"
+        items.append(
+            POIItem(
+                id=f"osm:{props.get('osm_id', feat.get('id', ''))}",
+                name=name,
+                category=category,
+                lon=float(coords[0]),
+                lat=float(coords[1]),
+                source="OpenStreetMap (ODbL 1.0)",
+                evidence_status="osm_only",
+            )
+        )
+    return tuple(items)
+
+
 def load_default_pois(path: Path = DEFAULT_POIS_FILE) -> tuple[POIItem, ...]:
     if not path.is_file():
         return ()
     raw = json.loads(path.read_text(encoding="utf-8"))
-    return tuple(POIItem(**item) for item in raw.get("items", ()))
+    base = tuple(POIItem(**item) for item in raw.get("items", ()))
+    if os.environ.get(OSM_ENRICHMENT_ENV_VAR, "").strip() in ("1", "true", "yes"):
+        return base + load_osm_enrichment_pois()
+    return base
 
 
 def load_transit_network(gtfs_dir: Path | None) -> Any:

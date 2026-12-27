@@ -8,5 +8,7 @@ services:
     envVars:
       - key: HOLAROUTE_ACCESS_PROFILE
         value: osm_heuristic_demo
+      - key: HOLAROUTE_INCLUDE_OSM_ENRICHMENT
+        value: "1"
       - key: HOLAROUTE_CORS_ORIGINS
         sync: false # Set to exact Vercel URL, e.g. https://holaroute.vercel.app
