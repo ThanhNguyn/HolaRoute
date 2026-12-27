@@ -22,6 +22,8 @@ from engine.graph.packaging import LoadedPackage, load_package
 from engine.routing import (
     RouteRequest,
     RoutingGraph,
+    build_alt_index,
+    build_ch_index,
     graph_from_package,
     plan_transit_journey,
     route,
@@ -117,8 +119,31 @@ class APIRuntime:
     graphs: dict[str, RoutingGraph] | None = None
     pois: tuple[POIItem, ...] = ()
     transit_network: Any = None
+    transfer_model: Any = None
     access_profile: str = "fail_closed"
     error_reason: str = ""
+    alt_cache: dict[tuple[str, str], Any] | None = None
+    ch_cache: dict[tuple[str, str], Any] | None = None
+
+    def get_alt_index(self, mode: str, objective: str, graph: RoutingGraph) -> Any:
+        if self.alt_cache is None:
+            self.alt_cache = {}
+        key = (mode, objective)
+        idx = self.alt_cache.get(key)
+        if idx is None or getattr(idx, "graph_version", None) != graph.graph_version:
+            idx = build_alt_index(graph, objective)
+            self.alt_cache[key] = idx
+        return idx
+
+    def get_ch_index(self, mode: str, objective: str, graph: RoutingGraph) -> Any:
+        if self.ch_cache is None:
+            self.ch_cache = {}
+        key = (mode, objective)
+        idx = self.ch_cache.get(key)
+        if idx is None or getattr(idx, "graph_version", None) != graph.graph_version:
+            idx = build_ch_index(graph, objective)
+            self.ch_cache[key] = idx
+        return idx
 
     @property
     def dataset_id(self) -> str:
@@ -467,6 +492,17 @@ def create_app(
         if body.avoid_area is not None:
             opts["avoid_area"] = body.avoid_area.model_dump()
 
+        alt_idx = (
+            rt.get_alt_index(body.mode, body.objective, graph)
+            if body.algorithm == "alt"
+            else None
+        )
+        ch_idx = (
+            rt.get_ch_index(body.mode, body.objective, graph)
+            if body.algorithm == "ch"
+            else None
+        )
+
         t_eng = time.perf_counter()
         result = route(
             graph,
@@ -480,6 +516,8 @@ def create_app(
                 options=opts,
             ),
             algorithm=body.algorithm,
+            alt_index=alt_idx,
+            ch_index=ch_idx,
         )
         engine_ms = round((time.perf_counter() - t_eng) * 1000.0, 3)
         payload = result.to_dict()
@@ -501,6 +539,39 @@ def create_app(
             timing_ms={"total_ms": elapsed, "snap_ms": snap_ms, "engine_ms": engine_ms},
         )
 
+    def _resolve_stop_id(network: Any, query_text: str) -> str:
+        stops = getattr(network, "stops", None) or {}
+        if isinstance(stops, dict) and query_text in stops:
+            return query_text
+        norm_q = _normalize_vi(query_text)
+        if isinstance(stops, dict):
+            for sid, stop in stops.items():
+                name = getattr(stop, "stop_name", "") or (stop.get("stop_name", "") if isinstance(stop, dict) else "")
+                if name and _normalize_vi(str(name)) == norm_q:
+                    return str(sid)
+            for sid, stop in stops.items():
+                name = getattr(stop, "stop_name", "") or (stop.get("stop_name", "") if isinstance(stop, dict) else "")
+                if name and norm_q and norm_q in _normalize_vi(str(name)):
+                    return str(sid)
+        return query_text
+
+    def _attach_transit_geometry(network: Any, journey_dict: dict[str, Any]) -> dict[str, Any]:
+        stops = getattr(network, "stops", None)
+        if not isinstance(stops, dict):
+            return journey_dict
+        coords: list[list[float]] = []
+        for sid in journey_dict.get("stops", ()):
+            stop = stops.get(sid)
+            if stop is None:
+                continue
+            lat = getattr(stop, "lat", None)
+            lon = getattr(stop, "lon", None)
+            if lat is not None and lon is not None:
+                coords.append([float(lon), float(lat)])
+        if len(coords) >= 2:
+            journey_dict["geometry"] = {"type": "LineString", "coordinates": coords}
+        return journey_dict
+
     @application.post("/transit", response_model=TransitAPIResponse)
     def compute_transit(request: Request, body: TransitAPIRequest) -> TransitAPIResponse:
         rt = _runtime(request)
@@ -514,19 +585,23 @@ def create_app(
                 journey=None,
                 warnings=["GTFS World Bank Hà Nội 2018 chưa được nạp vào runtime."],
             )
+        src_stop = _resolve_stop_id(rt.transit_network, body.source)
+        dst_stop = _resolve_stop_id(rt.transit_network, body.target)
         journey = plan_transit_journey(
             rt.transit_network,
-            source=body.source,
-            target=body.target,
+            source=src_stop,
+            target=dst_stop,
             departure_time=body.departure_time,
             service_date=body.service_date,
+            transfer_model=rt.transfer_model,
         )
+        journey_dict = _attach_transit_geometry(rt.transit_network, journey.to_dict())
         return TransitAPIResponse(
             request_id=req_id,
             status="ok" if journey.found else "no_route",
             reason="" if journey.found else "unreachable",
             found=journey.found,
-            journey=journey.to_dict(),
+            journey=journey_dict,
             warnings=["GTFS World Bank Hà Nội 2018 là dữ liệu lịch sử, không phải lịch 2026."],
         )
 

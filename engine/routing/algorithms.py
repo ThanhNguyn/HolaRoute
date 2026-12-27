@@ -6,8 +6,14 @@ import heapq
 import math
 import time
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Mapping, Sequence
+
+from engine.graph.weights.model import (
+    DEFAULT_TIME_PROFILES as _WEIGHT_TIME_PROFILES,
+    TimeProfile,
+    check_fifo as _check_profile_fifo,
+)
 
 from .types import (
     ASSUMPTION_LABEL,
@@ -28,19 +34,18 @@ from .types import (
 )
 
 EARTH_RADIUS_M = 6_371_000.0
+_VN_TZ = timezone(timedelta(hours=7))
 DEFAULT_V_MAX_MPS = {"foot": 2.0, "motorcycle": 25.0, "motorcar": 35.0}
 DEFAULT_TIME_PROFILES: dict[str, dict[str, Any]] = {
-    "foot": {"source": "phase-3 planning assumption (flat 1.0)", "factor": lambda _sec: 1.0},
-    "motorcycle": {"source": "phase-3 planning assumption (peak 1.35)", "factor": lambda sec: 1.35 if _is_peak(sec) else 1.0},
-    "motorcar": {"source": "phase-3 planning assumption (peak 1.35)", "factor": lambda sec: 1.35 if _is_peak(sec) else 1.0},
+    mode: {
+        "source": prof.source,
+        "profile": prof,
+        "factor": prof.factor_at,
+    }
+    for mode, prof in _WEIGHT_TIME_PROFILES.items()
 }
 
 Heuristic = Callable[[str, str], float]
-
-
-def _is_peak(sec_of_day: float) -> bool:
-    s = sec_of_day % 86400.0
-    return (6.5 * 3600 <= s <= 9.0 * 3600) or (15.5 * 3600 <= s <= 18.5 * 3600)
 
 
 def haversine_m(a: tuple[float, float], b: tuple[float, float]) -> float:
@@ -83,8 +88,9 @@ def _make_route_item(
 ) -> RouteItem:
     edges = [graph.edges[eid] for eid in edge_ids]
     dist_m = sum(e.length_m for e in edges)
-    time_s = sum(e.time_s for e in edges)
-    cost = cost_override if cost_override is not None else (dist_m if objective == "shortest" else time_s)
+    static_time_s = sum(e.time_s for e in edges)
+    time_s = cost_override if (cost_override is not None and objective == "fastest") else static_time_s
+    cost = cost_override if cost_override is not None else (dist_m if objective == "shortest" else static_time_s)
     details = tuple(
         EdgeDetail(
             edge_id=e.edge_id,
@@ -581,6 +587,11 @@ def _yen_k_shortest(
     candidates: list[tuple[float, tuple[str, ...], list[str], list[str]]] = []
     seen_paths: set[tuple[str, ...]] = {tuple(e0)}
     limit = max(k, k * pool_factor) if max_overlap is not None else k
+    total_popped = st0.nodes_popped
+    total_settled = st0.nodes_settled
+    total_relaxed = st0.edges_relaxed
+    all_expanded = list(st0.expanded)
+    all_settled = list(st0.settled)
 
     while len(pool) < limit:
         prev_nodes, prev_edges, _ = pool[-1]
@@ -593,9 +604,14 @@ def _yen_k_shortest(
                 pe[i] for pn, pe, _ in pool if pn[: i + 1] == root_nodes and len(pe) > i
             }
             banned_nodes = set(root_nodes[:-1])
-            ds, pns, pes, _ = _dijkstra_raw(
+            ds, pns, pes, st_spur = _dijkstra_raw(
                 graph, spur_node, target, objective, banned_nodes=banned_nodes, banned_edges=banned_edges
             )
+            total_popped += st_spur.nodes_popped
+            total_settled += st_spur.nodes_settled
+            total_relaxed += st_spur.edges_relaxed
+            all_expanded.extend(st_spur.expanded)
+            all_settled.extend(st_spur.settled)
             if target in ds:
                 sn, se = _reconstruct(pns, pes, spur_node, target)
                 total_edges = root_edges + se
@@ -613,12 +629,12 @@ def _yen_k_shortest(
                 break
 
     stats = SearchStats(
-        nodes_popped=st0.nodes_popped,
-        nodes_settled=st0.nodes_settled,
-        edges_relaxed=st0.edges_relaxed,
+        nodes_popped=total_popped,
+        nodes_settled=total_settled,
+        edges_relaxed=total_relaxed,
         elapsed_ms=(time.perf_counter() - t0) * 1000.0,
-        expanded=st0.expanded,
-        settled=st0.settled,
+        expanded=tuple(all_expanded),
+        settled=tuple(all_settled),
     )
     return accepted[:k], stats
 
@@ -659,13 +675,36 @@ def time_dependent_search(
     depart_sec: float,
     edge_travel_times: Mapping[str, Sequence[tuple[float, float]]] | None = None,
     time_factor: Callable[[float], float] | None = None,
+    time_profile: TimeProfile | None = None,
 ) -> tuple[list[str] | None, list[str] | None, float, bool, SearchStats]:
     """Run T4 time-dependent Dijkstra; returns fifo_ok=False if any edge violates FIFO."""
     t0 = time.perf_counter()
     if edge_travel_times is not None:
-        for eid, steps in edge_travel_times.items():
+        for _eid, steps in edge_travel_times.items():
             if not check_step_fifo(steps):
                 return None, None, math.inf, False, SearchStats(elapsed_ms=(time.perf_counter() - t0) * 1000.0)
+    if time_profile is not None:
+        max_len = max((e.length_m for e in graph.edges.values()), default=0.0)
+        if not _check_profile_fifo(time_profile, max_len).valid:
+            return None, None, math.inf, False, SearchStats(elapsed_ms=(time.perf_counter() - t0) * 1000.0)
+    elif time_factor is not None:
+        max_time = max(
+            (
+                e.time_s
+                for e in graph.edges.values()
+                if edge_travel_times is None or e.edge_id not in edge_travel_times
+            ),
+            default=0.0,
+        )
+        if max_time > 0.0:
+            prev_t = 0.0
+            prev_arr = max_time * time_factor(0.0)
+            for t in range(1, 86401, 60):
+                cur_arr = t + max_time * time_factor(float(t))
+                if cur_arr < prev_arr - 1e-6:
+                    return None, None, math.inf, False, SearchStats(elapsed_ms=(time.perf_counter() - t0) * 1000.0)
+                prev_t, prev_arr = float(t), cur_arr
+            _ = prev_t
 
     arr: dict[str, float] = {source: depart_sec}
     prev_node: dict[str, str] = {}
@@ -779,9 +818,11 @@ def route(
     if isinstance(avoid_area, Mapping) and avoid_area.get("type") == "Polygon":
         coords_rings = avoid_area.get("coordinates")
         if isinstance(coords_rings, Sequence) and coords_rings and len(coords_rings[0]) >= 4:
-            ring = [(float(pt[0]), float(pt[1])) for pt in coords_rings[0]]
+            rings = [[(float(pt[0]), float(pt[1])) for pt in r] for r in coords_rings if len(r) >= 4]
+            outer_ring = rings[0]
+            hole_rings = rings[1:]
 
-            def _in_ring(lon: float, lat: float) -> bool:
+            def _point_in_ring(lon: float, lat: float, ring: Sequence[tuple[float, float]]) -> bool:
                 inside = False
                 n = len(ring)
                 j = n - 1
@@ -793,19 +834,62 @@ def route(
                     j = i
                 return inside
 
+            def _in_polygon(lon: float, lat: float) -> bool:
+                if not _point_in_ring(lon, lat, outer_ring):
+                    return False
+                return not any(_point_in_ring(lon, lat, hole) for hole in hole_rings)
+
+            def _orient(p: tuple[float, float], q: tuple[float, float], r: tuple[float, float]) -> float:
+                return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+
+            def _on_seg(p: tuple[float, float], q: tuple[float, float], r: tuple[float, float]) -> bool:
+                return (
+                    min(p[0], r[0]) - 1e-12 <= q[0] <= max(p[0], r[0]) + 1e-12
+                    and min(p[1], r[1]) - 1e-12 <= q[1] <= max(p[1], r[1]) + 1e-12
+                )
+
+            def _segments_intersect(
+                a: tuple[float, float], b: tuple[float, float], c: tuple[float, float], d: tuple[float, float]
+            ) -> bool:
+                o1, o2 = _orient(a, b, c), _orient(a, b, d)
+                o3, o4 = _orient(c, d, a), _orient(c, d, b)
+                if (o1 > 0) != (o2 > 0) and (o3 > 0) != (o4 > 0):
+                    return True
+                if abs(o1) <= 1e-12 and _on_seg(a, c, b):
+                    return True
+                if abs(o2) <= 1e-12 and _on_seg(a, d, b):
+                    return True
+                if abs(o3) <= 1e-12 and _on_seg(c, a, d):
+                    return True
+                if abs(o4) <= 1e-12 and _on_seg(c, b, d):
+                    return True
+                return False
+
+            def _edge_hits_polygon(edge: RoutingEdge) -> bool:
+                pts: list[tuple[float, float]]
+                if edge.geometry and len(edge.geometry) >= 2:
+                    pts = [(float(p[0]), float(p[1])) for p in edge.geometry]
+                else:
+                    cu = graph.coords.get(edge.from_node)
+                    cv = graph.coords.get(edge.to_node)
+                    if cu is None or cv is None:
+                        return False
+                    pts = [cu, cv]
+                for pt in pts:
+                    if _in_polygon(pt[0], pt[1]):
+                        return True
+                for i in range(len(pts) - 1):
+                    a, b = pts[i], pts[i + 1]
+                    for ring in rings:
+                        for j in range(len(ring) - 1):
+                            if _segments_intersect(a, b, ring[j], ring[j + 1]):
+                                return True
+                return False
+
             kept_edges = {}
             removed = 0
             for eid, edge in graph.edges.items():
-                cu = graph.coords.get(edge.from_node)
-                cv = graph.coords.get(edge.to_node)
-                blocked = False
-                if cu is not None and _in_ring(cu[0], cu[1]):
-                    blocked = True
-                elif cv is not None and _in_ring(cv[0], cv[1]):
-                    blocked = True
-                elif cu is not None and cv is not None and _in_ring((cu[0] + cv[0]) / 2.0, (cu[1] + cv[1]) / 2.0):
-                    blocked = True
-                if blocked:
+                if _edge_hits_polygon(edge):
                     removed += 1
                 else:
                     kept_edges[eid] = edge
@@ -927,7 +1011,9 @@ def route(
         dt = datetime.fromisoformat(request.departure_time)
     except ValueError:
         return _fail(graph, effective_algo, "invalid_input", "invalid_departure_time", f"bad ISO timestamp: {request.departure_time!r}")
-    depart_sec = dt.hour * 3600.0 + dt.minute * 60.0 + dt.second
+    if dt.tzinfo is not None:
+        dt = dt.astimezone(_VN_TZ)
+    depart_sec = dt.hour * 3600.0 + dt.minute * 60.0 + dt.second + dt.microsecond / 1_000_000.0
     prof_key = graph.mode or "motorcar"
     prof = DEFAULT_TIME_PROFILES.get(prof_key, DEFAULT_TIME_PROFILES["motorcar"])
     warnings.append(f"time_profile:{prof_key} — {prof['source']}")
@@ -939,6 +1025,7 @@ def route(
         depart_sec,
         edge_travel_times=request.options.get("edge_travel_times"),
         time_factor=prof["factor"],
+        time_profile=prof.get("profile") if not request.options.get("edge_travel_times") else None,
     )
     trace = _trace(effective_algo, request.objective, stats)
     if not fifo_ok:

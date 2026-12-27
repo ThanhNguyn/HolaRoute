@@ -31,6 +31,14 @@ import {
 } from "./api";
 const MapView = lazy(() => import("./MapView").then((m) => ({ default: m.MapView })));
 
+function nowLocalDateTime(): string {
+  const now = new Date();
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 16);
+}
+
+const USER_TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 function formatWarning(raw: string): string {
   if (raw.startsWith("virtual_snap_to_endpoint:")) {
     return "Đã gắn điểm vào nút đường gần nhất.";
@@ -71,7 +79,7 @@ export function App() {
 
   const [mode, setMode] = useState<UIMode>("foot");
   const [objective, setObjective] = useState<Objective>("shortest");
-  const [departureTime, setDepartureTime] = useState("2026-12-24T07:30");
+  const [departureTime, setDepartureTime] = useState<string>(() => nowLocalDateTime());
   const [alternatives, setAlternatives] = useState(1);
   const [showOptions, setShowOptions] = useState(false);
 
@@ -218,13 +226,19 @@ export function App() {
         );
         setTransitResult(res);
       } else {
+        const algo =
+          alternatives > 1
+            ? "yen"
+            : objective === "fastest"
+              ? "time_dependent"
+              : "dijkstra";
         const res = await postRoute(
           {
             origin: origin!,
             destination: destination!,
             mode,
             objective,
-            algorithm: alternatives > 1 ? "yen" : "dijkstra",
+            algorithm: algo,
             max_snap_m: 200,
             departure_time: `${departureTime}:00`,
             k: alternatives,
@@ -405,7 +419,9 @@ export function App() {
                       onClick={() => selectPOIFor(activeField, poi)}
                     >
                       <span className="suggestion-name">{poi.name}</span>
-                      <span className="suggestion-cat">{poi.category}</span>
+                      <span className="suggestion-cat">
+                        {poi.category} · {poi.lat.toFixed(4)}, {poi.lon.toFixed(4)}
+                      </span>
                     </button>
                   </li>
                 ))}
@@ -426,7 +442,7 @@ export function App() {
           {showOptions && (
             <div className="options-box">
               <label className="field-label">
-                Giờ khởi hành (F5/F7)
+                Giờ khởi hành (F5/F7 · {USER_TIMEZONE})
                 <input
                   type="datetime-local"
                   value={departureTime}
@@ -566,7 +582,24 @@ export function App() {
           pois={pois}
           origin={origin}
           destination={destination}
-          routes={routeResult?.status === "ok" ? routeResult.routes : []}
+          routes={
+            routeResult?.status === "ok"
+              ? routeResult.routes
+              : transitResult?.found && transitResult.journey?.geometry
+                ? [
+                    {
+                      nodes: transitResult.journey.stops,
+                      edges: [],
+                      cost: transitResult.journey.travel_time_s ?? 0,
+                      cost_unit: "s",
+                      distance_m: 0,
+                      estimated_time_s: transitResult.journey.travel_time_s ?? 0,
+                      geometry: transitResult.journey.geometry,
+                      objective: "fastest",
+                    },
+                  ]
+                : []
+          }
           picking={picking}
           onPickCoord={handlePickCoord}
           onPickPOI={handlePickPOI}

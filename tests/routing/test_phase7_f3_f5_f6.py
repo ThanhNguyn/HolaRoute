@@ -232,22 +232,27 @@ def _f5_graph(mode: str) -> Any:
 
 
 @pytest.mark.parametrize(
-    ("clock", "peak"),
+    ("clock", "expected_factor"),
     [
-        ("06:29:59", False),
-        ("06:30:00", True),
-        ("07:30:00", True),
-        ("09:00:00", True),
-        ("09:00:01", False),
-        ("15:29:59", False),
-        ("15:30:00", True),
-        ("16:00:00", True),
-        ("18:30:00", True),
-        ("18:30:01", False),
-        ("22:00:00", False),
+        ("06:29:59", 1.0),
+        ("06:30:00", 1.0),
+        ("06:45:00", 1.175),
+        ("07:00:00", 1.35),
+        ("07:30:00", 1.35),
+        ("09:00:00", 1.35),
+        ("09:15:00", 1.175),
+        ("09:30:00", 1.0),
+        ("15:29:59", 1.0),
+        ("15:30:00", 1.0),
+        ("15:45:00", 1.175),
+        ("16:00:00", 1.35),
+        ("18:30:00", 1.35),
+        ("18:45:00", 1.175),
+        ("19:00:00", 1.0),
+        ("22:00:00", 1.0),
     ],
 )
-def test_f5_peak_windows_before_during_after(clock: str, peak: bool) -> None:
+def test_f5_peak_windows_before_during_after(clock: str, expected_factor: float) -> None:
     graph = _f5_graph("motorcycle")
     res = route(
         graph,
@@ -260,12 +265,29 @@ def test_f5_peak_windows_before_during_after(clock: str, peak: bool) -> None:
         algorithm="time_dependent",
     )
     assert res.status == "ok"
-    expected = 100.0 * (1.35 if peak else 1.0)
+    expected = 100.0 * expected_factor
     assert res.routes[0].cost == pytest.approx(expected)
-    assert res.routes[0].estimated_time_s == pytest.approx(100.0)
+    assert res.routes[0].estimated_time_s == pytest.approx(expected)
     assert FASTEST_WARNING in res.warnings
     assert ASSUMPTION_LABEL in res.warnings
     assert any(w.startswith("time_profile:motorcycle") for w in res.warnings)
+
+
+def test_f5_fifo_monotonic_and_timezone_normalization() -> None:
+    graph = _f5_graph("motorcycle")
+    # Crossing peak boundary must satisfy FIFO: arrival(09:00:01) >= arrival(09:00:00).
+    for t_before, t_after in (("09:00:00", "09:00:01"), ("18:30:00", "18:30:01")):
+        r1 = route(graph, RouteRequest(source="A", target="D", objective="fastest", departure_time=f"2026-12-24T{t_before}"), algorithm="time_dependent")
+        r2 = route(graph, RouteRequest(source="A", target="D", objective="fastest", departure_time=f"2026-12-24T{t_after}"), algorithm="time_dependent")
+        assert r1.status == "ok" and r2.status == "ok"
+        assert (1.0 + r2.routes[0].cost) >= r1.routes[0].cost - 1e-6
+
+    # 00:30 UTC == 07:30 Asia/Ho_Chi_Minh (morning peak 1.35x).
+    utc_peak = route(graph, RouteRequest(source="A", target="D", objective="fastest", departure_time="2026-12-24T00:30:00+00:00"), algorithm="time_dependent")
+    vn_peak = route(graph, RouteRequest(source="A", target="D", objective="fastest", departure_time="2026-12-24T07:30:00+07:00"), algorithm="time_dependent")
+    assert utc_peak.status == "ok" and vn_peak.status == "ok"
+    assert utc_peak.routes[0].cost == pytest.approx(135.0)
+    assert utc_peak.routes[0].cost == pytest.approx(vn_peak.routes[0].cost)
 
 
 def test_f5_foot_profile_is_flat_and_motorcar_matches_motorcycle() -> None:

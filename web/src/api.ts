@@ -112,6 +112,10 @@ export interface TransitAPIResponse {
     arrival_sec: number | null;
     travel_time_s: number | null;
     stops: string[];
+    geometry?: {
+      type: "LineString";
+      coordinates: [number, number][];
+    } | null;
     legs: {
       kind: string;
       from_stop: string;
