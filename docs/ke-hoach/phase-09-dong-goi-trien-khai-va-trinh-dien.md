@@ -1,9 +1,9 @@
 # Phase 9 — Đóng gói, triển khai và trình diễn
 
-> **Trạng thái:** Chưa bắt đầu  
+> **Trạng thái:** Đang thực hiện  
 > **Phạm vi:** Toàn khu đô thị ĐHQGHN tại Hòa Lạc  
 > **Tài liệu điều phối:** [Kế hoạch tổng thể](../KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md)  
-> **Ngày cập nhật:** 11/12/2026
+> **Ngày cập nhật:** 27/12/2026
 
 ## 1. Mục tiêu và kết quả cần đạt
 
@@ -11,7 +11,7 @@ Tạo phiên bản có thể cài đặt, chạy lại, triển khai và trình 
 
 ## 2. Điều kiện đầu vào và phụ thuộc
 
-Phase 7 qua kiểm thử chính; Phase 8 có báo cáo/giới hạn hoặc ngoại lệ được ghi rõ.
+Phase 8 đã hợp nhất vào `main` (**PR #55**, `fee6c04`, `Go có điều kiện`). Đã đạt: `N1` (`50.000/50.000`), **`N2` trọn bộ cả 3 đồ thị C++20** (DIMACS `distance` `115.66×`, DIMACS `travel-time` `326.28×`, OSM Hà Nội `161.01×`, `0` mismatch), `N4` (`1.000/1.000` GTFS AM), `R8` (`21.68×` / `1.23×`), Lean 4 `M6` (`LEAN_EXIT=0`), bộ logo/favicon `HolaRoute`. Điều kiện mở: `N3` (OSRM) và `access=unknown` Hòa Lạc (`osm_heuristic_demo` chỉ dùng cho bản demo).
 
 Không được coi kế hoạch của phase trước là đầu ra đã nghiệm thu. Nếu đầu vào thiếu, chuyển task sang **Chờ đầu vào** hoặc **Cần xác minh** và ghi rõ phần việc bị ảnh hưởng.
 
