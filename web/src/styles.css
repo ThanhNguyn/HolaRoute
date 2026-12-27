@@ -79,6 +79,17 @@ body,
   border-bottom: 1px solid var(--border);
 }
 
+.map-loading-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: #f4f6f4;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .brand-identity {
   display: flex;
   align-items: center;

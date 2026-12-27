@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowUpDown,
@@ -29,7 +29,14 @@ import {
   type TransitAPIResponse,
   type UIMode,
 } from "./api";
-import { MapView } from "./MapView";
+const MapView = lazy(() => import("./MapView").then((m) => ({ default: m.MapView })));
+
+function formatWarning(raw: string): string {
+  if (raw.startsWith("virtual_snap_to_endpoint:")) {
+    return "Đã gắn điểm vào nút đường gần nhất.";
+  }
+  return raw;
+}
 
 const MODE_LABELS: { id: UIMode; label: string; icon: typeof Footprints }[] = [
   { id: "foot", label: "Đi bộ", icon: Footprints },
@@ -475,7 +482,7 @@ export function App() {
               {routeResult.warnings.length > 0 && (
                 <ul className="warnings-list">
                   {routeResult.warnings.map((w, idx) => (
-                    <li key={idx}>{w}</li>
+                    <li key={idx} title={w}>{formatWarning(w)}</li>
                   ))}
                 </ul>
               )}
@@ -508,15 +515,17 @@ export function App() {
         </div>
       </aside>
 
-      <MapView
-        pois={pois}
-        origin={origin}
-        destination={destination}
-        routes={routeResult?.status === "ok" ? routeResult.routes : []}
-        picking={picking}
-        onPickCoord={handlePickCoord}
-        onPickPOI={handlePickPOI}
-      />
+      <Suspense fallback={<div className="map-loading-fallback" aria-live="polite">Đang tải bản đồ ĐHQGHN Hòa Lạc…</div>}>
+        <MapView
+          pois={pois}
+          origin={origin}
+          destination={destination}
+          routes={routeResult?.status === "ok" ? routeResult.routes : []}
+          picking={picking}
+          onPickCoord={handlePickCoord}
+          onPickPOI={handlePickPOI}
+        />
+      </Suspense>
     </div>
   );
 }
