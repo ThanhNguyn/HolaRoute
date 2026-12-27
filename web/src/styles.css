@@ -79,6 +79,20 @@ body,
   border-bottom: 1px solid var(--border);
 }
 
+.brand-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo {
+  display: block;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
 .brand-title {
   margin: 0;
   font-size: 1.125rem;

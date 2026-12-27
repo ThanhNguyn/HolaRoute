@@ -1,0 +1,264 @@
+{
+  "manifest_schema_version": "osm-hanoi-benchmark-graph-manifest-1",
+  "status": "built-and-validated",
+  "dataset_id": "osm-hanoi-citywide-benchmark",
+  "snapshot_id": "osm-hanoi-citywide-2026-12-14",
+  "role": "N2 benchmark graph input (city-wide OSM Hanoi); separate from Hòa Lạc product graph",
+  "source": {
+    "manifest": {
+      "local_file": "data/manifests/osm-hanoi-citywide.json",
+      "bytes": 9163,
+      "sha256": "49b011b001512e6efb38be4b6f8d0aa0a94dd4df82353345e2eaea71d7f84243",
+      "source_id": "osm-hanoi-citywide-f1-n2"
+    },
+    "snapshot": {
+      "replication_timestamp_utc": "2026-12-14T21:21:21Z",
+      "replication_sequence_number": 5000,
+      "replication_base_url": "https://download.geofabrik.de/asia/vietnam/updates",
+      "license": "ODbL 1.0 (Geofabrik Vietnam extract metadata)",
+      "attribution": "© OpenStreetMap contributors"
+    },
+    "license": "ODbL 1.0 (Geofabrik Vietnam extract metadata)",
+    "attribution": "© OpenStreetMap contributors",
+    "pbf": {
+      "local_file": "data/processed/osm/hanoi-citywide.osm.pbf",
+      "bytes": 23358093,
+      "sha256": "8f264e408b2c541e43f120489a0fbebc046c1f81af3684a9996f9f78b00e3e85"
+    },
+    "graphml": {
+      "local_file": "data/processed/osm/hanoi-citywide.graphml",
+      "bytes": 828454695,
+      "sha256": "a08a2daf233358db0dbf1c18d017505fbf8cc2fc8c94f30a47902325d57e82d2",
+      "counts": {
+        "nodes": 1065435,
+        "directed_edges": 2256523,
+        "unique_osm_ways": 207831
+      },
+      "created_with": "OSMnx 2.2.0"
+    }
+  },
+  "input_validation": {
+    "graphml_sha256_matches_source_manifest": true,
+    "graphml_bytes_matches_source_manifest": true,
+    "pbf_sha256_matches_source_manifest": true,
+    "pbf_bytes_matches_source_manifest": true,
+    "graphml_counts_match_source_manifest": true,
+    "graphml_counts": {
+      "nodes": 1065435,
+      "directed_edges": 2256523,
+      "unique_osm_ways": 207831
+    },
+    "graphml_edgedefault": "directed",
+    "graphml_crs": "epsg:4326",
+    "graphml_network_type": "all",
+    "graphml_simplified": "false",
+    "graphml_retain_all": "true",
+    "graphml_created_with": "OSMnx 2.2.0",
+    "graphml_source_pbf_sha256": "8f264e408b2c541e43f120489a0fbebc046c1f81af3684a9996f9f78b00e3e85",
+    "node_attribute_counts": {
+      "barrier": 4347,
+      "crossing": 10072,
+      "entrance": 504,
+      "highway": 15501,
+      "junction": 19,
+      "railway": 558,
+      "ref": 179,
+      "street_count": 1065435,
+      "traffic_signals": 989,
+      "x": 1065435,
+      "y": 1065435
+    },
+    "edge_attribute_counts": {
+      "access": 52644,
+      "access:conditional": 10,
+      "bridge": 11453,
+      "est_width": 428,
+      "foot": 31794,
+      "ford": 174,
+      "highway": 2256523,
+      "junction": 4698,
+      "lanes": 123258,
+      "layer": 14802,
+      "length": 2256523,
+      "maxspeed": 120869,
+      "motor_vehicle": 34680,
+      "motor_vehicle:conditional": 649,
+      "motorcar": 76270,
+      "motorcar:conditional": 367,
+      "motorcycle": 56140,
+      "name": 402046,
+      "oneway": 2256523,
+      "osmid": 2256523,
+      "ref": 36578,
+      "reversed": 2256523,
+      "service": 194914,
+      "smoothness": 24118,
+      "surface": 438619,
+      "tracktype": 15538,
+      "tunnel": 1334,
+      "vehicle": 30,
+      "width": 1794
+    }
+  },
+  "graph": {
+    "path": "hanoi-citywide.hrag",
+    "format": "HRAG v1 compact directed CSR",
+    "writer_reader": "engine/formats/adjacency.py",
+    "schema_version": "benchmark-graph-1",
+    "dataset_id": "osm-hanoi-citywide-benchmark",
+    "snapshot_id": "osm-hanoi-citywide-2026-12-14",
+    "crs": "EPSG:4326",
+    "directed": true,
+    "edge_order": "(source index, target index, way_id, direction, segment)",
+    "parallel_arcs_policy": "preserve; no deduplication"
+  },
+  "counts": {
+    "nodes": 1065435,
+    "directed_edges": 2256523,
+    "unique_osm_ways": 207831
+  },
+  "edge_mapping": {
+    "fields": [
+      "from_node (OSM node ID)",
+      "to_node (OSM node ID)",
+      "way_id (OSM way ID)",
+      "direction (+1/-1)",
+      "segment (zero-based path index)"
+    ],
+    "direction_convention": "+1 along OSMnx emitted base path (reversed=False in GraphML), -1 for synthetic reversed arcs (reversed=True)",
+    "segment_convention": "zero-based segment order along the way path reconstructed from reversed=False edges",
+    "limitation": "OSMnx reverses nodes for oneway=-1 before graph creation; GraphML omits original segment indices and per-edge geometry",
+    "unique_ways": 207831,
+    "ways_mapped_as_path": 206212,
+    "ways_mapped_as_cycle": 1619,
+    "base_arcs_reversed_false": 1160123,
+    "reverse_arcs_reversed_true": 1096400,
+    "direction_plus_one_arcs": 1160123,
+    "direction_minus_one_arcs": 1096400,
+    "max_segments_per_way": 866,
+    "cycle_segment_origin_rule": "smallest OSM node ID in the closed way cycle"
+  },
+  "crs": {
+    "source_coordinates": "EPSG:4326",
+    "distance_weights": "EPSG:32648",
+    "distance_projection": "pyproj Transformer EPSG:4326 -> EPSG:32648 (always_xy=True)",
+    "source_coordinate_bbox_lon_lat": [
+      105.2942696,
+      20.5393044,
+      106.0298388,
+      21.3882254
+    ],
+    "projected_bbox_m": [
+      530551.266,
+      2271340.994,
+      606995.287,
+      2365346.948
+    ]
+  },
+  "distance_weight": {
+    "path": "hanoi-citywide-distance.hrwd",
+    "format": "HRWD v1 little-endian (magic 4s, version uint16, flags uint16, edge_count uint64, then float64 per CSR edge)",
+    "kind": "distance/length",
+    "unit": "metre",
+    "crs": "EPSG:32648",
+    "dtype": "float64",
+    "count": 2256523,
+    "alignment": "entry i equals CSR edge index i in the deterministic sorted HRAG order",
+    "computation": "Euclidean chord distance between projected OSM node endpoints on EPSG:32648, rounded to 0.001 m",
+    "rounding_decimals": 3,
+    "stats": {
+      "min": 0.01,
+      "max": 1718.728,
+      "mean": 28.975,
+      "sum": 65383783.086,
+      "zero_count": 0,
+      "negative_count": 0,
+      "non_finite_count": 0
+    },
+    "source_osmnx_length_attribute": {
+      "attribute_name": "length",
+      "source": "OSMnx graph_from_pbf length attribute retained in intermediate GraphML; not used as the benchmark weight",
+      "min": 0.01,
+      "max": 1724.112,
+      "sum": 65495053.087
+    },
+    "travel_time_status": {
+      "included": false,
+      "reason": "No mode/speed profile and benchmark objective semantics have been agreed for N2; no travel-time or placeholder values were written."
+    }
+  },
+  "access_semantics": {
+    "benchmark_graph_only": true,
+    "access_decisions_applied": false,
+    "unknown_promoted_to_allowed": false,
+    "inferred_mode_access": false,
+    "osmnx_network_type": "all",
+    "osmnx_network_type_limitation": "OSMnx network_type=all applies OSMnx's built-in way/access filter; it is not the HolaRoute three-mode access evaluator and grants no mode permission.",
+    "raw_access_tags_preserved_in_source_only": true,
+    "hoa_lac_artifacts_modified": false,
+    "hrag_hrwg_semantics_modified": false
+  },
+  "tool_versions": {
+    "python": "3.13.15",
+    "numpy": "2.5.2",
+    "pyproj": "3.8.0",
+    "proj": "9.8.1",
+    "hrag_format": "HRAG v1 (engine/formats/adjacency.py)",
+    "hrwd_format": "HRWD v1 (distance-only benchmark sidecar; distinct from HRWG)",
+    "source_osmnx": "OSMnx 2.2.0"
+  },
+  "validation": {
+    "round_trip": true,
+    "counts_match": true,
+    "weights_aligned": true,
+    "weights_valid": true,
+    "parallel_arcs_preserved": true,
+    "mapping_preserved": true,
+    "source_parallel_directed_arcs": 0,
+    "output_parallel_directed_arcs": 0,
+    "self_loops": 0,
+    "summary": "PASS"
+  },
+  "blockers": [
+    "Travel-time weights are intentionally omitted: no agreed mode/speed profile or benchmark objective semantics for N2; no placeholder values were written.",
+    "OSM access is not evaluated or inferred; benchmark graph does not decide permissions for foot/motorcycle/motorcar and does not modify Hòa Lạc access decisions.",
+    "GraphML has no per-edge geometry; distance weights are EPSG:32648 straight segment chords between OSM nodes, not full polyline lengths.",
+    "GraphML does not carry original OSM segment indices or pre-reversal oneway=-1 orientation; segment/direction mapping follows OSMnx's emitted path and deterministic cycle origin.",
+    "No N2 benchmark run, query set, Dijkstra/ALT/CH implementation, benchmark harness, or OSRM installation was performed."
+  ],
+  "reproduce": {
+    "script": "scripts/build_hanoi_benchmark_graph.py",
+    "command": "python scripts/build_hanoi_benchmark_graph.py"
+  },
+  "outputs": [
+    {
+      "path": "hanoi-citywide.hrag",
+      "local_file": "data/processed/benchmarks/osm-hanoi-citywide/hanoi-citywide.hrag",
+      "role": "compact directed CSR graph",
+      "bytes": 55408037,
+      "sha256": "6d31ad506ac3ac237bc5320c90970ff91117ffaa562398a5a902d46d4e2147c8",
+      "nodes": 1065435,
+      "edges": 2256523
+    },
+    {
+      "path": "hanoi-citywide-distance.hrwd",
+      "local_file": "data/processed/benchmarks/osm-hanoi-citywide/hanoi-citywide-distance.hrwd",
+      "role": "distance weight sidecar aligned with CSR edge order",
+      "bytes": 18052200,
+      "sha256": "7d826d7bffd9dfe6df04caf17ea49bc110a12d9750c2a7c536e224a0b5f08d3a",
+      "weights": 2256523
+    },
+    {
+      "path": "validation-report.md",
+      "local_file": "data/processed/benchmarks/osm-hanoi-citywide/validation-report.md",
+      "role": "validation report",
+      "bytes": 4531,
+      "sha256": "508a7ed104f15d9b6dec0cf5605641507372a00abd5aa9c9d6b1a19f9816912c"
+    }
+  ],
+  "validation_report": {
+    "path": "validation-report.md",
+    "local_file": "data/processed/benchmarks/osm-hanoi-citywide/validation-report.md",
+    "sha256": "508a7ed104f15d9b6dec0cf5605641507372a00abd5aa9c9d6b1a19f9816912c"
+  }
+}

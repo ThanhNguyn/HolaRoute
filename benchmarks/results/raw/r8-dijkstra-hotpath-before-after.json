@@ -1,0 +1,76 @@
+{
+  "generated_at_utc": "2026-12-25T10:33:55.425823+00:00",
+  "experiment": "R8 dijkstra hot-path optimization before/after",
+  "dataset": {
+    "id": "synthetic-grid-25x25",
+    "kind": "synthetic_grid",
+    "nodes": 625,
+    "edges": 2400,
+    "seed": 20261225
+  },
+  "queries": 1000,
+  "warmup": 50,
+  "repeats": 3,
+  "query_pair_generator": "random.Random(seed + 1), pairs[:queries], first 50 warm-up",
+  "before_commit": "387b1a6",
+  "after_commit": "working branch phase-8-tri-followup (optimized _dijkstra_raw)",
+  "environment": {
+    "os": "Windows-10-10.0.19045-SP0",
+    "processor": "Intel64 Family 6 Model 126 Stepping 5, GenuineIntel",
+    "cpu_model": "Intel(R) Core(TM) i5-1035G1 CPU @ 1.00GHz",
+    "ram_gb": 7.77,
+    "python": "3.14.3"
+  },
+  "before": {
+    "repeat_ms": [
+      1082.146,
+      1227.393,
+      2514.657
+    ],
+    "median_repeat_ms": 1227.393,
+    "per_query_median_ms": 1.2274,
+    "cprofile_dijkstra_200_queries_top": [
+      "         1265262 function calls (1264862 primitive calls) in 1.550 seconds",
+      "   Ordered by: internal time",
+      "   List reduced from 29 to 8 due to restriction <8>",
+      "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+      "      200    0.870    0.004    1.498    0.007 C:\\Users\\ADMIN\\DuLieu_DaPhanLoai\\HolaRoute-phase8\\engine\\routing\\algorithms.py:138(_dijkstra_raw)",
+      "   485949    0.211    0.000    0.211    0.000 {method 'get' of 'dict' objects}",
+      "   140374    0.169    0.000    0.169    0.000 <string>:2(__init__)",
+      "   251107    0.068    0.000    0.068    0.000 C:\\Users\\ADMIN\\DuLieu_DaPhanLoai\\HolaRoute-phase8\\engine\\routing\\types.py:42(weight)",
+      "   147236    0.058    0.000    0.058    0.000 {method 'append' of 'list' objects}",
+      "    75542    0.058    0.000    0.058    0.000 {built-in method _heapq.heappop}",
+      "    81097    0.036    0.000    0.036    0.000 {built-in method _heapq.heappush}",
+      "    64832    0.030    0.000    0.030    0.000 {method 'add' of 'set' objects}"
+    ]
+  },
+  "after": {
+    "repeat_ms": [
+      999.495,
+      953.547,
+      2221.562
+    ],
+    "median_repeat_ms": 999.495,
+    "per_query_median_ms": 0.9995,
+    "cprofile_dijkstra_200_queries_top": [
+      "         844145 function calls (843745 primitive calls) in 1.374 seconds",
+      "   Ordered by: internal time",
+      "   List reduced from 28 to 8 due to restriction <8>",
+      "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+      "      200    0.744    0.004    1.314    0.007 C:\\Users\\ADMIN\\DuLieu_DaPhanLoai\\HolaRoute-phase8\\engine\\routing\\algorithms.py:138(_dijkstra_raw)",
+      "   140374    0.207    0.000    0.207    0.000 <string>:2(__init__)",
+      "   315939    0.147    0.000    0.147    0.000 {method 'get' of 'dict' objects}",
+      "    75542    0.071    0.000    0.071    0.000 {built-in method _heapq.heappop}",
+      "   147236    0.070    0.000    0.070    0.000 {method 'append' of 'list' objects}",
+      "    81097    0.041    0.000    0.041    0.000 {built-in method _heapq.heappush}",
+      "    64832    0.035    0.000    0.035    0.000 {method 'add' of 'set' objects}",
+      "     3631    0.012    0.000    0.033    0.000 C:\\Users\\ADMIN\\DuLieu_DaPhanLoai\\HolaRoute-phase8\\engine\\routing\\algorithms.py:88(<genexpr>)"
+    ]
+  },
+  "speedup_median": 1.228,
+  "notes": [
+    "Both measurements use the same query pairs, warm-up, Python runtime and machine.",
+    "Outlier repeats are kept in repeat_ms (not removed).",
+    "Optimization: local bound heapq/dict operations and direct length_m/time_s selection inside _dijkstra_raw; trace and tie-breaking behavior unchanged."
+  ]
+}

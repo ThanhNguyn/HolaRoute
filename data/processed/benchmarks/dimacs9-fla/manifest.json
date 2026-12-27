@@ -1,0 +1,294 @@
+{
+  "manifest_schema_version": "dimacs9-fla-benchmark-graph-manifest-1",
+  "status": "built-and-validated",
+  "dataset_id": "dimacs9-usa-road-fla-benchmark",
+  "snapshot_id": "dimacs9-usa-road-fla-wayback-2012-2024",
+  "role": "N2 benchmark graph input (DIMACS 9th USA-road FLA); separate from OSM Hà Nội and Hòa Lạc product graphs",
+  "source": {
+    "manifest": {
+      "local_file": "data/manifests/dimacs-usa-road-d-fla.json",
+      "bytes": 12395,
+      "sha256": "c4d2508269309ccb8491fdd80ff474ae11a5cb82bc22ea20d47914c27de87f71",
+      "source_id": "dimacs9-usa-road-d-fla",
+      "status": "READY",
+      "validated_at_utc": "2026-12-25T08:50:56Z"
+    },
+    "validation_report": {
+      "local_file": "data/reports/dimacs9-fla-validation.json",
+      "bytes": 11714,
+      "sha256": "9397325d2bfac46bff14467ead1b499354dfa3e41b85dfc12b6e600083bfa0fe",
+      "status": "READY",
+      "verdict": "READY",
+      "files_passed": 3,
+      "files_total": 3
+    },
+    "license": {
+      "name": "Public domain (challenge9 data/software statement)",
+      "statement": "Unless otherwise stated, the files available at this page contain data/software in the public domain and can be freely downloaded.",
+      "source_url": "http://www.diag.uniroma1.it/~challenge9/download.shtml",
+      "wayback_timestamp": "20240911150904",
+      "source_capture_url": "https://web.archive.org/web/20240911150904id_/http://www.diag.uniroma1.it/~challenge9/download.shtml",
+      "note": "The download page is marked last revised June 14, 2010 and gives no per-file license. The separate code package README applies GPL v2 to programs, not to the USA-road data files."
+    },
+    "attribution": "DIMACS 9th Implementation Challenge (Shortest Paths), USA-road FLA",
+    "units": {
+      "verified_from_source": false,
+      "coordinates": "Not specified in challenge9 documentation. The format page describes X-Y coordinates in the plane and the download table labels Longitude/Latitude; no scale such as 10^-6 degrees is stated.",
+      "distance_weights": "Not specified in challenge9 documentation. Described only as 'physical distance' and signed integers; stored unchanged as integers.",
+      "travel_time_weights": "Not specified in challenge9 documentation. Described only as 'transit time' and signed integers; stored unchanged as integers.",
+      "sources": [
+        {
+          "url": "http://www.diag.uniroma1.it/~challenge9/format.shtml",
+          "wayback_timestamp": "20240912163257"
+        },
+        {
+          "url": "http://www.diag.uniroma1.it/~challenge9/download.shtml",
+          "wayback_timestamp": "20240911150904"
+        }
+      ]
+    },
+    "files": {
+      "distance": {
+        "filename": "USA-road-d.FLA.gr.gz",
+        "local_file": "data/raw/dimacs9-fla/USA-road-d.FLA.gr.gz",
+        "bytes": 14448759,
+        "sha256": "a42e4e71e3d46eaf9a1d33270aa69d52207b75521525774bde1ac4c8fe804d47",
+        "role": "weighted distance graph"
+      },
+      "travel_time": {
+        "filename": "USA-road-t.FLA.gr.gz",
+        "local_file": "data/raw/dimacs9-fla/USA-road-t.FLA.gr.gz",
+        "bytes": 14807799,
+        "sha256": "a316684184e78276c40828cdb2b5c098b315a9eb2f71a8f02e6220973af87658",
+        "role": "travel-time weighted graph"
+      },
+      "coordinates": {
+        "filename": "USA-road-d.FLA.co.gz",
+        "local_file": "data/raw/dimacs9-fla/USA-road-d.FLA.co.gz",
+        "bytes": 9062784,
+        "sha256": "d81d48c37a02b7e92bc658de0c8c6b18bb81f8ce381f9ed5665b4f6d0cded131",
+        "role": "coordinates",
+        "embedded_in_output": false,
+        "usage": "checksum and header node-count metadata only; no coordinate table, CRS, or scale inferred"
+      }
+    }
+  },
+  "input_validation": {
+    "distance": {
+      "node_count": 1070376,
+      "arc_count": 2712798,
+      "weight_min": 1,
+      "weight_max": 214013,
+      "weight_sum": 5543504208,
+      "zero_weight_arcs": 0,
+      "duplicate_arc_analysis": {
+        "analysis_scope": "complete",
+        "arcs_checked": 2712798,
+        "unique_ordered_pairs": 2687902,
+        "duplicate_ordered_pair_arcs": 24896,
+        "ordered_pairs_with_multiple_arcs": 24436,
+        "max_multiplicity": 3,
+        "exact_duplicate_arcs": 24896,
+        "parallel_arcs_differing_weight": 0
+      }
+    },
+    "travel_time": {
+      "node_count": 1070376,
+      "arc_count": 2712798,
+      "weight_min": 1,
+      "weight_max": 535032,
+      "weight_sum": 13125118208,
+      "zero_weight_arcs": 0,
+      "duplicate_arc_analysis": {
+        "analysis_scope": "complete",
+        "arcs_checked": 2712798,
+        "unique_ordered_pairs": 2687902,
+        "duplicate_ordered_pair_arcs": 24896,
+        "ordered_pairs_with_multiple_arcs": 24436,
+        "max_multiplicity": 3,
+        "exact_duplicate_arcs": 23824,
+        "parallel_arcs_differing_weight": 1072
+      }
+    },
+    "coordinates": {
+      "header_node_count": 1070376,
+      "header_line": "p aux sp co 1070376",
+      "loaded_into_memory": false
+    },
+    "matches_source_validation_report": true
+  },
+  "counts": {
+    "nodes": 1070376,
+    "directed_arcs_per_graph": 2712798,
+    "graphs": 2,
+    "total_directed_arc_records": 5425596,
+    "mapped_arc_pairs": 2712798
+  },
+  "node_mapping": {
+    "dimacs_node_id_min": 1,
+    "dimacs_node_id_max": 1070376,
+    "csr_index_min": 0,
+    "csr_index_max": 1070375,
+    "node_id_to_csr_index": "dimacs_node_id - 1",
+    "csr_index_to_node_id": "csr_index + 1",
+    "all_dimacs_nodes_in_range": true,
+    "formula_bijective_on_range": true
+  },
+  "format": {
+    "name": "DCSR v1 compact directed CSR with aligned int64 weights",
+    "endianness": "little",
+    "header": "<4sHHQQQ magic='DCSR', version=1, flags=0, node_count uint64, edge_count uint64, metadata_length uint64",
+    "metadata": "UTF-8 canonical JSON",
+    "arrays": [
+      "offsets: uint64[node_count + 1]",
+      "targets: uint32[edge_count]",
+      "weights: int64[edge_count]"
+    ],
+    "node_index": "0-based dense CSR node index; DIMACS node IDs are 1..node_count",
+    "edge_order": "stable sort by source node index preserving original source arc order within each source node",
+    "parallel_arcs_policy": "preserve all directed arcs including parallel arcs and exact duplicates; no deduplication",
+    "weights_semantics": "original DIMACS signed integer weights stored unchanged as int64; no unit conversion"
+  },
+  "csr_graphs": {
+    "distance": {
+      "path": "dimacs9-fla-distance.dcsr",
+      "local_file": "data/processed/benchmarks/dimacs9-fla/dimacs9-fla-distance.dcsr",
+      "sha256": "396cee049ab6c6fed682ea0d3dd7657864fa568a1aab2480aae6f03fc93b4d17",
+      "bytes": 41116862,
+      "graph_kind": "distance",
+      "schema_version": "dimacs9-fla-csr-1",
+      "counts": {
+        "nodes": 1070376,
+        "edges": 2712798
+      },
+      "weights": {
+        "dtype": "int64",
+        "alignment": "entry i is the weight of CSR edge index i",
+        "min": 1,
+        "max": 214013,
+        "sum": 5543504208,
+        "zero_weight_arcs": 0
+      }
+    },
+    "travel_time": {
+      "path": "dimacs9-fla-travel-time.dcsr",
+      "local_file": "data/processed/benchmarks/dimacs9-fla/dimacs9-fla-travel-time.dcsr",
+      "sha256": "8dffc3803359243877ae70862d9834e819aafc7198d3a77e5104773a6d831337",
+      "bytes": 41116865,
+      "graph_kind": "travel-time",
+      "schema_version": "dimacs9-fla-csr-1",
+      "counts": {
+        "nodes": 1070376,
+        "edges": 2712798
+      },
+      "weights": {
+        "dtype": "int64",
+        "alignment": "entry i is the weight of CSR edge index i",
+        "min": 1,
+        "max": 535032,
+        "sum": 13125118208,
+        "zero_weight_arcs": 0
+      }
+    },
+    "format": {
+      "name": "DCSR v1 compact directed CSR with aligned int64 weights",
+      "endianness": "little",
+      "header": "<4sHHQQQ magic='DCSR', version=1, flags=0, node_count uint64, edge_count uint64, metadata_length uint64",
+      "metadata": "UTF-8 canonical JSON",
+      "arrays": [
+        "offsets: uint64[node_count + 1]",
+        "targets: uint32[edge_count]",
+        "weights: int64[edge_count]"
+      ],
+      "node_index": "0-based dense CSR node index; DIMACS node IDs are 1..node_count",
+      "edge_order": "stable sort by source node index preserving original source arc order within each source node",
+      "parallel_arcs_policy": "preserve all directed arcs including parallel arcs and exact duplicates; no deduplication",
+      "weights_semantics": "original DIMACS signed integer weights stored unchanged as int64; no unit conversion"
+    }
+  },
+  "arc_mapping": {
+    "path": "dimacs9-fla-arc-map.dmap",
+    "local_file": "data/processed/benchmarks/dimacs9-fla/dimacs9-fla-arc-map.dmap",
+    "sha256": "ebc4e09e83157e01d08c6cd326b8cc6b4c7845da5fc10ff9d624020146eaaf18",
+    "bytes": 10851409,
+    "format": "DMAP v1 little-endian (header + UTF-8 metadata + uint32[edge_count])",
+    "schema_version": "dimacs9-fla-arc-map-1",
+    "direction": "distance_csr_edge_index_to_travel_time_csr_edge_index",
+    "policy": "verify equal ordered endpoint-pair multiset; pair arcs per ordered endpoint pair by occurrence rank in original source arc order",
+    "source_arc_endpoint_order_identical": true,
+    "grouped_topology_keys_identical": true,
+    "mapping_is_identity": true,
+    "identity_mapped_edges": 2712798,
+    "mapped_edges": 2712798,
+    "csr_topology_arrays_identical": true
+  },
+  "validation": {
+    "round_trip": true,
+    "counts_match_source": true,
+    "weights_preserved_aligned": true,
+    "all_arcs_preserved": true,
+    "mapping_is_permutation": true,
+    "mapping_endpoints_match": true,
+    "topology_equivalent": true,
+    "summary": "PASS"
+  },
+  "blockers": [
+    "No official N2 query set, protocol, or benchmark run was produced; query distribution/protocol must be locked with methodology first.",
+    "DIMACS weights are stored as original integers; challenge9 documentation does not verify units/scale (units.verified_from_source=false), so no conversion to metres or seconds was applied.",
+    "Coordinates were verified by checksum/header count only and are not embedded; no CRS or coordinate scale was inferred.",
+    "This format is a dedicated DIMACS CSR (`DCSR`) because HRAG requires OSM way_id/direction/segment semantics; HRAG was not reused and no OSM metadata was fabricated.",
+    "No routing algorithm, CH/Dijkstra implementation, benchmark harness, or query-set integration was changed or performed in this task.",
+    "Arc pairing for parallel arcs relies on occurrence order within identical ordered endpoint pairs in the source files; the real sources have identical global endpoint order, but DIMACS provides no independent arc IDs."
+  ],
+  "not_performed": [
+    "No N2 query set or official benchmark run",
+    "No benchmark performance numbers",
+    "No routing algorithm or harness changes",
+    "No changes to OSM graph, Hòa Lạc data, or source manifests/checksums"
+  ],
+  "tool_versions": {
+    "python": "3.13.15",
+    "numpy": "2.5.5",
+    "csr_format": "DCSR v1 (scripts/build_dimacs_benchmark_graph.py)",
+    "arc_map_format": "DMAP v1 (scripts/build_dimacs_benchmark_graph.py)"
+  },
+  "reproduce": {
+    "script": "scripts/build_dimacs_benchmark_graph.py",
+    "command": "python scripts/build_dimacs_benchmark_graph.py"
+  },
+  "outputs": [
+    {
+      "path": "dimacs9-fla-distance.dcsr",
+      "local_file": "data/processed/benchmarks/dimacs9-fla/dimacs9-fla-distance.dcsr",
+      "role": "distance CSR graph with aligned int64 weights",
+      "bytes": 41116862,
+      "sha256": "396cee049ab6c6fed682ea0d3dd7657864fa568a1aab2480aae6f03fc93b4d17"
+    },
+    {
+      "path": "dimacs9-fla-travel-time.dcsr",
+      "local_file": "data/processed/benchmarks/dimacs9-fla/dimacs9-fla-travel-time.dcsr",
+      "role": "travel-time CSR graph with aligned int64 weights",
+      "bytes": 41116865,
+      "sha256": "8dffc3803359243877ae70862d9834e819aafc7198d3a77e5104773a6d831337"
+    },
+    {
+      "path": "dimacs9-fla-arc-map.dmap",
+      "local_file": "data/processed/benchmarks/dimacs9-fla/dimacs9-fla-arc-map.dmap",
+      "role": "distance CSR edge -> travel-time CSR edge mapping",
+      "bytes": 10851409,
+      "sha256": "ebc4e09e83157e01d08c6cd326b8cc6b4c7845da5fc10ff9d624020146eaaf18"
+    },
+    {
+      "path": "validation-report.md",
+      "local_file": "data/processed/benchmarks/dimacs9-fla/validation-report.md",
+      "role": "validation report",
+      "bytes": 4845,
+      "sha256": "d984f7e5b523ae3b30500652e7b50a215551218a83d4888f02d24903da2dda05"
+    }
+  ],
+  "validation_report": {
+    "path": "validation-report.md",
+    "local_file": "data/processed/benchmarks/dimacs9-fla/validation-report.md",
+    "sha256": "d984f7e5b523ae3b30500652e7b50a215551218a83d4888f02d24903da2dda05"
+  }
+}

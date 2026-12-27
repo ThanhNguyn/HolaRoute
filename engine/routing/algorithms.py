@@ -153,33 +153,42 @@ def _dijkstra_raw(
     heap: list[tuple[float, str]] = [(0.0, source)]
     popped = relaxed = 0
     adj = graph.incoming if reverse else graph.outgoing
+    adj_get = adj.get
     phase = "backward" if reverse else "forward"
     expanded_events: list[SearchTraceEvent] = []
     settled_events: list[SearchTraceEvent] = []
+    heappop = heapq.heappop
+    heappush = heapq.heappush
+    inf = math.inf
+    event = SearchTraceEvent
+    shortest = objective == "shortest"
+    dist_get = dist.get
+    prev_edge_get = prev_edge.get
 
     while heap:
-        d, u = heapq.heappop(heap)
+        d, u = heappop(heap)
         popped += 1
-        expanded_events.append(SearchTraceEvent(u, phase))
+        expanded_events.append(event(u, phase))
         if u in settled:
             continue
         settled.add(u)
-        settled_events.append(SearchTraceEvent(u, phase))
+        settled_events.append(event(u, phase))
         if target is not None and u == target:
             break
-        for e in adj.get(u, ()):
+        for e in adj_get(u, ()):
             if banned_edges and e.edge_id in banned_edges:
                 continue
             nxt = e.from_node if reverse else e.to_node
             if banned_nodes and nxt in banned_nodes:
                 continue
             relaxed += 1
-            nd = d + e.weight(objective)
-            if nd < dist.get(nxt, math.inf) or (nd == dist.get(nxt, math.inf) and e.edge_id < prev_edge.get(nxt, "\uffff")):
+            nd = d + (e.length_m if shortest else e.time_s)
+            cur = dist_get(nxt, inf)
+            if nd < cur or (nd == cur and e.edge_id < prev_edge_get(nxt, "\uffff")):
                 dist[nxt] = nd
                 prev_node[nxt] = u
                 prev_edge[nxt] = e.edge_id
-                heapq.heappush(heap, (nd, nxt))
+                heappush(heap, (nd, nxt))
 
     elapsed = (time.perf_counter() - t0) * 1000.0
     return dist, prev_node, prev_edge, SearchStats(

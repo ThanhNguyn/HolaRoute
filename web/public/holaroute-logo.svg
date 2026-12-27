@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1740 600" role="img" aria-labelledby="title desc">
+  <title id="title">HolaRoute</title>
+  <desc id="desc">HolaRoute wordmark paired with an H monogram formed by a connected route network.</desc>
+  <defs>
+    <style>
+      .keyline { fill: none; stroke: #E9F4EF; stroke-linecap: round; stroke-linejoin: round; }
+      .route { fill: none; stroke: #0F6B4B; stroke-linecap: round; stroke-linejoin: round; }
+      .word { font-family: Inter, 'DejaVu Sans', sans-serif; font-size: 190px; font-weight: 750; letter-spacing: -9px; }
+    </style>
+  </defs>
+  <g transform="translate(32 14) scale(0.54)">
+    <g class="keyline" stroke-width="132">
+      <path d="M250 230 V820"/>
+      <path d="M750 230 V820"/>
+      <path d="M250 545 H390 C485 545 485 445 575 445 C665 445 665 545 750 545"/>
+    </g>
+    <g class="route" stroke-width="88">
+      <path d="M250 230 V820"/>
+      <path d="M750 230 V820"/>
+      <path d="M250 545 H390 C485 545 485 445 575 445 C665 445 665 545 750 545"/>
+    </g>
+    <g>
+      <circle cx="250" cy="545" r="67" fill="#E9F4EF" stroke="#0F6B4B" stroke-width="20"/>
+      <circle cx="250" cy="545" r="22" fill="#0F6B4B"/>
+      <circle cx="575" cy="445" r="68" fill="#111827" stroke="#E9F4EF" stroke-width="18"/>
+      <circle cx="575" cy="445" r="20" fill="#E9F4EF"/>
+      <circle cx="750" cy="545" r="67" fill="#E9F4EF" stroke="#0F6B4B" stroke-width="20"/>
+      <circle cx="750" cy="545" r="22" fill="#0F6B4B"/>
+    </g>
+    <path d="M812 493 L884 545 L812 597" fill="none" stroke="#E9F4EF" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M812 493 L884 545 L812 597" fill="none" stroke="#0F6B4B" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="word">
+    <text x="565" y="368" fill="#111827">Hola</text>
+    <text x="1023" y="368" fill="#0F6B4B">Route</text>
+  </g>
+</svg>

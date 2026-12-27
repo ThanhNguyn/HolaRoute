@@ -1,0 +1,371 @@
+{
+  "manifest_schema_version": "gtfs-hanoi-am-normalized-manifest-1",
+  "status": "normalized-and-validated",
+  "dataset_id": "worldbank-hanoi-gtfs-am-normalized",
+  "role": "N4 GTFS transit benchmark input (historical 2018 AM snapshot)",
+  "historical_snapshot": true,
+  "caveat": "Historical World Bank Hanoi GTFS AM snapshot with 2018 service dates; must not be presented as current Hanoi transit service.",
+  "source": {
+    "source_id": "worldbank-hanoi-gtfs",
+    "period": "AM",
+    "local_file": "data/raw/gtfs/hanoi_gtfs_am.zip",
+    "bytes": 769151,
+    "sha256": "94830C2E6B9E1C02A3F6F5BF425FECE776DD654B3483609EF3F492FDB64C46B8",
+    "sha256_matches_manifest": true,
+    "bytes_match_manifest": true,
+    "license": "CC BY 4.0",
+    "attribution": "World Bank Data Catalog; Hanoi Bus GTFS",
+    "source_url": "https://datacatalogfiles.worldbank.org/ddh-published/0038236/1/DR0046582/hanoi_gtfs_am.zip",
+    "data_timestamp": "Catalog reports file updates on 2020-06-12; Canonical Validator detects service window 2018-01-01 through 2018-12-31.",
+    "manifest": {
+      "local_file": "data/manifests/worldbank-hanoi-gtfs.json",
+      "bytes": 4024,
+      "sha256": "4e8baa104f0e3afbd07846e3ac42ce1cffa01e72b36e74620e547c2c34d9eaee",
+      "source_id": "worldbank-hanoi-gtfs"
+    }
+  },
+  "timezone": "Asia/Ho_Chi_Minh",
+  "service_window": {
+    "start_date": "20180101",
+    "end_date": "20181231",
+    "active_dates": 365,
+    "historical_year": 2018,
+    "current_service": false
+  },
+  "counts": {
+    "stops": 7670,
+    "routes": 224,
+    "trips": 3024,
+    "stop_times": 100117,
+    "agencies": 1,
+    "calendar_services": 1,
+    "calendar_dates": 0,
+    "shapes": 0,
+    "transfers": 0,
+    "connections": 97093,
+    "service_exceptions": 0
+  },
+  "source_counts": {
+    "agency": 1,
+    "calendar": 1,
+    "routes": 224,
+    "stop_times": 100117,
+    "stops": 7670,
+    "trips": 3024
+  },
+  "normalized_counts": {
+    "agency": 1,
+    "calendar": 1,
+    "routes": 224,
+    "stop_times": 100117,
+    "stops": 7670,
+    "trips": 3024
+  },
+  "source_manifest_count_checks": {
+    "stops": true,
+    "routes": true,
+    "trips": true,
+    "agencies": true,
+    "calendar_services": true,
+    "shapes": true
+  },
+  "optional_tables": {
+    "present": [],
+    "missing": [
+      "calendar_dates",
+      "shapes",
+      "transfers"
+    ],
+    "fabricated_substitutes": false,
+    "note": "Missing optional tables were not created and no replacement values were inferred."
+  },
+  "network": {
+    "feed_id": "worldbank-hanoi-gtfs-am",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "stats": {
+      "stops": 7670,
+      "routes": 224,
+      "trips": 3024,
+      "connections": 97093,
+      "calendars": 1,
+      "service_exceptions": 0,
+      "transfers": 0
+    },
+    "warnings": [],
+    "connection_sample": [
+      {
+        "connection_id": "01_1_AM_1:1->2",
+        "trip_id": "01_1_AM_1",
+        "route_id": "01_1",
+        "service_id": "FULLW",
+        "from_stop_id": "01_1_S1",
+        "to_stop_id": "01_1_S2",
+        "departure_sec": 23400,
+        "arrival_sec": 23667,
+        "from_sequence": 1,
+        "to_sequence": 2,
+        "source_refs": [
+          "gtfs:stop_times/01_1_AM_1/1",
+          "gtfs:stop_times/01_1_AM_1/2"
+        ]
+      },
+      {
+        "connection_id": "01_1_AM_1:2->3",
+        "trip_id": "01_1_AM_1",
+        "route_id": "01_1",
+        "service_id": "FULLW",
+        "from_stop_id": "01_1_S2",
+        "to_stop_id": "01_1_S3",
+        "departure_sec": 23667,
+        "arrival_sec": 23897,
+        "from_sequence": 2,
+        "to_sequence": 3,
+        "source_refs": [
+          "gtfs:stop_times/01_1_AM_1/2",
+          "gtfs:stop_times/01_1_AM_1/3"
+        ]
+      },
+      {
+        "connection_id": "01_1_AM_1:3->4",
+        "trip_id": "01_1_AM_1",
+        "route_id": "01_1",
+        "service_id": "FULLW",
+        "from_stop_id": "01_1_S3",
+        "to_stop_id": "01_1_S4",
+        "departure_sec": 23897,
+        "arrival_sec": 24043,
+        "from_sequence": 3,
+        "to_sequence": 4,
+        "source_refs": [
+          "gtfs:stop_times/01_1_AM_1/3",
+          "gtfs:stop_times/01_1_AM_1/4"
+        ]
+      }
+    ]
+  },
+  "schedule": {
+    "stop_times": 100117,
+    "trips_with_stop_times": 3024,
+    "min_arrival_sec": 23400,
+    "max_arrival_sec": 41700,
+    "service_date_ranges": [
+      [
+        "20180101",
+        "20181231"
+      ]
+    ],
+    "stop_times_without_times": 0,
+    "connections_expected": 97093,
+    "connections_actual": 97093
+  },
+  "coordinate_canonicalization": {
+    "implementation": "engine.formats.gtfs.normalize_gtfs (max 7 decimal places)",
+    "cells_string_changed": 6774,
+    "max_numeric_delta": 1e-07
+  },
+  "source_preservation": {
+    "agency": {
+      "rows": 1,
+      "missing_source_columns": [],
+      "added_columns": [],
+      "cell_mismatches": 0,
+      "pass": true
+    },
+    "calendar": {
+      "rows": 1,
+      "missing_source_columns": [],
+      "added_columns": [],
+      "cell_mismatches": 0,
+      "pass": true
+    },
+    "routes": {
+      "rows": 224,
+      "missing_source_columns": [],
+      "added_columns": [],
+      "cell_mismatches": 0,
+      "pass": true
+    },
+    "stop_times": {
+      "rows": 100117,
+      "missing_source_columns": [],
+      "added_columns": [
+        "arrival_sec",
+        "departure_sec"
+      ],
+      "cell_mismatches": 0,
+      "pass": true
+    },
+    "stops": {
+      "rows": 7670,
+      "missing_source_columns": [],
+      "added_columns": [],
+      "cell_mismatches": 0,
+      "pass": true
+    },
+    "trips": {
+      "rows": 3024,
+      "missing_source_columns": [],
+      "added_columns": [],
+      "cell_mismatches": 0,
+      "pass": true
+    }
+  },
+  "validation": {
+    "summary": "PASS",
+    "checks": {
+      "source_sha256_matches_manifest": true,
+      "source_bytes_match_manifest": true,
+      "counts_match_source_manifest": true,
+      "counts_match_source_rows": true,
+      "source_cells_preserved": true,
+      "trip_and_stop_references_valid": true,
+      "arrival_departure_seconds_valid": true,
+      "calendar_service_dates_valid": true,
+      "timezone_matches": true,
+      "connections_complete_and_deterministic": true,
+      "normalized_files_deterministic": true,
+      "optional_tables_not_fabricated": true,
+      "network_warning_free": true
+    }
+  },
+  "known_gaps": [
+    "Historical 2018 snapshot (service window 2018-01-01 to 2018-12-31); not current Hanoi transit service.",
+    "Optional tables absent from source and not fabricated: calendar_dates.txt, shapes.txt, transfers.txt.",
+    "No shapes geometry, no calendar_dates exceptions, and no explicit transfers exist in the source AM feed.",
+    "Upstream canonical validator reported warnings (0 errors) for the AM archive; see data/reports/gtfs-validator/am/report.json.",
+    "Existing normalize_gtfs canonicalizes stop coordinates to at most 7 decimal places; all other source cells are preserved verbatim.",
+    "AM timetable only; MD/PM archives remain separate and no N4 query set or benchmark was executed in this task."
+  ],
+  "tool_versions": {
+    "python": "3.13.15",
+    "engine_formats_gtfs": "engine/formats/gtfs.py::normalize_gtfs",
+    "engine_transit_model": "engine/graph/transit/model.py::load_normalized_gtfs,build_transit_network",
+    "source_validator": "MobilityData Canonical GTFS Schedule Validator 9.0.1 (upstream report only)"
+  },
+  "outputs": [
+    {
+      "path": "agency.txt",
+      "local_file": "data/processed/gtfs/hanoi-am/agency.txt",
+      "role": "normalized GTFS agency table",
+      "bytes": 109,
+      "sha256": "eca6559236f20f0c0764cf4ad0e6efd84aebe188977a3c2f97610af1d0ecdb06",
+      "rows": 1,
+      "columns": [
+        "agency_id",
+        "agency_name",
+        "agency_url",
+        "agency_timezone"
+      ]
+    },
+    {
+      "path": "calendar.txt",
+      "local_file": "data/processed/gtfs/hanoi-am/calendar.txt",
+      "role": "normalized GTFS calendar table",
+      "bytes": 126,
+      "sha256": "358c3692e7fb5c68ea65940c044f3ef2b6811fbdaab0301127014741ca738e0a",
+      "rows": 1,
+      "columns": [
+        "service_id",
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday",
+        "start_date",
+        "end_date"
+      ]
+    },
+    {
+      "path": "routes.txt",
+      "local_file": "data/processed/gtfs/hanoi-am/routes.txt",
+      "role": "normalized GTFS routes table",
+      "bytes": 5665,
+      "sha256": "0cf4ec4347d42c56d6c1a2f9814ed9fe0fa42197e5aecc49369a7cefba9a5261",
+      "rows": 224,
+      "columns": [
+        "route_id",
+        "agency_id",
+        "route_short_name",
+        "route_long_name",
+        "route_desc",
+        "route_type",
+        "route_url",
+        "route_color",
+        "route_text_color"
+      ]
+    },
+    {
+      "path": "stop_times.txt",
+      "local_file": "data/processed/gtfs/hanoi-am/stop_times.txt",
+      "role": "normalized GTFS stop_times table",
+      "bytes": 5473271,
+      "sha256": "7ceb25a1ca6d071254d8699cd22c101206ee80ba28ec9031f009c053916bb02d",
+      "rows": 100117,
+      "columns": [
+        "trip_id",
+        "arrival_time",
+        "departure_time",
+        "arrival_sec",
+        "departure_sec",
+        "stop_id",
+        "stop_sequence",
+        "stop_headsign",
+        "pickup_type",
+        "drop_off_type",
+        "shape_dist_traveled"
+      ]
+    },
+    {
+      "path": "stops.txt",
+      "local_file": "data/processed/gtfs/hanoi-am/stops.txt",
+      "role": "normalized GTFS stops table",
+      "bytes": 375899,
+      "sha256": "dc250a3da198ad30030b604fede6a447a51d492be627019e5fb7221a4a3d9417",
+      "rows": 7670,
+      "columns": [
+        "stop_id",
+        "stop_name",
+        "stop_lat",
+        "stop_lon",
+        "stop_desc",
+        "zone_id",
+        "stop_url"
+      ]
+    },
+    {
+      "path": "trips.txt",
+      "local_file": "data/processed/gtfs/hanoi-am/trips.txt",
+      "role": "normalized GTFS trips table",
+      "bytes": 79049,
+      "sha256": "b65bdb1fe9e8495d3d2e9060f25567837fc710046cc9c8764aa778d8efb2042c",
+      "rows": 3024,
+      "columns": [
+        "route_id",
+        "service_id",
+        "trip_id",
+        "trip_headsign",
+        "direction_id",
+        "block_id",
+        "shape_id"
+      ]
+    },
+    {
+      "path": "validation-report.md",
+      "local_file": "data/processed/gtfs/hanoi-am/validation-report.md",
+      "role": "validation report",
+      "bytes": 3745,
+      "sha256": "0fa68515aba477dc527ae8625422a6d9edb81173c8393349171f73c0846bdf97"
+    }
+  ],
+  "reproduce": {
+    "script": "scripts/prepare_gtfs_hanoi_am.py",
+    "command": "python scripts/prepare_gtfs_hanoi_am.py"
+  },
+  "validation_report": {
+    "path": "validation-report.md",
+    "local_file": "data/processed/gtfs/hanoi-am/validation-report.md",
+    "sha256": "0fa68515aba477dc527ae8625422a6d9edb81173c8393349171f73c0846bdf97"
+  }
+}

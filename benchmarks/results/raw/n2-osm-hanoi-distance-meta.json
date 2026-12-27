@@ -1,0 +1,18 @@
+{
+  "nodes": 1065435,
+  "edges": 2256523,
+  "queries": 1000,
+  "warmup": 20,
+  "repeats": 3,
+  "witness_settle_limit": 200,
+  "load_ms": 38.374,
+  "ch_preprocess_ms": 66108.076,
+  "ch_upward_edges": 4753603,
+  "ch_shortcuts_added": 2500763,
+  "ch_witness_searches": 2378232,
+  "ch_lazy_reinsertions": 17151,
+  "peak_memory_mb": 421.305,
+  "index_bytes": 65566724,
+  "csr_bytes": 35601764,
+  "mismatches_vs_dijkstra": 0
+}
