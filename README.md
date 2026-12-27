@@ -8,7 +8,7 @@
 
 HolaRoute là sản phẩm bài tập lớn học phần **Toán rời rạc** (Trường Đại học Việt Nhật – ĐHQGHN), thực hiện **Đề tài 18 – ViRoute: Tìm đường đô thị trên dữ liệu OpenStreetMap** (mức độ ★★★★).
 
-> **Trạng thái:** Đã hoàn tất **Phase 0** và **Phase 1** (**Go có điều kiện sang Phase 2**): đã chốt ranh giới `RG 1000 ha` (1.000,18 ha) vs OSM `way/923220611` (932,76 ha), đối chiếu KML–Overpass, inventory 899 ways (`access` giữ `unknown`), audit topology (24 T-junctions), kiểm định GTFS lịch sử 2018 (0 ERROR). Chi tiết điều kiện mở xem tại [hoa-lac-data-audit.md](docs/reports/hoa-lac-data-audit.md). Chưa có mã nguồn định tuyến lõi hoặc kết quả benchmark.
+> **Trạng thái (27/12/2026):** Đã hoàn thành có điều kiện **Phase 0–8** (`main` `fee6c04`) và đang đóng gói **Phase 9**. Đã đạt **`N1`** (`50.000/50.000`), **`N2` trọn bộ cả 3 đồ thị C++20** (DIMACS `distance` `115.66×`, DIMACS `travel-time` `326.28×`, OSM Hà Nội `161.01×`, `0` mismatch), **`N4`** (`1.000/1.000` GTFS AM), **`R8`** (`21.68×` / `1.23×`), **Lean 4 `M6`** (`LEAN_EXIT=0`). Giới hạn mở: `access` Hòa Lạc giữ `unknown` fail-closed (`5.394` dòng) chờ E2/VNU; `N3` (OSRM) chưa chạy.
 
 ---
 
@@ -53,21 +53,61 @@ GIS Pipeline   Lõi định tuyến  GTFS Transit
 
 ---
 
-## 4. Tài liệu & Lộ trình
+## 4. Kết quả thực nghiệm nổi bật (`N1`, `N2`, `N4`, `R8`, `M6`)
 
-| Tài liệu | Nội dung |
-|---|---|
-| [Đề cương GĐ1](docs/de-cuong-giai-doan-1.md) | Phát biểu bài toán, mô hình toán sơ bộ, kiến trúc, dữ liệu, phân công |
-| [Kế hoạch tổng thể & Nhật ký](docs/KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md) | Trạng thái các phase, quyết định đã chốt `D-01..D-09`, nhật ký |
-| [Bộ kế hoạch chi tiết](docs/ke-hoach/README.md) | Checklist `Phase 0` → `Phase 10` |
-| [Đặc tả định tuyến đa phương tiện](docs/dinh-tuyen-da-phuong-tien.md) | Quy tắc access 3 mode, trọng số, API contract dự kiến |
-| [Khảo sát bản đồ Hòa Lạc](docs/khao-sat-ban-do-hoa-lac.md) | Đối chiếu OSM, bản đồ hiện trạng VNU và quy hoạch 2019 |
-| [Hồ sơ ranh giới](docs/evidence/boundary-sources.md) | Nguồn, số đo, quy trình tái lập và phân biệt ranh giới |
-| [Nguồn dữ liệu & Tech stack](docs/NGUON_DU_LIEU_VA_TECH_STACK.md) | Đánh giá OSMnx, DIMACS, GTFS, ODbL và chính sách tile |
+| Hạng mục | Quy mô / Thiết lập | Kết quả thật | Mismatch |
+|---|---|---|---:|
+| **`N1`** (Python engine) | `synthetic-grid-25x25`, `10.000 × 5` thuật toán | `astar` `1.77×`, `alt` `65.5` popped (`1.26×`), `bidirectional` `1.09×` | `0` |
+| **`N2` DIMACS FLA `distance`** | `1.070.376` nodes / `2.712.798` edges (C++20) | Preprocess `140.12 s` / median `1.1269 ms` / **`115.66×`** | `0` |
+| **`N2` DIMACS FLA `travel-time`** | `1.070.376` nodes / `2.712.798` edges (C++20) | Preprocess `56.35 s` / median `0.3446 ms` / **`326.28×`** | `0` |
+| **`N2` OSM Hà Nội city-wide** | `1.065.435` nodes / `2.256.523` edges (C++20) | Preprocess `66.11 s` / median `0.7245 ms` / **`161.01×`** | `0` |
+| **`N4` GTFS Hà Nội AM (2018)** | `7.670` stops / `97.093` connections (`1.000` queries) | CSA vs time-expanded oracle, median `459.41 ms` | `0` |
+| **`R8` & `M6`** | `ALTIndex` reuse / `_dijkstra_raw` / Lean `4.37.1` | `21.68×` / `1.23×` / `LEAN_EXIT=0` (không `sorry`) | — |
+
+Chi tiết raw CSV/JSON xem tại [algorithm-benchmark.md](docs/reports/algorithm-benchmark.md) và `benchmarks/results/raw/`.
 
 ---
 
-## 5. Cấu trúc thư mục dự kiến
+## 5. Chạy nhanh (local hoặc Docker)
+
+### Chạy bằng Docker Compose (1 lệnh)
+```bash
+cp .env.example .env
+# Mặc định fail_closed; để trình diễn tuyến minh họa Hòa Lạc đặt HOLAROUTE_ACCESS_PROFILE=osm_heuristic_demo
+docker compose up --build
+```
+Mở `http://localhost:8080` (API tại `http://localhost:8000/health`).
+
+### Deploy cloud (Vercel + Render)
+1. **Backend (Render):** New → **Blueprint** → chọn repo này (dùng [render.yaml](render.yaml) & `Dockerfile.api`). Đặt `HOLAROUTE_CORS_ORIGINS=https://<ten-app>.vercel.app` (không dùng `*`).
+2. **Frontend (Vercel):** Import repo → **Root Directory:** `web` → đặt biến môi trường `VITE_API_BASE_URL=https://<ten-service>.onrender.com` → Deploy.
+*(Lưu ý: gói Render free ngủ sau 15 phút không truy cập; mở `/health` trước khi trình bày 1–2 phút.)*
+
+### Chạy local (Windows PowerShell)
+```powershell
+# Terminal 1 — API (thêm $env:HOLAROUTE_ACCESS_PROFILE="osm_heuristic_demo" nếu demo tuyến)
+.\.venv\Scripts\uvicorn.exe api.main:app --host 127.0.0.1 --port 8000
+
+# Terminal 2 — Web
+cd web; npm run dev
+```
+Mở **`http://127.0.0.1:5173/`**.
+
+---
+
+## 6. Tài liệu & Lộ trình
+
+| Tài liệu | Nội dung |
+|---|---|
+| [Kịch bản trình diễn](docs/demo-script.md) | Hướng dẫn demo 5–7 phút khi bảo vệ |
+| [Báo cáo benchmark](docs/reports/algorithm-benchmark.md) | Chi tiết `N1`, `N2` (3 đồ thị C++20), `R8`, Lean 4 `M6` |
+| [Hỏi đáp bảo vệ](docs/reports/defense-qa.md) | Boundary, `access` fail-closed, A*, ODbL/Google Maps |
+| [Khung báo cáo học phần](docs/reports/academic-report-outline.md) | Dàn ý tổng hợp số liệu Phase 0–8 |
+| [Kế hoạch tổng thể & Nhật ký](docs/KE_HOACH_VA_NHAT_KY_TRIEN_KHAI.md) | Trạng thái `Phase 0` → `Phase 10`, nhật ký triển khai |
+
+---
+
+## 7. Cấu trúc thư mục
 
 ```text
 HolaRoute/
