@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: holaroute-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile.api
+    healthCheckPath: /health
+    plan: free
+    envVars:
+      - key: HOLAROUTE_ACCESS_PROFILE
+        value: osm_heuristic_demo
+      - key: HOLAROUTE_CORS_ORIGINS
+        sync: false # Set to exact Vercel URL, e.g. https://holaroute.vercel.app

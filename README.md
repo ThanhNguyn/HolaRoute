@@ -78,6 +78,11 @@ docker compose up --build
 ```
 Mở `http://localhost:8080` (API tại `http://localhost:8000/health`).
 
+### Deploy cloud (Vercel + Render)
+1. **Backend (Render):** New → **Blueprint** → chọn repo này (dùng [render.yaml](render.yaml) & `Dockerfile.api`). Đặt `HOLAROUTE_CORS_ORIGINS=https://<ten-app>.vercel.app` (không dùng `*`).
+2. **Frontend (Vercel):** Import repo → **Root Directory:** `web` → đặt biến môi trường `VITE_API_BASE_URL=https://<ten-service>.onrender.com` → Deploy.
+*(Lưu ý: gói Render free ngủ sau 15 phút không truy cập; mở `/health` trước khi trình bày 1–2 phút.)*
+
 ### Chạy local (Windows PowerShell)
 ```powershell
 # Terminal 1 — API (thêm $env:HOLAROUTE_ACCESS_PROFILE="osm_heuristic_demo" nếu demo tuyến)
