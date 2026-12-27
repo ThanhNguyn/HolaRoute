@@ -88,12 +88,15 @@ export function App() {
     getMetadata(ctrl.signal).then(setMetadata).catch(() => setMetadata(null));
     searchPOIs("", 50, ctrl.signal, 0)
       .then(async (first) => {
-        if (first.total <= first.items.length) {
-          setPois(first.items);
-          return;
+        const all = [...first.items];
+        let offset = all.length;
+        while (offset < first.total) {
+          const next = await searchPOIs("", 50, ctrl.signal, offset);
+          if (next.items.length === 0) break;
+          all.push(...next.items);
+          offset = all.length;
         }
-        const rest = await searchPOIs("", 50, ctrl.signal, first.items.length);
-        setPois([...first.items, ...rest.items]);
+        setPois(all);
       })
       .catch(() => setPois([]));
     return () => ctrl.abort();
@@ -101,18 +104,49 @@ export function App() {
 
   useEffect(() => {
     if (!activeField) return;
-    const q = activeField === "origin" ? originLabel : destLabel;
+    const q = (activeField === "origin" ? originLabel : destLabel).trim();
+    if (!q) {
+      // Show diverse named landmarks first instead of repeated BUS 71 rows.
+      const seen = new Set<string>();
+      const rank = (p: POIItem) => {
+        if (p.category.includes("Công trình")) return 0;
+        if (p.name.includes("Quốc phòng") || p.name.includes("HT")) return 1;
+        if (p.category.includes("Thể chất")) return 2;
+        if (p.category.includes("OSM")) return 3;
+        return 4;
+      };
+      const picked: POIItem[] = [];
+      for (const p of [...pois].sort((a, b) => rank(a) - rank(b))) {
+        if (seen.has(p.name)) continue;
+        seen.add(p.name);
+        picked.push(p);
+        if (picked.length >= 10) break;
+      }
+      setSuggestions(picked);
+      return;
+    }
     const ctrl = new AbortController();
     const timer = window.setTimeout(() => {
-      searchPOIs(q, 8, ctrl.signal)
-        .then((res) => setSuggestions(res.items))
+      searchPOIs(q, 15, ctrl.signal)
+        .then((res) => {
+          const seen = new Set<string>();
+          const unique: POIItem[] = [];
+          for (const item of res.items) {
+            const key = `${item.name}|${item.category}`;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            unique.push(item);
+            if (unique.length >= 8) break;
+          }
+          setSuggestions(unique);
+        })
         .catch(() => setSuggestions([]));
     }, 150);
     return () => {
       window.clearTimeout(timer);
       ctrl.abort();
     };
-  }, [activeField, originLabel, destLabel]);
+  }, [activeField, originLabel, destLabel, pois]);
 
   useEffect(() => {
     return () => {
