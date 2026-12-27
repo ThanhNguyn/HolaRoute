@@ -1,0 +1,21 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    environment:
+      HOLAROUTE_ACCESS_PROFILE: ${HOLAROUTE_ACCESS_PROFILE:-fail_closed}
+      HOLAROUTE_CORS_ORIGINS: ${HOLAROUTE_CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      HOLAROUTE_GTFS_DIR: ${HOLAROUTE_GTFS_DIR:-}
+      HOLAROUTE_GRAPH_DIR: ${HOLAROUTE_GRAPH_DIR:-data/processed/graphs}
+    ports:
+      - "8000:8000"
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
