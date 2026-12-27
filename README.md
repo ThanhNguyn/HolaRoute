@@ -8,7 +8,7 @@
 
 HolaRoute là sản phẩm bài tập lớn học phần **Toán rời rạc** (Trường Đại học Việt Nhật – ĐHQGHN), thực hiện **Đề tài 18 – ViRoute: Tìm đường đô thị trên dữ liệu OpenStreetMap** (mức độ ★★★★).
 
-> **Trạng thái (27/12/2026 — `v1.0`):** Đã hoàn thành **Phase 0–9** (`main` @ `c082e6f`, PR #70 merged, CI #248 xanh). **Live:** [https://holaroute.vercel.app/](https://holaroute.vercel.app/) (`135 POI`, lớp công trình Overture `2026-12-16.0`, ảnh nền **`Vệ tinh (Esri)`**). Đã đạt **`N1`** (`50.000/50.000`), **`N2` trọn bộ 3 đồ thị C++20** (DIMACS `distance` `115.66×`, `travel-time` `326.28×`, OSM Hà Nội `161.01×`, `0` mismatch), **`N4`** (`1.000/1.000` GTFS AM), **`R8`** (`21.68×` / `1.23×`), **Lean 4 `M6`** (`LEAN_EXIT=0`, không `sorry`). Giới hạn mở: `access` Hòa Lạc giữ `unknown` fail-closed (`5.394` dòng) chờ E2/VNU; `N3` (OSRM) chưa chạy; `/transit` live để `no_service` do Docker image chưa chứa GTFS.
+> **Trạng thái (27/12/2026 — `v1.0`):** Đã hoàn thành **Phase 0–9** (`main` @ `c082e6f`, PR #70 merged, CI #248 xanh). **Live:** [https://holaroute.vercel.app/](https://holaroute.vercel.app/) (`135 POI`, lớp công trình Overture `2026-12-16.0`, ảnh nền **`Vệ tinh (Esri)`**). Đã đạt trọn bộ **`N1`** (`50.000/50.000`), **`N2` 3 đồ thị C++20** (DIMACS `distance` `115.66×`, `travel-time` `326.28×`, OSM Hà Nội `161.01×`, `0` mismatch), **`N3` OSRM CH** (`1.000` cặp cùng PBF, `osrm-contract 64.41 s`, `median 4.333 ms` HTTP), **`N4`** (`1.000/1.000` GTFS AM), **`R8`** (`21.68×` / `1.23×`), **Lean 4 `M6`** (`LEAN_EXIT=0`, không `sorry`). Giới hạn mở: `access` Hòa Lạc giữ `unknown` fail-closed (`5.394` dòng) chờ E2/VNU; `/transit` live để `no_service` do Docker image chưa chứa GTFS.
 
 **Demo & Báo cáo cuối kỳ:** [Xem video demo HD (`29,3 s`)](https://holaroute.vercel.app/demo.mp4) · [Báo cáo PDF (`HolaRoute-BaoCao-CuoiKy.pdf`)](docs/reports/HolaRoute-BaoCao-CuoiKy.pdf) · [Báo cáo Markdown](docs/reports/final-report.md)
 
@@ -66,6 +66,7 @@ GIS Pipeline   Lõi định tuyến  GTFS Transit
 | **`N2` DIMACS FLA `distance`** | `1.070.376` nodes / `2.712.798` edges (C++20) | Preprocess `140.12 s` / median `1.1269 ms` / **`115.66×`** | `0` |
 | **`N2` DIMACS FLA `travel-time`** | `1.070.376` nodes / `2.712.798` edges (C++20) | Preprocess `56.35 s` / median `0.3446 ms` / **`326.28×`** | `0` |
 | **`N2` OSM Hà Nội city-wide** | `1.065.435` nodes / `2.256.523` edges (C++20) | Preprocess `66.11 s` / median `0.7245 ms` / **`161.01×`** | `0` |
+| **`N3` OSRM CH (`car.lua`)** | `hanoi-citywide.osm.pbf`, `1.000` cặp cùng `N2` | Contract `64.41 s` / HTTP `4.333 ms` / `815` cấm rẽ / median chênh `8.28%` | — |
 | **`N4` GTFS Hà Nội AM (2018)** | `7.670` stops / `97.093` connections (`1.000` queries) | CSA vs time-expanded oracle, median `459.41 ms` | `0` |
 | **`R8` & `M6`** | `ALTIndex` reuse / `_dijkstra_raw` / Lean `4.37.1` | `21.68×` / `1.23×` / `LEAN_EXIT=0` (không `sorry`) | — |
 

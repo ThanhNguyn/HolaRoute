@@ -31,7 +31,7 @@ Khu đô thị Đại học Quốc gia Hà Nội (ĐHQGHN) tại Hòa Lạc (`1.
 2. Hình thức hóa **Lean 4 (`M6`)** định lý tính nhất quán kéo theo chấp nhận được và chi phí rút gọn không âm cho A* (`engine/lean/AStarConsistency.lean`, **không `sorry`**).
 3. Pipeline GIS có manifest, SHA-256, giấy phép rõ ràng, quy tắc fail-closed cho `access` (cấm suy `unknown` thành `allowed`) và loại bỏ đường `construction`/`proposed`.
 4. Ứng dụng web hoàn chỉnh (FastAPI + React 19 + MapLibre GL JS v6 + OpenFreeMap + lớp công trình bổ sung Overture `2026-12-16.0` + ảnh vệ tinh Esri đối chứng).
-5. Hoàn thành benchmark `N1`, `N2` (cả DIMACS `distance`/`travel-time` lẫn OSM Hà Nội đạt đủ 3 ngưỡng C++20), `N4` (`1.000/1.000` khớp oracle) và tối ưu `R8` có `cProfile`.
+5. Hoàn thành trọn bộ benchmark **`N1`**, **`N2`** (DIMACS `distance`/`travel-time` & OSM Hà Nội đạt đủ 3 ngưỡng C++20), **`N3`** (OSRM CH trên cùng `hanoi-citywide.osm.pbf`, `1.000` cặp truy vấn), **`N4`** (`1.000/1.000` khớp oracle) và tối ưu `R8` có `cProfile`.
 
 ---
 
@@ -166,8 +166,17 @@ Ngưỡng bắt buộc: tiền xử lý CH **`< 15 phút`**, median CH **`< 5 ms
 | DIMACS 9th FLA (`travel-time`) | `1.070.376` / `2.712.798` | `i5-13420H` | `0.94 phút` (`56.35 s`) | `0.3446` (`p95=1.0007`) | **`326.28×`** | **`0`** | **Đạt** |
 | OSM Hà Nội city-wide (`distance`) | `1.065.435` / `2.256.523` | `i5-13420H` | `1.10 phút` (`66.11 s`) | `0.7245` (`p95=2.6263`) | **`161.01×`** | **`0`** | **Đạt** |
 
-### 6.4 Kết quả `N3` (OSRM) và `N4` (GTFS CSA)
-- **`N3` (OSRM):** **Chưa chạy** do chưa dựng môi trường OSRM local đối chứng trên cùng snapshot OSM (đã ghi rõ trong [`algorithm-benchmark.md`](algorithm-benchmark.md)).
+### 6.4 Kết quả `N3` (OSRM CH đối chứng) và `N4` (GTFS CSA)
+- **`N3` (OSRM CH trên cùng `hanoi-citywide.osm.pbf`, `1.000` cặp truy vấn `N2`, `car.lua`):**
+
+| Chỉ số | HolaRoute C++20 CH (`N2`) | OSRM CH (`N3`, `car.lua`) |
+|---|---:|---:|
+| Số đỉnh / cung | `1.065.435` / `2.256.523` | `906.579` / `967.255` (`3.443.556` contracted) |
+| Cấm rẽ (turn restrictions) | `0` | **`815`** |
+| Tiền xử lý CH | **`66.11 s`** (`421.3 MB` RAM) | **`64.41 s`** (`329.5 MiB` RAM) |
+| Truy vấn median | **`0.7245 ms`** *(in-process)* | **`4.333 ms`** *(HTTP Docker, `p95=27.78 ms`)* |
+
+  - **Độ khả đạt & giải thích khác biệt:** `750` cặp cả hai tìm thấy, `70` cặp cả hai không thấy, `0` cặp chỉ `N2` thấy, **`180` cặp chỉ OSRM thấy** (OSRM tự snap điểm vào thành phần liên thông gần nhất). Trên `750` cặp chung: median chênh **`2.122,97 m` (`8,28%`)**, `223/750` trong `±5%`, `45/750` trong `±1%`, `739` cặp OSRM dài hơn (tối ưu **duration** thay vì **distance**, kèm `815` cấm rẽ) và `8` cặp ngắn hơn (snap khác điểm). Raw: `benchmarks/results/raw/n3-osrm-hanoi-summary.json`.
 - **`N4` (GTFS World Bank 2018 AM, `1.000` truy vấn):** `7.670` bến / `97.093` kết nối (`found=500`, `unreachable=500`), **`reach_mismatch=0`**, **`oracle_mismatch=0`** so với time-expanded Dijkstra; `median=459.41 ms`, `IQR=27.99 ms`, `p95=1180.15 ms`, `load=1567.32 ms`.
 
 ### 6.5 Tối ưu hiệu năng `R8` (trước / sau & `cProfile`)
@@ -181,20 +190,20 @@ Ngưỡng bắt buộc: tiền xử lý CH **`< 15 phút`**, median CH **`< 5 ms
 
 Phân tách minh bạch 3 loại kết quả:
 - **(a) Mệnh đề đã chứng minh:** Tính đúng `T1–T6`, điều kiện FIFO tuyến tính, cận dưới `M7`, và **Lean 4 `M6`** (`consistent_implies_admissible`, `reduced_cost_nonneg`).
-- **(b) Kết quả đo đạc tái lập được:** `N1` (`50.000` lượt), `N2` C++20 (DIMACS & OSM Hà Nội đều đạt `0` mismatch và vượt ngưỡng), `N4` (`1.000` lượt khớp oracle), `R8` (`21.68×` / `1.23×`), coverage `97%`, mutation `98,9%`.
+- **(b) Kết quả đo đạc tái lập được:** `N1` (`50.000` lượt), `N2` C++20 (DIMACS & OSM Hà Nội đều đạt `0` mismatch và vượt ngưỡng), `N3` OSRM CH (`1.000` lượt trên cùng PBF Hà Nội), `N4` (`1.000` lượt khớp oracle), `R8` (`21.68×` / `1.23×`), coverage `97%`, mutation `98,9%`.
 - **(c) Nhận định cần kiểm chứng thêm / hạn chế thật:**
   - `5.394/5.394` dòng `access-decisions.csv` của Hòa Lạc vẫn giữ `unknown` (fail-closed) chờ khảo sát thực địa E2/VNU; bản demo trực tuyến dùng profile riêng `osm_heuristic_demo` có cảnh báo nổi bật.
   - Hai graph builder (`engine/graph/pipeline.py` và `api/demo_access.py`) chưa hợp nhất thành một canonical builder duy nhất.
-  - Dữ liệu GTFS là lịch sử năm 2018; chưa có traffic realtime; chưa chạy `N3` (OSRM) và chưa quét CVE/load test đồng thời.
+  - Dữ liệu GTFS là lịch sử năm 2018; chưa có traffic realtime; chưa quét CVE/load test đồng thời; OSRM `N3` đo qua HTTP Docker (`car.lua`, tối ưu duration + cấm rẽ) nên không so trực tiếp độ trễ in-process với `N2`.
   - Khu `HT3/HT3A/HT4` hiện chưa có polygon tòa nhà trên cả OSM, OpenFreeMap, Overture `2026-12-16.0` lẫn ảnh vệ tinh Esri (ảnh mở cũ hơn thời điểm xây xong) — nhóm không sao chép từ Google Maps hay bịa hình học giả.
 
 ---
 
 ## Chương 8. Kết luận và hướng phát triển
 
-HolaRoute đã hoàn thành đầy đủ chuỗi **bài toán thực tiễn → mô hình rời rạc → thuật toán tự cài có chứng minh + Lean 4 → sản phẩm web triển khai được → đánh giá thực nghiệm `N1/N2/N4/R8`**. Trong thời gian tới:
+HolaRoute đã hoàn thành đầy đủ chuỗi **bài toán thực tiễn → mô hình rời rạc → thuật toán tự cài có chứng minh + Lean 4 → sản phẩm web triển khai được → đánh giá thực nghiệm `N1/N2/N3/N4/R8`**. Trong thời gian tới:
 1. Khảo sát thực địa E2/VNU để chuyển từng cung `way × mode × direction` từ `unknown` sang bằng chứng xác thực và hợp nhất về một graph builder canonical.
-2. Chạy đối chứng `N3` (OSRM), bổ sung Hub Labeling / Customizable Route Planning (CRP) và dựng feed GTFS hiện hành (ví dụ tuyến E06TC/E07TC) có nguồn chính thức.
+2. Bổ sung cấm rẽ (`turn restrictions`) vào lõi `engine/` cho sát OSRM, triển khai Hub Labeling / Customizable Route Planning (CRP) và dựng feed GTFS hiện hành (ví dụ tuyến E06TC/E07TC) có nguồn chính thức.
 3. Đóng góp polygon các công trình mới (`HT3/HT4`…) lên OpenStreetMap khi có bản vẽ VNU hoặc ảnh vệ tinh mở mới hơn.
 
 ---
