@@ -11,6 +11,7 @@ COPY api ./api
 COPY engine ./engine
 COPY data/boundary ./data/boundary
 COPY data/derived/pois-catalogue.json ./data/derived/pois-catalogue.json
+COPY data/derived/osm-hoa-lac-enrichment.geojson ./data/derived/osm-hoa-lac-enrichment.geojson
 COPY data/processed/graphs ./data/processed/graphs
 COPY data/processed/hoa-lac-topology-nodes.geojson ./data/processed/hoa-lac-topology-nodes.geojson
 COPY data/processed/hoa-lac-topology-edges.geojson ./data/processed/hoa-lac-topology-edges.geojson
